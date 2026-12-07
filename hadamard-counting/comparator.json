@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "HadamardCount.Counting.single_scale_bound",
+    "HadamardCount.Counting.multiscale_bound",
+    "HadamardCount.Counting.butson_cyclotomic_bound",
+    "HadamardCount.Sharpness.singular_gram_lower_bound",
+    "HadamardCount.Sharpness.trace_cap_lower_bound",
+    "HadamardCount.PartialHadamard.partial_hadamard_count"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

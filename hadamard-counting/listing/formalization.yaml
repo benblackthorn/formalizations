@@ -1,0 +1,85 @@
+version: "v0.4"
+project:
+  name: "Listing all integer matrices with a prescribed row Gram"
+  description: >-
+    A deterministic program lists every integer matrix with a given row
+    Gram exactly once. The allowed entries may be unrestricted integers,
+    signs, or ternary values, subject to an optional magnitude bound.
+    Lean checks the output, time and space of the program on the
+    random-access machine of Section 5. The program uses
+    certified pivot rows when fraction-free elimination succeeds and falls
+    back to full search when it rejects the proposed plan.
+  authors:
+    - Benedek Blackthorn
+  responsible_maintainers:
+    - Benedek Blackthorn
+  license: Apache-2.0
+
+classification:
+  arxiv: [math.CO, math.MG]
+  msc2020: [05B20, 52C07]
+
+sources:
+  - title: "An upper bound of exp(O(n²/log n)) on the number of Hadamard matrices"
+    authors:
+      - Benedek Blackthorn
+    id: "doi:10.5281/zenodo.24952985"
+    doi: "10.5281/zenodo.24952985"
+    url: "https://doi.org/10.5281/zenodo.24952985"
+    location: "Theorem 5.1"
+    type: paper
+    relationship: formalizes
+    license: CC-BY-4.0
+    author_endorsement: participated
+    year: 2026
+    note: Version 1.1.0.
+  - title: "A reverse Minkowski theorem"
+    authors:
+      - Oded Regev
+      - Noah Stephens-Davidowitz
+    id: "doi:10.4007/annals.2024.199.1.1"
+    doi: "10.4007/annals.2024.199.1.1"
+    url: "https://doi.org/10.4007/annals.2024.199.1.1"
+    arxiv: "1611.05979"
+    arxiv_version: "v6"
+    year: 2024
+    venue: "Annals of Mathematics 199 (2024), no. 1, 1-49"
+    location: "Theorem 1.2"
+    type: paper
+    relationship: background
+    author_endorsement: not-contacted
+    note: The Gram realization counts use the reverse Minkowski bound.
+
+related_formalizations:
+  - id: "https://github.com/SkidanovAlex/leaneval-deepseek/tree/896822d055dbaee35de1ca04cf46c2bf203000c9/annals_reverse_minkowski"
+    relationship: builds-on
+    note: The package contains a port of this Lean proof of the reverse Minkowski theorem.
+
+status:
+  scope: >-
+    The compared result is Theorem 5.1. It covers arbitrary dimensions
+    and both finite and infinite entry bounds. The comparison covers all
+    six clauses. The shared package proves the counts that bound the time.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+
+fidelity:
+  divergences: >-
+    At one column, Lean proves the three asymptotic time bounds with the multiscale
+    per-row bound. The printed proof counts scalar rows directly.
+
+review:
+  status: agent-reviewed
+  notes: >-
+    The author has not read the formal statements in full; no external human
+    peer review. Independent agent reviews compared every formal statement
+    and definition against the manuscript in both directions; the package
+    passed cold Lean 4.36.0 replay, nanoda, verified con-ron, type-pinning
+    probes, corrupted-proof checks, root controls and a 4,296-input
+    differential check between the machine program and the metered
+    specification.

@@ -1,0 +1,16 @@
+leaneval-deepseek
+Copyright 2026 The leaneval-deepseek contributors
+
+The Reverse Minkowski files distributed with this supplement retain the
+Apache License, Version 2.0 (see ../../LICENSE). This copy of the upstream notice
+keeps the attribution for the material distributed here.
+
+------------------------------------------------------------------------------
+LeanEval problem statements
+  Source:    https://github.com/leanprover/lean-eval
+  Copyright: Copyright 2026 Lean FRO, LLC, and the statement authors named in the file
+             headers (among them David Ledvinka, Thomas Browning, Justus Springer,
+             Katerina Hristova and Christian Merten)
+  Where:     each problem's challenge statement and statement dependencies
+             (Submission.lean statements, ChallengeDeps.lean and similar files)
+  Changes:   none to the statements; proofs were added.

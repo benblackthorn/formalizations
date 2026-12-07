@@ -1,0 +1,14 @@
+{
+  "challenge_module": "ListingChallenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "HadamardCount.Listing.Machine.listing_theorem"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

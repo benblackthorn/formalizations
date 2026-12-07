@@ -1,0 +1,115 @@
+version: "v0.4"
+project:
+  name: "An upper bound of exp(O(n²/log n)) on the number of Hadamard matrices"
+  description: >-
+    The number of labelled Hadamard matrices of order n is at most
+    exp(O(n²/log n)). The same rate bounds the number of t × n integer
+    matrices, t ≤ n, with a prescribed Gram matrix and with each row of
+    squared norm at most K²n, for fixed K ≥ 1. Single-scale bounds on the
+    logarithmic count have order n² log log n/log n under the same row
+    cap and for sign matrices, and n² (log log n)²/log n under the trace
+    cap tr(G) ≤ K²n². For fixed q ≥ 1 and K ≥ 1, the rate exp(O(n²/log n))
+    also bounds the number of t × n matrices over ℤ[ζ_q], 1 ≤ t ≤ n and
+    n ≥ 2, with a prescribed Hermitian Gram matrix G over ℤ[ζ_q] satisfying
+    Tr(G_ii) ≤ K²n for each i.
+    Here ζ_q is a primitive q-th root of unity and Tr is the field trace
+    from ℚ(ζ_q) to ℚ. For each fixed q ≥ 2 the same rate bounds the
+    number of Butson Hadamard matrices over the q-th roots of unity.
+    For all sufficiently large n, some singular Grams have at least
+    2^(c₀ n²/log n) square sign realizations with distinct rows, for
+    a constant c₀ > 0. Other singular Grams with trace at most n² have
+    square integer realization counts with logarithm of order
+    n² (log log n)²/log n. For t × n partial Hadamard matrices the
+    results give divisibility conditions, a lower bound at widths
+    divisible by four up to a fixed small multiple of n/log n rows,
+    and an upper bound that makes the normalized logarithmic count
+    tend to zero for t/(n/log n) → ∞.
+  authors:
+    - Benedek Blackthorn
+  responsible_maintainers:
+    - Benedek Blackthorn
+  license: Apache-2.0
+
+classification:
+  arxiv: [math.CO, math.MG]
+  msc2020: [05B20, 52C07]
+
+sources:
+  - title: "An upper bound of exp(O(n²/log n)) on the number of Hadamard matrices"
+    authors:
+      - Benedek Blackthorn
+    id: "doi:10.5281/zenodo.24952985"
+    doi: "10.5281/zenodo.24952985"
+    url: "https://doi.org/10.5281/zenodo.24952985"
+    location: "Theorems 3.1, 3.3 and 3.4, Proposition 4.1 and Theorem 4.4"
+    type: paper
+    relationship: formalizes
+    license: CC-BY-4.0
+    author_endorsement: participated
+    year: 2026
+    note: Version 1.1.0.
+  - title: "A reverse Minkowski theorem"
+    authors:
+      - Oded Regev
+      - Noah Stephens-Davidowitz
+    id: "doi:10.4007/annals.2024.199.1.1"
+    doi: "10.4007/annals.2024.199.1.1"
+    url: "https://doi.org/10.4007/annals.2024.199.1.1"
+    arxiv: "1611.05979"
+    arxiv_version: "v6"
+    year: 2024
+    venue: "Annals of Mathematics 199 (2024), no. 1, 1-49"
+    location: "Theorem 1.2, Lemmas 2.1 and 2.4"
+    type: paper
+    relationship: background
+    author_endorsement: not-contacted
+    note: The reverse Minkowski bound is used in the proofs of Theorems 3.1 and 3.3.
+
+related_formalizations:
+  - id: "https://github.com/SkidanovAlex/leaneval-deepseek/tree/896822d055dbaee35de1ca04cf46c2bf203000c9/annals_reverse_minkowski"
+    relationship: builds-on
+    note: The package contains a port of this Lean proof of the reverse Minkowski theorem.
+
+status:
+  scope: >-
+    The compared results are the multiscale bound (Theorem 3.1), the
+    single-scale bound (Theorem 3.3), Theorem 3.4, both parts of
+    Proposition 4.1 and Theorem 4.4. The proof package also proves
+    Definition 2.1, Lemma 2.2, Proposition 2.3, Corollary 2.4, the
+    existence direction of Theorem 1.1 of Letwin, Reis and Rothvoss, the
+    four counts of Section 3.3, Lemmas 4.2 and 4.3, the conditional
+    normalizations of Remark 4.5, and Theorem 5.1 (compared in the
+    separate listing entry), which this entry does not compare.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+
+fidelity:
+  divergences: >-
+    For Theorem 3.1 the checked proof counts the points of a translate
+    with a periodized truncated Gaussian and Taylor and
+    Bessel bounds, and bounds the step of the subspace catalogue with the
+    covering radius of a lattice whose dual is weakly stable. For Theorem 3.3
+    it pads to a square matrix and records the large anchor entries in one
+    sparse table. For Theorem 3.4 it proves the bound with the Gram condition
+    computed in ℚ(ζ_q) and carries it to the stated form. Part (1) of
+    Proposition 4.1 uses a second-moment count with c₀ = (log 2)/48.
+    For the lower bound of Theorem 4.4, the proof of
+    Lemma 4.2 uses an even convex extension of −log cos and a Prékopa–Leindler
+    bound, and Step 3 of Lemma 4.3 uses a grid of mesh 1/n². For the upper
+    bound of Theorem 4.4 the proof repeats the first row to an n × n sign
+    matrix and applies the bound for square sign realizations, where the
+    article applies Theorem 3.1 with G = nI_t and K = 1.
+
+review:
+  status: agent-reviewed
+  notes: >-
+    The author has not read the formal statements in full; no external human
+    peer review. Independent agent reviews compared every formal statement
+    and definition against the manuscript in both directions; the package
+    passed cold Lean 4.36.0 replay, nanoda, verified con-ron, type-pinning
+    probes, corrupted-proof checks and root controls.
