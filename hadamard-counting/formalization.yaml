@@ -87,6 +87,15 @@ status:
 automation:
   methods:
     - method: agent
+      prompting_notes: >-
+        AI agents produced and revised most of the first-party Lean
+        formalization, including definitions, theorem statements, and proofs.
+        The author directed the work. Automated builds and proof checks ran
+        between rounds.
+  notes: >-
+    Agents ran in Codex, Claude Code, and Antigravity.
+    Models used across development and review included Gemini 4 Neon,
+    GPT-6.2 Astra, GPT-6.2 Sol, Claude Opus 5.5, and Fable 5.2.
 
 fidelity:
   divergences: >-
@@ -108,8 +117,8 @@ fidelity:
 review:
   status: agent-reviewed
   notes: >-
-    The author has not read the formal statements in full; no external human
-    peer review. Independent agent reviews compared every formal statement
-    and definition against the manuscript in both directions; the package
-    passed cold Lean 4.36.0 replay, nanoda, verified con-ron, type-pinning
-    probes, corrupted-proof checks and root controls.
+    The author has not read the formal statements in full. No external human
+    peer review took place. Separate review agents in fresh sessions compared
+    every formal statement and definition against the manuscript in both
+    directions. The package passed cold Lean 4.36.0 replay, nanoda, verified
+    con-ron, type-pinning probes, corrupted-proof checks and root controls.
