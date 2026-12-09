@@ -1,0 +1,75 @@
+version: "v0.4"
+project:
+  name: Integral complements of cyclic ternary Legendre words
+  description: >-
+    An integral Eisenstein complement of a cyclic word in the cube roots of unity
+    satisfies the pair equations at every nonzero shift and the energy equation
+    at shift zero. It is itself a ternary mate when all its coefficients have
+    residue one modulo one minus a primitive cube root. At a length n congruent
+    to 2 modulo 3, it is a ternary mate up to a common sign when its residues are
+    invariant under a reflection, or when some positive power of three is
+    congruent to minus one modulo n. Hence a length-50 word has a ternary mate
+    exactly when it has an integral complement. A separate inert-prime criterion
+    concerns a prime p congruent to 2 modulo 3 and an element z of the Eisenstein
+    integers modulo p squared with z^47 = 1, z times its conjugate equal to 1,
+    and z^0 + z^1 + ... + z^46 = 0.
+    If the residual 96 minus the norm of a length-47 word evaluated at z is
+    divisible by p and nonzero modulo p squared, the word has no ternary mate.
+  authors:
+    - Benedek Blackthorn
+  responsible_maintainers:
+    - Benedek Blackthorn
+  license: MIT
+classification:
+  arxiv: [math.CO, math.NT]
+  msc2020: [94A55, 11R18]
+sources:
+  - title: A census of cyclic ternary Legendre pairs through length 50 and at length 56
+    authors: [Benedek Blackthorn]
+    id: "doi:10.5281/zenodo.24992746"
+    doi: "10.5281/zenodo.24992746"
+    url: "https://doi.org/10.5281/zenodo.24992746"
+    type: paper
+    relationship: formalizes
+    location: The reconstruction theorem for ternary mates and the inert-prime obstruction lemma
+    year: 2026
+    author_endorsement: participated
+  - title: k-ary Legendre pairs
+    authors: [Ilias S. Kotsireas, Huaning Liu, Arne Winterhof]
+    id: "arXiv:2611.31067v1"
+    arxiv: "2611.31067"
+    arxiv_version: v1
+    url: "https://arxiv.org/abs/2611.31067v1"
+    type: paper
+    relationship: background
+    year: 2026
+    author_endorsement: not-contacted
+status:
+  scope: >-
+    Five statements on integral complementary rows and the inert-prime
+    obstruction. The complete census and unrestricted nonexistence at lengths
+    47, 50 and 56 rely on exhaustive computation.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      prompting_notes: >-
+        AI assistants developed and revised the formal statements and proofs
+        under the author's direction and used compiler diagnostics to repair
+        mismatches.
+fidelity:
+  notes: >-
+    Exponents in ZMod 3 encode the three complex letters. Every nonzero
+    cyclic shift is included. The definition of an integral complement
+    includes the zero-lag energy. Reflection is allowed about an arbitrary
+    centre, and the sign in reconstruction is common to all sites.
+    The prime-square criterion is conditional on a word and a character
+    satisfying its explicit hypotheses. The first reconstruction statement
+    covers every length n of at least 1; the source takes n of at least 2.
+review:
+  status: unreviewed
+  notes: >-
+    The declarations have machine proofs. No independent human referee
+    report accompanies this formalization.

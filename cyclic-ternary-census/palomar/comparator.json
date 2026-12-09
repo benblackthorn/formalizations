@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Census.IntegralMates.uniformResidue",
+    "Census.IntegralMates.reflectedResidues",
+    "Census.IntegralMates.reversingPower",
+    "Census.IntegralMates.lengthFifty",
+    "Census.IntegralMates.inertPrimeAtFortySeven"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

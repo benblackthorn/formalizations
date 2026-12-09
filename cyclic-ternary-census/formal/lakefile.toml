@@ -1,0 +1,57 @@
+name = "ternaryCensus"
+defaultTargets = ["CensusExclusions"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "CensusExclusions"
+roots = [
+  "CensusExclusions",
+  "BooleanParity",
+  "CatalogueWords",
+  "CensusDefinitions",
+  "CensusExamples",
+  "CensusRoots",
+  "CensusStatements",
+  "CertifiedPrime",
+  "EvenExamples",
+  "EvenFrame",
+  "EvenSingleRows",
+  "FactorRigidity",
+  "FactorStatement",
+  "FoldEnergy",
+  "FrameFifty",
+  "FrameFiftySix",
+  "InertRows01",
+  "InertRows02",
+  "Length47",
+  "Length50Residues",
+  "LucasPrimes01",
+  "LucasPrimes02",
+  "LucasPrimes03",
+  "MateNorm",
+  "NativeCorrelation",
+  "NativeFibre",
+  "NormCertificate",
+  "PermutationCongruence",
+  "QuotientCharacters",
+  "QuotientLagSymmetry",
+  "QuotientLagTests",
+  "ScalarTimeNorm",
+  "ScalarTimeStatement",
+  "SignObstruction",
+  "SpectralBoundary",
+  "TerminalBlock1",
+  "TerminalBlock2",
+  "TerminalBlock3",
+  "TerminalBlock4",
+  "TerminalCertificate",
+  "TerminalChecks",
+  "TerminalFrequency",
+  "TerminalStatement",
+  "TerminalWords",
+]

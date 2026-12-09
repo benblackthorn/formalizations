@@ -1,0 +1,15 @@
+name = "cyclicTernaryMates"
+defaultTargets = ["Challenge", "Solution"]
+
+[[require]]
+name = "ternaryCensus"
+path = "../formal"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "IntegralMateDefinitions"
