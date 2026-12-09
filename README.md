@@ -25,4 +25,4 @@ For the ternary census, follow the [project build and verification commands](cyc
 
 ## Licence
 
-The Hadamard project uses the [Apache License 2.0](LICENSE). The cyclic ternary census project uses the [MIT License](cyclic-ternary-census/LICENSE). Vendored third-party libraries keep their upstream licences and notices inside each project's `vendor/` directory.
+Both projects use the [Apache License 2.0](LICENSE). The cyclic ternary census sources are also available under the [MIT License](cyclic-ternary-census/LICENSE-MIT). Vendored third-party libraries keep their upstream licences and notices inside each project's `vendor/` directory.

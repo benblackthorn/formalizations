@@ -19,7 +19,7 @@ project:
     - Benedek Blackthorn
   responsible_maintainers:
     - Benedek Blackthorn
-  license: MIT
+  license: Apache-2.0
 classification:
   arxiv: [math.CO, math.NT]
   msc2020: [94A55, 11R18]

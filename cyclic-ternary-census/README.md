@@ -17,4 +17,4 @@ cd palomar && lake exe cache get && lake build Challenge Solution && lake compar
 
 The comparator ends with `Your solution is okay!`. The verification guide explains what it checks.
 
-Licensed under the [MIT License](LICENSE).
+The Palomar edition uses the [Apache License 2.0](LICENSE). You may also use these sources under the [MIT License](LICENSE-MIT).

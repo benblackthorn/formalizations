@@ -41,7 +41,7 @@ lake env leanchecker --fresh CensusExclusions
 
 The project pins Lean 4.36.0 and Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. Lake uses the pinned dependency manifest. The cache command fetches prebuilt Mathlib objects. The full replay profile requests 56 GiB on a large workstation. The replay program reduces its memory allowance and worker count on smaller machines.
 
-The proofs use `propext`, `Classical.choice` and `Quot.sound`. The separate five-statement Palomar project uses `Challenge.lean` for the statements and `Solution.lean` for the proofs of the integral-complement and inert-prime results. The Lean sources and project configuration use the MIT License.
+The proofs use `propext`, `Classical.choice` and `Quot.sound`. The separate five-statement Palomar project uses `Challenge.lean` for the statements and `Solution.lean` for the proofs of the integral-complement and inert-prime results. The Lean sources and project configuration are available under [Apache-2.0](../LICENSE) or [MIT](../LICENSE-MIT).
 
 ## Sources
 
