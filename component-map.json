@@ -1,0 +1,584 @@
+{
+  "components": [
+    {
+      "id": "thm-binary",
+      "claim": "thm-binary",
+      "scope_limit": "For independent binary laws in dimension n ≥ 1 at absolute bias at least 2^(−h), 0 ≤ h ≤ n, there is a constant affine rectangle losing at most C√(nh) bits on each side.",
+      "proof_free_statement": "ApproximateDuality.binary",
+      "lean_declaration": "ApproximateDuality.binary_of_duality",
+      "conformance_declaration": "ApproximateDuality.binary_holds",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "thm-dual",
+      "claim": "thm-dual",
+      "scope_limit": "There is an absolute C. If q ≥ 2 kills G, n=log|G| and 0 ≤ h ≤ n, independent laws on G and its dual with weighted bias at least 2^(−h) admit constant cosets at loss q^C√(nh) bits per side. The weights have modulus at most one and equal one for h<1.",
+      "proof_free_statement": "ApproximateDuality.duality",
+      "lean_declaration": "ApproximateDuality.duality_of_scale",
+      "conformance_declaration": "ApproximateDuality.duality_holds",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "thm-mv",
+      "claim": "thm-mv",
+      "scope_limit": "For every m ≥ 2, an unrestricted matching family in dimension d ≥ 1 has size N ≤ 2^(m^C√d) with an absolute C.",
+      "proof_free_statement": "ApproximateDuality.matching",
+      "lean_declaration": "ApproximateDuality.matching_of_duality",
+      "conformance_declaration": "ApproximateDuality.matching_holds",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "thm-mix",
+      "claim": "thm-mix",
+      "scope_limit": "For t ≥ 1 independent summands on a finite abelian group killed by q ≥ 2, some subgroup has log order plus the sum of projected collision entropies at most Cq^4 times the collision entropy of the sum.",
+      "proof_free_statement": "ApproximateDuality.mixing",
+      "lean_declaration": "ApproximateDuality.mixing_of_compression",
+      "conformance_declaration": "ApproximateDuality.mixing_holds",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "thm-mix-growth",
+      "claim": "thm-mix-growth",
+      "scope_limit": "For a law on a finite abelian group G with qG=0 and q ≥ 2, if each quotient with log kernel size at most D retains at least k bits of collision entropy, k,D>0, then t ≥ 1 independent copies give at least min(D,tk)/(Cq^4) bits in their sum.",
+      "proof_free_statement": "ApproximateDuality.growth",
+      "lean_declaration": "ApproximateDuality.growth_of_mixing",
+      "conformance_declaration": "ApproximateDuality.growth_holds",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "thm-rate",
+      "claim": "thm-rate",
+      "scope_limit": "For q ≥ 2 killing G, k ≥ 1 independent variables, real s ≥ 1 and integer t ≥ 1, min-entropy after t repetitions of their list is at least (1−C2^(−t/(q^C s)))M_s for absolute C.",
+      "proof_free_statement": "ApproximateDuality.repetition",
+      "lean_declaration": "ApproximateDuality.repetition_of_spectrum",
+      "conformance_declaration": "ApproximateDuality.repetition_holds",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "thm-tuple",
+      "claim": "thm-tuple",
+      "scope_limit": "For a tuple Z of length t ≥ 1 with arbitrary dependence on a finite abelian group killed by q ≥ 2, let h be the uniform average of Shannon entropies at fixed coefficient vectors modulo q. For 0 < η ≤ 1 a subgroup B(Z) chosen deterministically from the tuple has expected log size at most (1+η)h and joint entropy with all projected coordinates at most Cq³h/η.",
+      "proof_free_statement": "ApproximateDuality.compression",
+      "lean_declaration": "ApproximateDuality.compression_of_descent",
+      "conformance_declaration": "ApproximateDuality.compression_holds",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "thm-lift",
+      "claim": "thm-lift",
+      "scope_limit": "For independent indices and parity correlation at most 2^(−u) against all complex row and column weights of modulus at most one, u>0, agreement of an integer matrix with additive integer offsets on mass at least ρ, 0<ρ≤1, forces rational rank Ω_ρ(u²).",
+      "proof_free_statement": "ApproximateDuality.integerLift",
+      "lean_declaration": "ApproximateDuality.integerLift_of_duality",
+      "conformance_declaration": "ApproximateDuality.integerLift_holds",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "fixed",
+      "claim": "fixed",
+      "scope_limit": "The empty list satisfies the size bound. For nonempty lists the log size is O_m(√d) for fixed m, and at most d^(1/2+o(1)) for m=d^o(1) even with varying prime factors.",
+      "proof_free_statement": "ApproximateDuality.Families.fixed",
+      "lean_declaration": "ApproximateDuality.matching_fixed",
+      "conformance_declaration": "ApproximateDuality.Families.fixed_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "trivial-matching",
+      "claim": "trivial-matching",
+      "scope_limit": "For a nonempty family the distinct left vectors give log size at most d log m.",
+      "proof_free_statement": "ApproximateDuality.Families.trivialMatching",
+      "lean_declaration": "ApproximateDuality.matching_bits_le",
+      "conformance_declaration": "ApproximateDuality.Families.trivialMatching_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "matching-crossover",
+      "claim": "matching-crossover",
+      "scope_limit": "The upper bound m^C√d on log size is strictly below the trivial d log m when d>m^(2C)/(log m)².",
+      "proof_free_statement": "ApproximateDuality.Families.matchingCrossover",
+      "lean_declaration": "ApproximateDuality.matching_crossover",
+      "conformance_declaration": "ApproximateDuality.Families.matchingCrossover_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "sets",
+      "claim": "sets",
+      "scope_limit": "Intersecting with uniform supports proves the conjectured relative size bound, including perfect bias and arbitrarily small positive bias.",
+      "proof_free_statement": "ApproximateDuality.Families.sets",
+      "lean_declaration": "ApproximateDuality.sets_of_binary",
+      "conformance_declaration": "ApproximateDuality.Families.sets_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "points",
+      "claim": "points",
+      "scope_limit": "For h above n, taking a most likely point on each side costs at most n bits. At h=0 the full supports suffice.",
+      "proof_free_statement": "ApproximateDuality.Families.points",
+      "lean_declaration": "ApproximateDuality.exists_inv_card_le_mass",
+      "conformance_declaration": "ApproximateDuality.Families.points_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "one-bit",
+      "claim": "one-bit",
+      "scope_limit": "For a Bernoulli input of parameter 1/(2s), s≥2, M_s=1. The deficit forces Ω(s log(1/ε)) repetitions for small ε.",
+      "proof_free_statement": "ApproximateDuality.Growth.oneBit",
+      "lean_declaration": "ApproximateDuality.one_bit",
+      "conformance_declaration": "ApproximateDuality.Growth.oneBit_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "accuracy",
+      "claim": "accuracy",
+      "scope_limit": "For 0<ε<1, at least q^C′ s log(2/ε) repetitions suffice to reach min-entropy (1−ε) M_s.",
+      "proof_free_statement": "ApproximateDuality.Growth.accuracy",
+      "lean_declaration": "ApproximateDuality.accuracy_of_repetition",
+      "conformance_declaration": "ApproximateDuality.Growth.accuracy_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "thm-mix-lower",
+      "claim": "thm-mix-lower",
+      "scope_limit": "For independent summands on a finite abelian group the collision entropy of their sum is at most the log order of any subgroup plus the sum of the projected collision entropies.",
+      "proof_free_statement": "ApproximateDuality.Growth.mixLower",
+      "lean_declaration": "ApproximateDuality.mixing_lower",
+      "conformance_declaration": "ApproximateDuality.Growth.mixLower_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "thm-rate-order",
+      "claim": "thm-rate-order",
+      "scope_limit": "Min-entropy of the repeated sum is at most its collision entropy.",
+      "proof_free_statement": "ApproximateDuality.Growth.rateOrder",
+      "lean_declaration": "ApproximateDuality.repetition_order",
+      "conformance_declaration": "ApproximateDuality.Growth.rateOrder_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "thm-rate-upper",
+      "claim": "thm-rate-upper",
+      "scope_limit": "The collision entropy of the repeated sum is at most M_t.",
+      "proof_free_statement": "ApproximateDuality.Growth.rateUpper",
+      "lean_declaration": "ApproximateDuality.repetition_upper",
+      "conformance_declaration": "ApproximateDuality.Growth.rateUpper_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "products",
+      "claim": "products",
+      "scope_limit": "For the independent product of N copies of each input, M_s becomes exactly N M_s.",
+      "proof_free_statement": "ApproximateDuality.Growth.products",
+      "lean_declaration": "ApproximateDuality.iInf_piLaw",
+      "conformance_declaration": "ApproximateDuality.Growth.products_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "weights",
+      "claim": "weights",
+      "scope_limit": "A fair bit and a fixed nontrivial character give weighted bias one but require a bit of loss on the first side.",
+      "proof_free_statement": "ApproximateDuality.Noise.weights",
+      "lean_declaration": "ApproximateDuality.fairBit_first_side",
+      "conformance_declaration": "ApproximateDuality.Noise.weights_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "modulus",
+      "claim": "modulus",
+      "scope_limit": "At modulus m in dimension d the weighted conclusion applies to the dot product with n = d log m.",
+      "proof_free_statement": "ApproximateDuality.Noise.modulus",
+      "lean_declaration": "ApproximateDuality.duality_holds",
+      "conformance_declaration": "ApproximateDuality.Noise.modulus_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "crossover",
+      "claim": "crossover",
+      "scope_limit": "When q^(2C)h<n, the character theorem gives loss below n, the worst-case upper bound for retaining most likely points.",
+      "proof_free_statement": "ApproximateDuality.Noise.crossover",
+      "lean_declaration": "ApproximateDuality.crossover_holds",
+      "conformance_declaration": "ApproximateDuality.Noise.crossover_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "independent-addition",
+      "claim": "independent-addition",
+      "scope_limit": "For independent A,B,C, the gain H(A+B+C)−H(A+B) is at most H(A+C)−H(A). The estimate applies to conditionally independent laws at each value conditioned on.",
+      "proof_free_statement": "ApproximateDuality.Noise.independentAddition",
+      "lean_declaration": "ApproximateDuality.ent_add_add_le",
+      "conformance_declaration": "ApproximateDuality.Noise.independentAddition_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "dilate",
+      "claim": "dilate",
+      "scope_limit": "For independent copies A,B of Y the entropy of A−[2]B is at most H(Y)+3Δ(Y).",
+      "proof_free_statement": "ApproximateDuality.Noise.dilate",
+      "lean_declaration": "ApproximateDuality.dilate",
+      "conformance_declaration": "ApproximateDuality.Noise.dilate_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "blocks",
+      "claim": "blocks",
+      "scope_limit": "On the return with 4a lists, the first 2a lists are independent of the last two block sums given the first sum S. Their conditional noise has Δ(Y₁|S)≤18(d₄ₐ−dₐ).",
+      "proof_free_statement": "ApproximateDuality.Noise.blocks",
+      "lean_declaration": "ApproximateDuality.blocks_noise",
+      "conformance_declaration": "ApproximateDuality.Noise.blocks_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "digits",
+      "claim": "digits",
+      "scope_limit": "Each fixed linear form on the first two blocks has conditional entropy at most d+57⌈log q⌉e, with d=d₄ₐ, e=d₄ₐ−dₐ.",
+      "proof_free_statement": "ApproximateDuality.Noise.digits",
+      "lean_declaration": "ApproximateDuality.digits",
+      "conformance_declaration": "ApproximateDuality.Noise.digits_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "dependent",
+      "claim": "dependent",
+      "scope_limit": "The last two sums can be dependent under the return law. Four independent differences of Bernoulli quarter-bits give a nonzero conditional determinant.",
+      "proof_free_statement": "ApproximateDuality.Noise.dependent",
+      "lean_declaration": "ApproximateDuality.Dependent.return_last_two_dependent",
+      "conformance_declaration": "ApproximateDuality.Noise.dependent_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "slope-image",
+      "claim": "slope-image",
+      "scope_limit": "A slope lower bound passes to surjective homomorphic images since a coset pulls back to a coset of the same index.",
+      "proof_free_statement": "ApproximateDuality.Pairing.slopeImage",
+      "lean_declaration": "ApproximateDuality.slope_image",
+      "conformance_declaration": "ApproximateDuality.Pairing.slopeImage_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "slope-entropy",
+      "claim": "slope-entropy",
+      "scope_limit": "Slope at least α implies H₂(q_B X)≥α(n−log|B|) for each B, hence spread with parameter α in Section 8.",
+      "proof_free_statement": "ApproximateDuality.Pairing.slopeEntropy",
+      "lean_declaration": "ApproximateDuality.slope_entropy",
+      "conformance_declaration": "ApproximateDuality.Pairing.slopeEntropy_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "binary-shortcut",
+      "claim": "binary-shortcut",
+      "scope_limit": "For a finite binary vector space of log order n, the coset mass bound with slope 0<α≤1 gives 3n/4 bits after O(1/α) copies by taking η=1/6.",
+      "proof_free_statement": "ApproximateDuality.Pairing.binaryShortcut",
+      "lean_declaration": "ApproximateDuality.binary_spread",
+      "conformance_declaration": "ApproximateDuality.Pairing.binaryShortcut_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "jensen",
+      "claim": "jensen",
+      "scope_limit": "For independent laws under both slope bounds and admissible even lengths, the expectation of the pairing of the signed sums is real and nonnegative. It lies between the weighted bias raised to the product of the lengths and 2^(−n/4).",
+      "proof_free_statement": "ApproximateDuality.Pairing.jensen",
+      "lean_declaration": "ApproximateDuality.jensen_of_nine",
+      "conformance_declaration": "ApproximateDuality.Pairing.jensen_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "moments",
+      "claim": "moments",
+      "scope_limit": "For independent laws X,Y on a finite abelian group of log order n and its dual, weights bounded by one and positive even a,b, the absolute weighted bias to power ab is at most 2^((n−H₂(aX)−H₂(bY))/2).",
+      "proof_free_statement": "ApproximateDuality.Pairing.moments",
+      "lean_declaration": "ApproximateDuality.perfect.bias_pow_le_signed",
+      "conformance_declaration": "ApproximateDuality.Pairing.moments_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "lengthad",
+      "claim": "lengthad",
+      "scope_limit": "For 1 ≤ h ≤ n, α=q^C₂√(h/n)<1 and C₂=C₀+4 the least admissible even t gives 4(h+1)t² ≤ n/2.",
+      "proof_free_statement": "ApproximateDuality.Pairing.lengthad",
+      "lean_declaration": "ApproximateDuality.least_even_length",
+      "conformance_declaration": "ApproximateDuality.Pairing.lengthad_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "descent",
+      "claim": "descent",
+      "scope_limit": "For h ≥ 1 a perfect projected pairing of at most half the log size retains bias at least 2^(−h−1) unless the point bound suffices. Total cost including lifts is O(q^C√(nh)).",
+      "proof_free_statement": "ApproximateDuality.Pairing.descent",
+      "lean_declaration": "ApproximateDuality.shrink_of_nine",
+      "conformance_declaration": "ApproximateDuality.Pairing.descent_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "near-unit",
+      "claim": "near-unit",
+      "scope_limit": "For 0≤h<1 with f=g=1 use equality at zero and otherwise take powers, choose one coordinate and fix the two phases at cost O(q^C√(nh)).",
+      "proof_free_statement": "ApproximateDuality.Pairing.nearUnit",
+      "lean_declaration": "ApproximateDuality.duality_holds",
+      "conformance_declaration": "ApproximateDuality.Pairing.nearUnit_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "weighted-small",
+      "claim": "weighted-small",
+      "scope_limit": "For 0<h<1 separate complex weights of modulus at most one give loss at most 2L+log q using the constant defining L in the proof.",
+      "proof_free_statement": "ApproximateDuality.Pairing.weightedSmall",
+      "lean_declaration": "ApproximateDuality.weighted_small",
+      "conformance_declaration": "ApproximateDuality.Pairing.weightedSmall_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "parity-rank",
+      "claim": "parity-rank",
+      "scope_limit": "Without an agreement assumption the least rational rank of an integer lift of the binary inner product in dimension n is n.",
+      "proof_free_statement": "ApproximateDuality.Rank.parityRank",
+      "lean_declaration": "ApproximateDuality.parity_rank",
+      "conformance_declaration": "ApproximateDuality.Rank.parityRank_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "sharp",
+      "claim": "sharp",
+      "scope_limit": "For each h in [0,n], independent Bernoulli coordinates of parameter p=√(h/n)/4 on each side give bias (1−2p²)^n≥2^(−h) and force at least one side of every constant rectangle to lose Ω(√(nh)) bits.",
+      "proof_free_statement": "ApproximateDuality.Rank.sharp",
+      "lean_declaration": "ApproximateDuality.binary_sharp",
+      "conformance_declaration": "ApproximateDuality.Rank.sharp_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "layer",
+      "claim": "layer",
+      "scope_limit": "A uniform layer of weight floor(√n/3) gives bias at least 7/9 but at most 2^(1−floor(√n/3)) relative size on one side of every constant rectangle for large n.",
+      "proof_free_statement": "ApproximateDuality.Rank.layer",
+      "lean_declaration": "ApproximateDuality.layer_sharp",
+      "conformance_declaration": "ApproximateDuality.Rank.layer_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "cosets",
+      "claim": "cosets",
+      "scope_limit": "A nonempty constant rectangle for a character pairing extends to a product of cosets with the same constant. Its two direction groups are orthogonal.",
+      "proof_free_statement": "ApproximateDuality.Rank.cosets",
+      "lean_declaration": "ApproximateDuality.perfect.orthogonal_of_constant",
+      "conformance_declaration": "ApproximateDuality.Rank.cosets_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "walsh",
+      "claim": "walsh",
+      "scope_limit": "For an integer lift of binary inner product on the full n-cube at uniform independent inputs, agreement with additive offsets on a fixed positive fraction forces rational rank Ω_ρ(n²).",
+      "proof_free_statement": "ApproximateDuality.Return.walsh",
+      "lean_declaration": "ApproximateDuality.walsh",
+      "conformance_declaration": "ApproximateDuality.Return.walsh_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "low",
+      "claim": "low",
+      "scope_limit": "Condition independent differences to sum to zero at cost d bits. For original subset and complement sum laws P,Q and conditional subset law R, H(R)=d−D(R‖P)−D(R‖Q)≤d, so fixed forms have entropy at most (q−1)d.",
+      "proof_free_statement": "ApproximateDuality.Return.low",
+      "lean_declaration": "ApproximateDuality.pushMass_returnLaw_blockSum",
+      "conformance_declaration": "ApproximateDuality.Return.low_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "record-cost",
+      "claim": "record-cost",
+      "scope_limit": "After a return of cost d, the mean divergence given any deterministic record L is d+H(L). At each record the divergence is at least the negative log of the original product probability of any required coset restrictions, even on just a subset of the entries.",
+      "proof_free_statement": "ApproximateDuality.Return.recordCost",
+      "lean_declaration": "ApproximateDuality.sum_productMass_box",
+      "conformance_declaration": "ApproximateDuality.Return.recordCost_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "rect",
+      "claim": "rect",
+      "scope_limit": "The expected sum of the original quotient collision entropies is at most d plus label entropy. Expected log order is at most (1+η)(q−1)d.",
+      "proof_free_statement": "ApproximateDuality.Return.rect",
+      "lean_declaration": "ApproximateDuality.rect_of_compression",
+      "conformance_declaration": "ApproximateDuality.Return.rect_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "fourier-sum",
+      "claim": "fourier-sum",
+      "scope_limit": "For f=1 and T=t/(q^C₅s) sufficiently large, the sum of absolute Fourier coefficients to power t is at most 2^(n−M_s+C′ M_s 2^(−cT)).",
+      "proof_free_statement": "ApproximateDuality.Spectral.fourierSum",
+      "lean_declaration": "ApproximateDuality.fourier_sum",
+      "conformance_declaration": "ApproximateDuality.Spectral.fourierSum_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "lem-nine",
+      "claim": "lem-nine",
+      "scope_limit": "If q kills G and t≥q^C₀s then the sum of t independent repetitions has collision entropy at least 0.9M_s.",
+      "proof_free_statement": "ApproximateDuality.Spectral.lemNine",
+      "lean_declaration": "ApproximateDuality.nine_holds",
+      "conformance_declaration": "ApproximateDuality.Spectral.lemNine_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "lem-rel",
+      "claim": "lem-rel",
+      "scope_limit": "For a law spread with parameter β the deficit of collision entropy from log group size falls to at most a quarter of its initial value in t≥q^C₃/β repetitions.",
+      "proof_free_statement": "ApproximateDuality.Spectral.lemRel",
+      "lean_declaration": "ApproximateDuality.relative_of_deficit",
+      "conformance_declaration": "ApproximateDuality.Spectral.lemRel_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "tilt",
+      "claim": "tilt",
+      "scope_limit": "For the law P spread with parameter 0.9 and a coset of log size v on its dual, the squared coefficients sum to at most 2^(v/10). Under log N_R≥D/4, the tilted law has M₈≥2D.",
+      "proof_free_statement": "ApproximateDuality.Spectral.tilt",
+      "lean_declaration": "ApproximateDuality.Spectral.tilt_cost_ge",
+      "conformance_declaration": "ApproximateDuality.Spectral.tilt_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "lem-spec",
+      "claim": "lem-spec",
+      "scope_limit": "For bounded weights of modulus at most one, u>0, K=q^C₅su, the log size of the nonempty spectrum at threshold 2^(−u) is at most n−M_s+C₅ K log(2+M_s/K).",
+      "proof_free_statement": "ApproximateDuality.Spectral.lemSpec",
+      "lean_declaration": "ApproximateDuality.spectrum_holds",
+      "conformance_declaration": "ApproximateDuality.Spectral.lemSpec_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "bsg",
+      "claim": "bsg",
+      "scope_limit": "For possibly dependent U,V, the mean difference growth of U conditional on U−V is at most 6I(U;V)+4H(U−V)−2H(U)−2H(V).",
+      "proof_free_statement": "ApproximateDuality.Tuple.bsgClaim",
+      "lean_declaration": "ApproximateDuality.Tuple.bsg",
+      "conformance_declaration": "ApproximateDuality.Tuple.bsgClaim_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "move",
+      "claim": "move",
+      "scope_limit": "The quotient entropy of V is at most H(U+V)−H(U) plus the quotient entropy of U and I(U;V).",
+      "proof_free_statement": "ApproximateDuality.Tuple.moveClaim",
+      "lean_declaration": "ApproximateDuality.Tuple.move",
+      "conformance_declaration": "ApproximateDuality.Tuple.moveClaim_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "reveal",
+      "claim": "reveal",
+      "scope_limit": "Revealing a pair of forms leaves mean parameter h−j−j′ when averaged over both coefficient vectors.",
+      "proof_free_statement": "ApproximateDuality.Tuple.revealClaim",
+      "lean_declaration": "ApproximateDuality.Tuple.reveal_identity",
+      "conformance_declaration": "ApproximateDuality.Tuple.revealClaim_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "common",
+      "claim": "common",
+      "scope_limit": "For small j,j′, the subgroup chosen using one conditional law gives mean projected entropy at most 6Aj+j′ over all forms and expected log order at most h+6Aj.",
+      "proof_free_statement": "ApproximateDuality.Tuple.commonClaim",
+      "lean_declaration": "ApproximateDuality.Tuple.common_move",
+      "conformance_declaration": "ApproximateDuality.Tuple.commonClaim_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "fix",
+      "claim": "fix",
+      "scope_limit": "Deterministic coefficients give H(L) ≤ 4h, a reduction factor at most 1−δ and expected subgroup cost at most (1+η)(h−h′).",
+      "proof_free_statement": "ApproximateDuality.Tuple.fixClaim",
+      "lean_declaration": "ApproximateDuality.Tuple.step",
+      "conformance_declaration": "ApproximateDuality.Tuple.fixClaim_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "iteration",
+      "claim": "iteration",
+      "scope_limit": "The descent terminates, sizes telescope and the joint label entropy is at most 4h/δ.",
+      "proof_free_statement": "ApproximateDuality.Tuple.iterationClaim",
+      "lean_declaration": "ApproximateDuality.Tuple.descent_paths",
+      "conformance_declaration": "ApproximateDuality.Tuple.iterationClaim_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "signs",
+      "claim": "signs",
+      "scope_limit": "For any law on a finite abelian group, the sum of t independent draws with fixed signs has the same collision entropy as the unsigned sum.",
+      "proof_free_statement": "ApproximateDuality.Tuple.signsClaim",
+      "lean_declaration": "ApproximateDuality.signed_collision",
+      "conformance_declaration": "ApproximateDuality.Tuple.signsClaim_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "signed",
+      "claim": "signed",
+      "scope_limit": "For qG=0 and a law of slope at least α the sum of t≥q^C₀/α independent copies with any fixed signs has collision entropy at least 0.9n.",
+      "proof_free_statement": "ApproximateDuality.Tuple.signedClaim",
+      "lean_declaration": "ApproximateDuality.nine_of_slope",
+      "conformance_declaration": "ApproximateDuality.Tuple.signedClaim_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "marton",
+      "claim": "marton",
+      "scope_limit": "For qG=0, some subgroup has projected entropy at most Cq³Δ and log size at most H(X)+Cq³Δ, where Δ=H(X−X′)−H(X) for an independent copy.",
+      "proof_free_statement": "ApproximateDuality.marton",
+      "lean_declaration": "ApproximateDuality.marton_128",
+      "conformance_declaration": "ApproximateDuality.marton_holds",
+      "states_claim": true,
+      "hypotheses": []
+    }
+  ]
+}

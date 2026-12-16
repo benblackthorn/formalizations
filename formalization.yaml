@@ -1,0 +1,356 @@
+version: v0.4
+project:
+  name: Approximate Duality from the Entropy of Linear Combinations
+  description: >-
+    A binary inner product of bias at least 2^(-h) in dimension n is
+    constant on a rectangle retaining mass at least 2^(-C sqrt(n h))
+    on each side. The character bound has polynomial dependence on
+    the killing integer. Consequences include a square-root bound
+    for the logarithm of matching family size at fixed modulus and
+    a quadratic rank lower bound for integer lifts. The proofs use
+    compression of dependent tuples, quotient estimates for collision
+    entropy and a min-entropy estimate for repeated sums.
+    The proof of the bounded-torsion entropy estimate uses the PFR
+    project. All 58 statements are proved here
+    without additional mathematical assumptions.
+  authors: [Benedek Blackthorn]
+  responsible_maintainers: [Benedek Blackthorn]
+  license: MIT
+classification:
+  arxiv: [math.CO, cs.CC, math.IT]
+  msc2020: [11B30, 94A17, 68Q17]
+sources:
+  - title: Approximate Duality from the Entropy of Linear Combinations
+    type: paper
+    authors: [Benedek Blackthorn]
+    relationship: formalizes
+    location: Sections 1 to 8, including Theorems 1.1 through 1.5, 2.1 and 7.1
+  - title: Marton's conjecture in abelian groups with bounded torsion
+    authors: [W. T. Gowers, Ben Green, Freddie Manners, Terence Tao]
+    id: "arXiv:2404.02244v2"
+    type: paper
+    relationship: adapts
+    location: Theorem 1.3 and the sum convention in equation (1.1)
+related_formalizations:
+  - id: "https://github.com/teorth/pfr/tree/f494b1178185ae80757f60a08276e1b2fbdbc66f"
+    relationship: builds-on
+    note: >-
+      ADMarton uses dist_of_X_U_H_le in PFR.TorsionEndgame. The
+      Solution translates the finite laws, the entropy units and
+      the projection and size bounds. The Challenge imports Mathlib.
+status:
+  axioms: [propext, Classical.choice, Quot.sound]
+  sorry_count: 0
+  sorry_in_definitions: 0
+  scope: >-
+    ADReplay imports all the declarations listed
+    in comparator.json. The solution has no placeholders. The separate
+    Challenge contains only definitions and statement placeholders.
+    It covers the seven theorems, their supporting results and the
+    quantitative consequence (2.1) of GGMT. The PFR project supplies
+    the distance estimate. The consequence uses K = 128.
+  main_results:
+    - declaration: ApproximateDuality.binary_holds
+      file: ADResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: ApproximateDuality.duality_holds
+      file: ADResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: ApproximateDuality.matching_holds
+      file: ADResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: ApproximateDuality.mixing_holds
+      file: ADResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: ApproximateDuality.growth_holds
+      file: ADResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: ApproximateDuality.repetition_holds
+      file: ADResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: ApproximateDuality.compression_holds
+      file: ADTuple.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: ApproximateDuality.integerLift_holds
+      file: ADResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex and Anthropic Claude Code
+      prompting_notes: >-
+        Codex translated the statements and developed and integrated proofs.
+        Eight Claude Code sessions worked independently on proof modules.
+        Lean compiler diagnostics guided both systems.
+fidelity:
+  notes: >-
+    The parameter n is log group order in the weighted estimate.
+    A perfect bicharacter represents evaluation by identifying its second
+    group with the character dual of the first. The binary specialization uses additive
+    subgroups of the binary vector space. Collision probabilities are written
+    as sums against coset masses.
+  divergences: >-
+    The formal proof selects biased pieces by maximizing excess over a
+    threshold. For repeated sums it counts finite spectral layers and
+    removes three spare bits by taking products and roots. The bounded-torsion
+    input uses differences of independent copies, as in the PFR project.
+    The sum convention in the cited source gives this distance on
+    reflecting the second input.
+review:
+  status: agent-reviewed
+  notes: >-
+    Independent readers compared the printed results with the Lean
+    statements and the standalone Challenge. One began with the paper
+    and another with the Lean declarations. The comparison includes
+    estimate (2.1) and its uses. The alignment gives the scope of each
+    of the 58 statements.
+alignment:
+  statements:
+    - source: "Theorem 1.1. Binary duality"
+      declaration: ApproximateDuality.binary_holds
+      module: ADResults
+      status: unconditional
+    - source: "Theorem 1.2. Weighted duality"
+      declaration: ApproximateDuality.duality_holds
+      module: ADResults
+      status: unconditional
+    - source: "Theorem 1.3. Matching vector families"
+      declaration: ApproximateDuality.matching_holds
+      module: ADResults
+      status: unconditional
+    - source: "Theorem 1.4. Both collision entropy bounds"
+      declaration: ApproximateDuality.mixing_holds
+      module: ADResults
+      status: unconditional
+    - source: "Theorem 1.4. Growth for equal laws"
+      declaration: ApproximateDuality.growth_holds
+      module: ADResults
+      status: unconditional
+    - source: "Theorem 1.5. All three repeated-sum estimates"
+      declaration: ApproximateDuality.repetition_holds
+      module: ADResults
+      status: unconditional
+    - source: "Theorem 2.1. Tuple compression"
+      declaration: ApproximateDuality.compression_holds
+      module: ADTuple
+      status: unconditional
+    - source: "Theorem 7.1. Rank of integer lifts"
+      declaration: ApproximateDuality.integerLift_holds
+      module: ADResults
+      status: unconditional
+    - source: "Section 1. Uniform sets"
+      declaration: ApproximateDuality.Families.sets_verified
+      module: ADFamiliesProofs
+      status: unconditional
+    - source: "Section 1. The point bound"
+      declaration: ApproximateDuality.Families.points_verified
+      module: ADFamiliesProofs
+      status: unconditional
+    - source: "Section 1. A fixed modulus"
+      declaration: ApproximateDuality.Families.fixed_verified
+      module: ADFamiliesProofs
+      status: unconditional
+    - source: "Section 1. The elementary bound on family size"
+      declaration: ApproximateDuality.Families.trivialMatching_verified
+      module: ADFamiliesProofs
+      status: unconditional
+    - source: "Section 1. Comparison for growing moduli"
+      declaration: ApproximateDuality.Families.matchingCrossover_verified
+      module: ADFamiliesProofs
+      status: unconditional
+    - source: "Theorem 1.4. Lower comparison"
+      declaration: ApproximateDuality.Growth.mixLower_verified
+      module: ADGrowthProofs
+      status: unconditional
+    - source: "Theorem 1.5. Min-entropy and collision entropy"
+      declaration: ApproximateDuality.Growth.rateOrder_verified
+      module: ADGrowthProofs
+      status: unconditional
+    - source: "Theorem 1.5. The upper estimate"
+      declaration: ApproximateDuality.Growth.rateUpper_verified
+      module: ADGrowthProofs
+      status: unconditional
+    - source: "Section 1. Repetitions for a prescribed error"
+      declaration: ApproximateDuality.Growth.accuracy_verified
+      module: ADGrowthProofs
+      status: unconditional
+    - source: "Section 1. The one-bit example"
+      declaration: ApproximateDuality.Growth.oneBit_verified
+      module: ADGrowthProofs
+      status: unconditional
+    - source: "Section 8. Product laws"
+      declaration: ApproximateDuality.Growth.products_verified
+      module: ADGrowthProofs
+      status: unconditional
+    - source: "Section 1. Deleting the weights"
+      declaration: ApproximateDuality.Noise.weights_verified
+      module: ADNoiseProofs
+      status: unconditional
+    - source: "Section 1. The killing integer"
+      declaration: ApproximateDuality.Noise.modulus_verified
+      module: ADNoiseProofs
+      status: unconditional
+    - source: "Section 1. The two duality estimates"
+      declaration: ApproximateDuality.Noise.crossover_verified
+      module: ADNoiseProofs
+      status: unconditional
+    - source: "Section 4. Independent addition"
+      declaration: ApproximateDuality.Noise.independentAddition_verified
+      module: ADNoiseProofs
+      status: unconditional
+    - source: "Section 4. Integer dilates"
+      declaration: ApproximateDuality.Noise.dilate_verified
+      module: ADNoiseProofs
+      status: unconditional
+    - source: "Section 4. Conditional independence given the first sum"
+      declaration: ApproximateDuality.Noise.blocks_verified
+      module: ADNoiseProofs
+      status: unconditional
+    - source: "Section 4. Dependence of the remaining sums given a return"
+      declaration: ApproximateDuality.Noise.dependent_verified
+      module: ADNoiseProofs
+      status: unconditional
+    - source: "Section 4. Binary digits"
+      declaration: ApproximateDuality.Noise.digits_verified
+      module: ADNoiseProofs
+      status: unconditional
+    - source: "Section 3. Images of laws of given slope"
+      declaration: ApproximateDuality.Pairing.slopeImage_verified
+      module: ADPairingProofs
+      status: unconditional
+    - source: "Section 3. Collision entropy from slope"
+      declaration: ApproximateDuality.Pairing.slopeEntropy_verified
+      module: ADPairingProofs
+      status: unconditional
+    - source: "Section 3. The binary shortcut"
+      declaration: ApproximateDuality.Pairing.binaryShortcut_verified
+      module: ADPairingProofs
+      status: unconditional
+    - source: "Section 5. Jensen's inequality"
+      declaration: ApproximateDuality.Pairing.jensen_verified
+      module: ADPairingProofs
+      status: unconditional
+    - source: "Section 5. The two moments"
+      declaration: ApproximateDuality.Pairing.moments_verified
+      module: ADPairingProofs
+      status: unconditional
+    - source: "Section 5. Choosing an even length"
+      declaration: ApproximateDuality.Pairing.lengthad_verified
+      module: ADPairingProofs
+      status: unconditional
+    - source: "Section 5. Halving the logarithmic size"
+      declaration: ApproximateDuality.Pairing.descent_verified
+      module: ADPairingProofs
+      status: unconditional
+    - source: "Section 5. The near-unit case"
+      declaration: ApproximateDuality.Pairing.nearUnit_verified
+      module: ADPairingProofs
+      status: unconditional
+    - source: "Section 5. Small weighted loss"
+      declaration: ApproximateDuality.Pairing.weightedSmall_verified
+      module: ADPairingProofs
+      status: unconditional
+    - source: "Section 5. Extending a constant rectangle"
+      declaration: ApproximateDuality.Rank.cosets_verified
+      module: ADRankProofs
+      status: unconditional
+    - source: "Section 5. Sharpness for Bernoulli inputs"
+      declaration: ApproximateDuality.Rank.sharp_verified
+      module: ADRankProofs
+      status: unconditional
+    - source: "Section 5. The layer example"
+      declaration: ApproximateDuality.Rank.layer_verified
+      module: ADRankProofs
+      status: unconditional
+    - source: "Section 7. Rank of a parity lift"
+      declaration: ApproximateDuality.Rank.parityRank_verified
+      module: ADRankProofs
+      status: unconditional
+    - source: "Section 3. Low entropy after conditioning"
+      declaration: ApproximateDuality.Return.low_verified
+      module: ADReturnProofs
+      status: unconditional
+    - source: "Section 3. Cost of the record"
+      declaration: ApproximateDuality.Return.recordCost_verified
+      module: ADReturnProofs
+      status: unconditional
+    - source: "Section 3. Product sets after conditioning"
+      declaration: ApproximateDuality.Return.rect_verified
+      module: ADReturnProofs
+      status: unconditional
+    - source: "Section 7. Walsh correlation"
+      declaration: ApproximateDuality.Return.walsh_verified
+      module: ADReturnProofs
+      status: unconditional
+    - source: "Lemma 4.1. A nine-tenths estimate"
+      declaration: ApproximateDuality.Spectral.lemNine_verified
+      module: ADSpectralProofs
+      status: unconditional
+    - source: "Section 8. The relative estimate"
+      declaration: ApproximateDuality.Spectral.lemRel_verified
+      module: ADSpectralProofs
+      status: unconditional
+    - source: "Section 8. Tilting the spectrum"
+      declaration: ApproximateDuality.Spectral.tilt_verified
+      module: ADSpectralProofs
+      status: unconditional
+    - source: "Lemma 8.2. Counting the spectrum"
+      declaration: ApproximateDuality.Spectral.lemSpec_verified
+      module: ADSpectralProofs
+      status: unconditional
+    - source: "Section 8. Summation over the dual group"
+      declaration: ApproximateDuality.Spectral.fourierSum_verified
+      module: ADSpectralProofs
+      status: unconditional
+    - source: "Section 2. Conditional doubling"
+      declaration: ApproximateDuality.Tuple.bsgClaim_verified
+      module: ADTupleProofs
+      status: unconditional
+    - source: "Section 2. Moving a subgroup"
+      declaration: ApproximateDuality.Tuple.moveClaim_verified
+      module: ADTupleProofs
+      status: unconditional
+    - source: "Section 2. Revealing a coefficient vector"
+      declaration: ApproximateDuality.Tuple.revealClaim_verified
+      module: ADTupleProofs
+      status: unconditional
+    - source: "Section 2. A common subgroup"
+      declaration: ApproximateDuality.Tuple.commonClaim_verified
+      module: ADTupleProofs
+      status: unconditional
+    - source: "Section 2. Fixing the coefficients"
+      declaration: ApproximateDuality.Tuple.fixClaim_verified
+      module: ADTupleProofs
+      status: unconditional
+    - source: "Section 2. Iteration and joint entropy"
+      declaration: ApproximateDuality.Tuple.iterationClaim_verified
+      module: ADTupleProofs
+      status: unconditional
+    - source: "Section 4. Signed sums under the slope hypothesis"
+      declaration: ApproximateDuality.Tuple.signedClaim_verified
+      module: ADTupleProofs
+      status: unconditional
+    - source: "Section 4. Changing signs"
+      declaration: ApproximateDuality.Tuple.signsClaim_verified
+      module: ADTupleProofs
+      status: unconditional
+    - source: "Equation (2.1). Consequence of GGMT Theorem 1.3"
+      declaration: ApproximateDuality.marton_holds
+      module: ADMarton
+      status: unconditional
