@@ -1,0 +1,17 @@
+name: Palomar mechanical verification
+on:
+  push:
+    branches: [codex/palomar-preflight]
+permissions:
+  contents: read
+jobs:
+  verify:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@371b10270cd842146ac1d535cfa756092da526ff
+    with:
+      repository: benblackthorn/approximate-duality
+      commit: '9a6cc2757fb2b50a89d3204f64e95f2e9ec7679d'
+      pipeline_commit: '371b10270cd842146ac1d535cfa756092da526ff'
+      request_id: duality00003
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"comparator_config_path":"comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
