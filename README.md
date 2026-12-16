@@ -22,7 +22,7 @@ $$
 \big|\mathbb E[f(X)g(Y)e(X,Y)]\big|\ge 2^{-h}.
 $$
 
-The complex weights have modulus at most one. **When $h<1$, both weights must be identically one.** There are cosets on whose product $e$ itself is constant, each losing at most $q^C\sqrt{nh}$ bits. The one-bit example in `Noise.weights_verified` explains the restriction on the weights.
+The complex weights have modulus at most one. **When $h\lt 1$, both weights must be identically one.** There are cosets on whose product $e$ itself is constant, each losing at most $q^C\sqrt{nh}$ bits. The one-bit example in `Noise.weights_verified` explains the restriction on the weights.
 
 **Theorem 1.3** (`matching_holds`). For $m\ge 2$ and $d\ge 1$, suppose $u_i,v_i\in(\mathbb Z/m\mathbb Z)^d$ for $1\le i\le N$. If $u_i\cdot v_j=0$ modulo $m$ exactly when $i=j$, then $N\le 2^{m^C\sqrt d}$. There is no restriction on which nonzero residues occur.
 
@@ -44,21 +44,21 @@ $$
 H_2(S)\le M_1\le Cq^4 H_2(S).
 $$
 
-In particular, suppose a law retains at least $b$ bits of collision entropy modulo every subgroup of log size at most $D$, where $b,D>0$. The sum of $t\ge 1$ independent draws then has at least $\min(D,tb)/(Cq^4)$ bits of collision entropy.
+In particular, suppose a law retains at least $b$ bits of collision entropy modulo every subgroup of log size at most $D$, where $b,D\gt 0$. The sum of $t\ge 1$ independent draws then has at least $\min(D,tb)/(Cq^4)$ bits of collision entropy.
 
 **Theorem 1.5** (`repetition_holds`). Let $S_t$ be the sum of $t\ge 1$ independent copies of the whole sum $S$. For every $s\ge 1$,
 
 $$
-\left(1-C\,2^{-t/(q^C s)}\right)M_s
+\left(1-C\cdot 2^{-t/(q^C s)}\right)M_s
 \le H_\infty(S_t)\le H_2(S_t)\le M_t.
 $$
 
 Thus the bound on the largest point probability improves exponentially in $t/(q^C s)$ at each fixed scale $s$.
 
-**Theorem 2.1** (`compression_holds`). Now the coordinates of $Z=(Z_1,\ldots,Z_t)$ may have arbitrary dependence. For $t\ge 1$, let $h$ be the average of $H(\sum_i a_i Z_i)$ over coefficient vectors $a$ uniform modulo $q$. Each entropy is computed with $a$ fixed. For $0<\eta\le 1$, one can choose a subgroup $B=B(Z)$ deterministically so that
+**Theorem 2.1** (`compression_holds`). Now the coordinates of $Z=(Z_1,\ldots,Z_t)$ may have arbitrary dependence. For $t\ge 1$, let $h$ be the average of $H(\sum_i a_i Z_i)$ over coefficient vectors $a$ uniform modulo $q$. Each entropy is computed with $a$ fixed. For $0\lt\eta\le 1$, one can choose a subgroup $B=B(Z)$ deterministically so that
 
 $$
-\mathbb E\,\ell(B)\le (1+\eta)h,\qquad
+\mathbb E[\ell(B)]\le (1+\eta)h,\qquad
 H(B,\pi_B Z_1,\ldots,\pi_B Z_t)\le Cq^3 h/\eta.
 $$
 
@@ -68,10 +68,10 @@ The second bound includes the cost of recording which subgroup was chosen. In th
 
 **Theorem 7.1** (`integerLift_holds`). Let $M$ be a finite integer matrix and draw the row $I$ and column $J$ independently. Assume both of the following.
 
-1. For some $u>0$ and **every** pair of complex weights $f,g$ of modulus at most one, the weighted parity correlation satisfies $|\mathbb E[f(I)g(J)(-1)^{M_{IJ}}]|\le 2^{-u}$.
-2. For some integer row and column offsets $a_i,b_j$ and $0<\rho\le 1$, the agreement set has product mass $\Pr[M_{IJ}=a_I+b_J]\ge\rho$.
+1. For some $u\gt 0$ and **every** pair of complex weights $f,g$ of modulus at most one, the weighted parity correlation satisfies $|\mathbb E[f(I)g(J)(-1)^{M_{IJ}}]|\le 2^{-u}$.
+2. For some integer row and column offsets $a_i,b_j$ and $0\lt\rho\le 1$, the agreement set has product mass $\Pr[M_{IJ}=a_I+b_J]\ge\rho$.
 
-Then $\operatorname{rank}_{\mathbb Q} M\ge c_\rho u^2$ for a positive constant depending only on $\rho$. The agreement is equality of integers.
+Then the rank of $M$ over $\mathbb Q$ is at least $c_\rho u^2$, where $c_\rho\gt 0$ depends only on $\rho$. The agreement is equality of integers.
 
 For uniform independent binary vectors, any integer lift of the binary inner product has $M_{xy}\equiv x\cdot y\pmod 2$. The Walsh estimate gives the first condition with $u=n/2$ for $n\ge1$. With the second condition, the rank is therefore $\Omega_\rho(n^2)$ (`Return.walsh_verified`). Without it, the ordinary integer dot product has rank $n$, the minimum among all such lifts (`Rank.parityRank_verified`).
 
