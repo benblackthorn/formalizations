@@ -9,9 +9,9 @@ jobs:
     uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@371b10270cd842146ac1d535cfa756092da526ff
     with:
       repository: benblackthorn/approximate-duality
-      commit: 'e471ebb046c4c780f9c8409624685e9c009a0b3c'
+      commit: '674a9bdf0a1413f2b628ea2463fca545d525b99f'
       pipeline_commit: '371b10270cd842146ac1d535cfa756092da526ff'
-      request_id: duality00004
+      request_id: duality00005
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"comparator_config_path":"comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
