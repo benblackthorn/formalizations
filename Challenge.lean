@@ -809,177 +809,177 @@ end
           ∏ i, p.mass (x i) else 0) ^ 2)
 
 end ApproximateDuality.Tuple
-/-- Theorem 1.1. Binary duality. -/
+/-- Theorem 1.1. For independent binary vectors in dimension n ≥ 1 with absolute bias at least 2^(−h), 0 ≤ h ≤ n, the dot product is constant on affine subspaces retaining at least 2^(−C√(nh)) mass each. -/
 theorem ApproximateDuality.binary_holds :
     ApproximateDuality.binary := by sorry
-/-- Theorem 1.2. Weighted duality. -/
+/-- Theorem 1.2. For independent inputs to a perfect pairing with q ≥ 2, qG = 0 and n = log₂|G|, weighted bias at least 2^(−h) for 0 ≤ h ≤ n gives constant cosets with loss at most q^C√(nh) bits per side. The two weights have modulus at most one and must both be identically one when h is below one. -/
 theorem ApproximateDuality.duality_holds :
     ApproximateDuality.duality := by sorry
-/-- Theorem 1.3. Matching vector families. -/
+/-- Theorem 1.3. If dot products modulo m ≥ 2 vanish exactly on the diagonal, the family in dimension d ≥ 1 has at most 2^(m^C√d) pairs. -/
 theorem ApproximateDuality.matching_holds :
     ApproximateDuality.matching := by sorry
-/-- Theorem 1.4. Both collision entropy bounds. -/
+/-- Theorem 1.4. For qG = 0 and q ≥ 2 the collision entropy d of a sum of independent inputs is at most the log size of any subgroup plus the sum of the quotient collision entropies. Some subgroup makes that cost at most Cq⁴d. -/
 theorem ApproximateDuality.mixing_holds :
     ApproximateDuality.mixing := by sorry
-/-- Theorem 1.4. Growth for equal laws. -/
+/-- Theorem 1.4. For qG = 0, q ≥ 2 and positive D and k, if each quotient by a subgroup of log size at most D retains k bits of collision entropy, the sum of t independent copies has at least min(D,tk)/(Cq⁴) bits. -/
 theorem ApproximateDuality.growth_holds :
     ApproximateDuality.growth := by sorry
-/-- Theorem 1.5. All three repeated-sum estimates. -/
+/-- Theorem 1.5. For qG = 0, q ≥ 2, s ≥ 1 and t ≥ 1 independent repetitions of a nonempty list of independent inputs, min-entropy is at least (1−C2^(−t/(q^C s)))M_s and at most the collision entropy, which is at most M_t. Here M_s minimizes log subgroup size plus s times the summed quotient collision entropies. -/
 theorem ApproximateDuality.repetition_holds :
     ApproximateDuality.repetition := by sorry
-/-- Theorem 2.1. Tuple compression. -/
+/-- Theorem 2.1. For qG = 0 and q ≥ 2, average the entropies of fixed forms of a possibly dependent tuple over all coefficient vectors modulo q to obtain h. For 0 < η ≤ 1, a subgroup determined by the tuple has expected log size at most (1+η)h and joint entropy with all coordinate cosets at most Cq³h/η. -/
 theorem ApproximateDuality.compression_holds :
     ApproximateDuality.compression := by sorry
-/-- Theorem 7.1. Rank of integer lifts. -/
+/-- Theorem 7.1. Suppose an integer matrix sampled at independent indices has absolute parity correlation at most 2^(−u), u > 0, against every pair of complex row and column weights of modulus at most one. Agreement with integer row plus column offsets on product mass at least ρ > 0 then forces rational rank at least c(ρ)u². -/
 theorem ApproximateDuality.integerLift_holds :
     ApproximateDuality.integerLift := by sorry
-/-- Section 1. Uniform sets. -/
+/-- Section 1. For two nonempty sets of binary vectors in dimension n ≥ 1, suppose the independent uniform inputs have absolute bias at least 2^(−h) with h ≥ 0. There exist affine subspaces on whose product the dot product is constant, each retaining a fraction at least 2^(−C√(nh)) of the corresponding set. -/
 theorem ApproximateDuality.Families.sets_verified :
     ApproximateDuality.Families.sets := by sorry
-/-- Section 1. The point bound. -/
+/-- Section 1. Most likely points cost at most n bits each, enough when h ≥ n. At absolute bias one the dot product is constant on the two supports and a rectangle retains all mass. -/
 theorem ApproximateDuality.Families.points_verified :
     ApproximateDuality.Families.points := by sorry
-/-- Section 1. A fixed modulus. -/
+/-- Section 1. The empty family satisfies the bound. For nonempty families with m ≥ 2, log size is O_m(√d) at fixed modulus. For every ε > 0 some δ > 0 gives log size at most d^(1/2+ε) whenever d ≥ 1 and m ≤ d^δ. -/
 theorem ApproximateDuality.Families.fixed_verified :
     ApproximateDuality.Families.fixed := by sorry
-/-- Section 1. The elementary bound on family size. -/
+/-- Section 1. The left vectors of a matching family are distinct, so a nonempty family has log size at most d log₂ m. -/
 theorem ApproximateDuality.Families.trivialMatching_verified :
     ApproximateDuality.Families.trivialMatching := by sorry
-/-- Section 1. Comparison for growing moduli. -/
+/-- Section 1. The bound m^C√d improves on d log₂ m when d exceeds m^(2C)/(log₂ m)². -/
 theorem ApproximateDuality.Families.matchingCrossover_verified :
     ApproximateDuality.Families.matchingCrossover := by sorry
-/-- Theorem 1.4. Lower comparison. -/
+/-- Theorem 1.4. For any subgroup, its log size plus the summed collision entropies modulo it bounds the collision entropy of the independent sum from above. -/
 theorem ApproximateDuality.Growth.mixLower_verified :
     ApproximateDuality.Growth.mixLower := by sorry
-/-- Theorem 1.5. Min-entropy and collision entropy. -/
+/-- Theorem 1.5. In a repeated sum the largest point mass is at least the collision probability, so min-entropy is at most collision entropy. -/
 theorem ApproximateDuality.Growth.rateOrder_verified :
     ApproximateDuality.Growth.rateOrder := by sorry
-/-- Theorem 1.5. The upper estimate. -/
+/-- Theorem 1.5. For t repetitions the collision entropy is at most the log size of any subgroup plus t times the summed quotient collision entropies of one list. -/
 theorem ApproximateDuality.Growth.rateUpper_verified :
     ApproximateDuality.Growth.rateUpper := by sorry
-/-- Section 1. Repetitions for a prescribed error. -/
+/-- Section 1. For qG = 0, q ≥ 2, s ≥ 1 and ε strictly between zero and one, at least q^C s log₂(2/ε) repetitions suffice to reach min-entropy (1−ε)M_s. -/
 theorem ApproximateDuality.Growth.accuracy_verified :
     ApproximateDuality.Growth.accuracy := by sorry
-/-- Section 1. The one-bit example. -/
+/-- Section 1. For a bit of mean 1/(2s) with s ≥ 2, M_s equals one. Reaching min-entropy 1−ε requires at least (s/2) log₂(1/ε) repetitions. -/
 theorem ApproximateDuality.Growth.oneBit_verified :
     ApproximateDuality.Growth.oneBit := by sorry
-/-- Section 8. Product laws. -/
+/-- Section 8. Taking N independent copies of each input as a product law multiplies the minimum cost M_s by exactly N, even when minimizing over all subgroups. -/
 theorem ApproximateDuality.Growth.products_verified :
     ApproximateDuality.Growth.products := by sorry
-/-- Section 1. Deleting the weights. -/
+/-- Section 1. A row weight cancels the phase of a fair bit paired with a fixed nontrivial character. Weighted bias is one, yet a constant rectangle of positive mass loses at least one bit on the first side. -/
 theorem ApproximateDuality.Noise.weights_verified :
     ApproximateDuality.Noise.weights := by sorry
-/-- Section 1. The killing integer. -/
+/-- Section 1. For the dot product modulo m ≥ 2 in dimension d, the character estimate applies with q = m and n = d log₂ m, including the same restriction on the two weights for h below one. -/
 theorem ApproximateDuality.Noise.modulus_verified :
     ApproximateDuality.Noise.modulus := by sorry
-/-- Section 1. The two duality estimates. -/
+/-- Section 1. When q^(2C)h is below n, the character estimate improves on the worst-case n-bit loss from taking most likely points. Uniform inputs attain that point cost. -/
 theorem ApproximateDuality.Noise.crossover_verified :
     ApproximateDuality.Noise.crossover := by sorry
-/-- Section 4. Independent addition. -/
+/-- Section 4. For independent A, B and C, adding C raises the entropy of A+B by at most the gain for A alone. The same inequality holds conditionally under conditional independence. -/
 theorem ApproximateDuality.Noise.independentAddition_verified :
     ApproximateDuality.Noise.independentAddition := by sorry
-/-- Section 4. Integer dilates. -/
+/-- Section 4. For independent copies A and B of Y, the entropy of A−2B is at most H(Y)+3Δ(Y), where Δ(Y) is the entropy gain from subtracting an independent copy. -/
 theorem ApproximateDuality.Noise.dilate_verified :
     ApproximateDuality.Noise.dilate := by sorry
-/-- Section 4. Conditional independence given the first sum. -/
+/-- Section 4. Form 4a independent lists of differences Xᵢ−Xᵢ′ from independent copies, and condition on total zero. Given the sum S of the first 2a lists, those lists are independent of the two remaining block sums jointly. For the first remaining block sum Y, the difference growth of the law of Y given S = s averages at most 18(d₄ₐ−dₐ) over s. Here dᵣ is the collision entropy of the sum of r original lists before differencing. -/
 theorem ApproximateDuality.Noise.blocks_verified :
     ApproximateDuality.Noise.blocks := by sorry
-/-- Section 4. Dependence of the remaining sums given a return. -/
+/-- Section 4. Four differences of independent bits of mean 1/4 show that the last two sums can be dependent after conditioning on a zero total. -/
 theorem ApproximateDuality.Noise.dependent_verified :
     ApproximateDuality.Noise.dependent := by sorry
-/-- Section 4. Binary digits. -/
+/-- Section 4. Form 4a independent lists of differences Xᵢ−Xᵢ′ from independent copies, and condition on total zero. For their first 2a lists let S be the sum and T a fixed form with coefficients from 0 to q−1. The conditional entropy H(T given S), averaged over S, is at most d₄ₐ+57⌈log₂ q⌉(d₄ₐ−dₐ), where dᵣ is the collision entropy of the sum of r original lists before differencing. -/
 theorem ApproximateDuality.Noise.digits_verified :
     ApproximateDuality.Noise.digits := by sorry
-/-- Section 3. Images of laws of given slope. -/
+/-- Section 3. For 0 < α ≤ 1, the bound index^(−α) on every coset mass passes to surjective homomorphic images because pulling back a coset preserves its mass and index. -/
 theorem ApproximateDuality.Pairing.slopeImage_verified :
     ApproximateDuality.Pairing.slopeImage := by sorry
-/-- Section 3. Collision entropy from slope. -/
+/-- Section 3. For 0 < α ≤ 1, the coset mass bound of index^(−α) forces each projected collision entropy to be at least α times the log order of the quotient. -/
 theorem ApproximateDuality.Pairing.slopeEntropy_verified :
     ApproximateDuality.Pairing.slopeEntropy := by sorry
-/-- Section 3. The binary shortcut. -/
+/-- Section 3. In a binary vector space with coset masses at most index^(−α), 0 < α ≤ 1, a constant times 1/α independent draws suffice for the sum to reach three quarters of the log group order in collision entropy. -/
 theorem ApproximateDuality.Pairing.binaryShortcut_verified :
     ApproximateDuality.Pairing.binaryShortcut := by sorry
-/-- Section 5. Jensen's inequality. -/
+/-- Section 5. Assume independent inputs to a perfect pairing, qG = 0, q ≥ 2, n = log₂|G| and weights of modulus at most one. On side i require every coset mass to be at most index^(−αᵢ), 0 < αᵢ ≤ 1, and take an even length tᵢ ≥ q^C₀/αᵢ. The mean pairing of balanced signed sums is real and lies between the absolute weighted bias raised to t₁t₂ and 2^(−n/4). -/
 theorem ApproximateDuality.Pairing.jensen_verified :
     ApproximateDuality.Pairing.jensen := by sorry
-/-- Section 5. The two moments. -/
+/-- Section 5. For independent inputs to a perfect pairing, weights of modulus at most one and positive even lengths a and b, the absolute weighted bias raised to the power ab is at most 2^((n−H₂(aX)−H₂(bY))/2), where aX and bY denote sums of independent copies. -/
 theorem ApproximateDuality.Pairing.moments_verified :
     ApproximateDuality.Pairing.moments := by sorry
-/-- Section 5. Choosing an even length. -/
+/-- Section 5. For q ≥ 2, C₀ ≥ 0 and 1 ≤ h ≤ n, set α = q^(C₀+4)√(h/n). If α is below one, the least even integer t ≥ q^C₀/α satisfies t ≤ √(n/h)/4 and 4(h+1)t² ≤ n/2. -/
 theorem ApproximateDuality.Pairing.lengthad_verified :
     ApproximateDuality.Pairing.lengthad := by sorry
-/-- Section 5. Halving the logarithmic size. -/
+/-- Section 5. For independent inputs to a perfect pairing with qG = 0, q ≥ 2 and n = log₂|G|, weights of modulus at most one and absolute weighted bias at least 2^(−h) with h ≥ 1 give cosets on whose product the pairing is constant, losing at most q^C√(nh) bits each. If h ≤ n and α = q^(C₀+4)√(h/n) is below one, one can select laws on translated subgroups dominated by 2^(h+3+αn) times the original laws. Quotienting these subgroups by their mutual annihilators gives a perfect pairing of at most half the log order with new weights of modulus at most one and absolute weighted bias at least 2^(−h−1). -/
 theorem ApproximateDuality.Pairing.descent_verified :
     ApproximateDuality.Pairing.descent := by sorry
-/-- Section 5. The near-unit case. -/
+/-- Section 5. For independent inputs to a perfect pairing with qG = 0 and q ≥ 2, unweighted bias at least 2^(−h) with h in [0,1) and h ≤ n gives constant cosets losing at most q^C√(nh) bits per side. At h = 0 the pairing is constant on the supports. -/
 theorem ApproximateDuality.Pairing.nearUnit_verified :
     ApproximateDuality.Pairing.nearUnit := by sorry
-/-- Section 5. Small weighted loss. -/
+/-- Section 5. For independent inputs to a perfect pairing with qG = 0 and q ≥ 2, weights of modulus at most one and absolute weighted bias at least 2^(−h), loss L = q^C√(nh) suffices when h ≥ 1. For h strictly between zero and one the weaker loss 2L+log₂ q still holds. -/
 theorem ApproximateDuality.Pairing.weightedSmall_verified :
     ApproximateDuality.Pairing.weightedSmall := by sorry
-/-- Section 5. Extending a constant rectangle. -/
+/-- Section 5. A nonempty constant rectangle for a perfect pairing extends to a product of cosets with the same value and orthogonal direction subgroups. -/
 theorem ApproximateDuality.Rank.cosets_verified :
     ApproximateDuality.Rank.cosets := by sorry
-/-- Section 5. Sharpness for Bernoulli inputs. -/
+/-- Section 5. For n ≥ 1 and 0 ≤ h ≤ n, independent Bernoulli coordinates of mean √(h/n)/4 on both sides give bias at least 2^(−h) and force at least one side of every constant rectangle to lose at least c√(nh) bits. -/
 theorem ApproximateDuality.Rank.sharp_verified :
     ApproximateDuality.Rank.sharp := by sorry
-/-- Section 5. The layer example. -/
+/-- Section 5. For large n, the uniform binary layer of weight k = ⌊√n/3⌋ has bias at least 7/9, yet each constant rectangle retains at most a 2^(1−k) fraction on some side. -/
 theorem ApproximateDuality.Rank.layer_verified :
     ApproximateDuality.Rank.layer := by sorry
-/-- Section 7. Rank of a parity lift. -/
+/-- Section 7. Among all integer matrices reducing modulo two to the binary inner product in dimension n, the least rational rank is n. -/
 theorem ApproximateDuality.Rank.parityRank_verified :
     ApproximateDuality.Rank.parityRank := by sorry
-/-- Section 3. Low entropy after conditioning. -/
+/-- Section 3. For independent Xⱼ and independent copies Xⱼ′, condition the differences Dⱼ = Xⱼ−Xⱼ′ on a zero total of probability 2^(−d). Every subset sum of the Dⱼ then has entropy at most d and each fixed form in them with coefficients from 0 to q−1 has entropy at most (q−1)d. -/
 theorem ApproximateDuality.Return.low_verified :
     ApproximateDuality.Return.low := by sorry
-/-- Section 3. Cost of the record. -/
+/-- Section 3. Condition independent variables on a zero sum of probability 2^(−d). Recording a deterministic label L raises the mean divergence from the original product law to d+H(L). For each label of positive probability the divergence bounds the cost of its forced coset constraints. -/
 theorem ApproximateDuality.Return.recordCost_verified :
     ApproximateDuality.Return.recordCost := by sorry
-/-- Section 3. Product sets after conditioning. -/
+/-- Section 3. For qG = 0 and q ≥ 2 take independent Xⱼ and independent copies Xⱼ′. Condition Dⱼ = Xⱼ−Xⱼ′ on a zero total of probability 2^(−d). For 0 < η ≤ 1, one can choose B = B(D) so that the record L of B and all Dⱼ modulo B satisfies E log₂|B| ≤ (1+η)(q−1)d, H(L) ≤ Cq³(q−1)d/η and E ∑ⱼ H₂(Xⱼ mod B) ≤ d+H(L). Each quotient entropy uses the original law of Xⱼ at fixed B, with the outer mean over the conditioned tuple D. -/
 theorem ApproximateDuality.Return.rect_verified :
     ApproximateDuality.Return.rect := by sorry
-/-- Section 7. Walsh correlation. -/
+/-- Section 7. For uniform independent binary inputs, an integer lift agreeing with a row offset plus a column offset on a fraction at least ρ > 0 of all pairs has rational rank at least c(ρ)n². -/
 theorem ApproximateDuality.Return.walsh_verified :
     ApproximateDuality.Return.walsh := by sorry
-/-- Lemma 4.1. A nine-tenths estimate. -/
+/-- Lemma 4.1. For s ≥ 1 and a list in a group killed by q ≥ 2, at least q^C s repetitions give a sum of collision entropy at least 0.9M_s. -/
 theorem ApproximateDuality.Spectral.lemNine_verified :
     ApproximateDuality.Spectral.lemNine := by sorry
-/-- Section 8. The relative estimate. -/
+/-- Section 8. For qG = 0, q ≥ 2 and 0 < β ≤ 1, if every quotient retains at least a fraction β of its log order in collision entropy, at least q^C/β copies reduce the collision entropy deficit from log group order to at most a quarter of its initial value. -/
 theorem ApproximateDuality.Spectral.lemRel_verified :
     ApproximateDuality.Spectral.lemRel := by sorry
-/-- Section 8. Tilting the spectrum. -/
+/-- Section 8. Assume every quotient retains at least 90% of its log order in collision entropy. The squared Fourier magnitudes sum to at most 2^(v/10) on each dual coset of log size v. Write D for the collision entropy deficit from log group order. If, in addition, the sum of the Fourier magnitudes raised to power 2R is at least 2^(D/4) for an integer R ≥ 1, normalizing those powers gives a law with M₈ ≥ 2D. -/
 theorem ApproximateDuality.Spectral.tilt_verified :
     ApproximateDuality.Spectral.tilt := by sorry
-/-- Lemma 8.2. Counting the spectrum. -/
+/-- Lemma 8.2. For qG = 0, q ≥ 2, s ≥ 1, a weight of modulus at most one and u > 0, at most 2^(n−M_s+C K log₂(2+M_s/K)) Fourier coefficients of the weighted sum law have magnitude at least 2^(−u), where K = q^C s u. -/
 theorem ApproximateDuality.Spectral.lemSpec_verified :
     ApproximateDuality.Spectral.lemSpec := by sorry
-/-- Section 8. Summation over the dual group. -/
+/-- Section 8. For qG = 0, q ≥ 2, s ≥ 1 and T = t/(q^C s) ≥ 8C, the sum of the t-th powers of the absolute Fourier coefficients is at most 2^(n−M_s+8C M_s 2^(−T/(2C))). -/
 theorem ApproximateDuality.Spectral.fourierSum_verified :
     ApproximateDuality.Spectral.fourierSum := by sorry
-/-- Section 2. Conditional doubling. -/
+/-- Section 2. For possibly dependent U and V, the mean entropy gain from differencing two independent draws of U conditional on U−V is at most 6I(U;V)+4H(U−V)−2H(U)−2H(V). -/
 theorem ApproximateDuality.Tuple.bsgClaim_verified :
     ApproximateDuality.Tuple.bsgClaim := by sorry
-/-- Section 2. Moving a subgroup. -/
+/-- Section 2. Modulo the same subgroup, the entropy of V is at most that of U plus H(U+V)−H(U)+I(U;V), even if U and V are dependent. -/
 theorem ApproximateDuality.Tuple.moveClaim_verified :
     ApproximateDuality.Tuple.moveClaim := by sorry
-/-- Section 2. Revealing a coefficient vector. -/
+/-- Section 2. Condition the tuple on the two observed linear-form values. On average over the coefficient vectors the pair costs at most 2h bits and the remaining mean form entropy is h−j−j′, where j and j′ are respectively the mean mutual information of two forms and the mean mutual information of two forms conditional on a third. -/
 theorem ApproximateDuality.Tuple.revealClaim_verified :
     ApproximateDuality.Tuple.revealClaim := by sorry
-/-- Section 2. A common subgroup. -/
+/-- Section 2. For qG = 0 and q ≥ 2, choose B(v,z,s) from the law of form T_z conditional on the observation T_v = s. With this same subgroup for all w, the entropy of T_w modulo B(v,z,s) under that conditioning averages at most 6Aj+j′ over uniform coefficient vectors v,z,w and s drawn from T_v. The mean log subgroup size is at most h+6Aj, with A = Cq³. -/
 theorem ApproximateDuality.Tuple.commonClaim_verified :
     ApproximateDuality.Tuple.commonClaim := by sorry
-/-- Section 2. Fixing the coefficients. -/
+/-- Section 2. For qG = 0, q ≥ 2 and 0 < η ≤ 1 put δ = η/(100Cq³). Two fixed forms give a label L of entropy at most 4h. Conditional on L, average the form entropies modulo the subgroup chosen from L, then average over L to obtain h′. One can choose the forms and subgroups so that h′ ≤ (1−δ)h and the expected log subgroup size is at most (1+η)(h−h′). -/
 theorem ApproximateDuality.Tuple.fixClaim_verified :
     ApproximateDuality.Tuple.fixClaim := by sorry
-/-- Section 2. Iteration and joint entropy. -/
+/-- Section 2. For qG = 0, q ≥ 2, 0 < η ≤ 1 and δ = η/(100Cq³), iteration reduces the mean conditional form entropy in the successive quotients to at most (1−δ)^i h at depth i. The finite history determines the final subgroup and coordinate cosets almost surely. Its entropy is at most 4h/δ and the expected log subgroup size is at most (1+η)h. -/
 theorem ApproximateDuality.Tuple.iterationClaim_verified :
     ApproximateDuality.Tuple.iterationClaim := by sorry
-/-- Section 4. Signed sums under the slope hypothesis. -/
+/-- Section 4. If qG = 0, q ≥ 2, α > 0 and every coset has mass at most index^(−α), then at least q^C/α independent draws with any fixed signs give a sum of collision entropy at least 0.9 times the log group order. -/
 theorem ApproximateDuality.Tuple.signedClaim_verified :
     ApproximateDuality.Tuple.signedClaim := by sorry
-/-- Section 4. Changing signs. -/
+/-- Section 4. For independent copies of one law, changing any fixed selection of signs in the sum leaves its collision entropy unchanged. -/
 theorem ApproximateDuality.Tuple.signsClaim_verified :
     ApproximateDuality.Tuple.signsClaim := by sorry
-/-- Equation (2.1). The entropy bound deduced from GGMT Theorem 1.3. -/
+/-- Equation (2.1). There is an absolute K ≥ 1 such that for qG = 0, q ≥ 2 and a law of entropy H, some subgroup has quotient entropy at most Kq³Δ and log size at most H+Kq³Δ. Here Δ is the entropy gain from subtracting an independent copy. The Solution uses K = 128. -/
 theorem ApproximateDuality.marton_holds :
     ApproximateDuality.marton := by sorry
