@@ -1,0 +1,26 @@
+name = "ApproximateDuality"
+fixedToolchain = true
+defaultTargets = ["ApproximateDuality", "DualityProofs"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "PFR"
+git = "https://github.com/teorth/pfr.git"
+rev = "f494b1178185ae80757f60a08276e1b2fbdbc66f"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
+
+[[lean_lib]]
+name = "ApproximateDuality"
+
+[[lean_lib]]
+name = "DualityProofs"
+roots = ["ADAccuracy", "ADBinary", "ADBit", "ADBlockStep", "ADBlocks", "ADCharacters", "ADConditional", "ADCosets", "ADCost", "ADCount", "ADDeficit", "ADDescent", "ADDuality", "ADExamples", "ADFamiliesExamples", "ADFamiliesProofs", "ADFibres", "ADFixed", "ADFourier", "ADFourierSum", "ADGrowth", "ADGrowthExamples", "ADGrowthProofs", "ADHalving", "ADImage", "ADIndep", "ADLarge", "ADLift", "ADLog", "ADMarton", "ADMatching", "ADMixLower", "ADNoise", "ADNoiseExamples", "ADNoiseProofs", "ADPairingExamples", "ADPairingProofs", "ADParity", "ADPhase", "ADPiece", "ADPower", "ADProduct", "ADProjection", "ADPullback", "ADRankExamples", "ADRankProofs", "ADRate", "ADReduce", "ADRelative", "ADReplay", "ADRestrict", "ADResults", "ADReturn", "ADReturnExamples", "ADReturnProofs", "ADScale", "ADSelect", "ADSets", "ADSharp", "ADShortcut", "ADSigned", "ADSigns", "ADSlope", "ADSpecMoment", "ADSpectralExamples", "ADSpectralProofs", "ADSpectrum", "ADSpread", "ADTensor", "ADTilt", "ADTuple", "ADTupleExamples", "ADTupleProofs", "ADTupleStep", "ADWalsh", "ADWeighted", "ADWeights"]
+
+[[lean_lib]]
+name = "Challenge"

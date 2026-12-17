@@ -1,0 +1,26 @@
+name = "PolynomialSums"
+fixedToolchain = true
+defaultTargets = ["PolynomialSums", "SumsetProofs"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "ApproximateDuality"
+git = "https://github.com/benblackthorn/formalizations.git"
+rev = "9a6cc2757fb2b50a89d3204f64e95f2e9ec7679d"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
+
+[[lean_lib]]
+name = "PolynomialSums"
+
+[[lean_lib]]
+name = "SumsetProofs"
+roots = ["PSActiveSupport", "PSAdaptive", "PSAdaptiveProofs", "PSApproxBias", "PSApproxData", "PSApproxDegree", "PSApproxFourier", "PSApproxSlope", "PSApproxSplit", "PSApproxStep", "PSBadDirections", "PSBiasExamples", "PSBiasMaximum", "PSBiasReveal", "PSBlocks", "PSCodeData", "PSCodeMoments", "PSCodePivots", "PSCodeScale", "PSCodeShadow", "PSCompletionTail", "PSConcentrate", "PSCost", "PSCubicBit", "PSCubicExamples", "PSCubicProofs", "PSCubicProofsFeatures", "PSCubicRate", "PSCubicRateExamples", "PSCubicSaturation", "PSCutCoordinates", "PSCutData", "PSCutEstimate", "PSCutPartition", "PSCutTransport", "PSCuts", "PSDifference", "PSDifferenceProofs", "PSDirectionBlock", "PSDirectionData", "PSDirectionExamples", "PSDirectionList", "PSDirectionRestriction", "PSDirectionTail", "PSDirectionTest", "PSEval", "PSEvalProofs", "PSExactStrong", "PSExtractionProofs", "PSExtractionSign", "PSFlatData", "PSFlatGeometry", "PSFlatProbability", "PSFourier", "PSFurtherResults", "PSGeometry", "PSGeometryProofs", "PSGradient", "PSGradientLower", "PSGraph", "PSGridArithmetic", "PSGridCount", "PSGridCountData", "PSGridExamples", "PSGridFlat", "PSGridGreedy", "PSGridInterpolate", "PSGridOutput", "PSGridProjection", "PSGridPropagation", "PSGridRate", "PSGridRecords", "PSGridReduction", "PSGridSample", "PSGridSampleData", "PSGridScales", "PSGridSelect", "PSGridSelection", "PSGridSize", "PSGridWidth", "PSGroup", "PSGrowth", "PSGrowthFibers", "PSGrowthProducts", "PSHash", "PSHashRank", "PSInitial", "PSListExamples", "PSLocalExamples", "PSLocalization", "PSMoment", "PSNonempty", "PSParityProofs", "PSPolarRank", "PSPrefix", "PSPrefixIndependent", "PSProgramExamples", "PSProgramWindow", "PSPrograms", "PSProgramsProofs", "PSProgramsProofsBasic", "PSProgramsProofsCoordinate", "PSProgramsProofsCut", "PSProjection", "PSRandom", "PSRandomProofs", "PSRankProofs", "PSRankTransfer", "PSRare", "PSRateExamples", "PSRateNumerics", "PSRectangle", "PSReduction", "PSReplay", "PSResidual", "PSResults", "PSRows", "PSRowsProofs", "PSScale", "PSSelect", "PSSelectProofs", "PSSelectProofsCount", "PSSeventh", "PSSeventhBias", "PSSeventhCollision", "PSSeventhCut", "PSSeventhData", "PSSeventhDegree", "PSSeventhEnergy", "PSSeventhError", "PSSeventhExamples", "PSSeventhField", "PSSeventhFixed", "PSSeventhHalf", "PSSeventhLabels", "PSSeventhLift", "PSSeventhOutput", "PSSeventhPairs", "PSSeventhParity", "PSSeventhRadical", "PSSeventhRank", "PSSeventhScaled", "PSSeventhSpace", "PSSeventhSpan", "PSSeventhSquare", "PSShift", "PSSignData", "PSSignProofs", "PSSpanExamples", "PSSpanGeometry", "PSStrongWindow", "PSSuffixTests", "PSTailExamples", "PSTestTransfer", "PSTransfer", "PSUniformGradient", "PSUniformMean", "PSUpper", "PSUpperExamples", "PSUpperProofs", "PSWeakBudget", "PSWeakBuildData", "PSWeakCombination", "PSWeakCutSuffix", "PSWeakData", "PSWeakExamples", "PSWeakGraft", "PSWeakInterpolation", "PSWeakRecords", "PSWeakResidual", "PSWeakSampling", "PSWeakSection", "PSWeakSections", "PSWeakWindow", "PSWindowExamples"]
+
+[[lean_lib]]
+name = "PSChallenge"

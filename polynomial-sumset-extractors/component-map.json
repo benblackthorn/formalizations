@@ -1,0 +1,634 @@
+{
+  "components": [
+    {
+      "id": "grid-extraction",
+      "claim": "thm-grid-one",
+      "scope_limit": "For integers 4≤J≤D, 1≤k≤n, b,w,σ≥1 and t≥0 assume CJw≤k, 2^(6b)σn≤w^(J−1), 2^(2b)σ≤w^⌊(J−2)/2⌋ and 2^(2b)t≤w^J. For each fixed mask, except with probability at most 2^(−t), the masked sum table of a uniform polynomial of degree at most D has weighted bias at most 2^(−b) on independent sources of min-entropy at least k after any bilinear and binary rank ≤2σk corrections, and agrees with such corrections on at most a fraction 1/2+2^(−b−1) of each rectangle of both side sizes at least 2^k.",
+      "proof_free_statement": "PolynomialSums.GridExtraction",
+      "lean_declaration": "PolynomialSums.grid_extraction_of_tests",
+      "conformance_declaration": "PolynomialSums.grid_extraction",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "grid-output",
+      "claim": "thm-grid-tuple",
+      "scope_limit": "With m+t in place of t in the grid conditions and a fixed m-bit mask, all nonzero parities of m independent samples obey the bias and agreement bounds with probability at least 1−2^(−t). The joint distance with either source revealed is at most (2^m−1)·2^(−b−1) even after vector corrections of rank at most 2σk per nonzero parity, bilinear forms and separate functions.",
+      "proof_free_statement": "PolynomialSums.GridOutput",
+      "lean_declaration": "PolynomialSums.grid_output_of_extraction",
+      "conformance_declaration": "PolynomialSums.grid_output",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "span-tail",
+      "claim": "thm-sum-upper",
+      "scope_limit": "Let D=d+1≥3, 1≤k≤r≤n and k^d≥Cn. For each fixed mask, the chance that the masked sum table of a uniform polynomial splits on some (k,r)-pair is at most 2^(−⌊crk^d⌋).",
+      "proof_free_statement": "PolynomialSums.SpanTail",
+      "lean_declaration": "PolynomialSums.span_tail_of_transfer",
+      "conformance_declaration": "PolynomialSums.span_tail",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "span-lower",
+      "claim": "thm-sum-lower",
+      "scope_limit": "For 1≤k≤r≤n, the probability of a monochromatic sumset with both set sizes at least 2^k and affine dimension at least r is at least 2^(−Crk^d).",
+      "proof_free_statement": "PolynomialSums.SpanLower",
+      "lean_declaration": "PolynomialSums.span_lower_of_flat",
+      "conformance_declaration": "PolynomialSums.span_lower",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "rectangle-tail",
+      "claim": "thm-sum-rectangle",
+      "scope_limit": "For 1≤k≤n and k^d≥Cn, the probability of splitting at level k after one fixed mask is at most 2^(−⌊ck^D⌋).",
+      "proof_free_statement": "PolynomialSums.Statement.rectangleTail",
+      "lean_declaration": "PolynomialSums.rectangle_of_span",
+      "conformance_declaration": "PolynomialSums.rectangle_tail",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "flat-witness",
+      "claim": "thm-sum-flat",
+      "scope_limit": "For 1 ≤ k ≤ n, a monochromatic sumset at level k has probability at least 2^(−Ck^D).",
+      "proof_free_statement": "PolynomialSums.Statement.flatWitness",
+      "lean_declaration": "PolynomialSums.flat_witness_of_span",
+      "conformance_declaration": "PolynomialSums.flat_witness",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "localization",
+      "claim": "thm-sum-conditional",
+      "scope_limit": "For 1≤k≤n and k^d≥Cn, condition on the existence of a monochromatic sumset at level k. All such sumsets then have affine dimension at most Ck except with probability at most 2^(−⌊ck^D⌋).",
+      "proof_free_statement": "PolynomialSums.Localization",
+      "lean_declaration": "PolynomialSums.localization_of_bounds",
+      "conformance_declaration": "PolynomialSums.localization",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "span-parity-tail",
+      "claim": "cor-parity-upper",
+      "scope_limit": "For 1≤k≤r≤n and k^d≥Cn, the chance that a nonzero parity of m independent outputs splits on a (k,r)-pair after a fixed vector mask is at most 2^(m−⌊crk^d⌋).",
+      "proof_free_statement": "PolynomialSums.SpanParityTail",
+      "lean_declaration": "PolynomialSums.span_parity_of_tail",
+      "conformance_declaration": "PolynomialSums.span_parity_tail",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "span-parity-ceiling",
+      "claim": "cor-parity-ceiling",
+      "scope_limit": "For 0≤k≤r≤n, if every nonzero parity resists splitting on (k,r)-pairs without a mask, m is at most the number of degree 3 through D monomials in k variables plus r−k times the number of degree 2 through d monomials in k variables.",
+      "proof_free_statement": "PolynomialSums.SpanParityCeiling",
+      "lean_declaration": "PolynomialSums.span_ceiling_of_support",
+      "conformance_declaration": "PolynomialSums.span_parity_ceiling",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "parity-tail",
+      "claim": "cor-parity-level",
+      "scope_limit": "For 1≤k≤n and k^d≥Cn, the probability of splitting at level k for any nonzero parity of m independent outputs with a fixed vector mask is at most 2^(m−⌊ck^D⌋).",
+      "proof_free_statement": "PolynomialSums.Statement.parityTail",
+      "lean_declaration": "PolynomialSums.parity_of_span",
+      "conformance_declaration": "PolynomialSums.parity_tail",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "parity-ceiling",
+      "claim": "cor-parity-unmasked",
+      "scope_limit": "For 0≤k≤n, if all nonzero output parities resist splitting at level k without a mask, m is at most the number of squarefree monomials of degrees three through D on k coordinates.",
+      "proof_free_statement": "PolynomialSums.Statement.parityCeiling",
+      "lean_declaration": "PolynomialSums.ceiling_of_span",
+      "conformance_declaration": "PolynomialSums.parity_ceiling",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "gradient-tail",
+      "claim": "thm-hits-upper",
+      "scope_limit": "For k^d ≥ Ca and 1 ≤ k ≤ a, agreement of the gradient with a fixed map at 2^k or more points has probability at most 2^(−⌊cak^d⌋).",
+      "proof_free_statement": "PolynomialSums.Statement.gradientTail",
+      "lean_declaration": "PolynomialSums.gradient_tail_of_estimates",
+      "conformance_declaration": "PolynomialSums.gradient_tail",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "gradient-lower",
+      "claim": "thm-hits-lower",
+      "scope_limit": "For the zero target and any 1 ≤ k ≤ a, the gradient agreement event has probability at least 2^(−Cak^d).",
+      "proof_free_statement": "PolynomialSums.GradientLower",
+      "lean_declaration": "PolynomialSums.gradient_lower_of_flat",
+      "conformance_declaration": "PolynomialSums.gradient_lower",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "projected-tail",
+      "claim": "cor-section-upper",
+      "scope_limit": "For 1≤k≤r≤n and k^d≥Cn, the chance that an affine n-flat with input projection dimension at least r meets the gradient graph in at least 2^k points is at most 2^(−⌊crk^d⌋).",
+      "proof_free_statement": "PolynomialSums.ProjectedTail",
+      "lean_declaration": "PolynomialSums.projected_tail_of_transfer",
+      "conformance_declaration": "PolynomialSums.projected_tail",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "projected-lower",
+      "claim": "cor-section-lower",
+      "scope_limit": "For 1≤k≤r≤n, the probability that some affine n-flat of input projection dimension at least r contains at least 2^k points of the gradient graph is at least 2^(−Crk^d).",
+      "proof_free_statement": "PolynomialSums.ProjectedLower",
+      "lean_declaration": "PolynomialSums.projected_lower_of_flat",
+      "conformance_declaration": "PolynomialSums.projected_lower",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "section-tail",
+      "claim": "cor-section-all",
+      "scope_limit": "For 1≤k≤n and k^d≥Cn, the probability that some affine n-flat contains at least 2^k points of the gradient graph is at most 2^(−⌊ck^D⌋).",
+      "proof_free_statement": "PolynomialSums.Statement.sectionTail",
+      "lean_declaration": "PolynomialSums.section_of_transfer",
+      "conformance_declaration": "PolynomialSums.section_tail",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "evaluation-rank",
+      "claim": "lem-rank-general",
+      "scope_limit": "If j,h ≥ 1 and a binary set has at least 2^h points, its degree-j evaluation rank is at least c_j h^j.",
+      "proof_free_statement": "PolynomialSums.Statement.evaluationRank",
+      "lean_declaration": "PolynomialSums.evaluation_rank_of_cuts",
+      "conformance_declaration": "PolynomialSums.evaluation_rank",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "spread-rank",
+      "claim": "lem-rank-spread",
+      "scope_limit": "For a ≥ k sufficiently large, a subset of size at least 2^(k−2) of a set spread at level k has degree-d evaluation rank at least c_d a k^(d−1).",
+      "proof_free_statement": "PolynomialSums.Statement.spreadRank",
+      "lean_declaration": "PolynomialSums.spread_rank_of_cuts",
+      "conformance_declaration": "PolynomialSums.spread_rank",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "block-rank",
+      "claim": "lem-blocks",
+      "scope_limit": "For k≤a≤k^d and large k, a set of size 2^k has a subset of at least half its size supporting d−2 blocks of equal length with disjoint supports on at most a/300 coordinates in total with at most k/100 forms. The products have rank at least c_d k^(d−2) on every further subset of size at least 2^(k−⌊k/L⌋), for L depending only on d.",
+      "proof_free_statement": "PolynomialSums.Statement.blockRank",
+      "lean_declaration": "PolynomialSums.block_rank_of_sampling",
+      "conformance_declaration": "PolynomialSums.block_rank",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "selection",
+      "claim": "lem-selection",
+      "scope_limit": "For k≤a≤k^d, large k and 1≤q≤k^(d−1)/M, a spread set of size 2^k has at least 2^⌊kaq/2⌋ ordered lists of length aq with admissible initial rows chosen for each list.",
+      "proof_free_statement": "PolynomialSums.Statement.selection",
+      "lean_declaration": "PolynomialSums.selection_of_long",
+      "conformance_declaration": "PolynomialSums.selection",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "direction-bound",
+      "claim": "lem-cost",
+      "scope_limit": "For a≥k, k large and q≥1, fix admissible initial rows and a space W of dimension at most 4q. At most 2^⌊kaq/20⌋ lists of directions on these rows have every degree-(d−1) evaluation tangent in W.",
+      "proof_free_statement": "PolynomialSums.Statement.directionBound",
+      "lean_declaration": "PolynomialSums.direction_bound_twenty",
+      "conformance_declaration": "PolynomialSums.direction_bound",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "moment-bound",
+      "claim": "lem-moment",
+      "scope_limit": "For any fixed list of length ℓ in dimension a and target map, the probability of agreement at all its points is at most the number of tangent relations times 2^(−aℓ).",
+      "proof_free_statement": "PolynomialSums.Statement.momentBound",
+      "lean_declaration": "PolynomialSums.moment_of_gradient",
+      "conformance_declaration": "PolynomialSums.moment_bound",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "relation-count",
+      "claim": "lem-count",
+      "scope_limit": "For k≤a≤k^d, k large and 1≤q≤k^(d−1), fix the indices of the initial rows. There are at most 2^(aℓ+⌊kℓ/4⌋) pairs of an admissible list and a relation at it, with ℓ=aq.",
+      "proof_free_statement": "PolynomialSums.Statement.relationCount",
+      "lean_declaration": "PolynomialSums.row_growth",
+      "conformance_declaration": "PolynomialSums.relation_count",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "concentration-tail",
+      "claim": "lem-concentrated",
+      "scope_limit": "For 1 ≤ k ≤ a and k^d ≥ Ca, the chance of 2^⌊k/2⌋ agreements with a fixed gradient prescription in some linear space of dimension at most a/4 is at most 2^(−⌊cak^d⌋).",
+      "proof_free_statement": "PolynomialSums.Statement.concentrationTail",
+      "lean_declaration": "PolynomialSums.concentration_of_rank",
+      "conformance_declaration": "PolynomialSums.concentration_tail",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "cubic-bias",
+      "claim": "thm-bias-upper",
+      "scope_limit": "For a cubic resisting splitting at level ℓ, 1≤ℓ, ℓ+h≤k≤n, b≥1 and Cnb≤(k−h−ℓ)², all weighted biases on independent sources of min-entropy at least k are strictly below 2^(−b), even after any rank at most 2h table and any bilinear form are added.",
+      "proof_free_statement": "PolynomialSums.CubicBias",
+      "lean_declaration": "PolynomialSums.cubic_bias_of_duality",
+      "conformance_declaration": "PolynomialSums.cubic_bias",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "cubic-ceiling",
+      "claim": "thm-bias-ceiling",
+      "scope_limit": "For every affine map T from k bits to n bits and every cubic f in n variables, f(T(x+y)) is the sum of a table of binary rank at most 2k, a row function and a column function.",
+      "proof_free_statement": "PolynomialSums.CubicCeiling",
+      "lean_declaration": "PolynomialSums.cubic_ceiling_of_features",
+      "conformance_declaration": "PolynomialSums.cubic_ceiling",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "strong-cubic-output",
+      "claim": "cor-strong",
+      "scope_limit": "Let 1≤ℓ, ℓ+h≤k≤n, b≥1 and Cnb≤(k−h−ℓ)². If every nonzero parity of m cubics resists splitting at level ℓ, then joint distance with either independent entropy-k input revealed is at most (2^m−1)·2^(−b−1) after corrections of rank at most 2h per nonzero parity, outputwise bilinear forms and separate functions.",
+      "proof_free_statement": "PolynomialSums.StrongCubicOutput",
+      "lean_declaration": "PolynomialSums.strong_of_bias",
+      "conformance_declaration": "PolynomialSums.strong_cubic_output",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "cubic-extraction",
+      "claim": "cor-extract",
+      "scope_limit": "Let 0≤h<k≤n, K=k−h, b≥1, Cnb≤K² and C(m+t)≤K³. For m independent uniform cubics, every nonzero parity has weighted bias below 2^(−b) for arbitrary bilinear and rank at most 2h corrections, and both joint error bounds hold for the vector corrections of Corollary 5.2, except with probability at most 2^(−t).",
+      "proof_free_statement": "PolynomialSums.CubicExtraction",
+      "lean_declaration": "PolynomialSums.extraction_of_cubic",
+      "conformance_declaration": "PolynomialSums.cubic_extraction",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "coordinate-is-strong",
+      "claim": "thm-linear-coordinates",
+      "scope_limit": "A coordinate program that repeats no bit on any graph path from the root satisfies both strong read-once span conditions.",
+      "proof_free_statement": "PolynomialSums.CoordinateIsStrong",
+      "lean_declaration": "PolynomialSums.strong_of_coordinate_edges",
+      "conformance_declaration": "PolynomialSums.coordinate_is_strong",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "strong-program-lower",
+      "claim": "thm-linear-exact",
+      "scope_limit": "For 1≤k and 2k≤n, any strong program of size s computing a function whose sum table does not split at level k satisfies 2s·2^(2k)>2^n.",
+      "proof_free_statement": "PolynomialSums.StrongProgramLower",
+      "lean_declaration": "PolynomialSums.strong_program_lower_of_partition",
+      "conformance_declaration": "PolynomialSums.strong_program_lower",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "strong-program-agreement",
+      "claim": "thm-linear-agreement",
+      "scope_limit": "For 1≤k, 2k≤n and b≥1, a one-sided sign bound 2^(−b) at level k bounds uniform agreement of every strong program of size s by 1/2+2^(−b−1)+s·2^(2k−n).",
+      "proof_free_statement": "PolynomialSums.StrongProgramAgreement",
+      "lean_declaration": "PolynomialSums.strong_program_agreement_of_partition",
+      "conformance_declaration": "PolynomialSums.strong_program_agreement",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "coordinate-program-upper",
+      "claim": "thm-coordinate-upper",
+      "scope_limit": "For d ≥ 2 and large n, every degree at most d+1 polynomial has a read-once coordinate program of size at most 2^(n−G+d+5), with G=⌊(d!n)^(1/d)⌋.",
+      "proof_free_statement": "PolynomialSums.CoordinateProgramUpper",
+      "lean_declaration": "PolynomialSums.coordinate_upper_of_residuals",
+      "conformance_declaration": "PolynomialSums.coordinate_program_upper",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "coordinate-program-lower",
+      "claim": "thm-coordinate-lower",
+      "scope_limit": "For d ≥ 2 and large n, with probability at least 1−2^(−⌊G²/400⌋) every read-once coordinate program computing the random polynomial has size at least 2^(n−G−d−6), including adaptive orders.",
+      "proof_free_statement": "PolynomialSums.CoordinateProgramLower",
+      "lean_declaration": "PolynomialSums.coordinate_lower_of_restrictions",
+      "conformance_declaration": "PolynomialSums.coordinate_program_lower",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "strong-correlation",
+      "claim": "thm-approx-strong",
+      "scope_limit": "For D≥3, t≥1, 2(t+b)≤n, Cn≤t^(D−1), Cb≤t and Cq≤t^D the strong correlation bound B(t,t+2b,b,s) holds for every degree at most D−1 perturbation with failure probability at most 2^(−q), including auxiliary bits.",
+      "proof_free_statement": "PolynomialSums.StrongCorrelation",
+      "lean_declaration": "PolynomialSums.strong_correlation_of_test",
+      "conformance_declaration": "PolynomialSums.strong_correlation",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "weak-program-lower",
+      "claim": "thm-approx-weak",
+      "scope_limit": "For D≥4, t,b≥1, k+t≤n, C·2^(2b)n≤t^(D−2), C·2^(2b)t≤k and C·2^(2b)q≤k²t^(D−2) the weak correlation bound B(t,k,b,s) holds with failure probability at most 2^(−q), including auxiliary bits.",
+      "proof_free_statement": "PolynomialSums.WeakProgramLower",
+      "lean_declaration": "PolynomialSums.weak_program_lower_of_test",
+      "conformance_declaration": "PolynomialSums.weak_program_lower",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "weak-program-upper",
+      "claim": "thm-approx-construction",
+      "scope_limit": "For D ≥ 3, fixed b ≥ 1 and large n, every polynomial of degree at most D has a deterministic weak program without auxiliary bits of size at most 2^(n−t) and error at most 2^(−b) on uniform inputs if 1 ≤ t and C(D,b)t^(D−2) ≤ n.",
+      "proof_free_statement": "PolynomialSums.WeakProgramUpper",
+      "lean_declaration": "PolynomialSums.weak_program_upper_of_builds",
+      "conformance_declaration": "PolynomialSums.weak_program_upper",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "test-transfer",
+      "claim": "lem-cut",
+      "scope_limit": "For t,k ≥ 1 and k+t ≤ n, passing the parallel or unrestricted section test gives the bound B(t,k,b,s) for strong or weak programs respectively, with any number of independent auxiliary bits.",
+      "proof_free_statement": "PolynomialSums.TestTransfer",
+      "lean_declaration": "PolynomialSums.test_transfer_of_cut",
+      "conformance_declaration": "PolynomialSums.test_transfer",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "direction-tail",
+      "claim": "lem-directions-tail",
+      "scope_limit": "For D ≥ 3, t ≥ 1, 2t ≤ n, Cn ≤ t^(D−1), Cb ≤ t and Cq ≤ t^D the directional bias bound outside an exceptional space holds except with probability at most 2^(−q).",
+      "proof_free_statement": "PolynomialSums.DirectionTail",
+      "lean_declaration": "PolynomialSums.direction_tail_of_lists",
+      "conformance_declaration": "PolynomialSums.direction_tail",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "direction-test",
+      "claim": "lem-directions-test",
+      "scope_limit": "For D ≥ 1, 1 ≤ t and 2t ≤ n the direction bound at (t,2b+1) gives the parallel test at (t,t+2b,b) after every perturbation of degree at most D−1.",
+      "proof_free_statement": "PolynomialSums.DirectionTest",
+      "lean_declaration": "PolynomialSums.direction_test_of_parallel",
+      "conformance_declaration": "PolynomialSums.direction_test",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "weak-sections",
+      "claim": "lem-weak",
+      "scope_limit": "Under the hypotheses on D, n, t, k, b and q in Theorem 7.1 part two, a uniform degree at most D polynomial fails the unrestricted section test at (t,k,b) with probability at most 2^(−q).",
+      "proof_free_statement": "PolynomialSums.WeakSections",
+      "lean_declaration": "PolynomialSums.weak_sections_of_records",
+      "conformance_declaration": "PolynomialSums.weak_sections",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "bias-attained",
+      "claim": "bias-attained",
+      "scope_limit": "For 0≤k≤n each binary phase has maximizing laws of min-entropy at least k and maximizing weights of modulus at most one.",
+      "proof_free_statement": "PolynomialSums.BiasAttained",
+      "lean_declaration": "PolynomialSums.bias_maximum_of_compactness",
+      "conformance_declaration": "PolynomialSums.bias_attained",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "bias-revealed",
+      "claim": "bias-revealed",
+      "scope_limit": "For any independent laws and any binary phase there are weights of modulus at most one giving bias at least twice either one-bit joint distance, with the first or second source revealed.",
+      "proof_free_statement": "PolynomialSums.BiasRevealed",
+      "lean_declaration": "PolynomialSums.bias_revealed_of_signs",
+      "conformance_declaration": "PolynomialSums.bias_revealed",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "grid-rate",
+      "claim": "grid-rate",
+      "scope_limit": "For 4≤J≤D, 1≤k≤n and b≥1, put w=⌊k/(CJ)⌋ and assume w^(J−1)≥2^(6b)n, so the displayed minimum σ is at least one and t=⌊w^J/2^(2b)⌋ is at least n. For each fixed mask the weighted and rectangle tests hold simultaneously at all ranks up to 2σk except with probability at most 2^(−t).",
+      "proof_free_statement": "PolynomialSums.GridRate",
+      "lean_declaration": "PolynomialSums.grid_rate_of_extraction",
+      "conformance_declaration": "PolynomialSums.grid_rate",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "grid-price",
+      "claim": "grid-price",
+      "scope_limit": "At T≥2^(2b+8)(n+ρ+1) the cost 2nT+2ρT+2T+n² for points and corrections is at most 2^(−2b−6)T².",
+      "proof_free_statement": "PolynomialSums.GridPrice",
+      "lean_declaration": "PolynomialSums.grid_price_of_size",
+      "conformance_declaration": "PolynomialSums.grid_price",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "gradient-uniform",
+      "claim": "gradient-uniform",
+      "scope_limit": "For degree bound at least one and a fixed input, the gradient of a uniform polynomial is uniform on the ambient binary space.",
+      "proof_free_statement": "PolynomialSums.GradientUniform",
+      "lean_declaration": "PolynomialSums.uniform_gradient_of_shift",
+      "conformance_declaration": "PolynomialSums.gradient_uniform",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "cubic-rate",
+      "claim": "cubic-rate",
+      "scope_limit": "For 0≤h<k≤n and K=k−h with K²≥2Cn, take b=⌊K²/(Cn)⌋, t=⌊K³/C⌋ and 1≤m≤b/2. With failure probability at most 2^(−t), all nonzero parities satisfy the weighted cubic estimate and the joint error is at most 2^(−m−1) with either summand revealed.",
+      "proof_free_statement": "PolynomialSums.CubicRate",
+      "lean_declaration": "PolynomialSums.cubic_rate_of_extraction",
+      "conformance_declaration": "PolynomialSums.cubic_rate",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "cubic-bit-rate",
+      "claim": "cubic-bit-rate",
+      "scope_limit": "For 0≤h<k≤n and (k−h)²≥2Cn use the preceding b and t with one random cubic. Except with probability at most 2^(−t), the weighted and rectangle bounds with zero fixed mask hold simultaneously at all ranks up to 2h, and the sign test holds.",
+      "proof_free_statement": "PolynomialSums.CubicBitRate",
+      "lean_declaration": "PolynomialSums.cubic_bit_of_rate",
+      "conformance_declaration": "PolynomialSums.cubic_bit_rate",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "cubic-saturation",
+      "claim": "cubic-saturation",
+      "scope_limit": "For 0≤k≤n every cubic admits a correction of binary rank at most 2k giving weighted bias one on two independent copies of a law with min-entropy at least k.",
+      "proof_free_statement": "PolynomialSums.CubicSaturation",
+      "lean_declaration": "PolynomialSums.cubic_saturation_of_ceiling",
+      "conformance_declaration": "PolynomialSums.cubic_saturation",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "exact-strong-tail",
+      "claim": "exact-strong-tail",
+      "scope_limit": "For 1≤k≤n/2, Cn≤k^d and Cq≤k^(d+1), the probability that there exists a strong program with 2s·2^(2k)≤2^n computing the polynomial exactly is at most 2^(−q).",
+      "proof_free_statement": "PolynomialSums.ExactStrongTail",
+      "lean_declaration": "PolynomialSums.exact_strong_of_rectangle",
+      "conformance_declaration": "PolynomialSums.exact_strong_tail",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "strong-window",
+      "claim": "strong-window",
+      "scope_limit": "For fixed b≥2, D≥3 and large n take T=⌊n^(1/(D−1))⌋. Except with probability at most 2^(−T^D), some deterministic strong program of size at most 2^(n−⌊T/A⌋) has error at most 2^(−b), while all strong programs with s+1≤2^(n−AT) have correlation at most 2^(−b) and error at least (1−2^(−b))/2, including with auxiliary inputs.",
+      "proof_free_statement": "PolynomialSums.StrongWindow",
+      "lean_declaration": "PolynomialSums.strong_window_of_bounds",
+      "conformance_declaration": "PolynomialSums.strong_window",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "weak-window",
+      "claim": "weak-window",
+      "scope_limit": "For fixed b≥2, D≥4 and large n take T=⌊n^(1/(D−2))⌋. Except with probability at most 2^(−T^D), some deterministic weak program of size at most 2^(n−⌊T/A⌋) has error at most 2^(−b), while all weak programs with s+1≤2^(n−AT) have correlation at most 2^(−b) and error at least (1−2^(−b))/2, including with auxiliary inputs.",
+      "proof_free_statement": "PolynomialSums.WeakWindow",
+      "lean_declaration": "PolynomialSums.weak_window_of_bounds",
+      "conformance_declaration": "PolynomialSums.weak_window",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "small-budget",
+      "claim": "small-budget",
+      "scope_limit": "If (s+1)2^(k+t+b+1)≤2^n then B_{t,k,b}(s)≤2^(1−b).",
+      "proof_free_statement": "PolynomialSums.SmallBudget",
+      "lean_declaration": "PolynomialSums.small_budget_of_size",
+      "conformance_declaration": "PolynomialSums.small_budget",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "completion-bound",
+      "claim": "completion-bound",
+      "scope_limit": "At degree bound j≥1 on N bits, the probability that some change of coefficients below degree j gives absolute bias above 2^(−b) is at most 2^(−q) if C_j b≤N and C_j q≤N^j.",
+      "proof_free_statement": "PolynomialSums.CompletionBound",
+      "lean_declaration": "PolynomialSums.completion_tail",
+      "conformance_declaration": "PolynomialSums.completion_bound",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "independent-bad-tail",
+      "claim": "independent-bad-tail",
+      "scope_limit": "At degree bound j+1 with j≥1, fix a t-space and h independent directions modulo it. When C_j b≤t and C_j q≤t^j the probability that each direction has derivative bias above 2^(−b) on some translate after some degree at most j perturbation is at most 2^(−hq).",
+      "proof_free_statement": "PolynomialSums.IndependentBadTail",
+      "lean_declaration": "PolynomialSums.independent_bad_of_lists",
+      "conformance_declaration": "PolynomialSums.independent_bad_tail",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "quadratic-rows",
+      "claim": "quadratic-rows",
+      "scope_limit": "For fixed p≥2, large k, a≤k^p and any set of at least 2^k points in a dimensions, some subset has positive linear rank r and quadratic evaluation rank at least rk/C_p.",
+      "proof_free_statement": "PolynomialSums.QuadraticRows",
+      "lean_declaration": "PolynomialSums.code_growth_of_moments",
+      "conformance_declaration": "PolynomialSums.quadratic_rows",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "affine-mask-cost",
+      "claim": "affine-mask-cost",
+      "scope_limit": "For any positive degree bound and positive integer u there are a dimension and an affine mask cost invariant under output constants that bounds the exceptional mass in the weak approximation step. For each polynomial its mean cost after adding a uniform linear form is at most 2^(−u).",
+      "proof_free_statement": "PolynomialSums.SmallMaskCost",
+      "lean_declaration": "PolynomialSums.small_mask_cost",
+      "conformance_declaration": "PolynomialSums.affine_mask_cost",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "grid-transfer",
+      "claim": "grid-transfer",
+      "scope_limit": "For a finite mixture of cell laws within total variation δ/2 of a reference law, a real test of modulus at most one changes its mean by at most δ. If its reference mean exceeds 2δ, some member gives mean above δ.",
+      "proof_free_statement": "PolynomialSums.GridTransfer",
+      "lean_declaration": "PolynomialSums.mixture_mean_bound",
+      "conformance_declaration": "PolynomialSums.grid_transfer",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "bilinear-rank",
+      "claim": "bilinear-rank",
+      "scope_limit": "For n,r≥0, adding a bilinear form on n-bit inputs to a table of binary rank at most r gives a table of binary rank at most r+n.",
+      "proof_free_statement": "PolynomialSums.BilinearRank",
+      "lean_declaration": "PolynomialSums.bilinear_rank_of_factors",
+      "conformance_declaration": "PolynomialSums.bilinear_rank",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "seventh-power",
+      "claim": "thm-seventh",
+      "scope_limit": "For every nonzero binary linear form T on the field of order 2^n, f(x)=T(x^7) has degree at most three. If n+5≤2ℓ≤2n, no correction of binary rank below 2ℓ makes f(x+y) split at level ℓ. For ℓ≤k≤n, b≥1 and Cnb≤(k−ℓ)², the corrected table has weighted bias below 2^(−b) on independent sources of min-entropy at least k even after adding any bilinear form.",
+      "proof_free_statement": "PolynomialSums.SeventhPower",
+      "lean_declaration": "PolynomialSums.seventh_of_duality",
+      "conformance_declaration": "PolynomialSums.seventh_power",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "seventh-boundary",
+      "claim": "prop-boundary",
+      "scope_limit": "Let ℓ=⌊n/2⌋+2. For n≥7 and every nonzero binary linear form T, a correction H of binary rank at most 2ℓ−2 makes T((x+y)^7)+H(x,y) split at level ℓ. For every positive multiple of four, some nonzero T invariant under squaring admits such a correction.",
+      "proof_free_statement": "PolynomialSums.SeventhBoundary",
+      "lean_declaration": "PolynomialSums.seventh_boundary_of_ceiling",
+      "conformance_declaration": "PolynomialSums.seventh_boundary",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "seventh-output",
+      "claim": "cor-seventh",
+      "scope_limit": "Let n+5≤2ℓ≤2k≤2n, b≥1 and Cnb≤(k−ℓ)² for a sufficiently large absolute C. Every surjective binary linear image of the seventh power in m bits has joint error at most (2^m−1)2^(−b−1) with either summand revealed for independent sources of min-entropy at least k, even after arbitrary bilinear and separate changes and a table whose every nonzero parity has binary rank below 2ℓ.",
+      "proof_free_statement": "PolynomialSums.SeventhOutput",
+      "lean_declaration": "PolynomialSums.seventh_output_of_power",
+      "conformance_declaration": "PolynomialSums.seventh_output",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "seventh-collision",
+      "claim": "thm-collision",
+      "scope_limit": "For any nonzero component of the seventh power, independent inputs with collision probabilities c,d, separate complex weights of modulus at most one, a bilinear correction and a table of binary rank at most R, squared weighted bias is at most √(17·2^(n+R)cd²)+√(2^(⌊n/2⌋+2)c). If each min-entropy is at least k, 2k≥n+24 and R≤k, the one-bit joint error is below 1/10 with either input revealed.",
+      "proof_free_statement": "PolynomialSums.SeventhCollision",
+      "lean_declaration": "PolynomialSums.seventh_collision_of_reveal",
+      "conformance_declaration": "PolynomialSums.seventh_collision",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "seventh-half",
+      "claim": "prop-half",
+      "scope_limit": "In every positive even dimension n=2m, for every nonzero binary linear form T on the field, there is an m-dimensional binary subspace A on which T((x+y)^7)=0 for every x,y in A.",
+      "proof_free_statement": "PolynomialSums.SeventhHalf",
+      "lean_declaration": "PolynomialSums.Seventh.half_dimension",
+      "conformance_declaration": "PolynomialSums.seventh_half",
+      "states_claim": true,
+      "hypotheses": []
+    }
+  ]
+}

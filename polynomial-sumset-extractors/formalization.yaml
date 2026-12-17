@@ -1,0 +1,541 @@
+version: v0.4
+project:
+  name: Sharp Entropy Bounds for Polynomial Sumset Extractors
+  description: >-
+    With probability tending to one, a uniform binary polynomial of
+    fixed degree bound D at least three extracts one bit from all
+    sums of two independent sources of min-entropy at least k when
+    k is at least a constant times n^(1/(D-1)). The constant depends
+    on D and the fixed error in (0,1/2). For degrees at least four,
+    interpolation on grids gives a weighted estimate with a fixed
+    mask and corrections chosen after sampling. On every rectangle
+    with at least 2^k rows and columns it bounds agreement with
+    matrices of low binary rank. For cubics the proof uses approximate
+    duality. A correction of binary rank at most 2h costs h bits of
+    entropy in this estimate. At rank 2k it can cancel the mixed
+    terms on a k-dimensional space. The explicit seventh power gives
+    a sharp rank cutoff for splitting at high entropy. A collision
+    estimate gives one-bit joint error below 1/10 at k at least
+    n/2+12 and rank at most k. Further results give the
+    probability of a monochromatic sumset of a given minimum affine
+    dimension and sharp size bounds for read-once branching programs.
+  authors: [Benedek Blackthorn]
+  responsible_maintainers: [Benedek Blackthorn]
+  license: Apache-2.0
+classification:
+  arxiv: [cs.CC, math.CO, math.IT]
+  msc2020: [68Q87, 11B30, 68Q17, 94A17]
+sources:
+  - title: Sharp Entropy Bounds for Polynomial Sumset Extractors
+    type: paper
+    authors: [Benedek Blackthorn]
+    relationship: formalizes
+    id: "doi:10.5281/zenodo.25338279"
+    location: Sections 1 to 7, including Theorem 1.1 through Lemma 7.4
+  - title: Approximate Duality from the Entropy of Linear Combinations
+    type: paper
+    authors: [Benedek Blackthorn]
+    relationship: background
+    id: "https://doi.org/10.5281/zenodo.25267421"
+    location: Theorem 1.2, the weighted character pairing estimate
+  - title: Low-degree polynomials are good extractors
+    type: paper
+    authors: [Omar Alrabiah, Jesse Goodman, Jonathan Mosheiff, João Ribeiro]
+    relationship: background
+    id: "arXiv:2405.10297v2"
+    location: Definition 14 and Lemmas 14 and 15 on independent evaluations
+  - title: Matrix rigidity and the Croot-Lev-Pach lemma
+    type: paper
+    authors: [Zeev Dvir, Benjamin L. Edelman]
+    relationship: background
+    id: "https://doi.org/10.4086/toc.2019.v015a008"
+    location: Lemma 2.1, cited upper rank comparison in Section 1
+  - title: On second order nonlinearities of cubic monomial Boolean functions
+    type: paper
+    authors: [Ruchi Gode, Sugata Gangopadhyay]
+    relationship: background
+    id: "https://eprint.iacr.org/2009/502"
+    location: Proof of Theorem 4 for i = 1, the derivative bound
+  - title: Asymptotically Optimal Two Source Extractors for Arbitrary Constant Entropy Rate
+    type: paper
+    authors: [Xin Li]
+    relationship: background
+    id: "arXiv:2611.32086v2"
+    location: Lemmas 2.13 through 2.16 and Proposition 3.20
+related_formalizations:
+  - id: "https://github.com/benblackthorn/formalizations/tree/9a6cc2757fb2b50a89d3204f64e95f2e9ec7679d"
+    relationship: builds-on
+    note: >-
+      PSResults uses ApproximateDuality.duality_holds in cubic_bias
+      and seventh_power.
+      The mixed terms of a cubic give a character pairing in twice
+      the input dimension before appending the two rank factors.
+      PSChallenge imports only Mathlib.
+status:
+  axioms: [propext, Classical.choice, Quot.sound]
+  sorry_count: 0
+  sorry_in_definitions: 0
+  scope: >-
+    PSReplay imports the proofs of the 63 statements in comparator.json
+    and their applications. Forty-five statements cover the 26 numbered
+    results. Eighteen cover additional claims, including the explicit
+    rank and error bounds and size estimates for fixed error.
+    PSChallenge contains a separate copy of the definitions and
+    the 63 statement placeholders. Cited results from earlier work,
+    including the constant-flat obstructions, are outside the selection.
+  main_results:
+    - declaration: PolynomialSums.grid_extraction
+      file: PSFurtherResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.grid_output
+      file: PSFurtherResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.span_tail
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.span_lower
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.rectangle_tail
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.flat_witness
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.localization
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.span_parity_tail
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.span_parity_ceiling
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.gradient_tail
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.projected_tail
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.cubic_bias
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.cubic_ceiling
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.cubic_extraction
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.strong_program_lower
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.strong_program_agreement
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.coordinate_program_upper
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.coordinate_program_lower
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.strong_correlation
+      file: PSFurtherResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.weak_program_lower
+      file: PSFurtherResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.weak_program_upper
+      file: PSFurtherResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.grid_rate
+      file: PSFurtherResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.cubic_rate
+      file: PSFurtherResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.cubic_bit_rate
+      file: PSFurtherResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.cubic_saturation
+      file: PSFurtherResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.exact_strong_tail
+      file: PSFurtherResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.strong_window
+      file: PSFurtherResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.weak_window
+      file: PSFurtherResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.seventh_power
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.seventh_boundary
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.seventh_output
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.seventh_collision
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolynomialSums.seventh_half
+      file: PSResults.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      prompting_notes: >-
+        Codex translated the mathematical statements, developed proofs
+        in separate modules, integrated them and tested applications.
+        Compiler diagnostics guided revisions.
+    - method: agent
+      framework: Anthropic Claude Code
+      prompting_notes: >-
+        Claude Code reviewed the proofs and the correspondence between printed
+        and formal statements. It suggested the asymmetric example testing
+        which input is revealed. Codex implemented the example in Lean.
+fidelity:
+  notes: >-
+    Coefficient vectors carry the uniform counting law. Rare at exponent
+    t multiplies the exceptional count by 2^t before comparing it with
+    the full count. Low-rank corrections use a sum of products of
+    row and column functions. The programs count internal vertices.
+  divergences: >-
+    The statements use finite inequalities and integer scales for the
+    asymptotic notation in the text. A table of rank at most r is given
+    by a factorization with r coordinates. For a vector correction
+    each nonzero parity can use a different factorization.
+    Finite programs use a topological numbering with two sink labels.
+    The explicit cubic is stated for every linear identification with
+    a binary field of the indicated size. Field construction time
+    belongs to the cited literature.
+review:
+  status: agent-reviewed
+  notes: >-
+    Independent readers translated the Lean statements and the printed
+    claims separately before comparing their hypotheses, conclusions,
+    definitions and the standalone Challenge. Each selection below
+    names the module with the complete theorem.
+alignment:
+  statements:
+    - source: "Theorem 1.1. For integers 4≤J≤D, 1≤k≤n, b,w,σ≥1 and t≥0 assume CJw≤k, 2^(6b)σn≤w^(J−1), 2^(2b)σ≤w^⌊(J−2)/2⌋ and 2^(2b)t≤w^J. For each fixed mask, except with probability at most 2^(−t), the masked sum table of a uniform polynomial of degree at most D has weighted bias at most 2^(−b) on independent sources of min-entropy at least k after any bilinear and binary rank ≤2σk corrections, and agrees with such corrections on at most a fraction 1/2+2^(−b−1) of each rectangle of both side sizes at least 2^k."
+      declaration: PolynomialSums.grid_extraction
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Theorem 1.1. With m+t in place of t in the grid conditions and a fixed m-bit mask, all nonzero parities of m independent samples obey the bias and agreement bounds with probability at least 1−2^(−t). The joint distance with either source revealed is at most (2^m−1)·2^(−b−1) even after vector corrections of rank at most 2σk per nonzero parity, bilinear forms and separate functions."
+      declaration: PolynomialSums.grid_output
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Theorem 1.2. Let D=d+1≥3, 1≤k≤r≤n and k^d≥Cn. For each fixed mask, the chance that the masked sum table of a uniform polynomial splits on some (k,r)-pair is at most 2^(−⌊crk^d⌋)."
+      declaration: PolynomialSums.span_tail
+      module: PSResults
+      status: unconditional
+    - source: "Theorem 1.2. For 1≤k≤r≤n, the probability of a monochromatic sumset with both set sizes at least 2^k and affine dimension at least r is at least 2^(−Crk^d)."
+      declaration: PolynomialSums.span_lower
+      module: PSResults
+      status: unconditional
+    - source: "Theorem 1.2. For 1≤k≤n and k^d≥Cn, the probability of splitting at level k after one fixed mask is at most 2^(−⌊ck^D⌋)."
+      declaration: PolynomialSums.rectangle_tail
+      module: PSResults
+      status: unconditional
+    - source: "Theorem 1.2. For 1 ≤ k ≤ n, a monochromatic sumset at level k has probability at least 2^(−Ck^D)."
+      declaration: PolynomialSums.flat_witness
+      module: PSResults
+      status: unconditional
+    - source: "Theorem 1.2. For 1≤k≤n and k^d≥Cn, condition on the existence of a monochromatic sumset at level k. All such sumsets then have affine dimension at most Ck except with probability at most 2^(−⌊ck^D⌋)."
+      declaration: PolynomialSums.localization
+      module: PSResults
+      status: unconditional
+    - source: "Corollary 1.3. For 1≤k≤r≤n and k^d≥Cn, the chance that a nonzero parity of m independent outputs splits on a (k,r)-pair after a fixed vector mask is at most 2^(m−⌊crk^d⌋)."
+      declaration: PolynomialSums.span_parity_tail
+      module: PSResults
+      status: unconditional
+    - source: "Corollary 1.3. For 0≤k≤r≤n, if every nonzero parity resists splitting on (k,r)-pairs without a mask, m is at most the number of degree 3 through D monomials in k variables plus r−k times the number of degree 2 through d monomials in k variables."
+      declaration: PolynomialSums.span_parity_ceiling
+      module: PSResults
+      status: unconditional
+    - source: "Corollary 1.3. For 1≤k≤n and k^d≥Cn, the probability of splitting at level k for any nonzero parity of m independent outputs with a fixed vector mask is at most 2^(m−⌊ck^D⌋)."
+      declaration: PolynomialSums.parity_tail
+      module: PSResults
+      status: unconditional
+    - source: "Corollary 1.3. For 0≤k≤n, if all nonzero output parities resist splitting at level k without a mask, m is at most the number of squarefree monomials of degrees three through D on k coordinates."
+      declaration: PolynomialSums.parity_ceiling
+      module: PSResults
+      status: unconditional
+    - source: "Theorem 2.1. For k^d ≥ Ca and 1 ≤ k ≤ a, agreement of the gradient with a fixed map at 2^k or more points has probability at most 2^(−⌊cak^d⌋)."
+      declaration: PolynomialSums.gradient_tail
+      module: PSResults
+      status: unconditional
+    - source: "Theorem 2.1. For the zero target and any 1 ≤ k ≤ a, the gradient agreement event has probability at least 2^(−Cak^d)."
+      declaration: PolynomialSums.gradient_lower
+      module: PSResults
+      status: unconditional
+    - source: "Corollary 2.2. For 1≤k≤r≤n and k^d≥Cn, the chance that an affine n-flat with input projection dimension at least r meets the gradient graph in at least 2^k points is at most 2^(−⌊crk^d⌋)."
+      declaration: PolynomialSums.projected_tail
+      module: PSResults
+      status: unconditional
+    - source: "Corollary 2.2. For 1≤k≤r≤n, the probability that some affine n-flat of input projection dimension at least r contains at least 2^k points of the gradient graph is at least 2^(−Crk^d)."
+      declaration: PolynomialSums.projected_lower
+      module: PSResults
+      status: unconditional
+    - source: "Corollary 2.2. For 1≤k≤n and k^d≥Cn, the probability that some affine n-flat contains at least 2^k points of the gradient graph is at most 2^(−⌊ck^D⌋)."
+      declaration: PolynomialSums.section_tail
+      module: PSResults
+      status: unconditional
+    - source: "Lemma 3.1. If j,h ≥ 1 and a binary set has at least 2^h points, its degree-j evaluation rank is at least c_j h^j."
+      declaration: PolynomialSums.evaluation_rank
+      module: PSResults
+      status: unconditional
+    - source: "Lemma 3.1. For a ≥ k sufficiently large, a subset of size at least 2^(k−2) of a set spread at level k has degree-d evaluation rank at least c_d a k^(d−1)."
+      declaration: PolynomialSums.spread_rank
+      module: PSResults
+      status: unconditional
+    - source: "Lemma 3.2. For k≤a≤k^d and large k, a set of size 2^k has a subset of at least half its size supporting d−2 blocks of equal length with disjoint supports on at most a/300 coordinates in total with at most k/100 forms. The products have rank at least c_d k^(d−2) on every further subset of size at least 2^(k−⌊k/L⌋), for L depending only on d."
+      declaration: PolynomialSums.block_rank
+      module: PSResults
+      status: unconditional
+    - source: "Lemma 3.3. For k≤a≤k^d, large k and 1≤q≤k^(d−1)/M, a spread set of size 2^k has at least 2^⌊kaq/2⌋ ordered lists of length aq with admissible initial rows chosen for each list."
+      declaration: PolynomialSums.selection
+      module: PSResults
+      status: unconditional
+    - source: "Lemma 3.4. For a≥k, k large and q≥1, fix admissible initial rows and a space W of dimension at most 4q. At most 2^⌊kaq/20⌋ lists of directions on these rows have every degree-(d−1) evaluation tangent in W."
+      declaration: PolynomialSums.direction_bound
+      module: PSCost
+      status: unconditional
+    - source: "Lemma 4.1. For any fixed list of length ℓ in dimension a and target map, the probability of agreement at all its points is at most the number of tangent relations times 2^(−aℓ)."
+      declaration: PolynomialSums.moment_bound
+      module: PSResults
+      status: unconditional
+    - source: "Lemma 4.2. For k≤a≤k^d, k large and 1≤q≤k^(d−1), fix the indices of the initial rows. There are at most 2^(aℓ+⌊kℓ/4⌋) pairs of an admissible list and a relation at it, with ℓ=aq."
+      declaration: PolynomialSums.relation_count
+      module: PSResults
+      status: unconditional
+    - source: "Lemma 4.3. For 1 ≤ k ≤ a and k^d ≥ Ca, the chance of 2^⌊k/2⌋ agreements with a fixed gradient prescription in some linear space of dimension at most a/4 is at most 2^(−⌊cak^d⌋)."
+      declaration: PolynomialSums.concentration_tail
+      module: PSResults
+      status: unconditional
+    - source: "Theorem 5.1. For a cubic resisting splitting at level ℓ, 1≤ℓ, ℓ+h≤k≤n, b≥1 and Cnb≤(k−h−ℓ)², all weighted biases on independent sources of min-entropy at least k are strictly below 2^(−b), even after any rank at most 2h table and any bilinear form are added."
+      declaration: PolynomialSums.cubic_bias
+      module: PSResults
+      status: unconditional
+    - source: "Theorem 5.1. For every affine map T from k bits to n bits and every cubic f in n variables, f(T(x+y)) is the sum of a table of binary rank at most 2k, a row function and a column function."
+      declaration: PolynomialSums.cubic_ceiling
+      module: PSResults
+      status: unconditional
+    - source: "Corollary 5.2. Let 1≤ℓ, ℓ+h≤k≤n, b≥1 and Cnb≤(k−h−ℓ)². If every nonzero parity of m cubics resists splitting at level ℓ, then joint distance with either independent entropy-k input revealed is at most (2^m−1)·2^(−b−1) after corrections of rank at most 2h per nonzero parity, outputwise bilinear forms and separate functions."
+      declaration: PolynomialSums.strong_cubic_output
+      module: PSResults
+      status: unconditional
+    - source: "Corollary 5.3. Let 0≤h<k≤n, K=k−h, b≥1, Cnb≤K² and C(m+t)≤K³. For m independent uniform cubics, every nonzero parity has weighted bias below 2^(−b) for arbitrary bilinear and rank at most 2h corrections, and both joint error bounds hold for the vector corrections of Corollary 5.2, except with probability at most 2^(−t)."
+      declaration: PolynomialSums.cubic_extraction
+      module: PSResults
+      status: unconditional
+    - source: "Theorem 6.1. A coordinate program that repeats no bit on any graph path from the root satisfies both strong read-once span conditions."
+      declaration: PolynomialSums.coordinate_is_strong
+      module: PSResults
+      status: unconditional
+    - source: "Theorem 6.1. For 1≤k and 2k≤n, any strong program of size s computing a function whose sum table does not split at level k satisfies 2s·2^(2k)>2^n."
+      declaration: PolynomialSums.strong_program_lower
+      module: PSResults
+      status: unconditional
+    - source: "Theorem 6.1. For 1≤k, 2k≤n and b≥1, a one-sided sign bound 2^(−b) at level k bounds uniform agreement of every strong program of size s by 1/2+2^(−b−1)+s·2^(2k−n)."
+      declaration: PolynomialSums.strong_program_agreement
+      module: PSResults
+      status: unconditional
+    - source: "Theorem 6.2. For d ≥ 2 and large n, every degree at most d+1 polynomial has a read-once coordinate program of size at most 2^(n−G+d+5), with G=⌊(d!n)^(1/d)⌋."
+      declaration: PolynomialSums.coordinate_program_upper
+      module: PSResults
+      status: unconditional
+    - source: "Theorem 6.2. For d ≥ 2 and large n, with probability at least 1−2^(−⌊G²/400⌋) every read-once coordinate program computing the random polynomial has size at least 2^(n−G−d−6), including adaptive orders."
+      declaration: PolynomialSums.coordinate_program_lower
+      module: PSResults
+      status: unconditional
+    - source: "Theorem 7.1. For D≥3, t≥1, 2(t+b)≤n, Cn≤t^(D−1), Cb≤t and Cq≤t^D the strong correlation bound B(t,t+2b,b,s) holds for every degree at most D−1 perturbation with failure probability at most 2^(−q), including auxiliary bits."
+      declaration: PolynomialSums.strong_correlation
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Theorem 7.1. For D≥4, t,b≥1, k+t≤n, C·2^(2b)n≤t^(D−2), C·2^(2b)t≤k and C·2^(2b)q≤k²t^(D−2) the weak correlation bound B(t,k,b,s) holds with failure probability at most 2^(−q), including auxiliary bits."
+      declaration: PolynomialSums.weak_program_lower
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Theorem 7.1. For D ≥ 3, fixed b ≥ 1 and large n, every polynomial of degree at most D has a deterministic weak program without auxiliary bits of size at most 2^(n−t) and error at most 2^(−b) on uniform inputs if 1 ≤ t and C(D,b)t^(D−2) ≤ n."
+      declaration: PolynomialSums.weak_program_upper
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Lemma 7.2. For t,k ≥ 1 and k+t ≤ n, passing the parallel or unrestricted section test gives the bound B(t,k,b,s) for strong or weak programs respectively, with any number of independent auxiliary bits."
+      declaration: PolynomialSums.test_transfer
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Lemma 7.3. For D ≥ 3, t ≥ 1, 2t ≤ n, Cn ≤ t^(D−1), Cb ≤ t and Cq ≤ t^D the directional bias bound outside an exceptional space holds except with probability at most 2^(−q)."
+      declaration: PolynomialSums.direction_tail
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Lemma 7.3. For D ≥ 1, 1 ≤ t and 2t ≤ n the direction bound at (t,2b+1) gives the parallel test at (t,t+2b,b) after every perturbation of degree at most D−1."
+      declaration: PolynomialSums.direction_test
+      module: PSDirectionTest
+      status: unconditional
+    - source: "Lemma 7.4. Under the hypotheses on D, n, t, k, b and q in Theorem 7.1 part two, a uniform degree at most D polynomial fails the unrestricted section test at (t,k,b) with probability at most 2^(−q)."
+      declaration: PolynomialSums.weak_sections
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Section 1. For 0≤k≤n each binary phase has maximizing laws of min-entropy at least k and maximizing weights of modulus at most one."
+      declaration: PolynomialSums.bias_attained
+      module: PSBiasMaximum
+      status: unconditional
+    - source: "Section 1. For any independent laws and any binary phase there are weights of modulus at most one giving bias at least twice either one-bit joint distance, with the first or second source revealed."
+      declaration: PolynomialSums.bias_revealed
+      module: PSBiasReveal
+      status: unconditional
+    - source: "Section 1. For 4≤J≤D, 1≤k≤n and b≥1, put w=⌊k/(CJ)⌋ and assume w^(J−1)≥2^(6b)n, so the displayed minimum σ is at least one and t=⌊w^J/2^(2b)⌋ is at least n. For each fixed mask the weighted and rectangle tests hold simultaneously at all ranks up to 2σk except with probability at most 2^(−t)."
+      declaration: PolynomialSums.grid_rate
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Section 1. At T≥2^(2b+8)(n+ρ+1) the cost 2nT+2ρT+2T+n² for points and corrections is at most 2^(−2b−6)T²."
+      declaration: PolynomialSums.grid_price
+      module: PSRateNumerics
+      status: unconditional
+    - source: "Section 1. For degree bound at least one and a fixed input, the gradient of a uniform polynomial is uniform on the ambient binary space."
+      declaration: PolynomialSums.gradient_uniform
+      module: PSUniformGradient
+      status: unconditional
+    - source: "Section 5. For 0≤h<k≤n and K=k−h with K²≥2Cn, take b=⌊K²/(Cn)⌋, t=⌊K³/C⌋ and 1≤m≤b/2. With failure probability at most 2^(−t), all nonzero parities satisfy the weighted cubic estimate and the joint error is at most 2^(−m−1) with either summand revealed."
+      declaration: PolynomialSums.cubic_rate
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Section 5. For 0≤h<k≤n and (k−h)²≥2Cn use the preceding b and t with one random cubic. Except with probability at most 2^(−t), the weighted and rectangle bounds with zero fixed mask hold simultaneously at all ranks up to 2h, and the sign test holds."
+      declaration: PolynomialSums.cubic_bit_rate
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Section 5. For 0≤k≤n every cubic admits a correction of binary rank at most 2k giving weighted bias one on two independent copies of a law with min-entropy at least k."
+      declaration: PolynomialSums.cubic_saturation
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Section 6. For 1≤k≤n/2, Cn≤k^d and Cq≤k^(d+1), the probability that there exists a strong program with 2s·2^(2k)≤2^n computing the polynomial exactly is at most 2^(−q)."
+      declaration: PolynomialSums.exact_strong_tail
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Section 7. For fixed b≥2, D≥3 and large n take T=⌊n^(1/(D−1))⌋. Except with probability at most 2^(−T^D), some deterministic strong program of size at most 2^(n−⌊T/A⌋) has error at most 2^(−b), while all strong programs with s+1≤2^(n−AT) have correlation at most 2^(−b) and error at least (1−2^(−b))/2, including with auxiliary inputs."
+      declaration: PolynomialSums.strong_window
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Section 7. For fixed b≥2, D≥4 and large n take T=⌊n^(1/(D−2))⌋. Except with probability at most 2^(−T^D), some deterministic weak program of size at most 2^(n−⌊T/A⌋) has error at most 2^(−b), while all weak programs with s+1≤2^(n−AT) have correlation at most 2^(−b) and error at least (1−2^(−b))/2, including with auxiliary inputs."
+      declaration: PolynomialSums.weak_window
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Section 7. If (s+1)2^(k+t+b+1)≤2^n then B_{t,k,b}(s)≤2^(1−b)."
+      declaration: PolynomialSums.small_budget
+      module: PSRateNumerics
+      status: unconditional
+    - source: "Section 7. At degree bound j≥1 on N bits, the probability that some change of coefficients below degree j gives absolute bias above 2^(−b) is at most 2^(−q) if C_j b≤N and C_j q≤N^j."
+      declaration: PolynomialSums.completion_bound
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Section 7. At degree bound j+1 with j≥1, fix a t-space and h independent directions modulo it. When C_j b≤t and C_j q≤t^j the probability that each direction has derivative bias above 2^(−b) on some translate after some degree at most j perturbation is at most 2^(−hq)."
+      declaration: PolynomialSums.independent_bad_tail
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Section 7. For fixed p≥2, large k, a≤k^p and any set of at least 2^k points in a dimensions, some subset has positive linear rank r and quadratic evaluation rank at least rk/C_p."
+      declaration: PolynomialSums.quadratic_rows
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Section 7. For any positive degree bound and positive integer u there are a dimension and an affine mask cost invariant under output constants that bounds the exceptional mass in the weak approximation step. For each polynomial its mean cost after adding a uniform linear form is at most 2^(−u)."
+      declaration: PolynomialSums.affine_mask_cost
+      module: PSFurtherResults
+      status: unconditional
+    - source: "Section 1. For a finite mixture of cell laws within total variation δ/2 of a reference law, a real test of modulus at most one changes its mean by at most δ. If its reference mean exceeds 2δ, some member gives mean above δ."
+      declaration: PolynomialSums.grid_transfer
+      module: PSRateNumerics
+      status: unconditional
+    - source: "Section 5. For n,r≥0, adding a bilinear form on n-bit inputs to a table of binary rank at most r gives a table of binary rank at most r+n."
+      declaration: PolynomialSums.bilinear_rank
+      module: PSCubicProofsFeatures
+      status: unconditional
+    - source: "Theorem 5.4. For every nonzero binary linear form T on the field of order 2^n, f(x)=T(x^7) has degree at most three. If n+5≤2ℓ≤2n, no correction of binary rank below 2ℓ makes f(x+y) split at level ℓ. For ℓ≤k≤n, b≥1 and Cnb≤(k−ℓ)², the corrected table has weighted bias below 2^(−b) on independent sources of min-entropy at least k even after adding any bilinear form."
+      declaration: PolynomialSums.seventh_power
+      module: PSResults
+      status: unconditional
+    - source: "Proposition 5.5. Let ℓ=⌊n/2⌋+2. For n≥7 and every nonzero binary linear form T, a correction H of binary rank at most 2ℓ−2 makes T((x+y)^7)+H(x,y) split at level ℓ. For every positive multiple of four, some nonzero T invariant under squaring admits such a correction."
+      declaration: PolynomialSums.seventh_boundary
+      module: PSResults
+      status: unconditional
+    - source: "Corollary 5.6. Let n+5≤2ℓ≤2k≤2n, b≥1 and Cnb≤(k−ℓ)² for a sufficiently large absolute C. Every surjective binary linear image of the seventh power in m bits has joint error at most (2^m−1)2^(−b−1) with either summand revealed for independent sources of min-entropy at least k, even after arbitrary bilinear and separate changes and a table whose every nonzero parity has binary rank below 2ℓ."
+      declaration: PolynomialSums.seventh_output
+      module: PSResults
+      status: unconditional
+    - source: "Theorem 5.7. For any nonzero component of the seventh power, independent inputs with collision probabilities c,d, separate complex weights of modulus at most one, a bilinear correction and a table of binary rank at most R, squared weighted bias is at most √(17·2^(n+R)cd²)+√(2^(⌊n/2⌋+2)c). If each min-entropy is at least k, 2k≥n+24 and R≤k, the one-bit joint error is below 1/10 with either input revealed."
+      declaration: PolynomialSums.seventh_collision
+      module: PSResults
+      status: unconditional
+    - source: "Proposition 5.8. In every positive even dimension n=2m, for every nonzero binary linear form T on the field, there is an m-dimensional binary subspace A on which T((x+y)^7)=0 for every x,y in A."
+      declaration: PolynomialSums.seventh_half
+      module: PSResults
+      status: unconditional
