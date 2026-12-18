@@ -1,6 +1,6 @@
 # Conductor descent and exact exclusions for Legendre pairs
 
-Benedek Blackthorn · Version 1.0.0 · Reserved Zenodo DOI `10.5281/zenodo.25343839`
+Benedek Blackthorn · Version 1.0.0 · [Zenodo](https://doi.org/10.5281/zenodo.25343839)
 
 When can a search for Legendre pairs over the complex `k`th roots of unity be reduced to a prime alphabet? On the cyclic group of order 24, for instance, allowing 25th or 125th roots gives no new normalized pairs. The [proof at order 24](formal/ConductorDescent/Applications/AtTwentyFour.lean) covers every positive power of five. The same 405,504 ordered pairs, in 34 classes, occur for each power.
 
@@ -8,12 +8,18 @@ The [proof guide](formal/README.md) explains the general descent theorem and its
 
 ## Building and reading the proofs
 
-Run the [build commands](formal/README.md#build) from `formal/`. The project uses Lean 4.37.1 and builds its pinned Mathlib from source. The [19 Comparator configurations](formal/README.md#comparison-statements) select 89 statements. The [theorem index](formal/formalization.yaml) gives their hypotheses, conclusions and locations in the article and supplement. Palomar registration is deferred for this edition.
+Run the [build commands](formal/README.md#build) from `formal/`. The [19 Comparator configurations](formal/README.md#comparison-statements) select 89 statements. The [theorem index](formal/formalization.yaml) gives their hypotheses, conclusions and locations in the article and supplement.
+
+## Relation to the published supplement
+
+All 4,601 Lean files, the component map and the 19 Comparator configurations match the [version 1.0.0 supplement](https://doi.org/10.5281/zenodo.25343839). This checkout uses Lean and Mathlib 4.37.1. The supplement built Mathlib 4.37.0 from source with Lean 4.37.1. The [Mathlib update](https://github.com/leanprover-community/mathlib4/commit/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf) changes only its `lean-toolchain` file.
+
+Four files inside `formal/` differ from the supplement. The Lake file and manifest pin the new revision. The proof guide gives the corresponding build commands. The project metadata identifies the published article, records both toolchains and declares the Apache licence used here.
 
 ## Rights and notices
 
 Copyright © 2026 Benedek Blackthorn.
 
-You may use Benedek Blackthorn's Lean code, Lake files, toolchain specification and Comparator configurations under either the [Apache License 2.0](LICENSE) or the [MIT License](LICENSE-MIT). The only change to the supplement's `formal/` directory is the `project.license` field in [formalization.yaml](formal/formalization.yaml), which declares Apache-2.0 for this repository. The documentation, metadata and proof component map remain under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+You may use Benedek Blackthorn's Lean code, Lake files, toolchain specification and Comparator configurations under either the [Apache License 2.0](LICENSE) or the [MIT License](LICENSE-MIT). The documentation, metadata and proof component map remain under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
 
 The two digit lists in [TernaryExamples.lean](formal/ConductorDescent/Further/AtFortyFour/TernaryExamples.lean) come from the first data row of `pares/ternary_LP_44.txt` by Erik-Josué Moreno-Mejía and Hugo Jiménez-Hernández. The [source deposit](https://doi.org/10.5281/zenodo.24526883) lists the [MIT License](LICENSE-MIT). Dependencies retain their own terms.

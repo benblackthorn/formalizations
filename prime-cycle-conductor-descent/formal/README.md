@@ -136,24 +136,23 @@ For fixed row and lag splittings, assign a slot to each cycle of a completed row
 
 ## Build
 
-Use [Lean 4.37.1](lean-toolchain). The [manifest](lake-manifest.json) pins Mathlib to `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`. That revision uses Lean 4.37.0, so build the dependencies from source. To limit the memory used by parallel builds, run `export LEAN_NUM_THREADS=3` in the shell before running Lake. From this directory run
+Use [Lean 4.37.1](lean-toolchain) and [Mathlib 4.37.1](https://github.com/leanprover-community/mathlib4/commit/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf). From this directory, fetch the cached dependencies and build the proofs. On machines with limited memory, set `LEAN_NUM_THREADS=3` before starting Lake.
 
 ```sh
-export MATHLIB_NO_CACHE_ON_UPDATE=1
+lake exe cache get
 lake --no-cache --keep-toolchain build ConductorDescent Solution ShortSums.Solution Interval.Solution
 lake --no-cache --keep-toolchain build Applications.Solution Further.Solution
 ```
 
-The first build fetches the pinned sources. Check that `lean-toolchain` still names 4.37.1 and that `lake-manifest.json` is unchanged. The proof library treats warnings as errors. Use `import Solution`, `import ShortSums.Solution`, `import Interval.Solution`, `import Applications.Solution` or `import Further.Solution` for the corresponding results. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. The hypotheses on outside results are explicit.
+Check that the [manifest](lake-manifest.json) is unchanged after the build. The proof library treats warnings as errors. Use `import Solution`, `import ShortSums.Solution`, `import Interval.Solution`, `import Applications.Solution` or `import Further.Solution` for the corresponding results. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. The hypotheses on outside results are explicit.
 
 ## Comparison statements
 
-The [component map](proof-component-map.json) assigns 123 distinct Lean proofs to 91 of the 362 original claims. There are 125 assignments because one proof at 24 covers three claims. Eight claims have explicit outside premises. The [theorem index](formalization.yaml) lists the 89 theorems selected for comparison and gives their claim IDs, modules and locations in print. The other 34 proofs include intermediate steps in arguments by contradiction. Registration is deferred for this edition. Palomar requires the project and Mathlib to pin the same Lean version. Nothing has been submitted.
+The [component map](proof-component-map.json) assigns 123 distinct Lean proofs to 91 of the 362 original claims. There are 125 assignments because one proof at 24 covers three claims. Eight claims have explicit outside premises. The [theorem index](formalization.yaml) lists the 89 theorems selected for comparison and gives their claim IDs, modules and locations in print. The other 34 proofs include intermediate steps in arguments by contradiction.
 
 Each Challenge states its results separately from the proof library. Run these commands from this directory to check the statements.
 
 ```sh
-export MATHLIB_NO_CACHE_ON_UPDATE=1
 lake --no-cache --keep-toolchain build Challenge Interval.Challenge Applications.Challenge ShortSums.Challenge Further.Challenge
 lake --no-cache --keep-toolchain build SmallExamples.Challenge Rectangles.Challenge TwoBlocks.Challenge
 lake --no-cache --keep-toolchain build InRange.Challenge NineteenRows.Challenge NineteenCompanions.Challenge
@@ -220,4 +219,4 @@ Benedek Blackthorn, Independent researcher, set the scope of the work. The proof
 
 Generative AI tools assisted with the mathematics, proofs, programs and text. The author is responsible for all content.
 
-The Lean sources are licensed under the MIT licence. Dependencies retain their own terms.
+Benedek Blackthorn’s Lean sources are available under either Apache 2.0 or MIT. See the [rights and notices](../README.md#rights-and-notices) for the terms covering documentation and third-party data. Dependencies retain their own terms.

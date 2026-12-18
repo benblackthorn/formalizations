@@ -12,7 +12,7 @@ Each paper has its own directory with pinned Lean and Mathlib versions, statemen
 | [`cyclic-ternary-census`](cyclic-ternary-census/README.md) | *A census of cyclic ternary Legendre pairs through length 50 and at length 56* (v1.0.0, reserved DOI `10.5281/zenodo.24992746`) | `v4.36.0` | [Integral complements and the inert-prime obstruction](cyclic-ternary-census/palomar/Challenge.lean) | Unregistered |
 | [`approximate-duality`](approximate-duality/README.md) | *Approximate Duality from the Entropy of Linear Combinations* (v1.0.0, [Zenodo](https://doi.org/10.5281/zenodo.25267421) · [Hexagon](https://hexagonmath.org/2612.03597v1)) | `v4.37.0` | [58 statements](approximate-duality/Challenge.lean) | Unregistered |
 | [`polynomial-sumset-extractors`](polynomial-sumset-extractors/README.md) | *Sharp Entropy Bounds for Polynomial Sumset Extractors* (v1.0.0, [Zenodo](https://doi.org/10.5281/zenodo.25338279) · [Hexagon](https://hexagonmath.org/2612.03624v1)) | `v4.37.1` | [63 statements](polynomial-sumset-extractors/PSChallenge.lean) | Unregistered |
-| [`prime-cycle-conductor-descent`](prime-cycle-conductor-descent/README.md) | *Conductor descent and exact exclusions for Legendre pairs* (v1.0.0, reserved DOI `10.5281/zenodo.25343839`) | `v4.37.1` | [89 statements in 19 comparisons](prime-cycle-conductor-descent/formal/README.md#comparison-statements) | Unregistered |
+| [`prime-cycle-conductor-descent`](prime-cycle-conductor-descent/README.md) | *Conductor descent and exact exclusions for Legendre pairs* (v1.0.0, [Zenodo](https://doi.org/10.5281/zenodo.25343839)) | `v4.37.1` | [89 statements in 19 comparisons](prime-cycle-conductor-descent/formal/README.md#comparison-statements) | Unregistered |
 
 ## Building a project
 
@@ -26,7 +26,7 @@ lake build
 
 The [ternary census](cyclic-ternary-census/README.md), [Approximate Duality](approximate-duality/README.md#build-and-inspect) and [Sharp Entropy](polynomial-sumset-extractors/README.md#build-and-inspect) have their own build instructions. The [Sharp Entropy v1.0.0 supplement](polynomial-sumset-extractors/README.md#building-the-zenodo-supplement) needs a Git URL update to find the same pinned proof here.
 
-For [conductor descent](prime-cycle-conductor-descent/formal/README.md#build), build Mathlib from source in `prime-cycle-conductor-descent/formal/`. The project uses Lean 4.37.1 and its pinned Mathlib uses 4.37.0.
+For [conductor descent](prime-cycle-conductor-descent/formal/README.md#build), run the build in `prime-cycle-conductor-descent/formal/` with Lean and Mathlib 4.37.1.
 
 ## Licence
 

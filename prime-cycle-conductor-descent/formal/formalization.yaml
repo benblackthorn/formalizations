@@ -40,6 +40,7 @@ classification:
 sources:
   - title: Conductor descent and exact exclusions for Legendre pairs
     authors: ["Benedek Blackthorn"]
+    id: "https://doi.org/10.5281/zenodo.25343839"
     location: Edition 1.0.0, article and order-44 supplement
     type: paper
     relationship: formalizes
@@ -92,7 +93,7 @@ status:
     At 24 one theorem gives the equality of the normalized pair sets,
     both counts and the half-turn symmetry. The general bound on residue
     widths at 29 relies on a written proof and exhaustive search. It has
-    no separate Lean proof. Registration is deferred for this edition.
+    no separate Lean proof.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -100,7 +101,9 @@ automation:
   methods:
     - method: agent
       tool_setup: >-
-        Lean 4.37.1 with Mathlib 4.37.0 built from source, Python, C++ and Rust.
+        Lean 4.37.1, Python, C++ and Rust. The published supplement built
+        Mathlib 4.37.0 from source. This project pins Mathlib 4.37.1 to match
+        Lean. The Lean sources and Comparator configurations are unchanged.
       prompting_notes: >-
         The author set the scope and asked for the main claims to be
         formalized. The agents developed the arguments, wrote the text,
