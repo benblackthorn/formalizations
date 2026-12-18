@@ -1,0 +1,21 @@
+{
+  "challenge_module": "ShortSums.Challenge",
+  "solution_module": "ShortSums.Solution",
+  "theorem_names": [
+    "ConductorDescent.splitting_ranges",
+    "ConductorDescent.trace_bounds",
+    "ConductorDescent.missing_letter",
+    "ConductorDescent.sum_energy",
+    "ConductorDescent.signed_sums",
+    "ConductorDescent.signed_lengths",
+    "ConductorDescent.two_overlaps",
+    "ConductorDescent.two_time_moments",
+    "ConductorDescent.two_cycle_descent",
+    "ConductorDescent.boundary_splitting"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

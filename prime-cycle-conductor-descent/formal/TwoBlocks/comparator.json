@@ -1,0 +1,14 @@
+{
+  "challenge_module": "TwoBlocks.Challenge",
+  "solution_module": "ConductorDescent.Support.TwoBlocks",
+  "theorem_names": [
+    "ConductorDescent.prime_time_quotient",
+    "ConductorDescent.two_crossings",
+    "ConductorDescent.two_counts"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

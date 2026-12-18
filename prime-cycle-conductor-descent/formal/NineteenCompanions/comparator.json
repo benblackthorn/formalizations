@@ -1,0 +1,20 @@
+{
+  "challenge_module": "NineteenCompanions.Challenge",
+  "solution_module": "ConductorDescent.Support.NineteenCompanions",
+  "theorem_names": [
+    "ConductorDescent.Statements.companion_completions_at_nineteen",
+    "ConductorDescent.Statements.symmetric_contributions_at_nineteen",
+    "ConductorDescent.Statements.directed_contributions_at_nineteen",
+    "ConductorDescent.Statements.other_contributions_at_nineteen",
+    "ConductorDescent.Statements.column_minors_at_nineteen",
+    "ConductorDescent.Statements.symmetric_independence_at_nineteen",
+    "ConductorDescent.Statements.directed_independence_at_nineteen",
+    "ConductorDescent.Statements.repeated_block_bounds_at_nineteen",
+    "ConductorDescent.Statements.agreement_floor_at_nineteen"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

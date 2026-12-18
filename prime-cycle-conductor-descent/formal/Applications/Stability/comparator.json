@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Applications.Challenge",
+  "solution_module": "ConductorDescent.Applications.Stabilization",
+  "theorem_names": [
+    "ConductorDescent.conductors_at_twenty_nine",
+    "ConductorDescent.fixed_at_twenty_five"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

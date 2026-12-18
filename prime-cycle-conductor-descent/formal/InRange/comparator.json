@@ -1,0 +1,16 @@
+{
+  "challenge_module": "InRange.Challenge",
+  "solution_module": "ConductorDescent.Support.InRange",
+  "theorem_names": [
+    "ConductorDescent.range_slack",
+    "ConductorDescent.crossing_capacity",
+    "ConductorDescent.uniform_row_lengths",
+    "ConductorDescent.common_length",
+    "ConductorDescent.common_signs"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "challenge_module": "NineteenRows.Challenge",
+  "solution_module": "ConductorDescent.Support.NineteenRows",
+  "theorem_names": [
+    "ConductorDescent.Statements.prime_parts_of_forty",
+    "ConductorDescent.Statements.block_overlaps_at_nineteen"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

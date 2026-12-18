@@ -1,0 +1,350 @@
+module
+
+public import ConductorDescent.SmallNorm.FibreFilter
+
+/-!
+# Lists of partial matchings
+
+Each of the four slots holds a target and a residue, or the
+number twelve for an unused slot. Maps are ordered by the
+number of cosets needed. A second list fixes the first slot to
+be coset one and residue zero. The inverse indices serve only
+as witnesses for the exhaustive coverage proof.
+-/
+
+public section
+
+namespace ConductorDescent.SmallNorm.Time.Ten.Fibre
+
+/-- Free partial matchings, slots 0–255 packed in 15-bit fields. -/
+@[expose]
+def freeListB0 : ℕ :=
+    0xcecf9d8f3ae675bceb59d5b3a7e74ece9bbe277c46f87de1dbc0777a6f90 +
+    0xd021a033402e804d0079fff3fc67f7cfed9e933cee79ccf379dc33b4e768 * 2 ^ 240 +
+    0xd173a2d745768add159a2a3450e8a0d13fa1374236845d089a0674096811 * 2 ^ 480 +
+    0xd22fa443486690bd215a40f47fe8fed1fba3db477e8eed1dba30b45de8ba * 2 ^ 720 +
+    0xd381a6e74dae9b4d367a6b34d469a7d34da67f4cde99ad333a47748ce918 * 2 ^ 960 +
+    0xd4d3a98b52f6a5dd4b9a957528ea50d49fa9235226a43d485a71b4e169c1 * 2 ^ 1200 +
+    0xde15bc277846efdddf9bbef7786eefddddabc7576eaecd5d7a9bf535ea6a * 2 ^ 1440 +
+    0x04f9be337c5ef8adeb9bd577aa6f53de9fbd237a3ef46de85bcef79d6f39 * 2 ^ 1680 +
+    0x07d00f6c1e7034c06900d1c1a3033f06640c94151829f053c0a7414b0289 * 2 ^ 1920 +
+    0x0e021bd034c86950d281a4c34906910d20199432c064b07ea0fc41f803ef * 2 ^ 2160 +
+    0x0fcc1f943f207e30fc41edc3d5079d0e841cf839e873c0e761ce839c870e * 2 ^ 2400 +
+    0x10ca2190430085910b0215c429884c10962128423083f107c20f43f587e7 * 2 ^ 2640 +
+    0x1102220043f887e10f421d843a887410e621c8438886d10d221a04338866 * 2 ^ 2880 +
+    0x16682ccc5990b2b163c2c4444a0890111e2238446888c1116221c4418882 * 2 ^ 3120 +
+    0x1dc032286430c85190831f46380c6317c22f745ee0bdb17a82f1c5dd0b38 * 2 ^ 3360 +
+    0x1fa23f407e78fce1f463e587c48f2e1e543ca47940f271e4c3c9477d0eed * 2 ^ 3600
+
+/-- Free partial matchings, slots 256–511 packed in 15-bit fields. -/
+@[expose]
+def freeListB1 : ℕ :=
+    0x21a8434c869108020f841ec83d107920f041dc826103f20643f5c7e98fd2 +
+    0x220443f887e90fc21f643e887c90f521dc43b487610e821c2438086f90db * 2 ^ 240 +
+    0x2242448088e1118222e445888a91142226443c885910a221244208839106 * 2 ^ 480 +
+    0x28e051a4a2e144f279a4f249e413c727804ecc9d31129224a44908919122 * 2 ^ 720 +
+    0x2f785eecbdd178f2f045dd4a8f951b2a345464a89150529f051d8a391471 * 2 ^ 960 +
+    0x31a8631cc36186830ce6198c32986430c660e0c15981e2f865efcbdf17bd * 2 ^ 1200 +
+    0x32fa65d8cba997432e065a4cb41967322a6444c88190f321c6434c8618e1 * 2 ^ 1440 +
+    0x333e6678cce999c3336665ccc9999233226640cc7998e3314660ccc11981 * 2 ^ 1680 +
+    0x337c66e8cdc99b8336e66d8cda99b1335a66b0cd599aa335266a0cd219a0 * 2 ^ 1920 +
+    0x36f06dacd881b0f361c6c34d6e1acf3584699cd331a6534c868ccd131a19 * 2 ^ 2160 +
+    0x40ca816102a205340a4809100ba00a3fac7f24fde1bb937706edcddb1b85 * 2 ^ 2400 +
+    0x434885d90b4a15c4250846d087210141fa83f107da0cd418082cd03fa072 * 2 ^ 2640 +
+    0x438687090e0a1c0437e86f90dba1b6436a86d10d9a1b2436286a90d321a5 * 2 ^ 2880 +
+    0x44248845108220f440a8811101a20243a287410e7a1ce439a87310e5a1c4 * 2 ^ 3120 +
+    0x45f48be516422bb455c894d129225144a0893d127224d443e887910ea21c * 2 ^ 3360 +
+    0x489c9135226244b4834903520023a547488e8d1d1237146c88d5d17e22fb * 2 ^ 3600
+
+/-- Free partial matchings, slots 512–767 packed in 15-bit fields. -/
+@[expose]
+def freeListB2 : ℕ :=
+    0x52c4a5554a42914520ea3e9476a8e951d0a39d45ca8ac513ea1ad42f2851 +
+    0x548ea91951faa3b5474a8e5505a9fe53e2a6f54d829a3532ca6494c8a990 * 2 ^ 240 +
+    0x54c6a989530aa6054b2a96152baa5654aaa951529aa4c5496a929524aa48 * 2 ^ 480 +
+    0x55c4aad1559aab25562aa9d5532aa55548aa6954caa98552ea999532aa64 * 2 ^ 720 +
+    0x580cafe55f62b915720ae3d5c72b5d56a0ad0d5742ae755ccab955722ae3 * 2 ^ 960 +
+    0x6282c4d188030f361ccb38d6712ce159c0b2bd6512c955874b0e561c2c37 * 2 ^ 1200 +
+    0x6470c8ad913b226644ac7dd8f531dd6352c6718c7b18262fcc5f58be314e * 2 ^ 1440 +
+    0x65c2cb8196fb2de65bacb7196db2d465a0cb3d96732a06526ca199293245 * 2 ^ 1680 +
+    0x665accb197db2fa65f2cbe197bb2f665eacbb9976b2ec65d6cba9974b2e8 * 2 ^ 1920 +
+    0x66f8cded9bd337966f0cddd9a4b348668ecd1999e333b6674cce5997b32e * 2 ^ 2160 +
+    0x698ed319a6134b56950d099a12b4246846d07da0f341d6832d0319ffb37d * 2 ^ 2400 +
+    0x6b0ad5e1abbb5766aead5c5ab8356f6ad6d579aa8b4cf699cd335a6634c8 * 2 ^ 2640 +
+    0x6d8edaf5b5836a36c90d8edb1736216c40d87db0f36146c0ed7e9acfb592 * 2 ^ 2880 +
+    0x76eaedd1db9b7736ee4ddc5bb837666eb2dd31b78b6e46daedb29b64b6c8 * 2 ^ 3120 +
+    0x77e2efc1df7bbeb77c8ef8ddf13b90771eee39dc6bb837704ee05dc03b76 * 2 ^ 3360 +
+    0x7964f2b9e50bc947824f045e083c0f7816f029e04bc0577fceff5dfe3bf8 * 2 ^ 3600
+
+/-- Free partial matchings, slots 768–1023 packed in 15-bit fields. -/
+@[expose]
+def freeListB3 : ℕ :=
+    0x7ac8f58deb13d617abaf571eadbd577a94f4f5e5dbcba7972f2e1e5a3cb3 +
+    0x7d52fa71f47be347c4ef869f06be0c7c16f829f033e057c08f801ef9bde6 * 2 ^ 240 +
+    0x7ef2fdb1fafbf5e7ebafd71fa93f457e70fb75f683ec37d6cfad5f5a3eb3 * 2 ^ 480 +
+    0x8831105e20b44158817102a204c4088011001e00340057ff6ffb9ff0bf86 * 2 ^ 720 +
+    0x8935124e2494491891b121a242c484890111e623c4477884b1092211c422 * 2 ^ 960 +
+    0x8a9f153a2a6c5498a91151e2a1c5368a53129e25344a58949128224fc49e * 2 ^ 1200 +
+    0x8d351a6634ac6888cf717e62fc45f78bed17ca2f8c5f08bd9177e2e94550 * 2 ^ 1440 +
+    0x8eb11d2e3a547498e911cfa398c7248d931af2357c6a28d431a8234fc69b * 2 ^ 1680 +
+    0x91352242441c8769037203a400c7f48fe71fca3f8c7e78fb51f363b94765 * 2 ^ 1920 +
+    0x9a1932ea65cccb8996f32b66564cab9955328264fcc9e993b227644e489b * 2 ^ 2160 +
+    0x9a7534e669acd349a6734be6944d279a4d348a68dcd1a9a3334566874d0d * 2 ^ 2400 +
+    0xcf039df73bb6775cee99dbf3b7676dcec59d873b06755cea99d4e69e4d3b * 2 ^ 2640 +
+    0xd017a02b404e7fecffb9ff33d1e7a2cf439e5f3c8678fcf1d9e2b3c1e782 * 2 ^ 2880 +
+    0xd095a10341ce838d06fa0cf416682bd055a09b40fe81ed03ba06340be816 * 2 ^ 3120 +
+    0xd1a7a33f46468c7d18da30746068bfd169a2cf45968a7d14da297426684b * 2 ^ 3360 +
+    0xd21fa43b486e902d203a40347ae8f4d1e7a3a747168e1d1c1a37346ae8d4 * 2 ^ 3600
+
+/-- Free partial matchings, slots 1024–1224 packed in 15-bit fields. -/
+@[expose]
+def freeListB4 : ℕ :=
+    0xd339a64b4c7698dd319a6174c0e980d2ffa5e34ba6973d2e5a47348de91a +
+    0xd451a88750eea1cd437a7174e269c3d371a6df4db69abd355a6a74cf699d * 2 ^ 240 +
+    0xd4c3a98352fea54d4a7a94b523ea46d48ba8ef51bea36d46ba8bb5156a29 * 2 ^ 480 +
+    0xd5ddab935706adfd5bdab5f569ead2d5a3ab2b5636ac5d589a9bb536ea6c * 2 ^ 720 +
+    0xda7fb4fb689ed0fda1db4376836d02da03b40367cecf5d9e9b3cf5786aef * 2 ^ 960 +
+    0xdb23b6436c7ed8edb1bb6336b0ed5adab3b5636aa6d4dda99b52f6a3ed40 * 2 ^ 1200 +
+    0xdbd3b7a36f3edbcdb71b6df6db6dafdb57b6ab6d4eda2db3db6776ce6d95 * 2 ^ 1440 +
+    0xdc7db8eb71cee38dc6fb8db71aee0adc07b80b700edfddbedb7d76fa6df0 * 2 ^ 1680 +
+    0xdd33ba4b748ee90dccbb9877306e5fdcb1b953729ee52dc97b91f7236e45 * 2 ^ 1920 +
+    0xdde3bb9f771eee2ddc3bb8376feededd67bab3755eeaadd4dba7f74f6e9d * 2 ^ 2160 +
+    0xdeb5bd677a76f4dde99bd077a06f3fde1bbc33785ef00ddffbbfb779eef2 * 2 ^ 2400 +
+    0xdef5bddb7b96f71dee1bdbf7b76f6dded3bd977b26f63dec5bd877b06f5b * 2 ^ 2640 +
+    0x000000000000000000000000006f8fdf1dbe377c1ef7fdefdbdf77be6f7b * 2 ^ 2880
+
+/-- Four base-13 slots encoding the free matching at indices 0–1224. -/
+@[expose]
+def freeList (i : ℕ) : ℕ :=
+  let p :=
+    if i < 512 then
+      if i < 256 then
+        freeListB0
+      else
+        freeListB1
+    else
+      if i < 768 then
+        freeListB2
+      else
+        if i < 1024 then
+          freeListB3
+        else
+          freeListB4
+  (p >>> (15 * (i % 256))) % 2 ^ 15
+
+/-- Length of the free matching list for one to four occupied cosets. -/
+@[expose]
+def freeCount (m : ℕ) :=
+  if m ≤ 1 then 1 else if m ≤ 2 then 7 else if m ≤ 3 then 127 else 1225
+
+/-- Inverse table for free matchings, row 1, slots 0–348 packed in 11-bit fields. -/
+@[expose]
+def freeRank0B0 : ℕ :=
+    0xf1ab37203709580eb41b652a1c90a0a4d6a3de2f430c004b2a70558002e7 +
+    0xe9b040064f000dddea0006247d8e200011ed480e5a6001688dd043000be0 * 2 ^ 240 +
+    0x19c6283478e6bc3e660000026c000000000001b20001f8898ee80f1a8961 * 2 ^ 480 +
+    0xa0020e5d202f23dd7ad7001a52436f6b1a001aa44923c000c38001bfd98a * 2 ^ 720 +
+    0x02a89421000192a88bfd39b840010e2b574e6c0002f0b1d3f5b85cc00091 * 2 ^ 960 +
+    0x286c71f6f66a63722635b4cac5f11cb5ea20d53445695246b95a00000000 * 2 ^ 1200 +
+    0x440000009380009cd5dd0c0200005adc140f05ba98d000000b17f784e001 * 2 ^ 1440 +
+    0x8c001c0929fd8004b200195f6940f0000003c2d5001018005ed6000eaa99 * 2 ^ 1680 +
+    0x0000bf9c66e000008d0844e54f05fcd868adbdc80a883620bb4000000008 * 2 ^ 1920 +
+    0xee5d09d3199c00104c1300203903ba40000000006e781b6a62bcef0bd480 * 2 ^ 2160 +
+    0xb22175fc9c144f1aef98d01c400000111048bcc43be041e85af684b5f9de * 2 ^ 2400 +
+    0x002d4e42178d985770e0af7549348e00000678000ddb3093b1970883b44f * 2 ^ 2640 +
+    0x568857c00caf4257c276f0005486a4b1b9c10eabce25352d7998001a84dc * 2 ^ 2880 +
+    0x0328f2e00161275000002e5ed2e645ac00000001fd76e0c5412a8bc935a3 * 2 ^ 3120 +
+    0xa2067600017a41c02a297e483178bb8c789cdb780051dd3866893dbda200 * 2 ^ 3360 +
+    0x24b000001f4800c1dae819374c250ed7092236cad8be192fc40018ca3d13 * 2 ^ 3600
+
+/-- Inverse table for free matchings, row 1, slots 349–545 packed in 11-bit fields. -/
+@[expose]
+def freeRank0B1 : ℕ :=
+    0x3b000000c60f00000003fb15b1fefa0026ee847d4ed9f3418db20709c800 +
+    0x000000043646e0240000003372f2f92f35887dbf136a8400000746d39114 * 2 ^ 240 +
+    0xa766000c200057400171331000b0a8b1777c608d5840036fc4a570179de0 * 2 ^ 480 +
+    0xfb58efe4cef47477e00092e000b4000eaa000a0800916261f313a0e80038 * 2 ^ 720 +
+    0x000000818000e3abc001565a70c803000186001e7f83a2f58c85cb88008d * 2 ^ 960 +
+    0x031d9ae567c4fa320000843296b36903cf21c8d36fce002b6ba535a6e9b0 * 2 ^ 1200 +
+    0x6064490d1380049e0014aebc73a04073b430011891c2778ec001586b6ce8 * 2 ^ 1440 +
+    0x45c5b60caa5aeb38000000002a000d10001d667ecad9a8dc80000018c685 * 2 ^ 1680 +
+    0xcd14d6ca6f57b347b01ed5c9d33e2b780000159c004ea6063f0b6000001d * 2 ^ 1920 +
+    0x00000000000000000000000000000000000000000000000000000000002c * 2 ^ 2160
+
+/-- Row 1 contributes 11 bits to the free matching index at slots 0–545. -/
+@[expose]
+def freeRank0 (i : ℕ) : ℕ :=
+  let p :=
+    if i < 349 then
+      freeRank0B0
+    else
+      freeRank0B1
+  (p >>> (11 * (i % 349))) % 2 ^ 11
+
+/-- Inverse table for free matchings, row 2, slots 0–348 packed in 11-bit fields. -/
+@[expose]
+def freeRank1B0 : ℕ :=
+    0x8d800d774e50a2d8b17ae8748000ca30591c033a1b58005d40011233b0d2 +
+    0x00be8d3bea0000009f6ab65e5921442e0000027c6f50011bf98bfb000b5f * 2 ^ 240 +
+    0x06813b8bf7c22dba73554000004b8ac09f00094a384819d60006fc005490 * 2 ^ 480 +
+    0xecd0f5cc76570e86ddb0ad412fdb27100145fb47c80f0ecc1a979ae20000 * 2 ^ 720 +
+    0x6fc7d68540f89b0004b300000000000003cfcd07e71681eeacbd1c7800be * 2 ^ 960 +
+    0x90643800d1fa6400467000000002f70017ffaad469310441b6c400000000 * 2 ^ 1200 +
+    0x00160e774a3991fe23d94a9cd4478d0b3056a033c002167f80000070b6b6 * 2 ^ 1440 +
+    0x327f0002fafc400000e9e815c825376400000000c3782bb7c3e1d046e900 * 2 ^ 1680 +
+    0xe001110b202998200000746e82000e9e5d000001882e60a33b11f277a504 * 2 ^ 1920 +
+    0x878f42000003d1f6a0000000033cce6a1800305cdc00029108ddc0027d30 * 2 ^ 2160 +
+    0x000349504c446a9c91f7ac004ba91c24a00000031175fe41c40031ea2cb7 * 2 ^ 2400 +
+    0x0011e8688c462ae0b980000000063e0da28f76ca35400001c00017a71404 * 2 ^ 2640 +
+    0xbd266187dc4280016c800eb2350006c751a23935adb88021000000000858 * 2 ^ 2880 +
+    0xc000000b11c5cbb330988005f06a6d691f9b2a274683b800be3c88003840 * 2 ^ 3120 +
+    0xa002847d2000742ed800001fe5171c10420006537b47275000000a29acb4 * 2 ^ 3360 +
+    0x162586000000000000017503a001e64001cf2f473bfdfbb6e00000057966 * 2 ^ 3600
+
+/-- Inverse table for free matchings, row 2, slots 349–545 packed in 11-bit fields. -/
+@[expose]
+def freeRank1B1 : ℕ :=
+    0xa78396ae1c146e65000fc8000003334d0002b7c181f132b8d502e0b06000 +
+    0x704bd2980060820a39000000000005d30000840effa000002e9aca0005d1 * 2 ^ 240 +
+    0xa0003160036ce36001f6915a47211ca1a600000079d0312b56edacec8004 * 2 ^ 480 +
+    0xb801d14d3739bdc00292569294920000000158af73182002fa2f00003688 * 2 ^ 720 +
+    0x4e8000a48003a20000019e6b61c771c004334589a0b05f66895387e4d74f * 2 ^ 960 +
+    0x2af46bb6199a40483901e0d85efb384d053800000862bc904dfb17351c00 * 2 ^ 1200 +
+    0x00000640000005ae644006120103cddb800002001bb800726000118d3001 * 2 ^ 1440 +
+    0x1c4434c586e80007d5c88aba63cf0000002fe7792cc44060f50313adc000 * 2 ^ 1680 +
+    0x742e000032876cdb8453000c220009ccb3cd6eb400513528078000001377 * 2 ^ 1920 +
+    0x000000000000000000000000000000000000000000000000000000000017 * 2 ^ 2160
+
+/-- Row 2 contributes 11 bits to the free matching index at slots 0–545. -/
+@[expose]
+def freeRank1 (i : ℕ) : ℕ :=
+  let p :=
+    if i < 349 then
+      freeRank1B0
+    else
+      freeRank1B1
+  (p >>> (11 * (i % 349))) % 2 ^ 11
+
+/-- Inverse table for free matchings, row 3, slots 0–348 packed in 11-bit fields. -/
+@[expose]
+def freeRank2B0 : ℕ :=
+    0x00771581f68cc3fe7766b063386c662056b9eb0461fcdc80047200000000 +
+    0x0077ef91286fea500052c358d98003e24d6ae448000fcc003d86ca7289b4 * 2 ^ 240 +
+    0x6156ea7a3730072be0de337935f85ca00062b8ab3ae4a9e46cabd9750000 * 2 ^ 480 +
+    0x8e58c1576000002ef0007a9d7b71000402cf6440163ba84c0055d8917fdf * 2 ^ 720 +
+    0x6f2c06003e2199981bedc5000000e6914a1d0d594559488f6ea07d610622 * 2 ^ 960 +
+    0x9a00053766deb13560cf1460c003ac0001624a0000000010b6e1601ace6c * 2 ^ 1200 +
+    0x0dd6bb3c7b00030c00389a3184a96ee60944b8000b87d857fe6d085d611f * 2 ^ 1440 +
+    0xcb4eb20a9ed8c4c5820f40011980018e1e99ce518e4e007e000000000003 * 2 ^ 1680 +
+    0x07c51e7c28b70015a8eea36c1a000948030015a08743f000b2400000a34c * 2 ^ 1920 +
+    0x0001c30008312080096309179000d45de18f000cfcebabf450be8ac80000 * 2 ^ 2160 +
+    0x2f63aa316d5523bf51c0a8d0486139bdc49e12c001e924a3ebddcf290326 * 2 ^ 2400 +
+    0x00193336816b98000abce85bfbc019c440042995800328472ec451acd000 * 2 ^ 2640 +
+    0x1e0031300009ff54000a02e831f96000c6a00000654b2800000733001384 * 2 ^ 2880 +
+    0x400052ed029680029e0025b9223b1bbdb0273a24001f3da91bcdb9a9e990 * 2 ^ 3120 +
+    0x06730c96a000a6c213f4764002878005e08252f80042704c5a1170000033 * 2 ^ 3360 +
+    0x6b50000013f0d2ef298542ac131fbc55c800001d4c8b0551280025c00000 * 2 ^ 3600
+
+/-- Inverse table for free matchings, row 3, slots 349–545 packed in 11-bit fields. -/
+@[expose]
+def freeRank2B1 : ℕ :=
+    0x588df000ae9164df6e65a0ae75f4aa0017d00000000000000000ad1460c8 +
+    0x00fabe6d7e7ea3ceaa000f20018005270000021dc127f8060a6cac3c0cd1 * 2 ^ 240 +
+    0xf10d3c8a800024d000000fb8000001ad760682fb856b20000bc1de5c8000 * 2 ^ 480 +
+    0xe002e60008eba4b3b5c703c6d470ad17720b8001e1001433d10000018b0c * 2 ^ 720 +
+    0xed1a5ab1c6b38a3540033680066c2cbf9b7f0006d00033c90c00000000c3 * 2 ^ 960 +
+    0x1940012a000258002dbf4800071800b9f578db8000000000000076b13ec7 * 2 ^ 1200 +
+    0x0087859cb6346001b7c003b908910f9180051a00014761a9c000164e8859 * 2 ^ 1440 +
+    0xa80050a29458a9179c61bc1400635000a31218003fe368d62c0000c24000 * 2 ^ 1680 +
+    0x09ce00008800cb2001d98002d8000001355a20019e9f4ef4f18001f70003 * 2 ^ 1920
+
+/-- Row 3 contributes 11 bits to the free matching index at slots 0–545. -/
+@[expose]
+def freeRank2 (i : ℕ) : ℕ :=
+  let p :=
+    if i < 349 then
+      freeRank2B0
+    else
+      freeRank2B1
+  (p >>> (11 * (i % 349))) % 2 ^ 11
+
+/-- Lookup giving the position of a valid free partial matching in its list. -/
+@[expose]
+def freeIndex : FilterTable :=
+  ⟨24815451060545720480610791700404547533805796374080324774837855606406665554820,
+   546, freeRank0, freeRank1, freeRank2⟩
+
+/-- Anchored partial matchings, slots 0–90 packed in 15-bit fields. -/
+@[expose]
+def anchoredListB0 : ℕ :=
+    0xdea7bd1b79ce8edd173a2b344fe844d021a00f3fb679bcecf9d6b3a6ef87 +
+    0x21d8437c86910771f9c3c94445887e10e2219042b884a107a1f8839c8690 * 2 ^ 240 +
+    0x698cd074cda99a833366638cc0997432ce6430c3197ba2240444c88310f9 * 2 ^ 480 +
+    0x9a191a662f84547893d124624244777c08f56de593c0977f8efbddf1356f * 2 ^ 720 +
+    0xdb19b5636a5ed3ed1c1a34f4636837d055a0773c76781cee934ce6934d19 * 2 ^ 960 +
+    0x0000000000000000001bdeb7b6ef60ddbdbaab74eee90dc6bb8076fa6de7 * 2 ^ 1200
+
+/-- Four base-13 slots encoding the anchored matching at indices 0–90. -/
+@[expose]
+def anchoredList (i : ℕ) : ℕ :=
+  (anchoredListB0 >>> (15 * i)) % 2 ^ 15
+
+/-- Length of the anchored matching list for one to four occupied cosets. -/
+@[expose]
+def anchoredCount (m : ℕ) :=
+  if m ≤ 1 then 0 else if m ≤ 2 then 1 else if m ≤ 3 then 16 else 91
+
+/-- Inverse table for anchored matchings, row 1, slots 0–46 packed in 7-bit fields. -/
+@[expose]
+def anchoredRank0B0 : ℕ :=
+    0x682ce20004bae88000003400bc82236fa159f0ca301e80f8008be9000065 +
+    0x0000000000000000000000000000000000000003d0f014c01c7a031a07d6 * 2 ^ 240
+
+/-- Row 1 contributes 7 bits to the anchored matching index at slots 0–46. -/
+@[expose]
+def anchoredRank0 (i : ℕ) : ℕ :=
+  (anchoredRank0B0 >>> (7 * i)) % 2 ^ 7
+
+/-- Inverse table for anchored matchings, row 2, slots 0–46 packed in 7-bit fields. -/
+@[expose]
+def anchoredRank1B0 : ℕ :=
+    0xc054001f265560000300000bb02666001e9f3cb900005d0198006cc4c000 +
+    0x0000000000000000000000000000000000000001c8000035b29a0372ff32 * 2 ^ 240
+
+/-- Row 2 contributes 7 bits to the anchored matching index at slots 0–46. -/
+@[expose]
+def anchoredRank1 (i : ℕ) : ℕ :=
+  (anchoredRank1B0 >>> (7 * i)) % 2 ^ 7
+
+/-- Inverse table for anchored matchings, row 3, slots 0–46 packed in 7-bit fields. -/
+@[expose]
+def anchoredRank2B0 : ℕ :=
+    0xb2300063105ce01300860005e011c000e4e4c78b400023424c0005402058 +
+    0x000000000000000000000000000000000000000000000f608000034783e2 * 2 ^ 240
+
+/-- Row 3 contributes 7 bits to the anchored matching index at slots 0–46. -/
+@[expose]
+def anchoredRank2 (i : ℕ) : ℕ :=
+  (anchoredRank2B0 >>> (7 * i)) % 2 ^ 7
+
+/-- Lookup giving the position of a valid anchored partial matching in its list. -/
+@[expose]
+def anchoredIndex : FilterTable :=
+  ⟨28752039714768303273533706559763795184207820692605849842591597816350003356841,
+   47, anchoredRank0, anchoredRank1, anchoredRank2⟩
+
+/-- Length of the appropriate prefix for the given number of occupied cosets. -/
+@[expose]
+def routeCount (m : ℕ) (forced : Bool) := if forced then anchoredCount m else freeCount m
+
+/-- Recover the indicated partial matching. -/
+@[expose]
+def route (forced : Bool) (i : ℕ) : ℕ :=
+  if forced then anchoredList i else freeList i
+
+/-- Witness for the inclusion in the list. -/
+@[expose]
+def rank (forced : Bool) (l : ℕ) : ℕ :=
+  if forced then anchoredIndex.read 7 l else freeIndex.read 11 l
+
+end ConductorDescent.SmallNorm.Time.Ten.Fibre

@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Applications.Challenge",
+  "solution_module": "ConductorDescent.Applications.AtTwentyFour",
+  "theorem_names": [
+    "ConductorDescent.pentagon_descent",
+    "ConductorDescent.pairs_at_twenty_four"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

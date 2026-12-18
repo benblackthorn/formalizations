@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Interval.Challenge",
+  "solution_module": "ConductorDescent.Interval.AlphabetAndLags",
+  "theorem_names": [
+    "ConductorDescent.projection_preserves_cycles",
+    "ConductorDescent.projection_can_change_sums",
+    "ConductorDescent.normalization_fibres",
+    "ConductorDescent.alphabet_powers",
+    "ConductorDescent.cyclic_lags",
+    "ConductorDescent.cyclic_operations",
+    "ConductorDescent.exceptional_lifts",
+    "ConductorDescent.order_eight_examples"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

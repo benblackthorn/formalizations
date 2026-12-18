@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Interval.Challenge",
+  "solution_module": "ConductorDescent.Interval.Circles",
+  "theorem_names": [
+    "ConductorDescent.primitive_patterns",
+    "ConductorDescent.circle_test",
+    "ConductorDescent.circle_parameters",
+    "ConductorDescent.circle_conductors",
+    "ConductorDescent.binary_circle",
+    "ConductorDescent.endpoint_families",
+    "ConductorDescent.count_circles",
+    "ConductorDescent.binary_shapes",
+    "ConductorDescent.binary_examples"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

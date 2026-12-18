@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Further.Challenge",
+  "solution_module": "Further.Solution",
+  "theorem_names": [
+    "ConductorDescent.five_cycles_in_range",
+    "ConductorDescent.primary_slack",
+    "ConductorDescent.capacity_bound",
+    "ConductorDescent.primary_range_descent",
+    "ConductorDescent.comparison_torsion",
+    "ConductorDescent.sharp_comparison_bound",
+    "ConductorDescent.four_slot_primes",
+    "ConductorDescent.primary_family_bound",
+    "ConductorDescent.fixed_cycle_existence",
+    "ConductorDescent.row_at_forty_four",
+    "ConductorDescent.equal_conductors_at_forty_four"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

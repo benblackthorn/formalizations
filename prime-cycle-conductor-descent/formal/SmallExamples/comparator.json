@@ -1,0 +1,16 @@
+{
+  "challenge_module": "SmallExamples.Challenge",
+  "solution_module": "ConductorDescent.Support.SmallExamples",
+  "theorem_names": [
+    "ConductorDescent.mean_square",
+    "ConductorDescent.coefficient_means",
+    "ConductorDescent.sharp_shortage",
+    "ConductorDescent.example_lags_at_five",
+    "ConductorDescent.ordered_at_eight"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

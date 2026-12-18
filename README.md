@@ -12,6 +12,7 @@ Each paper has its own directory with pinned Lean and Mathlib versions, statemen
 | [`cyclic-ternary-census`](cyclic-ternary-census/README.md) | *A census of cyclic ternary Legendre pairs through length 50 and at length 56* (v1.0.0, reserved DOI `10.5281/zenodo.24992746`) | `v4.36.0` | [Integral complements and the inert-prime obstruction](cyclic-ternary-census/palomar/Challenge.lean) | Unregistered |
 | [`approximate-duality`](approximate-duality/README.md) | *Approximate Duality from the Entropy of Linear Combinations* (v1.0.0, [Zenodo](https://doi.org/10.5281/zenodo.25267421) · [Hexagon](https://hexagonmath.org/2612.03597v1)) | `v4.37.0` | [58 statements](approximate-duality/Challenge.lean) | Unregistered |
 | [`polynomial-sumset-extractors`](polynomial-sumset-extractors/README.md) | *Sharp Entropy Bounds for Polynomial Sumset Extractors* (v1.0.0, [Zenodo](https://doi.org/10.5281/zenodo.25338279) · [Hexagon](https://hexagonmath.org/2612.03624v1)) | `v4.37.1` | [63 statements](polynomial-sumset-extractors/PSChallenge.lean) | Unregistered |
+| [`prime-cycle-conductor-descent`](prime-cycle-conductor-descent/README.md) | *Conductor descent and exact exclusions for Legendre pairs* (v1.0.0, reserved DOI `10.5281/zenodo.25343839`) | `v4.37.1` | [89 statements in 19 comparisons](prime-cycle-conductor-descent/formal/README.md#comparison-statements) | Unregistered |
 
 ## Building a project
 
@@ -23,8 +24,10 @@ lake exe cache get
 lake build
 ```
 
-For the other projects, follow the instructions for the [ternary census](cyclic-ternary-census/README.md), [Approximate Duality](approximate-duality/README.md#build-and-inspect) or [Sharp Entropy](polynomial-sumset-extractors/README.md#build-and-inspect). The [Sharp Entropy v1.0.0 supplement](polynomial-sumset-extractors/README.md#building-the-zenodo-supplement) needs a Git URL update to find the same pinned proof here.
+The [ternary census](cyclic-ternary-census/README.md), [Approximate Duality](approximate-duality/README.md#build-and-inspect) and [Sharp Entropy](polynomial-sumset-extractors/README.md#build-and-inspect) have their own build instructions. The [Sharp Entropy v1.0.0 supplement](polynomial-sumset-extractors/README.md#building-the-zenodo-supplement) needs a Git URL update to find the same pinned proof here.
+
+For [conductor descent](prime-cycle-conductor-descent/formal/README.md#build), build Mathlib from source in `prime-cycle-conductor-descent/formal/`. The project uses Lean 4.37.1 and its pinned Mathlib uses 4.37.0.
 
 ## Licence
 
-All four projects use the [Apache License 2.0](LICENSE). The [cyclic ternary census](cyclic-ternary-census/LICENSE-MIT), [Approximate Duality](approximate-duality/LICENSE-MIT) and [Sharp Entropy](polynomial-sumset-extractors/LICENSE-MIT) sources are also available under the MIT License. Vendored third-party libraries keep their upstream licences and notices inside each project's `vendor/` directory.
+All five projects use the [Apache License 2.0](LICENSE). The [cyclic ternary census](cyclic-ternary-census/LICENSE-MIT), [Approximate Duality](approximate-duality/LICENSE-MIT) and [Sharp Entropy](polynomial-sumset-extractors/LICENSE-MIT) sources are also available under the MIT License. The [conductor descent notices](prime-cycle-conductor-descent/README.md#rights-and-notices) explain the same choice for the author's code and the terms for documentation and third-party data. Vendored third-party libraries keep their upstream licences and notices inside each project's `vendor/` directory.

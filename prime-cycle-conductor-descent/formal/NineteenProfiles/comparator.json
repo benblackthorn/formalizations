@@ -1,0 +1,12 @@
+{
+  "challenge_module": "NineteenProfiles.Challenge",
+  "solution_module": "ConductorDescent.Support.Nineteen.DistanceBounds",
+  "theorem_names": [
+    "ConductorDescent.Statements.three_step_inequalities_at_nineteen"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

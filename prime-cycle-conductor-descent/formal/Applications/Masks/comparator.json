@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Applications.Challenge",
+  "solution_module": "ConductorDescent.Applications.LinkedFourteen",
+  "theorem_names": [
+    "ConductorDescent.linked_four_fourteen",
+    "ConductorDescent.remaining_mask_sizes"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

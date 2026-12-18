@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Rectangles.Challenge",
+  "solution_module": "ConductorDescent.Support.Rectangles",
+  "theorem_names": [
+    "ConductorDescent.base_cycles",
+    "ConductorDescent.deletion_energy",
+    "ConductorDescent.rectangle_orders",
+    "ConductorDescent.sharp_rectangle",
+    "ConductorDescent.crossing_cost",
+    "ConductorDescent.edge_bounds"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

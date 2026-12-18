@@ -1,0 +1,16 @@
+{
+  "challenge_module": "SmithBounds.Challenge",
+  "solution_module": "ConductorDescent.Support.SmithBounds",
+  "theorem_names": [
+    "ConductorDescent.smith_equation",
+    "ConductorDescent.local_exponents",
+    "ConductorDescent.cross_exponent",
+    "ConductorDescent.laplace_bound",
+    "ConductorDescent.cross_minor_cases"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

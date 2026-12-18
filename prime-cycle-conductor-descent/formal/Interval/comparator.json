@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Interval.Challenge",
+  "solution_module": "ConductorDescent.Interval.DescentAndCounts",
+  "theorem_names": [
+    "ConductorDescent.interval_descent",
+    "ConductorDescent.existence_and_counts",
+    "ConductorDescent.small_odd_rephasing"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

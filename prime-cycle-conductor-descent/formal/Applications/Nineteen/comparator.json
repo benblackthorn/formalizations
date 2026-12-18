@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Applications.Challenge",
+  "solution_module": "ConductorDescent.Applications.AtNineteen",
+  "theorem_names": [
+    "ConductorDescent.completed_row_sizes",
+    "ConductorDescent.no_pair_at_nineteen"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
