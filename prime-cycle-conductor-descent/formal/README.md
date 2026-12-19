@@ -136,7 +136,7 @@ For fixed row and lag splittings, assign a slot to each cycle of a completed row
 
 ## Build
 
-Use [Lean 4.37.1](lean-toolchain) and [Mathlib 4.37.1](https://github.com/leanprover-community/mathlib4/commit/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf). From this directory, fetch the cached dependencies and build the proofs. On machines with limited memory, set `LEAN_NUM_THREADS=3` before starting Lake.
+Use [Lean 4.37.1](lean-toolchain) and [Mathlib 4.37.1](https://github.com/leanprover-community/mathlib4/commit/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf). Fetch the cached dependencies and build the proofs from this directory. A single digit interval at order 29 can take nearly 5 GiB to compile. The [Lake configuration](lakefile.lean) groups the largest checks in pairs. For a full build on a 16 GiB machine, run `export LEAN_NUM_THREADS=2` first to limit parallel work across groups.
 
 ```sh
 lake exe cache get
