@@ -2,7 +2,7 @@
 
 Benedek Blackthorn, Independent researcher. Responsible maintainer: Benedek Blackthorn.
 
-This project formalizes [version 1.0.0 of the paper](https://doi.org/10.5281/zenodo.25267421). The [original source](https://github.com/benblackthorn/formalizations/tree/9a6cc2757fb2b50a89d3204f64e95f2e9ec7679d) matches the published supplement. This revision expands the README, the metadata and the documentation comments in the Challenge. All definitions, statements, proofs and dependency pins are unchanged.
+This project formalizes [version 1.0.0 of the paper](https://doi.org/10.5281/zenodo.25267421). The [original source](https://github.com/benblackthorn/formalizations/tree/9a6cc2757fb2b50a89d3204f64e95f2e9ec7679d) matches the published supplement. The supplement uses Lean and Mathlib 4.37.0. This checkout uses 4.37.1 for both. [The Mathlib update](https://github.com/leanprover-community/mathlib4/compare/b19a33db3379b26e9dd8e640ee93c4f0548fca0a...58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf) changes only its `lean-toolchain` file. The Lean definitions, statements and proofs are unchanged. This checkout adds documentation to the Challenge, expands the guide and metadata, and retains the original MIT grant alongside Apache-2.0.
 
 The declaration names below omit the prefix `ApproximateDuality.`.
 
@@ -98,7 +98,7 @@ lake --no-cache --wfail build
 lake --no-cache build Challenge
 ```
 
-Use Lean 4.37.0 and the Mathlib commit `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`. Lake builds the required PFR modules from [commit `f494b1178185ae80757f60a08276e1b2fbdbc66f`](https://github.com/teorth/pfr/tree/f494b1178185ae80757f60a08276e1b2fbdbc66f) with this project’s Lean and Mathlib versions. Keep the revisions in [the manifest](lake-manifest.json). The default targets compile the proofs with warnings treated as errors. The separate Challenge target gives an expected placeholder warning for each of its 58 statements. No proof module imports it.
+Use Lean 4.37.1 and Mathlib `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`. Lake builds the required PFR modules from [commit `f494b1178185ae80757f60a08276e1b2fbdbc66f`](https://github.com/teorth/pfr/tree/f494b1178185ae80757f60a08276e1b2fbdbc66f) with this project’s Lean and Mathlib versions. Keep the revisions in [the manifest](lake-manifest.json). The default targets compile the proofs with warnings treated as errors. The separate Challenge target gives an expected placeholder warning for each of its 58 statements. No proof module imports it.
 
 ## The entropy bound in Section 2
 
@@ -133,6 +133,10 @@ The following declarations let a reader check individual steps and the examples 
 | Sections 3 and 4 | `binary_of_compression` gives the shortcut, `independent_addition` writes the entropy inequality on a product space, `Tuple.collision_top` gives the cost at the full subgroup, and `signed_holds` handles every choice of signs. `Dependent.return_last_two_dependent` gives the dependent pair of sums after a return. |
 | Section 5 | `perfect.card_quot_eq` equates the quotient orders. `coarse_loss_le` handles the larger phase loss. `binary_sharp_exists` constructs the Bernoulli laws. `logSize_add_logSize_le_of_constant` and `cosetMass_bernoulli_le` give the dimension and mass bounds. |
 | Section 8 | `cost_piLaw_pi` evaluates a product subgroup before the minimum is taken over arbitrary subgroups. |
+
+## Proof development and review
+
+Codex and Claude Code generated Lean proofs. Separate AI readers compared the article and the formal statements. The [metadata](formalization.yaml) describes their roles and the scope of the comparison. No human proof verification is claimed.
 
 ## Licence
 

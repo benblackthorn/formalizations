@@ -6,7 +6,7 @@ Benedek Blackthorn, Independent researcher. Benedek Blackthorn maintains the Lea
 
 Can one polynomial of low degree extract a bit from the sum of **every** pair of independent sources, even when their laws are chosen after the polynomial? For each fixed degree bound $D\ge 3$ and each fixed error in $(0,1/2)$, a random polynomial succeeds with probability tending to one when the sources each have min-entropy at least $C_{D,\varepsilon} n^{1/(D-1)}$. A constant affine restriction gives the obstruction at the same order. The Lean project proves the sufficient estimates. The obstruction for every polynomial is a cited result of Cohen and Tal.
 
-This directory contains the proof and a separate statement file for [version 1.0.0 of the article](https://doi.org/10.5281/zenodo.25338279). The [alignment](formalization.yaml) gives the printed location and mathematical content of each of the 63 declarations in [the comparison](comparator.json). Forty-five statements cover the 26 numbered results. Eighteen give further consequences and intermediate estimates. The names below omit `PolynomialSums.`. Each name is a theorem, including those whose proof applies a more general lemma.
+This directory contains the proof and a separate statement file for [version 1.0.1 of the article](https://doi.org/10.5281/zenodo.25362291). The [alignment](formalization.yaml) gives the printed location and mathematical content of each of the 63 declarations in [the comparison](comparator.json). Forty-five statements cover the 26 numbered results. Eighteen give further consequences and intermediate estimates. The names below omit `PolynomialSums.`. Each name is a theorem, including those whose proof applies a more general lemma.
 
 ### Conventions
 
@@ -107,7 +107,7 @@ lake --no-cache --keep-toolchain --wfail build
 lake --no-cache --keep-toolchain build PSChallenge
 ```
 
-Use Lean 4.37.1 with the revisions in [lake-manifest.json](lake-manifest.json), including Mathlib `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`. This Mathlib revision targets Lean 4.37.0. The commands keep the project on 4.37.1 and compile the dependencies from source. Use a fresh extraction to avoid old compiled files. The default targets compile the solution, including applications at admissible inputs. The only logical axioms allowed in the solution are `propext`, `Classical.choice` and `Quot.sound`.
+Use Lean 4.37.1 with the revisions in [lake-manifest.json](lake-manifest.json), including Mathlib 4.37.1 at `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`. Use a fresh extraction to avoid old compiled files. The default targets compile the solution, including applications at admissible inputs. The only logical axioms allowed in the solution are `propext`, `Classical.choice` and `Quot.sound`.
 
 [PSChallenge.lean](PSChallenge.lean) imports only Mathlib and states all 63 targets separately. Its build gives one expected placeholder warning per target. No solution module imports the Challenge. [PSReplay.lean](PSReplay.lean) imports the complete solution. Run the following command here to inspect a proof. Standard input keeps the source directory unchanged.
 
@@ -123,19 +123,23 @@ LEAN
 
 The [component map](component-map.json) links each proposition to a mathematical proof and the theorem with all intermediate hypotheses discharged. The files ending in `Examples.lean` apply the results, for example [PSGridExamples.lean](PSGridExamples.lean) for the two grid statements. The [Comparator configuration](comparator.json) pairs the selected declarations with the Challenge. A local comparison establishes agreement with those statements. Their mathematical interpretation requires separate review.
 
+[PSResults.lean](PSResults.lean) applies `ApproximateDuality.duality_holds` in `cubic_bias` and `seventh_power`. This is [Theorem 1.2 of Approximate Duality](https://doi.org/10.5281/zenodo.25267421). Lake builds the [original proof](https://github.com/benblackthorn/formalizations/tree/9a6cc2757fb2b50a89d3204f64e95f2e9ec7679d) with this project's Lean and Mathlib versions. The direct collision bound does not require that theorem.
+
 ## Context and scope
 
 [Alrabiah, Goodman, Mosheiff and Ribeiro](https://arxiv.org/abs/2405.10297v2) obtain independent evaluations on a grid by choosing one representative per label. For fixed even degree their Theorem 6 already gives the upper probability exponent for monochromatic sumsets in a higher entropy range. The present grid proof takes several points per label. The dimension-sensitive probability estimate uses gradient relations instead of the grid argument. For the extraction threshold we compared the conference and full versions, their references and work on low-degree sumset and affine extractors located by keyword and citation searches in December 2026. This comparison does not establish priority. The obstruction from [Cohen and Tal](https://arxiv.org/abs/1404.0654v1) and other results cited for comparison are external. The statements above give finite inequalities for the rates proved in the article.
 
 For fixed $D\ge4$ and fixed $b$, the choices of $w$ and $\sigma$ yield rank of order $\min\{k^D/n,k^{\lfloor D/2\rfloor}\}$ above the entropy threshold. On a common $k$-space the unmasked table has rank at most $2\sum_{i=0}^{\lfloor D/2\rfloor}\binom{k}{i}$. This is the [Croot–Lev–Pach expansion](https://doi.org/10.4007/annals.2017.185.1.7) in the form of [Dvir and Edelman, Lemma 2.1](https://doi.org/10.4086/toc.2019.v015a008). This comparison is sharp in order for $k\ge C_{D,b}n^{1/\lceil D/2\rceil}$. The general upper rank estimate is cited. The cubic case after removing separate terms is proved here.
 
-Codex assisted with the mathematics, translated the statements and generated proofs. Claude Code reviewed proofs, compared selected statements with the article and suggested an asymmetric example. Independent readers compared the printed and Lean statements. [formalization.yaml](formalization.yaml) records the scope of the review.
+Codex assisted with the mathematics, translated the statements and generated proofs. Claude Code reviewed proofs, compared selected statements with the article and suggested an asymmetric example. Separate AI readers compared the printed and Lean statements. No human proof verification is claimed. [formalization.yaml](formalization.yaml) records the scope of the review.
 
 ## Building the Zenodo supplement
 
+The [v1.0.1 supplement](https://doi.org/10.5281/zenodo.25362291) uses the current repository URL. Both published supplements use Lean 4.37.1 with Mathlib at `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`. Keep their manifests intact for replay. [The Mathlib update here](https://github.com/leanprover-community/mathlib4/compare/b19a33db3379b26e9dd8e640ee93c4f0548fca0a...58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf) changes only Mathlib’s `lean-toolchain` file. The Lean files and Comparator configuration match v1.0.1 byte for byte.
+
 The [v1.0.0 supplement](https://doi.org/10.5281/zenodo.25338279) names the former Git repository for Approximate Duality. This repository preserves the [exact commit](https://github.com/benblackthorn/formalizations/tree/9a6cc2757fb2b50a89d3204f64e95f2e9ec7679d), with the Lake package at the root of that historical tree. The checkout above already uses the new URL.
 
-For an unmodified extraction of the supplement, run these commands in its `formal/` directory before the build. They redirect Git for this shell only. Keep both the manifest and the pinned revision unchanged.
+For v1.0.0 only, run these commands in its `formal/` directory before the build. They redirect Git for this shell only. Keep both the manifest and the pinned revision unchanged.
 
 ```sh
 export GIT_CONFIG_COUNT=1
@@ -145,4 +149,4 @@ export GIT_CONFIG_VALUE_0=https://github.com/benblackthorn/approximate-duality.g
 
 ## Licence
 
-This project uses the [Apache License 2.0](LICENSE). You may also use these sources under the [MIT License](LICENSE-MIT).
+This project uses the [Apache License 2.0](LICENSE). You may also use these sources under the [MIT License](LICENSE-MIT). Lake fetches the pinned [Approximate Duality proof under MIT](https://github.com/benblackthorn/formalizations/blob/9a6cc2757fb2b50a89d3204f64e95f2e9ec7679d/LICENSE) and its [PFR dependency under Apache-2.0](https://github.com/teorth/pfr/blob/f494b1178185ae80757f60a08276e1b2fbdbc66f/LICENSE) separately.

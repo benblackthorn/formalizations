@@ -110,10 +110,14 @@ automation:
   methods:
     - method: agent
       framework: OpenAI Codex and Anthropic Claude Code
+      models: [GPT-6.3 Astra, Opus 5.5]
       prompting_notes: >-
         Codex translated the statements and developed and integrated proofs.
         Eight Claude Code sessions worked independently on proof modules.
         Lean compiler diagnostics guided both systems.
+  notes: >-
+    AI tools developed the arguments and drafted the article. Gemini 4 Neon
+    and Claude Fable 5.2 provided separate readings of the manuscript.
 fidelity:
   notes: >-
     The parameter n is log group order in the weighted estimate.
@@ -131,11 +135,11 @@ fidelity:
 review:
   status: agent-reviewed
   notes: >-
-    Independent readers compared the printed results with the Lean
+    Separate AI readers compared the printed results with the Lean
     statements and the standalone Challenge. One began with the paper
     and another with the Lean declarations. The comparison includes
     estimate (2.1) and its uses. The alignment gives the scope of each
-    of the 58 statements.
+    of the 58 statements. No human proof verification is claimed.
 alignment:
   statements:
     - source: "Theorem 1.1. For independent binary vectors in dimension n ≥ 1 with absolute bias at least 2^(−h), 0 ≤ h ≤ n, the dot product is constant on affine subspaces retaining at least 2^(−C√(nh)) mass each."

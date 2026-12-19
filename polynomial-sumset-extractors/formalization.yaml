@@ -30,20 +30,33 @@ sources:
     type: paper
     authors: [Benedek Blackthorn]
     relationship: formalizes
-    id: "doi:10.5281/zenodo.25338279"
+    id: "doi:10.5281/zenodo.25362291"
     location: Sections 1 to 7, including Theorem 1.1 through Lemma 7.4
   - title: Approximate Duality from the Entropy of Linear Combinations
     type: paper
     authors: [Benedek Blackthorn]
-    relationship: background
-    id: "https://doi.org/10.5281/zenodo.25267421"
+    relationship: other
+    id: "doi:10.5281/zenodo.25267421"
     location: Theorem 1.2, the weighted character pairing estimate
+    note: >-
+      The cubic estimates use this theorem directly. Its Lean proof is
+      imported from the pinned project in related_formalizations.
   - title: Low-degree polynomials are good extractors
     type: paper
     authors: [Omar Alrabiah, Jesse Goodman, Jonathan Mosheiff, João Ribeiro]
-    relationship: background
+    relationship: adapts
     id: "arXiv:2405.10297v2"
     location: Definition 14 and Lemmas 14 and 15 on independent evaluations
+    note: The grid argument extends the single representative construction to several points per label.
+  - title: Two structural results for low degree polynomials and applications
+    type: paper
+    authors: [Gil Cohen, Avishay Tal]
+    relationship: other
+    id: "arXiv:1404.0654v1"
+    location: Theorem B.1, Claim 3.2 and the proof of Theorem 2
+    note: >-
+      The general affine obstruction is cited. The construction for
+      branching programs uses the idea of extending constant flats.
   - title: Matrix rigidity and the Croot-Lev-Pach lemma
     type: paper
     authors: [Zeev Dvir, Benjamin L. Edelman]
@@ -53,9 +66,10 @@ sources:
   - title: On second order nonlinearities of cubic monomial Boolean functions
     type: paper
     authors: [Ruchi Gode, Sugata Gangopadhyay]
-    relationship: background
+    relationship: adapts
     id: "https://eprint.iacr.org/2009/502"
     location: Proof of Theorem 4 for i = 1, the derivative bound
+    note: The seventh-power argument derives the derivative estimate and uses the radical equation again.
   - title: Asymptotically Optimal Two Source Extractors for Arbitrary Constant Entropy Rate
     type: paper
     authors: [Xin Li]
@@ -66,8 +80,8 @@ related_formalizations:
   - id: "https://github.com/benblackthorn/formalizations/tree/9a6cc2757fb2b50a89d3204f64e95f2e9ec7679d"
     relationship: builds-on
     note: >-
-      PSResults uses ApproximateDuality.duality_holds in cubic_bias
-      and seventh_power.
+      PSResults.lean applies the imported ApproximateDuality.duality_holds
+      in cubic_bias and seventh_power. The direct collision bound is separate.
       The mixed terms of a cubic give a character pairing in twice
       the input dimension before appending the two rank factors.
       PSChallenge imports only Mathlib.
@@ -253,16 +267,22 @@ automation:
   methods:
     - method: agent
       framework: OpenAI Codex
+      models: [GPT-6.3 Astra, GPT-6.2 Sol]
       prompting_notes: >-
-        Codex translated the mathematical statements, developed proofs
-        in separate modules, integrated them and tested applications.
-        Compiler diagnostics guided revisions.
+        GPT-6.3 Astra translated the statements, developed proofs, integrated
+        them and tested applications using compiler feedback. GPT-6.2 Sol
+        provided independent readings during release review.
     - method: agent
       framework: Anthropic Claude Code
+      models: [Opus 5.5, Fable 5.2]
       prompting_notes: >-
-        Claude Code reviewed the proofs and the correspondence between printed
-        and formal statements. It suggested the asymmetric example testing
-        which input is revealed. Codex implemented the example in Lean.
+        Opus 5.5 worked on proofs and checked their correspondence with
+        the article. Claude Code suggested an asymmetric example testing
+        which input is revealed. Codex implemented it in Lean.
+        Fable 5.2 reviewed the guide.
+  notes: >-
+    AI tools developed the arguments and drafted the article. The author
+    also supplied feedback from Gemini 4 Neon.
 fidelity:
   notes: >-
     Coefficient vectors carry the uniform counting law. Rare at exponent
@@ -281,10 +301,10 @@ fidelity:
 review:
   status: agent-reviewed
   notes: >-
-    Independent readers translated the Lean statements and the printed
+    Separate AI readers translated the Lean statements and the printed
     claims separately before comparing their hypotheses, conclusions,
     definitions and the standalone Challenge. Each selection below
-    names the module with the complete theorem.
+    names the module with the complete theorem. No human proof verification is claimed.
 alignment:
   statements:
     - source: "Theorem 1.1. For integers 4≤J≤D, 1≤k≤n, b,w,σ≥1 and t≥0 assume CJw≤k, 2^(6b)σn≤w^(J−1), 2^(2b)σ≤w^⌊(J−2)/2⌋ and 2^(2b)t≤w^J. For each fixed mask, except with probability at most 2^(−t), the masked sum table of a uniform polynomial of degree at most D has weighted bias at most 2^(−b) on independent sources of min-entropy at least k after any bilinear and binary rank ≤2σk corrections, and agrees with such corrections on at most a fraction 1/2+2^(−b−1) of each rectangle of both side sizes at least 2^k."
