@@ -1,0 +1,35 @@
+name: Verify and render Sharp Entropy
+on:
+  push:
+    branches: [codex/entropy-preflight-0db6ec7982]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'benblackthorn/formalizations' && github.actor_id == '6271348' && github.triggering_actor == 'benblackthorn'
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@376657d4d8127a301358b3f10bbcf535307ef954
+    with:
+      repository: benblackthorn/formalizations
+      commit: '0db6ec7982e2adf91a5cbae1dd12d598d44cbf76'
+      pipeline_commit: '376657d4d8127a301358b3f10bbcf535307ef954'
+      request_id: 'ps0db6ec7982'
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"polynomial-sumset-extractors","comparator_config_path":"polynomial-sumset-extractors/comparator.json","formalization_metadata_path":"polynomial-sumset-extractors/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+  render:
+    if: github.repository == 'benblackthorn/formalizations' && github.actor_id == '6271348' && github.triggering_actor == 'benblackthorn'
+    needs: verify
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/render-challenge.yml@376657d4d8127a301358b3f10bbcf535307ef954
+    with:
+      repository: benblackthorn/formalizations
+      commit: '0db6ec7982e2adf91a5cbae1dd12d598d44cbf76'
+      pipeline_commit: '376657d4d8127a301358b3f10bbcf535307ef954'
+      request_id: '615b6955c6fe447484673bc061bfb49e'
+      execution_profile: palomar-standard-v1
+      project_path: polynomial-sumset-extractors
+      challenge_sha256: '3cb2a818a9d5ed01c95b506389e217963cded4e7aeae3bd70e600603ce99ca69'
+      challenge_path: polynomial-sumset-extractors/PSChallenge.lean
+      solution_path: polynomial-sumset-extractors/PSReplay.lean
+      comparator_config_path: polynomial-sumset-extractors/comparator.json
+      lakefile_path: polynomial-sumset-extractors/lakefile.toml
+      lean_toolchain_path: polynomial-sumset-extractors/lean-toolchain
