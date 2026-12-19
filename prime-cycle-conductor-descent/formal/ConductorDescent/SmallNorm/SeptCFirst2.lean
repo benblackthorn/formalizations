@@ -769,120 +769,14 @@ def indexCFirst2B37 : ℕ :=
 
 /-- Row 3 of the cyclic first contrast table contributes 2 bits at slots 0–72521. -/
 @[expose]
-def indexCFirst2 (i : ℕ) : ℕ :=
-  let p :=
-    if i < 36480 then
-      if i < 17280 then
-        if i < 7680 then
-          if i < 3840 then
-            if i < 1920 then
-              indexCFirst2B0
-            else
-              indexCFirst2B1
-          else
-            if i < 5760 then
-              indexCFirst2B2
-            else
-              indexCFirst2B3
-        else
-          if i < 11520 then
-            if i < 9600 then
-              indexCFirst2B4
-            else
-              indexCFirst2B5
-          else
-            if i < 13440 then
-              indexCFirst2B6
-            else
-              if i < 15360 then
-                indexCFirst2B7
-              else
-                indexCFirst2B8
-      else
-        if i < 26880 then
-          if i < 21120 then
-            if i < 19200 then
-              indexCFirst2B9
-            else
-              indexCFirst2B10
-          else
-            if i < 23040 then
-              indexCFirst2B11
-            else
-              if i < 24960 then
-                indexCFirst2B12
-              else
-                indexCFirst2B13
-        else
-          if i < 30720 then
-            if i < 28800 then
-              indexCFirst2B14
-            else
-              indexCFirst2B15
-          else
-            if i < 32640 then
-              indexCFirst2B16
-            else
-              if i < 34560 then
-                indexCFirst2B17
-              else
-                indexCFirst2B18
-    else
-      if i < 53760 then
-        if i < 44160 then
-          if i < 40320 then
-            if i < 38400 then
-              indexCFirst2B19
-            else
-              indexCFirst2B20
-          else
-            if i < 42240 then
-              indexCFirst2B21
-            else
-              indexCFirst2B22
-        else
-          if i < 48000 then
-            if i < 46080 then
-              indexCFirst2B23
-            else
-              indexCFirst2B24
-          else
-            if i < 49920 then
-              indexCFirst2B25
-            else
-              if i < 51840 then
-                indexCFirst2B26
-              else
-                indexCFirst2B27
-      else
-        if i < 63360 then
-          if i < 57600 then
-            if i < 55680 then
-              indexCFirst2B28
-            else
-              indexCFirst2B29
-          else
-            if i < 59520 then
-              indexCFirst2B30
-            else
-              if i < 61440 then
-                indexCFirst2B31
-              else
-                indexCFirst2B32
-        else
-          if i < 67200 then
-            if i < 65280 then
-              indexCFirst2B33
-            else
-              indexCFirst2B34
-          else
-            if i < 69120 then
-              indexCFirst2B35
-            else
-              if i < 71040 then
-                indexCFirst2B36
-              else
-                indexCFirst2B37
-  (p >>> (2 * (i % 1920))) % 2 ^ 2
+def indexCFirst2 : ℕ → ℕ :=
+  packedRow 2 [indexCFirst2B0, indexCFirst2B1, indexCFirst2B2, indexCFirst2B3,
+    indexCFirst2B4, indexCFirst2B5, indexCFirst2B6, indexCFirst2B7, indexCFirst2B8,
+    indexCFirst2B9, indexCFirst2B10, indexCFirst2B11, indexCFirst2B12, indexCFirst2B13,
+    indexCFirst2B14, indexCFirst2B15, indexCFirst2B16, indexCFirst2B17, indexCFirst2B18,
+    indexCFirst2B19, indexCFirst2B20, indexCFirst2B21, indexCFirst2B22, indexCFirst2B23,
+    indexCFirst2B24, indexCFirst2B25, indexCFirst2B26, indexCFirst2B27, indexCFirst2B28,
+    indexCFirst2B29, indexCFirst2B30, indexCFirst2B31, indexCFirst2B32, indexCFirst2B33,
+    indexCFirst2B34, indexCFirst2B35, indexCFirst2B36, indexCFirst2B37]
 
 end ConductorDescent.SmallNorm.Time.Ten.Fibre.Seven

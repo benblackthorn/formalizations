@@ -805,126 +805,16 @@ def filterDihedral0B39 : ℕ :=
 
 /-- Row 1 of the dihedral orientation table contributes 1 bit at indices 0–150760. -/
 @[expose]
-def filterDihedral0 (i : ℕ) : ℕ :=
-  let p :=
-    if i < 76800 then
-      if i < 38400 then
-        if i < 19200 then
-          if i < 7680 then
-            if i < 3840 then
-              filterDihedral0B0
-            else
-              filterDihedral0B1
-          else
-            if i < 11520 then
-              filterDihedral0B2
-            else
-              if i < 15360 then
-                filterDihedral0B3
-              else
-                filterDihedral0B4
-        else
-          if i < 26880 then
-            if i < 23040 then
-              filterDihedral0B5
-            else
-              filterDihedral0B6
-          else
-            if i < 30720 then
-              filterDihedral0B7
-            else
-              if i < 34560 then
-                filterDihedral0B8
-              else
-                filterDihedral0B9
-      else
-        if i < 57600 then
-          if i < 46080 then
-            if i < 42240 then
-              filterDihedral0B10
-            else
-              filterDihedral0B11
-          else
-            if i < 49920 then
-              filterDihedral0B12
-            else
-              if i < 53760 then
-                filterDihedral0B13
-              else
-                filterDihedral0B14
-        else
-          if i < 65280 then
-            if i < 61440 then
-              filterDihedral0B15
-            else
-              filterDihedral0B16
-          else
-            if i < 69120 then
-              filterDihedral0B17
-            else
-              if i < 72960 then
-                filterDihedral0B18
-              else
-                filterDihedral0B19
-    else
-      if i < 115200 then
-        if i < 96000 then
-          if i < 84480 then
-            if i < 80640 then
-              filterDihedral0B20
-            else
-              filterDihedral0B21
-          else
-            if i < 88320 then
-              filterDihedral0B22
-            else
-              if i < 92160 then
-                filterDihedral0B23
-              else
-                filterDihedral0B24
-        else
-          if i < 103680 then
-            if i < 99840 then
-              filterDihedral0B25
-            else
-              filterDihedral0B26
-          else
-            if i < 107520 then
-              filterDihedral0B27
-            else
-              if i < 111360 then
-                filterDihedral0B28
-              else
-                filterDihedral0B29
-      else
-        if i < 134400 then
-          if i < 122880 then
-            if i < 119040 then
-              filterDihedral0B30
-            else
-              filterDihedral0B31
-          else
-            if i < 126720 then
-              filterDihedral0B32
-            else
-              if i < 130560 then
-                filterDihedral0B33
-              else
-                filterDihedral0B34
-        else
-          if i < 142080 then
-            if i < 138240 then
-              filterDihedral0B35
-            else
-              filterDihedral0B36
-          else
-            if i < 145920 then
-              filterDihedral0B37
-            else
-              if i < 149760 then
-                filterDihedral0B38
-              else
-                filterDihedral0B39
-  (p >>> (1 * (i % 3840))) % 2 ^ 1
+def filterDihedral0 : ℕ → ℕ :=
+  packedRow 1 [filterDihedral0B0, filterDihedral0B1, filterDihedral0B2, filterDihedral0B3,
+    filterDihedral0B4, filterDihedral0B5, filterDihedral0B6, filterDihedral0B7,
+    filterDihedral0B8, filterDihedral0B9, filterDihedral0B10, filterDihedral0B11,
+    filterDihedral0B12, filterDihedral0B13, filterDihedral0B14, filterDihedral0B15,
+    filterDihedral0B16, filterDihedral0B17, filterDihedral0B18, filterDihedral0B19,
+    filterDihedral0B20, filterDihedral0B21, filterDihedral0B22, filterDihedral0B23,
+    filterDihedral0B24, filterDihedral0B25, filterDihedral0B26, filterDihedral0B27,
+    filterDihedral0B28, filterDihedral0B29, filterDihedral0B30, filterDihedral0B31,
+    filterDihedral0B32, filterDihedral0B33, filterDihedral0B34, filterDihedral0B35,
+    filterDihedral0B36, filterDihedral0B37, filterDihedral0B38, filterDihedral0B39]
 
 end ConductorDescent.SmallNorm.Time.Ten.Fibre

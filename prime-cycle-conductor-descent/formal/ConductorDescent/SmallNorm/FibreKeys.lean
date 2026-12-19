@@ -101,14 +101,22 @@ def loops (p j : ℕ) : ℕ :=
 
 /-- Four source positions each give either a target and a phase or the code twelve. -/
 @[expose]
-def slot (l i : ℕ) : ℕ := l / 13 ^ i % 13
+def slot (l i : ℕ) : ℕ :=
+  dsimp% only [NatOps.div, NatOps.pow, NatOps.mod] l / 13 ^ i % 13
 
 /-- A source with target at most three contributes one rotated block. -/
 @[expose]
 def part (p l i j : ℕ) : ℕ :=
   dsimp% only [NatOps.add, NatOps.div, NatOps.mod]
-    let v := slot l i
-    if v < 12 then block p (address i (v / 3) ((v + j) % 3)) else 0
+    NatOps.atIndex (fun v =>
+      bif Nat.ble v 11 then block p (address i (v / 3) ((v + j) % 3)) else 0) (slot l i)
+
+theorem part_def (p l i j : ℕ) :
+    part p l i j =
+      let v := slot l i
+      if v < 12 then block p (address i (v / 3) ((v + j) % 3)) else 0 := by
+  simp only [part, NatOps.atIndex_eq, Bool.cond_eq_ite, Nat.ble_eq, ← Nat.lt_succ_iff]
+  rfl
 
 /-- The four contributions to a coefficient. -/
 @[expose]

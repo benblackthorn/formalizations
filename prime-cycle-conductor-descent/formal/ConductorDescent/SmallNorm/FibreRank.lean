@@ -116,7 +116,7 @@ theorem found {m l : ℕ} {forced : Bool} (pos : 1 ≤ m) (small : m ≤ 4) (bou
     exact ⟨a.trans_le small, b.trans_le small, c⟩
   let a (i : ℕ) : Fin 13 := ⟨slot l i, Nat.mod_lt _ (by decide)⟩
   have eq : (a 0).val + 13 * ((a 1).val + 13 * ((a 2).val + 13 * (a 3).val)) = l := by
-    simp only [a, slot]
+    simp only [a, slot, ← NatOps.div, ← NatOps.pow, ← NatOps.mod]
     norm_num at bound ⊢
     omega
   have test := covered (a 0) (a 1) (a 2) (a 3)

@@ -1,6 +1,7 @@
 module
 
 public import ConductorDescent.Applications.OddProposal
+public import ConductorDescent.Support.NatOps
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Nat.ModEq
 
@@ -32,16 +33,9 @@ def flip (m : ℕ) : ℕ := space ^^^ m
 @[expose]
 def choose (a b c : ℕ) : ℕ := (a &&& b) ||| (flip a &&& c)
 
-/-- Reduce small arguments to shared numerals before the next recursive call. -/
+/-- Share lookups at equal indices in the walk. -/
 @[expose]
-def small {α : Type} (f : ℕ → α) (i : ℕ) : α :=
-  match i with
-  | 0 => f 0 | 1 => f 1 | 2 => f 2 | 3 => f 3 | 4 => f 4 | 5 => f 5
-  | 6 => f 6 | 7 => f 7 | 8 => f 8 | 9 => f 9 | 10 => f 10 | 11 => f 11
-  | 12 => f 12 | 13 => f 13 | 14 => f 14 | 15 => f 15 | 16 => f 16 | 17 => f 17
-  | 18 => f 18 | 19 => f 19 | 20 => f 20 | 21 => f 21 | 22 => f 22 | 23 => f 23
-  | 24 => f 24 | 25 => f 25 | 26 => f 26 | 27 => f 27 | 28 => f 28 | 29 => f 29
-  | _ => f i
+def small {α : Type} (f : ℕ → α) (i : ℕ) : α := NatOps.atIndex f i
 
 /-- Sites zero through twenty-eight, followed by the key sign. -/
 @[expose]
@@ -55,9 +49,8 @@ def walk (m : ℕ) (f g : ℕ → ℕ) : ℕ → ℕ → ℕ
   | n + 1, s => choose (f n)
       (small (walk m f g n) ((s + m - g n) % m)) (walk m f g n s)
 
-theorem small_eq {α : Type} (f : ℕ → α) (i : ℕ) : small f i = f i := by
-  unfold small
-  split <;> rfl
+theorem small_eq {α : Type} (f : ℕ → α) (i : ℕ) : small f i = f i :=
+  NatOps.atIndex_eq f i
 
 variable {i n a b c : ℕ}
 

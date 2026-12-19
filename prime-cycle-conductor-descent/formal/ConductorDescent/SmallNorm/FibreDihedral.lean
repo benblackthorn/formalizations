@@ -124,25 +124,9 @@ def filterDihedralInitial0B5 : ℕ :=
 
 /-- Row 1 of the dihedral role table contributes 2 bits at indices 0–9814. -/
 @[expose]
-def filterDihedralInitial0 (i : ℕ) : ℕ :=
-  let p :=
-    if i < 5760 then
-      if i < 1920 then
-        filterDihedralInitial0B0
-      else
-        if i < 3840 then
-          filterDihedralInitial0B1
-        else
-          filterDihedralInitial0B2
-    else
-      if i < 7680 then
-        filterDihedralInitial0B3
-      else
-        if i < 9600 then
-          filterDihedralInitial0B4
-        else
-          filterDihedralInitial0B5
-  (p >>> (2 * (i % 1920))) % 2 ^ 2
+def filterDihedralInitial0 : ℕ → ℕ :=
+  packedRow 2 [filterDihedralInitial0B0, filterDihedralInitial0B1, filterDihedralInitial0B2,
+    filterDihedralInitial0B3, filterDihedralInitial0B4, filterDihedralInitial0B5]
 
 /-- Dihedral role table, row 2, slots 0–1919 packed in 2-bit fields. -/
 @[expose]
@@ -252,25 +236,9 @@ def filterDihedralInitial1B5 : ℕ :=
 
 /-- Row 2 of the dihedral role table contributes 2 bits at indices 0–9814. -/
 @[expose]
-def filterDihedralInitial1 (i : ℕ) : ℕ :=
-  let p :=
-    if i < 5760 then
-      if i < 1920 then
-        filterDihedralInitial1B0
-      else
-        if i < 3840 then
-          filterDihedralInitial1B1
-        else
-          filterDihedralInitial1B2
-    else
-      if i < 7680 then
-        filterDihedralInitial1B3
-      else
-        if i < 9600 then
-          filterDihedralInitial1B4
-        else
-          filterDihedralInitial1B5
-  (p >>> (2 * (i % 1920))) % 2 ^ 2
+def filterDihedralInitial1 : ℕ → ℕ :=
+  packedRow 2 [filterDihedralInitial1B0, filterDihedralInitial1B1, filterDihedralInitial1B2,
+    filterDihedralInitial1B3, filterDihedralInitial1B4, filterDihedralInitial1B5]
 
 /-- Dihedral role table, row 3, slots 0–1919 packed in 2-bit fields. -/
 @[expose]
@@ -380,25 +348,9 @@ def filterDihedralInitial2B5 : ℕ :=
 
 /-- Row 3 of the dihedral role table contributes 2 bits at indices 0–9814. -/
 @[expose]
-def filterDihedralInitial2 (i : ℕ) : ℕ :=
-  let p :=
-    if i < 5760 then
-      if i < 1920 then
-        filterDihedralInitial2B0
-      else
-        if i < 3840 then
-          filterDihedralInitial2B1
-        else
-          filterDihedralInitial2B2
-    else
-      if i < 7680 then
-        filterDihedralInitial2B3
-      else
-        if i < 9600 then
-          filterDihedralInitial2B4
-        else
-          filterDihedralInitial2B5
-  (p >>> (2 * (i % 1920))) % 2 ^ 2
+def filterDihedralInitial2 : ℕ → ℕ :=
+  packedRow 2 [filterDihedralInitial2B0, filterDihedralInitial2B1, filterDihedralInitial2B2,
+    filterDihedralInitial2B3, filterDihedralInitial2B4, filterDihedralInitial2B5]
 
 /-- Tables for testing products within and between cosets in dihedral time. -/
 @[expose]

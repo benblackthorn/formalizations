@@ -89,19 +89,9 @@ def filterCyclicInitial0B3 : ℕ :=
 
 /-- Row 1 of the cyclic role table contributes 2 bits at indices 0–6532. -/
 @[expose]
-def filterCyclicInitial0 (i : ℕ) : ℕ :=
-  let p :=
-    if i < 3840 then
-      if i < 1920 then
-        filterCyclicInitial0B0
-      else
-        filterCyclicInitial0B1
-    else
-      if i < 5760 then
-        filterCyclicInitial0B2
-      else
-        filterCyclicInitial0B3
-  (p >>> (2 * (i % 1920))) % 2 ^ 2
+def filterCyclicInitial0 : ℕ → ℕ :=
+  packedRow 2 [filterCyclicInitial0B0, filterCyclicInitial0B1, filterCyclicInitial0B2,
+    filterCyclicInitial0B3]
 
 /-- Cyclic role table, row 2, slots 0–1919 packed in 2-bit fields. -/
 @[expose]
@@ -176,19 +166,9 @@ def filterCyclicInitial1B3 : ℕ :=
 
 /-- Row 2 of the cyclic role table contributes 2 bits at indices 0–6532. -/
 @[expose]
-def filterCyclicInitial1 (i : ℕ) : ℕ :=
-  let p :=
-    if i < 3840 then
-      if i < 1920 then
-        filterCyclicInitial1B0
-      else
-        filterCyclicInitial1B1
-    else
-      if i < 5760 then
-        filterCyclicInitial1B2
-      else
-        filterCyclicInitial1B3
-  (p >>> (2 * (i % 1920))) % 2 ^ 2
+def filterCyclicInitial1 : ℕ → ℕ :=
+  packedRow 2 [filterCyclicInitial1B0, filterCyclicInitial1B1, filterCyclicInitial1B2,
+    filterCyclicInitial1B3]
 
 /-- Cyclic role table, row 3, slots 0–1919 packed in 2-bit fields. -/
 @[expose]
@@ -263,19 +243,9 @@ def filterCyclicInitial2B3 : ℕ :=
 
 /-- Row 3 of the cyclic role table contributes 2 bits at indices 0–6532. -/
 @[expose]
-def filterCyclicInitial2 (i : ℕ) : ℕ :=
-  let p :=
-    if i < 3840 then
-      if i < 1920 then
-        filterCyclicInitial2B0
-      else
-        filterCyclicInitial2B1
-    else
-      if i < 5760 then
-        filterCyclicInitial2B2
-      else
-        filterCyclicInitial2B3
-  (p >>> (2 * (i % 1920))) % 2 ^ 2
+def filterCyclicInitial2 : ℕ → ℕ :=
+  packedRow 2 [filterCyclicInitial2B0, filterCyclicInitial2B1, filterCyclicInitial2B2,
+    filterCyclicInitial2B3]
 
 /-- Tables for testing products within and between cosets in cyclic time. -/
 @[expose]

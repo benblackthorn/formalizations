@@ -47,7 +47,7 @@ def branches (p : Pattern) (f : ℕ → Bool) (n r w : ℕ) : List ℕ → Prop
 theorem descend {p : Pattern} {f : ℕ → Bool} {n r w : ℕ} (l : List ℕ)
     (eq : possible p r = l) (parts : branches p f n r w l) :
     walk p f (n + 1) r w = true := by
-  rw [walk, eq]
+  rw [walk_succ, eq]
   clear eq
   induction l with
   | nil => rfl

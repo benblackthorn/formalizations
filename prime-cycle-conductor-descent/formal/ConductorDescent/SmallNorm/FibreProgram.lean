@@ -19,16 +19,18 @@ namespace ConductorDescent.SmallNorm.Time.Ten.Fibre
 
 /-- Conjunction over an initial interval. -/
 @[expose]
-def allBefore (f : ℕ → Bool) : ℕ → Bool
-  | 0 => true
-  | n + 1 => allBefore f n && f n
+def allBefore (f : ℕ → Bool) : ℕ → Bool :=
+  Nat.rec (motive := fun _ => Bool) true (fun i rest => rest && f i)
+
+theorem allBefore_succ (f : ℕ → Bool) (n : ℕ) :
+    allBefore f (n + 1) = (allBefore f n && f n) := rfl
 
 theorem allBefore_get {f : ℕ → Bool} {n : ℕ} (h : allBefore f n = true)
     {i : ℕ} (hi : i < n) : f i = true := by
   induction n with
   | zero => omega
   | succ n ih =>
-    rw [allBefore, Bool.and_eq_true] at h
+    rw [allBefore_succ, Bool.and_eq_true] at h
     rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hi) with rfl | less
     · exact h.2
     exact ih h.1 less
@@ -82,12 +84,22 @@ def step (p : Pattern) (r i : ℕ) : Bool :=
 def possible (p : Pattern) (r : ℕ) :=
   ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : List ℕ).filter (step p r)
 
-/-- Check all completions of a partly filled word. -/
+/-- Try the twelve symbols directly. A forbidden symbol imposes no
+condition. Reduce the remaining histogram before the recursive call so
+that prefixes with the same inventory share their admissibility tests. -/
 @[expose]
-def walk (p : Pattern) (f : ℕ → Bool) : ℕ → ℕ → ℕ → Bool
-  | 0, _, w => f w
-  | n + 1, r, w => (possible p r).all (fun i =>
-    walk p f n (r - 16 ^ i) (w + i * 16 ^ (9 - n)))
+def walk (p : Pattern) (f : ℕ → Bool) : ℕ → ℕ → ℕ → Bool :=
+  Nat.rec (motive := fun _ => ℕ → ℕ → Bool) (fun _ w => f w) fun n visit r w =>
+    dsimp% only [List.all_cons, List.all_nil, NatOps.add, NatOps.sub, NatOps.mul, NatOps.pow]
+      ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : List ℕ).all fun i =>
+        !step p r i || NatOps.atIndex visit (r - 16 ^ i) (w + i * 16 ^ (9 - n))
+
+theorem walk_succ (p : Pattern) (f : ℕ → Bool) (n r w : ℕ) :
+    walk p f (n + 1) r w = (possible p r).all (fun i =>
+      walk p f n (r - 16 ^ i) (w + i * 16 ^ (9 - n))) := by
+  rw [possible, List.all_filter]
+  simp only [walk, NatOps.atIndex_eq]
+  rfl
 
 /-- Check one inventory after fixing its first site. -/
 @[expose]

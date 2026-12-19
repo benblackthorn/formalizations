@@ -55,14 +55,13 @@ private theorem read_high (h : Columns v a b) (i : Fin 9) :
 
 theorem Columns.read (h : Columns v a b) (i : Fin 9) :
     duo v i.val = a i + (b i <<< 81) := by
-  rw [duo, mask, Nat.shiftRight_eq_div_pow, pow_mul, show (2 : ℕ) ^ 9 = 512 by decide,
+  simp only [duo, ← NatOps.mul, ← NatOps.shr, ← NatOps.band]
+  rw [mask, Nat.shiftRight_eq_div_pow, pow_mul, show (2 : ℕ) ^ 9 = 512 by decide,
     read_low h, read_high h]
 
 private theorem view_number (d : Bool) (v g : ℕ) :
-    view d g v = number 512 (fun i : Fin 9 => look d g v i.val) := by
-  unfold view
-  generalize look d g v = l
-  simp [number, Fin.sum_univ_succ, Nat.shiftLeft_eq, add_assoc, mul_comm (l _)]
+    view d g v = number 512 (fun i : Fin 9 => look d g v i.val) :=
+  pack_nine (fun i => look d g v i.val)
 
 theorem Columns.view (h : Columns v a b) (g : Action d) :
     Columns (Seven.view d g v) (a ∘ lag g) (b ∘ lag g) := by
@@ -94,7 +93,8 @@ theorem Columns.scores (p : Columns v a b) (q : Columns w c e) (g h : Action d)
     score v (lag g i).val = score w (lag h i).val := by
   obtain ⟨x, y⟩ := (p.view g).sum (q.view h) eq i
   simp only [Function.comp_apply] at x y
-  rw [score, score, p.read, q.read, min_comm]
+  simp only [score, NatOps.smaller_eq]
+  rw [p.read, q.read, min_comm]
   simp only [Nat.shiftLeft_eq]
   clear eq p q
   exact congrArg₂ min (by omega) (by omega)

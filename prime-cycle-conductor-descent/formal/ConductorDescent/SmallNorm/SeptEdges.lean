@@ -65,7 +65,7 @@ def Connects (H : ℕ → ℂ) (u : ℂ) (a b : ℕ) : Prop :=
 theorem Route.connection (u : Route m H q l) (hi : i ∈ support l) :
     edge i / 4 < m ∧ edge i % 4 < m ∧ Connects H (q ^ 3) (edge i / 4) (edge i % 4) := by
   obtain ⟨h, j⟩ := endpoints i
-  rw [mem_support, carries, Bool.or_eq_true, beq_iff_eq, beq_iff_eq] at hi
+  rw [mem_support, carries_def, Bool.or_eq_true, beq_iff_eq, beq_iff_eq] at hi
   rcases hi with eq | eq
   · obtain ⟨x, y, z⟩ := directed u h (j.trans h) eq
     exact ⟨x, y, .inl z⟩
@@ -96,7 +96,7 @@ private theorem allBefore_of {f : ℕ → Bool} (h : ∀ i, i < n → f i = true
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [allBefore, Bool.and_eq_true]
+    rw [allBefore_succ, Bool.and_eq_true]
     exact ⟨ih fun i hi => h i (by omega), h n (by omega)⟩
 
 theorem Route.separated (u : Route m H q l)
@@ -111,17 +111,17 @@ theorem Route.separated (u : Route m H q l)
   have ne : slot l i / 3 ≠ i := (u.allowed.1 ⟨i, hi⟩ (lt_of_not_ge low)).2.2
   have same : carries (4 * i + slot l i / 3) n = true ↔
       slot n i / 3 = slot l i / 3 ∨ slot n (slot l i / 3) / 3 = i := by
-    simp only [carries, Bool.or_eq_true, beq_iff_eq, show (4 * i + slot l i / 3) / 4 = i
+    simp only [carries_def, Bool.or_eq_true, beq_iff_eq, show (4 * i + slot l i / 3) / 4 = i
       by omega, show (4 * i + slot l i / 3) % 4 = slot l i / 3 by omega]
   apply Bool.eq_false_iff.mpr
   intro bad
   rw [same] at bad
   rcases lt_or_gt_of_ne ne with less | less
   · obtain ⟨e, a, b⟩ := edge_of_lt hi less
-    exact disjoint_left.mp h (show e ∈ support l by simp [mem_support, carries, a, b])
-      (by simpa [mem_support, carries, a, b] using bad)
+    exact disjoint_left.mp h (show e ∈ support l by simp [mem_support, carries_def, a, b])
+      (by simpa [mem_support, carries_def, a, b] using bad)
   obtain ⟨e, a, b⟩ := edge_of_lt j less
-  exact disjoint_left.mp h (show e ∈ support l by simp [mem_support, carries, a, b])
-    (by simpa [mem_support, carries, a, b] using bad.symm)
+  exact disjoint_left.mp h (show e ∈ support l by simp [mem_support, carries_def, a, b])
+    (by simpa [mem_support, carries_def, a, b] using bad.symm)
 
 end ConductorDescent.SmallNorm.Time.Ten.Fibre.Seven

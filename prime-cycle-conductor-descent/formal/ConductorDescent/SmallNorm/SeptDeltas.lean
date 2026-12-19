@@ -21,16 +21,20 @@ variable {f g u v : ℕ → ℕ} {a b c e : Counts} {m j : ℕ}
 /-- Two reduced columns, with or without the added mark. -/
 @[expose]
 def pair (m : ℕ) (f : ℕ → ℕ) : ℕ :=
-  column m (f 0) (f 1) + (column m (f 0) (f 2) <<< 81)
+  dsimp% only [NatOps.add, NatOps.shl]
+    column m (f 0) (f 1) + (column m (f 0) (f 2) <<< 81)
 
 /-- Difference of two reduced columns, centred at two. -/
 @[expose]
-def difference (x y : ℕ) : ℕ := reduce9 (x + 7 * units9 - y)
+def difference (x y : ℕ) : ℕ :=
+  dsimp% only [NatOps.add, NatOps.sub, NatOps.mul]
+    reduce9 (x + 7 * units9 - y)
 
 /-- The contrast of two pairs of columns. -/
 @[expose]
 def contrast (x y : ℕ) : ℕ :=
-  difference (x % 2 ^ 81) (y % 2 ^ 81) + (difference (x >>> 81) (y >>> 81) <<< 81)
+  dsimp% only [NatOps.add, NatOps.mod, NatOps.pow, NatOps.shr, NatOps.shl]
+    difference (x % 2 ^ 81) (y % 2 ^ 81) + (difference (x >>> 81) (y >>> 81) <<< 81)
 
 /-- Equality modulo five of the two pooled differences. -/
 @[expose]
@@ -75,7 +79,8 @@ theorem high_pair (h : Reads a f) (hm : m ≤ 1) :
 theorem reduced (a c : Counts) (j : ℕ) :
     difference (number 512 (digit 1 a j)) (number 512 (digit 0 c j)) =
       number 512 (fun r => (digit 1 a j r + 7 - digit 0 c j r) % 5) := by
-  rw [difference, units9_eq, number_mul, number_add, number_sub _ (by
+  simp only [difference, ← NatOps.add, ← NatOps.sub, ← NatOps.mul]
+  rw [units9_eq, number_mul, number_add, number_sub _ (by
     intro r
     dsimp [digit]
     omega)]

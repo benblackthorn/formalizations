@@ -32,13 +32,13 @@ private def contrib (d : Bool) (w l i j : ℕ) (r : Fin 9) : ℕ :=
 private theorem part_eq (d : Bool) (sm : Small w) {i : ℕ} (hi : i < 4) (j : ℕ) :
     part (record d w) l i j = number 512 (contrib d w l i j) := by
   by_cases h : slot l i < 12
-  · rw [part]
-    simp only [h, ite_true, ← NatOps.add, ← NatOps.mod, ← NatOps.div]
+  · rw [part_def]
+    simp only [h, ite_true]
     rw [block_eq d sm (by unfold address; omega)]
     congr 1
     funext r
     simp [tally, contrib, portion, h]
-  simp [part, number, contrib, portion, h]
+  simp [part_def, number, contrib, portion, h]
 
 private theorem portion_eq (b : Bases k m H) (s : Selection m H q l)
     {x y j : ℕ} (hx : x < 3 * m) (hy : y < 3 * m) (hj : j < 3) (i : ℕ) :

@@ -25,7 +25,7 @@ def Chosen (v : ℕ) (g : Action d) : Prop :=
     (d = true → score v (4 + g.val / 4) = reflectionScore v)
 
 private theorem rotation (v : ℕ) : ∃ i : Fin 9, i.val < 4 ∧ score v i.val = rotationScore v := by
-  unfold rotationScore
+  simp only [rotationScore, NatOps.smaller_eq]
   rcases min_choice (min (score v 0) (score v 1)) (min (score v 2) (score v 3)) with a | a
   · rcases min_choice (score v 0) (score v 1) with b | b
     · exact ⟨0, by decide, (a.trans b).symm⟩
@@ -36,7 +36,7 @@ private theorem rotation (v : ℕ) : ∃ i : Fin 9, i.val < 4 ∧ score v i.val 
 
 private theorem reflection (v : ℕ) :
     ∃ i : Fin 9, 4 ≤ i.val ∧ score v i.val = reflectionScore v := by
-  unfold reflectionScore
+  simp only [reflectionScore, NatOps.smaller_eq]
   rcases min_choice (min (score v 4) (score v 5))
       (min (score v 6) (min (score v 7) (score v 8))) with a | a
   · rcases min_choice (score v 4) (score v 5) with b | b
@@ -50,11 +50,11 @@ private theorem reflection (v : ℕ) :
 
 private theorem rot_le (v : ℕ) (hi : i.val < 4) : rotationScore v ≤ score v i.val := by
   have eq : i.val = 0 ∨ i.val = 1 ∨ i.val = 2 ∨ i.val = 3 := by omega
-  rcases eq with h | h | h | h <;> rw [h, rotationScore] <;> simp [min_le_iff]
+  rcases eq with h | h | h | h <;> rw [h, rotationScore] <;> simp [NatOps.smaller_eq, min_le_iff]
 
 private theorem ref_le (v : ℕ) (hi : 4 ≤ i.val) : reflectionScore v ≤ score v i.val := by
   have eq : i.val = 4 ∨ i.val = 5 ∨ i.val = 6 ∨ i.val = 7 ∨ i.val = 8 := by omega
-  rcases eq with h | h | h | h | h <;> rw [h, reflectionScore] <;> simp [min_le_iff]
+  rcases eq with h | h | h | h | h <;> rw [h, reflectionScore] <;> simp [NatOps.smaller_eq, min_le_iff]
 
 theorem chosen (d : Bool) (v : ℕ) : ∃ g : Action d, Chosen v g := by
   obtain ⟨i, hi, h⟩ := rotation v
@@ -104,8 +104,14 @@ theorem Chosen.transfer (t : Chosen v g) (p : Columns v a b) (q : Columns w c e)
 
 theorem panel {f : ℕ → Bool} (t : Chosen v g) (test : panels d v f = true) :
     f g = true := by
-  have h := allBefore_get test g.isLt
-  simp only [Bool.or_eq_true, Bool.and_eq_true, bne_iff_ne] at h
-  exact h.resolve_left fun x => x.elim (fun ne => ne t.1) fun z => z.2 (t.2 z.1)
+  have h := allBefore_get test (show g.val % 4 < 4 by omega)
+  simp only [t.1, bne_self_eq_false, Bool.false_or] at h
+  cases d
+  · have hg : g.val < 4 := g.isLt
+    simpa only [Bool.false_eq_true, ↓reduceIte, Nat.mod_eq_of_lt hg] using h
+  · have hg : g.val < 20 := g.isLt
+    simp only [ite_true] at h
+    have k := allBefore_get h (show g.val / 4 < 5 by omega)
+    simpa only [t.2 rfl, bne_self_eq_false, Bool.false_or, Nat.mod_add_div] using k
 
 end ConductorDescent.SmallNorm.Time.Ten.Fibre.Seven

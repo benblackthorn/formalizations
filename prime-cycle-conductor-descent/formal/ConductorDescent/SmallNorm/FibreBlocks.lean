@@ -46,12 +46,23 @@ theorem tally_le (d : Bool) (w e : ℕ) (r : Fin 9) : tally d w e r ≤ 10 := by
 def destinations (d : Bool) (r : Fin 9) : ℕ :=
   number 16 (fun i : Fin 10 => (move d i r.succ).val)
 
+/-- Contribution of an ordered pair of symbols, independent of its sites. -/
+@[expose]
+def pairBit (x y : ℕ) : ℕ :=
+  dsimp% only [edgeCode, address, NatOps.add, NatOps.sub, NatOps.mul, NatOps.div,
+      NatOps.mod, NatOps.shl]
+    1 <<< (81 * edgeCode x y)
+
 /-- A contribution to one of the forty-eight blocks. -/
 @[expose]
 def hit (w v i : ℕ) : ℕ :=
-  dsimp% only [Time.digit, edgeCode, address, NatOps.add, NatOps.sub,
-      NatOps.mul, NatOps.div, NatOps.mod, NatOps.shl, NatOps.shr]
-    1 <<< (81 * edgeCode (Time.digit w i) (Time.digit w (Time.digit v i)))
+  dsimp% only [Time.digit, NatOps.mul, NatOps.mod, NatOps.shr]
+    NatOps.atIndex (NatOps.atIndex pairBit (Time.digit w i)) (Time.digit w (Time.digit v i))
+
+theorem hit_eq (w v i : ℕ) :
+    hit w v i = 1 <<< (81 * edgeCode (Time.digit w i) (Time.digit w (Time.digit v i))) := by
+  rw [hit, NatOps.atIndex_eq, NatOps.atIndex_eq]
+  rfl
 
 /-- One contribution from each site. -/
 @[expose]
@@ -80,8 +91,7 @@ private theorem one_hit (d : Bool) (w : ℕ) (i : Fin 10) (r : Fin 9) :
   have eq : Time.digit (destinations d r) i.val = (move d i r.succ).val := by
     rw [Time.digit, destinations, Nat.shiftRight_eq_div_pow, pow_mul]
     exact read_number (b := 16) (fun j => by omega) i
-  change 1 <<< (81 * edgeCode (Time.digit w i.val)
-    (Time.digit w (Time.digit (destinations d r) i.val))) = _
+  rw [hit_eq]
   rw [eq, Nat.shiftLeft_eq, one_mul, pow_mul]
 
 private theorem one_line (d : Bool) (w : ℕ) (r : Fin 9) :
@@ -90,14 +100,14 @@ private theorem one_line (d : Bool) (w : ℕ) (r : Fin 9) :
   simp_rw [← one_hit]
   simp [Fin.sum_univ_succ, line, add_assoc]
 
-private theorem nine (s : Fin 9 → ℕ) :
+theorem pack_nine (s : Fin 9 → ℕ) :
     s 0 + (s 1 <<< 9) + (s 2 <<< 18) + (s 3 <<< 27) + (s 4 <<< 36) +
       (s 5 <<< 45) + (s 6 <<< 54) + (s 7 <<< 63) + (s 8 <<< 72) = number 512 s := by
   simp [number, Fin.sum_univ_succ, Nat.shiftLeft_eq, add_assoc, mul_comm (s _)]
 
 private theorem rows (d : Bool) (w : ℕ) :
     record d w = number 512 (fun r => line w (destinations d r)) :=
-  nine (fun r => line w (destinations d r))
+  pack_nine (fun r => line w (destinations d r))
 
 theorem record_eq {w : ℕ} (d : Bool) (small : Small w) :
     record d w = number (2 ^ 81) (fun e : Fin 48 => number 512 (tally d w e.val)) := by

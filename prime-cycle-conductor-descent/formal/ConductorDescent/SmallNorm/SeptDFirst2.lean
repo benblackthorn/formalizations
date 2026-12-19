@@ -398,66 +398,11 @@ def indexDFirst2B19 : ℕ :=
 
 /-- Row 3 of the dihedral first contrast table contributes 2 bits at slots 0–36654. -/
 @[expose]
-def indexDFirst2 (i : ℕ) : ℕ :=
-  let p :=
-    if i < 19200 then
-      if i < 9600 then
-        if i < 3840 then
-          if i < 1920 then
-            indexDFirst2B0
-          else
-            indexDFirst2B1
-        else
-          if i < 5760 then
-            indexDFirst2B2
-          else
-            if i < 7680 then
-              indexDFirst2B3
-            else
-              indexDFirst2B4
-      else
-        if i < 13440 then
-          if i < 11520 then
-            indexDFirst2B5
-          else
-            indexDFirst2B6
-        else
-          if i < 15360 then
-            indexDFirst2B7
-          else
-            if i < 17280 then
-              indexDFirst2B8
-            else
-              indexDFirst2B9
-    else
-      if i < 28800 then
-        if i < 23040 then
-          if i < 21120 then
-            indexDFirst2B10
-          else
-            indexDFirst2B11
-        else
-          if i < 24960 then
-            indexDFirst2B12
-          else
-            if i < 26880 then
-              indexDFirst2B13
-            else
-              indexDFirst2B14
-      else
-        if i < 32640 then
-          if i < 30720 then
-            indexDFirst2B15
-          else
-            indexDFirst2B16
-        else
-          if i < 34560 then
-            indexDFirst2B17
-          else
-            if i < 36480 then
-              indexDFirst2B18
-            else
-              indexDFirst2B19
-  (p >>> (2 * (i % 1920))) % 2 ^ 2
+def indexDFirst2 : ℕ → ℕ :=
+  packedRow 2 [indexDFirst2B0, indexDFirst2B1, indexDFirst2B2, indexDFirst2B3,
+    indexDFirst2B4, indexDFirst2B5, indexDFirst2B6, indexDFirst2B7, indexDFirst2B8,
+    indexDFirst2B9, indexDFirst2B10, indexDFirst2B11, indexDFirst2B12, indexDFirst2B13,
+    indexDFirst2B14, indexDFirst2B15, indexDFirst2B16, indexDFirst2B17, indexDFirst2B18,
+    indexDFirst2B19]
 
 end ConductorDescent.SmallNorm.Time.Ten.Fibre.Seven

@@ -45,7 +45,11 @@ def judge (s : Verdict) (u : FilterTable) (stage h key p : ℕ) (more : Bool) : 
 /-- Test whether an unordered edge occurs. -/
 @[expose]
 def carries (e l : ℕ) : Bool :=
-  slot l (e / 4) / 3 == e % 4 || slot l (e % 4) / 3 == e / 4
+  dsimp% only [NatOps.div, NatOps.mod]
+    slot l (e / 4) / 3 == e % 4 || slot l (e % 4) / 3 == e / 4
+
+theorem carries_def (e l : ℕ) :
+    carries e l = (slot l (e / 4) / 3 == e % 4 || slot l (e % 4) / 3 == e / 4) := rfl
 
 /-- An edge in one matching must be absent in both directions in the next. -/
 @[expose]
@@ -79,7 +83,7 @@ def middleTest (s : Verdict) (d : Bool) (m p g h key k a : ℕ) : Bool :=
 def panelTest (s : Verdict) (d : Bool) (m p a g : ℕ) : Bool :=
   let k := view d g (pair 1 (loops p))
   let v := view d g (delta p a)
-  let key := min v (both - v)
+  let key := NatOps.smaller v (both - v)
   let h := if v < both - v then 0 else 1
   v != both - v && judge s s.first 0 h key k (middleTest s d m p g h key k a)
 

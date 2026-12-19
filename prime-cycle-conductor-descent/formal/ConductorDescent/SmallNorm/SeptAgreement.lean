@@ -80,7 +80,7 @@ theorem agreement (left : panelTest s d m p a g = true)
     view d g (pair 1 (loops p)) + view d i (pair 1 (loops q)) = both := by
   have v : both - view d g (delta p a) = view d i (delta q e) := by omega
   have w : both - view d i (delta q e) = view d g (delta p a) := by omega
-  simp only [panelTest, Bool.and_eq_true, bne_iff_ne, v, w,
+  simp only [panelTest, Bool.and_eq_true, bne_iff_ne, v, w, NatOps.smaller_eq,
     min_comm (view d i (delta q e))] at left right
   have opp : (if view d g (delta p a) < view d i (delta q e) then 0 else 1) +
       (if view d i (delta q e) < view d g (delta p a) then 0 else 1) = 1 := by

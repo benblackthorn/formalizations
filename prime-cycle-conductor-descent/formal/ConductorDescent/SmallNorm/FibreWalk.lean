@@ -42,7 +42,7 @@ private theorem finish (a : Encoding k t U W H) (o : Ordered t W) (f : ℕ → B
   | succ n ih =>
     let i : Fin 10 := ⟨9 - n, by omega⟩
     have eq : 10 - (n + 1) = i.val := by change _ = 9 - n; omega
-    rw [eq, walk, List.all_eq_true] at h
+    rw [eq, walk_succ, List.all_eq_true] at h
     have yes := h (W i) (admitted a o i)
     apply ih (by omega)
     rw [show 10 - n = i.val + 1 by change _ = 9 - n + 1; omega,

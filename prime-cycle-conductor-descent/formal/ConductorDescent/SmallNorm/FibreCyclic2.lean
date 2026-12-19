@@ -455,72 +455,11 @@ def filterCyclic2B21 : ℕ :=
 
 /-- Row 3 of the cyclic orientation table contributes 1 bit at indices 0–84117. -/
 @[expose]
-def filterCyclic2 (i : ℕ) : ℕ :=
-  let p :=
-    if i < 42240 then
-      if i < 19200 then
-        if i < 7680 then
-          if i < 3840 then
-            filterCyclic2B0
-          else
-            filterCyclic2B1
-        else
-          if i < 11520 then
-            filterCyclic2B2
-          else
-            if i < 15360 then
-              filterCyclic2B3
-            else
-              filterCyclic2B4
-      else
-        if i < 30720 then
-          if i < 23040 then
-            filterCyclic2B5
-          else
-            if i < 26880 then
-              filterCyclic2B6
-            else
-              filterCyclic2B7
-        else
-          if i < 34560 then
-            filterCyclic2B8
-          else
-            if i < 38400 then
-              filterCyclic2B9
-            else
-              filterCyclic2B10
-    else
-      if i < 61440 then
-        if i < 49920 then
-          if i < 46080 then
-            filterCyclic2B11
-          else
-            filterCyclic2B12
-        else
-          if i < 53760 then
-            filterCyclic2B13
-          else
-            if i < 57600 then
-              filterCyclic2B14
-            else
-              filterCyclic2B15
-      else
-        if i < 72960 then
-          if i < 65280 then
-            filterCyclic2B16
-          else
-            if i < 69120 then
-              filterCyclic2B17
-            else
-              filterCyclic2B18
-        else
-          if i < 76800 then
-            filterCyclic2B19
-          else
-            if i < 80640 then
-              filterCyclic2B20
-            else
-              filterCyclic2B21
-  (p >>> (1 * (i % 3840))) % 2 ^ 1
+def filterCyclic2 : ℕ → ℕ :=
+  packedRow 1 [filterCyclic2B0, filterCyclic2B1, filterCyclic2B2, filterCyclic2B3,
+    filterCyclic2B4, filterCyclic2B5, filterCyclic2B6, filterCyclic2B7, filterCyclic2B8,
+    filterCyclic2B9, filterCyclic2B10, filterCyclic2B11, filterCyclic2B12, filterCyclic2B13,
+    filterCyclic2B14, filterCyclic2B15, filterCyclic2B16, filterCyclic2B17, filterCyclic2B18,
+    filterCyclic2B19, filterCyclic2B20, filterCyclic2B21]
 
 end ConductorDescent.SmallNorm.Time.Ten.Fibre

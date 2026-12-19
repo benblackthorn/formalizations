@@ -10,13 +10,19 @@ table either admits just one side or asks for an off-diagonal
 comparison, designating the side on which coset zero must lead
 to coset one. A second table separates the attainable comparison
 values on those two sides. The tables need no injectivity property.
-Each row is kept in blocks of at most 3,840 bits. The reader
-selects a block before shifting to the indicated field.
+Long rows are written in blocks of 3,840 bits, least significant
+first. Joining them once lets all lookups share the same row.
 -/
 
 public section
 
 namespace ConductorDescent.SmallNorm.Time.Ten.Fibre
+
+/-- In a long row, each full block holds 3,840 bits. -/
+@[expose]
+def packedRow (width : ℕ) (blocks : List ℕ) (i : ℕ) : ℕ :=
+  let row := blocks.foldr (fun b rest => Nat.add b (Nat.shiftLeft rest 3840)) 0
+  Nat.land (Nat.shiftRight row (Nat.mul width i)) (Nat.sub (Nat.pow 2 width) 1)
 
 /-- Three packed rows of residues and an index multiplier. -/
 structure FilterTable where
@@ -50,7 +56,7 @@ structure Filter where
 
 /-- Class of a pair of complementary indices. -/
 @[expose]
-def role (f : Filter) (k : ℕ) := f.initial.read 2 (min k (top - k))
+def role (f : Filter) (k : ℕ) := f.initial.read 2 (NatOps.smaller k (top - k))
 
 /-- The orientation of the key on this side. -/
 @[expose]
@@ -68,16 +74,17 @@ def marked (f : Filter) (k : ℕ) : Bool := role f k == 2 + side k
 /-- The comparison is evaluated in the orientation of the lower key. -/
 @[expose]
 def nextTest (f : Filter) (k v : ℕ) : Bool :=
-  let a := min k (top - k)
+  let a := NatOps.smaller k (top - k)
   let b := if k < top - k then v else both - v
-  f.crossing.read 1 (a + (b <<< 81)) == side k
+  (dsimp% only [NatOps.add, NatOps.shl] f.crossing.read 1 (a + (b <<< 81))) == side k
 
 theorem first_pair {f : Filter} {k l : ℕ} (sum : k + l = top)
     (left : firstTest f k = true) (right : firstTest f l = true) :
     2 ≤ role f k ∧ 2 ≤ role f l ∧ marked f k ≠ marked f l := by
   have first : top - k = l := by omega
   have second : top - l = k := by omega
-  have same : role f l = role f k := by rw [role, role, first, second, min_comm k l]
+  have same : role f l = role f k := by
+    rw [role, role, first, second, NatOps.smaller_eq, NatOps.smaller_eq, min_comm k l]
   have bound : role f k < 4 := Nat.mod_lt _ (by decide)
   simp only [firstTest, Bool.and_eq_true, bne_iff_ne, Bool.or_eq_true, decide_eq_true_eq,
     beq_iff_eq, same, side, first, second] at left right
@@ -91,7 +98,8 @@ theorem next_pair {f : Filter} {k l u v : ℕ} (sum : k + l = top) (ne : k ≠ t
   have second : top - l = k := by omega
   have a : both - v = u := by omega
   have b : both - u = v := by omega
-  simp only [nextTest, side, beq_iff_eq, first, second, min_comm l k, a, b] at left right
+  simp only [nextTest, side, NatOps.smaller_eq, beq_iff_eq, first, second,
+    min_comm l k, a, b] at left right
   rcases lt_or_gt_of_ne (show k ≠ l by omega) with h | h
   · rw [ite_eq_left h, ite_eq_left h] at left
     rw [ite_eq_right h.not_gt, ite_eq_right h.not_gt] at right
