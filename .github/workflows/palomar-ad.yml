@@ -1,0 +1,35 @@
+name: Verify and render Approximate Duality
+on:
+  push:
+    branches: [codex/paired-preflight-fdf465577c]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'benblackthorn/formalizations' && github.actor_id == '6271348' && github.triggering_actor == 'benblackthorn'
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@376657d4d8127a301358b3f10bbcf535307ef954
+    with:
+      repository: benblackthorn/formalizations
+      commit: 'fdf465577c16d52bbc0fd5586075728a8067cf4f'
+      pipeline_commit: '376657d4d8127a301358b3f10bbcf535307ef954'
+      request_id: 'adfdf465577c'
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"approximate-duality","comparator_config_path":"approximate-duality/comparator.json","formalization_metadata_path":"approximate-duality/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+  render:
+    if: github.repository == 'benblackthorn/formalizations' && github.actor_id == '6271348' && github.triggering_actor == 'benblackthorn'
+    needs: verify
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/render-challenge.yml@376657d4d8127a301358b3f10bbcf535307ef954
+    with:
+      repository: benblackthorn/formalizations
+      commit: 'fdf465577c16d52bbc0fd5586075728a8067cf4f'
+      pipeline_commit: '376657d4d8127a301358b3f10bbcf535307ef954'
+      request_id: '4048f775d734406f91997557ba7aed40'
+      execution_profile: palomar-standard-v1
+      project_path: approximate-duality
+      challenge_sha256: 'bdc30fb119832fad23ccbec84871e20ef9a4020f441a8d38521c35e0f430a679'
+      challenge_path: approximate-duality/Challenge.lean
+      solution_path: approximate-duality/ADReplay.lean
+      comparator_config_path: approximate-duality/comparator.json
+      lakefile_path: approximate-duality/lakefile.toml
+      lean_toolchain_path: approximate-duality/lean-toolchain
