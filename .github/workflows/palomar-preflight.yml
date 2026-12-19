@@ -1,0 +1,217 @@
+name: Conductor descent · verify and render
+run-name: Conductor descent · c80e2c8623 · Palomar full preflight
+'on':
+  push:
+    branches:
+    - codex/conductor-preflight-c80e2c8623
+permissions:
+  contents: read
+jobs:
+  verify_all:
+    name: Verify ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        include:
+        - label: Interval
+          request: p241f33b711a
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/Interval/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: Applications/Stability
+          request: p26a3a7fb7ed
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/Applications/Stability/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: Applications/TwentyFour
+          request: p2465fea0c41
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/Applications/TwentyFour/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: Applications/Masks
+          request: p2dd185cf205
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/Applications/Masks/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: Applications/Nineteen
+          request: p23763512f3a
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/Applications/Nineteen/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: SmallExamples
+          request: p2f18834afe9
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/SmallExamples/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: Interval/Families
+          request: p22a78db6cc7
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/Interval/Families/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: NineteenRows
+          request: p2a711557918
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/NineteenRows/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: Further
+          request: p2109c3da99f
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/Further/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: NineteenCompanions
+          request: p2f844e8271f
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/NineteenCompanions/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: Boundary
+          request: p29e843714f9
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: InRange
+          request: p26d192692ff
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/InRange/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: Interval/Preliminaries
+          request: p2eb18e934c8
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/Interval/Preliminaries/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: Monomials
+          request: p2da0e4b24a7
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/Monomials/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: NineteenProfiles
+          request: p275d449e099
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/NineteenProfiles/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: Rectangles
+          request: p26582f25a6d
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/Rectangles/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: ShortSums
+          request: p29e74846a4c
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/ShortSums/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: SmithBounds
+          request: p20a7fc0fbd9
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/SmithBounds/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+        - label: TwoBlocks
+          request: p28ca857705c
+          options: '{"project_path":"prime-cycle-conductor-descent/formal","comparator_config_path":"prime-cycle-conductor-descent/formal/TwoBlocks/comparator.json","formalization_metadata_path":"prime-cycle-conductor-descent/formal/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@376657d4d8127a301358b3f10bbcf535307ef954
+    with:
+      repository: benblackthorn/formalizations
+      commit: c80e2c862395558d13a56e0e888bd3c9dacd4d7c
+      pipeline_commit: 376657d4d8127a301358b3f10bbcf535307ef954
+      execution_profile: palomar-standard-v1
+      request_id: ${{ matrix.request }}
+      mode: full
+      options: ${{ matrix.options }}
+  render_all:
+    name: Render ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+        - label: Interval
+          request: 41f33b711a1654feb4c96357dec4a281
+          sha: dd5379be731b9f5ce1281ad679a712c37b6d9e16fabc33871b33407621316a94
+          challenge: prime-cycle-conductor-descent/formal/Interval/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Interval/DescentAndCounts.lean
+          config: prime-cycle-conductor-descent/formal/Interval/comparator.json
+        - label: Applications/Stability
+          request: 6a3a7fb7ed398e5de111429dc664e51c
+          sha: e5dcb42984d95bc74f7d54cc304cb43f83b7ab336822407e1d4f88dcfad0562f
+          challenge: prime-cycle-conductor-descent/formal/Applications/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Applications/Stabilization.lean
+          config: prime-cycle-conductor-descent/formal/Applications/Stability/comparator.json
+        - label: Applications/TwentyFour
+          request: 465fea0c41c558e8bcd5ea73b67ce1fa
+          sha: e5dcb42984d95bc74f7d54cc304cb43f83b7ab336822407e1d4f88dcfad0562f
+          challenge: prime-cycle-conductor-descent/formal/Applications/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Applications/AtTwentyFour.lean
+          config: prime-cycle-conductor-descent/formal/Applications/TwentyFour/comparator.json
+        - label: Applications/Masks
+          request: dd185cf20502a6f5e75be0c19124a0ac
+          sha: e5dcb42984d95bc74f7d54cc304cb43f83b7ab336822407e1d4f88dcfad0562f
+          challenge: prime-cycle-conductor-descent/formal/Applications/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Applications/LinkedFourteen.lean
+          config: prime-cycle-conductor-descent/formal/Applications/Masks/comparator.json
+        - label: Applications/Nineteen
+          request: 3763512f3a81a744b68104a426d47085
+          sha: e5dcb42984d95bc74f7d54cc304cb43f83b7ab336822407e1d4f88dcfad0562f
+          challenge: prime-cycle-conductor-descent/formal/Applications/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Applications/AtNineteen.lean
+          config: prime-cycle-conductor-descent/formal/Applications/Nineteen/comparator.json
+        - label: SmallExamples
+          request: f18834afe93ff72033f7082eb2bb89fb
+          sha: 39aad620891278e5c7e466951b352c13d4b53bd1a9d3204494e6556dac21140d
+          challenge: prime-cycle-conductor-descent/formal/SmallExamples/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Support/SmallExamples.lean
+          config: prime-cycle-conductor-descent/formal/SmallExamples/comparator.json
+        - label: Interval/Families
+          request: 2a78db6cc7b438ef72c60badd99c6ddc
+          sha: dd5379be731b9f5ce1281ad679a712c37b6d9e16fabc33871b33407621316a94
+          challenge: prime-cycle-conductor-descent/formal/Interval/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Interval/Circles.lean
+          config: prime-cycle-conductor-descent/formal/Interval/Families/comparator.json
+        - label: NineteenRows
+          request: a711557918913c7bf0ce4a1904a22c51
+          sha: 00aaa5259425fea9e7ba0683e9e7cec12f96bbea18347f38bad9185a57a6fbf2
+          challenge: prime-cycle-conductor-descent/formal/NineteenRows/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Support/NineteenRows.lean
+          config: prime-cycle-conductor-descent/formal/NineteenRows/comparator.json
+        - label: Further
+          request: 109c3da99f555f1863a7eeee20ef74f7
+          sha: db641175fe2353625f2b55a0990c0dcfa27353eaff17e7d97137f036f5b270bf
+          challenge: prime-cycle-conductor-descent/formal/Further/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/Further/Solution.lean
+          config: prime-cycle-conductor-descent/formal/Further/comparator.json
+        - label: NineteenCompanions
+          request: f844e8271f8949d1b7b349ebfe14cae0
+          sha: 15856f601f385a5887726611777d40a2901e126e0f17226aeb5ce9388aee71c7
+          challenge: prime-cycle-conductor-descent/formal/NineteenCompanions/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Support/NineteenCompanions.lean
+          config: prime-cycle-conductor-descent/formal/NineteenCompanions/comparator.json
+        - label: Boundary
+          request: 9e843714f96acdae3a3e451c2792a814
+          sha: f9b38648864764eb27c3f93d0db0f768c4301ec0bbdf6e70d8f1fbe1942669fa
+          challenge: prime-cycle-conductor-descent/formal/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/Solution.lean
+          config: prime-cycle-conductor-descent/formal/comparator.json
+        - label: InRange
+          request: 6d192692ff56ffd46cb9ae89548b0985
+          sha: 196f593105961b0cc2c5e32d88a365592b4785e4dbbe885e4c5a2a5a4de1c9f4
+          challenge: prime-cycle-conductor-descent/formal/InRange/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Support/InRange.lean
+          config: prime-cycle-conductor-descent/formal/InRange/comparator.json
+        - label: Interval/Preliminaries
+          request: eb18e934c8d082949f5cd6ae9e5ab0fa
+          sha: dd5379be731b9f5ce1281ad679a712c37b6d9e16fabc33871b33407621316a94
+          challenge: prime-cycle-conductor-descent/formal/Interval/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Interval/AlphabetAndLags.lean
+          config: prime-cycle-conductor-descent/formal/Interval/Preliminaries/comparator.json
+        - label: Monomials
+          request: da0e4b24a73526024e41bb994795f2ab
+          sha: d0c3880554b4483007cf2235127899a937dd045f5e3dd0610ebc28f82fcabcd7
+          challenge: prime-cycle-conductor-descent/formal/Monomials/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Support/Monomials.lean
+          config: prime-cycle-conductor-descent/formal/Monomials/comparator.json
+        - label: NineteenProfiles
+          request: 75d449e099d9cc7d90fb4c1d48cf6fa2
+          sha: ce6b8c98083e8f9f082529a6024c6c2cc2192b6b02f54d50d7f75934d61195c6
+          challenge: prime-cycle-conductor-descent/formal/NineteenProfiles/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Support/Nineteen/DistanceBounds.lean
+          config: prime-cycle-conductor-descent/formal/NineteenProfiles/comparator.json
+        - label: Rectangles
+          request: 6582f25a6de9b580e20fb93a5052b2b7
+          sha: b3571a25cf41c0c5bbf3268e991df6fde1f532b39f0c5a4a78f87578ca5a5314
+          challenge: prime-cycle-conductor-descent/formal/Rectangles/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Support/Rectangles.lean
+          config: prime-cycle-conductor-descent/formal/Rectangles/comparator.json
+        - label: ShortSums
+          request: 9e74846a4c34b987e9c7a9695c15772c
+          sha: 50fef3b00b9640681426f62b961fe84e8b5cefa8d2ebc42ba0453d2b7b6568e7
+          challenge: prime-cycle-conductor-descent/formal/ShortSums/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ShortSums/Solution.lean
+          config: prime-cycle-conductor-descent/formal/ShortSums/comparator.json
+        - label: SmithBounds
+          request: 0a7fc0fbd915d6349becbef193ccf818
+          sha: e2d6027e505ae40ab96478b25918d898027b553c67c88fa6f09e391ae2a30773
+          challenge: prime-cycle-conductor-descent/formal/SmithBounds/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Support/SmithBounds.lean
+          config: prime-cycle-conductor-descent/formal/SmithBounds/comparator.json
+        - label: TwoBlocks
+          request: 8ca857705c0e18a8e3dcb3825ba78aa8
+          sha: d4da466da24e621bd95960ab31973512e59b615b5de9189bdb0f08f4ee616285
+          challenge: prime-cycle-conductor-descent/formal/TwoBlocks/Challenge.lean
+          solution: prime-cycle-conductor-descent/formal/ConductorDescent/Support/TwoBlocks.lean
+          config: prime-cycle-conductor-descent/formal/TwoBlocks/comparator.json
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/render-challenge.yml@376657d4d8127a301358b3f10bbcf535307ef954
+    with:
+      repository: benblackthorn/formalizations
+      commit: c80e2c862395558d13a56e0e888bd3c9dacd4d7c
+      pipeline_commit: 376657d4d8127a301358b3f10bbcf535307ef954
+      execution_profile: palomar-standard-v1
+      request_id: ${{ matrix.request }}
+      project_path: prime-cycle-conductor-descent/formal
+      challenge_sha256: ${{ matrix.sha }}
+      challenge_path: ${{ matrix.challenge }}
+      solution_path: ${{ matrix.solution }}
+      comparator_config_path: ${{ matrix.config }}
+      lakefile_path: prime-cycle-conductor-descent/formal/lakefile.lean
+      lean_toolchain_path: prime-cycle-conductor-descent/formal/lean-toolchain
