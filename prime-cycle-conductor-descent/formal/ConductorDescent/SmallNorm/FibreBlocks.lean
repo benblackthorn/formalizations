@@ -48,24 +48,31 @@ def destinations (d : Bool) (r : Fin 9) : ℕ :=
 
 /-- A contribution to one of the forty-eight blocks. -/
 @[expose]
-def hit (w v i : ℕ) : ℕ := 1 <<< (81 * edgeCode (Time.digit w i) (Time.digit w (Time.digit v i)))
+def hit (w v i : ℕ) : ℕ :=
+  dsimp% only [Time.digit, edgeCode, address, NatOps.add, NatOps.sub,
+      NatOps.mul, NatOps.div, NatOps.mod, NatOps.shl, NatOps.shr]
+    1 <<< (81 * edgeCode (Time.digit w i) (Time.digit w (Time.digit v i)))
 
 /-- One contribution from each site. -/
 @[expose]
 def line (w v : ℕ) : ℕ :=
-  hit w v 0 + hit w v 1 + hit w v 2 + hit w v 3 + hit w v 4 +
-  hit w v 5 + hit w v 6 + hit w v 7 + hit w v 8 + hit w v 9
+  dsimp% only [NatOps.add]
+    hit w v 0 + hit w v 1 + hit w v 2 + hit w v 3 + hit w v 4 +
+    hit w v 5 + hit w v 6 + hit w v 7 + hit w v 8 + hit w v 9
 
 /-- The count matrix of the word. -/
 @[expose]
 def record (d : Bool) (w : ℕ) : ℕ :=
-  let s := fun r => line w (destinations d r)
-  s 0 + (s 1 <<< 9) + (s 2 <<< 18) + (s 3 <<< 27) + (s 4 <<< 36) +
-  (s 5 <<< 45) + (s 6 <<< 54) + (s 7 <<< 63) + (s 8 <<< 72)
+  dsimp% only [NatOps.add, NatOps.shl]
+    let s := fun r => line w (destinations d r)
+    s 0 + (s 1 <<< 9) + (s 2 <<< 18) + (s 3 <<< 27) + (s 4 <<< 36) +
+    (s 5 <<< 45) + (s 6 <<< 54) + (s 7 <<< 63) + (s 8 <<< 72)
 
 /-- A single block of nine counts. -/
 @[expose]
-def block (p e : ℕ) : ℕ := (p >>> (81 * e)) % 2 ^ 81
+def block (p e : ℕ) : ℕ :=
+  dsimp% only [NatOps.mul, NatOps.mod, NatOps.pow, NatOps.shr]
+    (p >>> (81 * e)) % 2 ^ 81
 
 private theorem one_hit (d : Bool) (w : ℕ) (i : Fin 10) (r : Fin 9) :
     hit w (destinations d r) i.val =
@@ -73,7 +80,9 @@ private theorem one_hit (d : Bool) (w : ℕ) (i : Fin 10) (r : Fin 9) :
   have eq : Time.digit (destinations d r) i.val = (move d i r.succ).val := by
     rw [Time.digit, destinations, Nat.shiftRight_eq_div_pow, pow_mul]
     exact read_number (b := 16) (fun j => by omega) i
-  rw [hit, eq, Nat.shiftLeft_eq, one_mul, pow_mul]
+  change 1 <<< (81 * edgeCode (Time.digit w i.val)
+    (Time.digit w (Time.digit (destinations d r) i.val))) = _
+  rw [eq, Nat.shiftLeft_eq, one_mul, pow_mul]
 
 private theorem one_line (d : Bool) (w : ℕ) (r : Fin 9) :
     line w (destinations d r) = ∑ i : Fin 10,
@@ -118,7 +127,8 @@ theorem record_eq {w : ℕ} (d : Bool) (small : Small w) :
 
 theorem block_eq {w e : ℕ} (d : Bool) (small : Small w) (bound : e < 48) :
     block (record d w) e = number 512 (tally d w e) := by
-  rw [block, Nat.shiftRight_eq_div_pow, pow_mul, record_eq d small]
+  simp only [block, ← NatOps.shr, ← NatOps.mul]
+  rw [Nat.shiftRight_eq_div_pow, pow_mul, record_eq d small]
   have low (j : Fin 48) : number 512 (tally d w j.val) < 2 ^ 81 :=
     number_lt (b := 512) (fun r => (tally_le d w j.val r).trans_lt (by decide))
   exact read_number low ⟨e, bound⟩

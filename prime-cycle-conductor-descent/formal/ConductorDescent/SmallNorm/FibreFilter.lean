@@ -34,11 +34,12 @@ structure FilterTable where
 /-- The three fields are combined by exclusive or. -/
 @[expose]
 def FilterTable.read (f : FilterTable) (width v : ℕ) : ℕ :=
-  let q := (f.salt * v) % (2 ^ 255 - 19)
-  let x := f.x (q % f.size)
-  let y := f.y (q / f.size % f.size)
-  let z := f.z (q / (f.size * f.size) % f.size)
-  (x ^^^ y ^^^ z) % (2 ^ width)
+  dsimp% only [NatOps.sub, NatOps.mul, NatOps.div, NatOps.mod, NatOps.pow, NatOps.bxor]
+    let q := (f.salt * v) % (2 ^ 255 - 19)
+    let x := f.x (q % f.size)
+    let y := f.y (q / f.size % f.size)
+    let z := f.z (q / (f.size * f.size) % f.size)
+    (x ^^^ y ^^^ z) % (2 ^ width)
 
 /-- Tables for the within-coset and between-coset tests. -/
 structure Filter where

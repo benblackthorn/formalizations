@@ -32,7 +32,9 @@ def Balanced (m : ℕ) (a b : Counts) : Prop :=
 
 /-- Reduce the differences from column zero, with a bias to keep digits nonnegative. -/
 @[expose]
-def column (m x y : ℕ) : ℕ := reduce9 ((12 + m) * units9 + x - y)
+def column (m x y : ℕ) : ℕ :=
+  dsimp% only [NatOps.add, NatOps.sub, NatOps.mul]
+    reduce9 ((12 + m) * units9 + x - y)
 
 /-- The key in the identity coset needs only the first comparison. -/
 @[expose]
@@ -40,7 +42,9 @@ def principal (f : ℕ → ℕ) : ℕ := column 1 (f 0) (f 1)
 
 /-- At the other cosets use both comparisons. -/
 @[expose]
-def cross (f : ℕ → ℕ) : ℕ := column 0 (f 0) (f 1) + (column 0 (f 0) (f 2) <<< 81)
+def cross (f : ℕ → ℕ) : ℕ :=
+  dsimp% only [NatOps.add, NatOps.shl]
+    column 0 (f 0) (f 1) + (column 0 (f 0) (f 2) <<< 81)
 
 /-- Largest possible key in one comparison. -/
 @[expose]
@@ -58,7 +62,8 @@ private theorem value (h : Reads a f) (hm : m ≤ 1) (hj : j < 3) :
   have diff (r : Fin 9) : a j r ≤ 12 + m + a 0 r := by
     have := h.bound j hj r
     omega
-  rw [column, units9_eq, number_mul, h.represents 0 (by decide), h.represents _ hj,
+  simp only [column, ← NatOps.add, ← NatOps.mul, ← NatOps.sub]
+  rw [units9_eq, number_mul, h.represents 0 (by decide), h.represents _ hj,
     number_add, number_sub _ (fun r => by simpa using diff r)]
   simp only [mul_one]
   exact reduce9_eq (fun r => by have := h.bound 0 (by decide) r; omega)
@@ -91,7 +96,8 @@ theorem cross_add (u : Reads a f) (v : Reads b g) (h : Balanced 0 a b) :
 /-- Four possible loops contribute at the identity coset. -/
 @[expose]
 def loops (p j : ℕ) : ℕ :=
-  block p j + block p (15 + j) + block p (30 + j) + block p (45 + j)
+  dsimp% only [NatOps.add]
+    block p j + block p (15 + j) + block p (30 + j) + block p (45 + j)
 
 /-- Four source positions each give either a target and a phase or the code twelve. -/
 @[expose]
@@ -100,11 +106,14 @@ def slot (l i : ℕ) : ℕ := l / 13 ^ i % 13
 /-- A source with target at most three contributes one rotated block. -/
 @[expose]
 def part (p l i j : ℕ) : ℕ :=
-  let v := slot l i
-  if v < 12 then block p (address i (v / 3) ((v + j) % 3)) else 0
+  dsimp% only [NatOps.add, NatOps.div, NatOps.mod]
+    let v := slot l i
+    if v < 12 then block p (address i (v / 3) ((v + j) % 3)) else 0
 
 /-- The four contributions to a coefficient. -/
 @[expose]
-def gather (p l j : ℕ) : ℕ := part p l 0 j + part p l 1 j + part p l 2 j + part p l 3 j
+def gather (p l j : ℕ) : ℕ :=
+  dsimp% only [NatOps.add]
+    part p l 0 j + part p l 1 j + part p l 2 j + part p l 3 j
 
 end ConductorDescent.SmallNorm.Time.Ten.Fibre

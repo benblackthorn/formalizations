@@ -1,5 +1,6 @@
 module
 
+public import ConductorDescent.Support.NatOps
 public import ConductorDescent.SmallNorm.TernaryMeasurements
 
 /-!
@@ -35,11 +36,12 @@ structure Bucket where
 /-- Combine three fields by exclusive or and keep the prescribed number of low bits. -/
 @[expose]
 def Bucket.read (t : Bucket) (bits key : ℕ) :=
-  let q := (t.salt * key) % (2 ^ 521 - 1)
-  let x := t.a >>> (bits * (q % t.size))
-  let y := t.b >>> (bits * (q / t.size % t.size))
-  let z := t.c >>> (bits * (q / (t.size * t.size) % t.size))
-  (x ^^^ y ^^^ z) % (2 ^ bits)
+  dsimp% only [NatOps.mul, NatOps.mod, NatOps.sub, NatOps.pow, NatOps.div, NatOps.shr, NatOps.bxor]
+    let q := (t.salt * key) % (2 ^ 521 - 1)
+    let x := t.a >>> (bits * (q % t.size))
+    let y := t.b >>> (bits * (q / t.size % t.size))
+    let z := t.c >>> (bits * (q / (t.size * t.size) % t.size))
+    (x ^^^ y ^^^ z) % (2 ^ bits)
 
 /-- Each key selects one block of three rows. -/
 structure Gate where

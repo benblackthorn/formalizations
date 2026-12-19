@@ -26,8 +26,16 @@ theorem inverse {a : ℕ} (ha : a < 54000) : source (position a) = a := by
   unfold source position
   omega
 
-/-- The bth block of 3000 consecutive 18-bit fields. -/
-@[expose] def part (x b : ℕ) := OddCatalog.small (fun t => piece x (t*54000) 54000) b
+/-- The bth block of 3000 consecutive 18-bit fields. The mask avoids dividing
+the whole column by a 54,001-bit integer each time we read a block. -/
+@[expose] def part (x b : ℕ) :=
+  OddCatalog.small (fun t => (x >>> (t*54000)) &&& ((1 <<< 54000)-1)) b
+
+private theorem part_eq (x b : ℕ) : part x b = piece x (b*54000) 54000 := by
+  have mask (a n : ℕ) : (x >>> a) &&& ((1 <<< n)-1) = piece x a n := by
+    rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod, piece]
+  rw [part, OddCatalog.small_eq]
+  exact mask _ _
 
 /-- Collect bit j of every field in the first b blocks in transposed order. -/
 @[expose] def transpose (x j : ℕ) : ℕ → ℕ
@@ -43,7 +51,7 @@ private theorem cell {r b c j : ℕ} (hr : r < 3000) (hb : b < 18) (hc : c < 18)
   by_cases he : b = c
   · subst b
     rw [decide_eq_true (show c ≤ r*18+c by omega),Nat.add_sub_cancel,Nat.testBit_and,one
-      (by decide) hr,Bool.and_true,part,OddCatalog.small_eq,piece,Nat.testBit_shiftRight,
+      (by decide) hr,Bool.and_true,part_eq,piece,Nat.testBit_shiftRight,
       Nat.testBit_mod_two_pow,decide_eq_true (show j+r*18 < 54000 by omega),
       Nat.testBit_shiftRight,show c*54000+(j+r*18) = (3000*c+r)*18+j by omega]
     simp

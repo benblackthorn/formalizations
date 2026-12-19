@@ -19,8 +19,18 @@ open Finset Lanes
 
 /-- Number of choices for the ten varying ternary digits on each page. -/
 @[expose] def size := 59049
-/-- Repeating low-bit pattern for the run of zeros at digit i. -/
-@[expose] def base (i : ℕ) : ℕ := stripe (3^(10-(i+1))) (3^(i+1)*32)*stripe (3^i) 32
+/-- Repeat a block of w bits 3^n times. Each step appends two copies
+of the preceding word, so the kernel only needs shifts and additions. -/
+@[expose] def repeatBlock (x w : ℕ) : ℕ → ℕ
+  | 0 => x
+  | n+1 =>
+    let t := repeatBlock x w n
+    let d := 3^n*w
+    t + (t <<< d) + (t <<< (2*d))
+
+/-- Digit i is zero for the first 3^i fields in each period of 3^(i+1). -/
+@[expose] def base (i : ℕ) : ℕ :=
+  repeatBlock (stripe (3^i) 32) (3^(i+1)*32) (9-i)
 /-- Fill the first i variable digits across the fields of a page. -/
 @[expose] def word10 : ℕ → ℕ
   | 0 => 0

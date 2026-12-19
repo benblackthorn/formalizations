@@ -33,7 +33,7 @@ private theorem part_eq (d : Bool) (sm : Small w) {i : ℕ} (hi : i < 4) (j : �
     part (record d w) l i j = number 512 (contrib d w l i j) := by
   by_cases h : slot l i < 12
   · rw [part]
-    simp only [h, ite_true]
+    simp only [h, ite_true, ← NatOps.add, ← NatOps.mod, ← NatOps.div]
     rw [block_eq d sm (by unfold address; omega)]
     congr 1
     funext r
@@ -57,7 +57,8 @@ theorem read_gather (d : Bool) (b : Bases k m H) (u : Spells m H U w)
     (s : Selection m H q l) : Reads (ratios U d q) (gather (record d w) l) := by
   constructor
   · intro j hj
-    rw [gather, part_eq d (u.small b) (by decide), part_eq d (u.small b) (by decide),
+    simp only [gather, ← NatOps.add]
+    rw [part_eq d (u.small b) (by decide), part_eq d (u.small b) (by decide),
       part_eq d (u.small b) (by decide), part_eq d (u.small b) (by decide),
       number_add, number_add, number_add]
     congr 1

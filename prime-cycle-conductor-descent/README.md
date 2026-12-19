@@ -12,7 +12,11 @@ Run the [build commands](formal/README.md#build) from `formal/`. The [19 Compara
 
 ## Relation to the published supplement
 
-All 4,601 proof and Challenge modules, the component map and the 19 Comparator configurations match the [version 1.0.0 supplement](https://doi.org/10.5281/zenodo.25343839). This checkout uses Lean and Mathlib 4.37.1. The supplement built Mathlib 4.37.0 from source with Lean 4.37.1. The [Mathlib update](https://github.com/leanprover-community/mathlib4/commit/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf) changes only its `lean-toolchain` file.
+The [version 1.0.0 supplement](https://doi.org/10.5281/zenodo.25343839) contains the original Lean sources. [Commit 899872d](https://github.com/benblackthorn/formalizations/tree/899872da72703e2a5189f6db22123efae3c3bd42/prime-cycle-conductor-descent/formal) preserves all 4,601 of its proof and Challenge modules byte for byte.
+
+This revision speeds up finite checks in 16 modules. The new [NatOps.lean](formal/ConductorDescent/Support/NatOps.lean) lets the kernel use natural number operations directly when checking packed counts and field arithmetic. The interval proof groups the sign table into eight blocks. At order 29, the proof extracts fields with a mask and builds ternary columns by repeating shorter blocks. All 14 Challenges, the 19 Comparator configurations and the component map are unchanged.
+
+This checkout uses Lean and Mathlib 4.37.1. The supplement built Mathlib 4.37.0 from source with Lean 4.37.1. The [Mathlib update](https://github.com/leanprover-community/mathlib4/commit/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf) changes only its `lean-toolchain` file.
 
 The [Lake configuration](formal/lakefile.lean) replaces `lakefile.toml`. It limits how many large checks run at once. The manifest pins the new Mathlib revision, the proof guide gives the build commands and the project metadata records the publication, toolchain and licence.
 

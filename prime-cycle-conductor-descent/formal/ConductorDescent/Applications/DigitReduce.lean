@@ -28,7 +28,8 @@ def coeff (w p j : ℕ) (x : Lanes) : ZMod 5 := x.atBit (j * w + p)
 /-- Move the indicated field to the low end. -/
 @[expose]
 def get (w j : ℕ) (x : Lanes) : Lanes :=
-  ⟨x.nz >>> (j * w), x.two >>> (j * w), x.neg >>> (j * w)⟩
+  dsimp% only [NatOps.mul, NatOps.shr]
+    ⟨x.nz >>> (j * w), x.two >>> (j * w), x.neg >>> (j * w)⟩
 
 /-- A vector with n fields of width w. -/
 @[expose]
@@ -43,7 +44,7 @@ theorem at_total (f : ℕ → Lanes) (n p : ℕ) :
   | succ n ih => rw [total, at_plus, ih, Finset.sum_range_succ]
 
 theorem at_get (w p j : ℕ) (x : Lanes) : (get w j x).atBit p = coeff w p j x := by
-  simp only [Lanes.atBit, get, Nat.testBit_shiftRight, coeff]
+  simp only [Lanes.atBit, get, ← NatOps.mul, ← NatOps.shr, Nat.testBit_shiftRight, coeff]
 
 variable {w p j n : ℕ}
 

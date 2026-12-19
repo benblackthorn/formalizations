@@ -1,5 +1,6 @@
 module
 
+public import ConductorDescent.Support.NatOps
 public import ConductorDescent.Interval.Small.Nine.High
 
 /-!
@@ -157,146 +158,36 @@ def clues67 : ℕ := joinDigits [
     0x1e800420c2f4234c892898d452d8934410c84402d298145718cc6d54c01000e4,
     0xd9f764b2a12004b41c841f9e24889310b292301042c0aec018101ec80e3aa103]
 
-/-- Select the block of 4096 cells containing the quotient lookup index. -/
+/-- Concatenate the 8192-bit blocks from least to most significant.
+Grouping eight at a time keeps both the lookup tree and the shifts small. -/
 @[expose]
-def shard1 (n : ℕ) : ℕ :=
-  if n < 131072 then
-    if n < 65536 then
-      if n < 32768 then
-        if n < 16384 then
-          if n < 8192 then
-            if n < 4096 then
-              clues0
-            else clues1
-          else if n < 12288 then
-            clues2
-          else clues3
-        else if n < 24576 then
-          if n < 20480 then
-            clues4
-          else clues5
-        else if n < 28672 then
-          clues6
-        else clues7
-      else if n < 49152 then
-        if n < 40960 then
-          if n < 36864 then
-            clues8
-          else clues9
-        else if n < 45056 then
-          clues10
-        else clues11
-      else if n < 57344 then
-        if n < 53248 then
-          clues12
-        else clues13
-      else if n < 61440 then
-        clues14
-      else clues15
-    else if n < 98304 then
-      if n < 81920 then
-        if n < 73728 then
-          if n < 69632 then
-            clues16
-          else clues17
-        else if n < 77824 then
-          clues18
-        else clues19
-      else if n < 90112 then
-        if n < 86016 then
-          clues20
-        else clues21
-      else if n < 94208 then
-        clues22
-      else clues23
-    else if n < 114688 then
-      if n < 106496 then
-        if n < 102400 then
-          clues24
-        else clues25
-      else if n < 110592 then
-        clues26
-      else clues27
-    else if n < 122880 then
-      if n < 118784 then
-        clues28
-      else clues29
-    else if n < 126976 then
-      clues30
-    else clues31
-  else if n < 196608 then
-    if n < 163840 then
-      if n < 147456 then
-        if n < 139264 then
-          if n < 135168 then
-            clues32
-          else clues33
-        else if n < 143360 then
-          clues34
-        else clues35
-      else if n < 155648 then
-        if n < 151552 then
-          clues36
-        else clues37
-      else if n < 159744 then
-        clues38
-      else clues39
-    else if n < 180224 then
-      if n < 172032 then
-        if n < 167936 then
-          clues40
-        else clues41
-      else if n < 176128 then
-        clues42
-      else clues43
-    else if n < 188416 then
-      if n < 184320 then
-        clues44
-      else clues45
-    else if n < 192512 then
-      clues46
-    else clues47
-  else if n < 229376 then
-    if n < 212992 then
-      if n < 204800 then
-        if n < 200704 then
-          clues48
-        else clues49
-      else if n < 208896 then
-        clues50
-      else clues51
-    else if n < 221184 then
-      if n < 217088 then
-        clues52
-      else clues53
-    else if n < 225280 then
-      clues54
-    else clues55
-  else if n < 245760 then
-    if n < 237568 then
-      if n < 233472 then
-        clues56
-      else clues57
-    else if n < 241664 then
-      clues58
-    else clues59
-  else if n < 253952 then
-    if n < 249856 then
-      clues60
-    else clues61
-  else if n < 258048 then
-    clues62
-  else clues63
+def packClues (xs : List ℕ) : ℕ := xs.foldr (fun x acc => x ||| (acc <<< 8192)) 0
+
+/-- The eight groups of 32,768 quotient cells. -/
+@[expose]
+def shard1 (i : ℕ) : ℕ :=
+  match i with
+  | 0 => packClues [clues0, clues1, clues2, clues3, clues4, clues5, clues6, clues7]
+  | 1 => packClues [clues8, clues9, clues10, clues11, clues12, clues13, clues14, clues15]
+  | 2 => packClues [clues16, clues17, clues18, clues19, clues20, clues21, clues22, clues23]
+  | 3 => packClues [clues24, clues25, clues26, clues27, clues28, clues29, clues30, clues31]
+  | 4 => packClues [clues32, clues33, clues34, clues35, clues36, clues37, clues38, clues39]
+  | 5 => packClues [clues40, clues41, clues42, clues43, clues44, clues45, clues46, clues47]
+  | 6 => packClues [clues48, clues49, clues50, clues51, clues52, clues53, clues54, clues55]
+  | _ => packClues [clues56, clues57, clues58, clues59, clues60, clues61, clues62, clues63]
+
 /-- Read one two-bit cell at the quotient index reduced modulo 2¹⁸. -/
 @[expose]
 def probe1 (n : ℕ) : ℕ :=
-  (shard1 (n % 262144) >>> (2 * (n % 4096))) % 4
+  dsimp% only [NatOps.mod, NatOps.shr, NatOps.mul]
+    (shard1 ((n >>> 15) % 8) >>> (2 * (n % 32768))) % 4
 
 /-- XOR three cells indexed by the score magnitude to predict the quotient score’s sign. -/
 @[expose]
 def label1 (n : ℕ) : ℕ :=
-  let z := ((n + 1) * 213508824071949530912057049931) >>> 44
-  probe1 z ^^^ probe1 (z >>> 18) ^^^ probe1 (z >>> 36)
+  dsimp% only [NatOps.add, NatOps.mul, NatOps.shr, NatOps.bxor]
+    let z := ((n + 1) * 213508824071949530912057049931) >>> 44
+    probe1 z ^^^ probe1 (z >>> 18) ^^^ probe1 (z >>> 36)
 
 /-- Select the block of 4096 cells containing the lift lookup index. -/
 @[expose]
@@ -311,12 +202,14 @@ def shard3 (n : ℕ) : ℕ :=
 /-- Read one two-bit cell at the lift index reduced modulo 2¹⁴. -/
 @[expose]
 def probe3 (n : ℕ) : ℕ :=
-  (shard3 (n % 16384) >>> (2 * (n % 4096))) % 4
+  dsimp% only [NatOps.mod, NatOps.shr, NatOps.mul]
+    (shard3 (n % 16384) >>> (2 * (n % 4096))) % 4
 
 /-- XOR three cells indexed by the score magnitude to predict the lift score’s sign. -/
 @[expose]
 def label3 (n : ℕ) : ℕ :=
-  let z := ((n + 1) * 72434113007170042414565913) >>> 44
-  probe3 z ^^^ probe3 (z >>> 14) ^^^ probe3 (z >>> 28)
+  dsimp% only [NatOps.add, NatOps.mul, NatOps.shr, NatOps.bxor]
+    let z := ((n + 1) * 72434113007170042414565913) >>> 44
+    probe3 z ^^^ probe3 (z >>> 14) ^^^ probe3 (z >>> 28)
 
 end ConductorDescent.Interval.Small.NineSites

@@ -1,5 +1,6 @@
 module
 
+public import ConductorDescent.Support.NatOps
 public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
@@ -86,7 +87,9 @@ theorem units9_eq : units9 = number 512 (fun _ : Fin 9 => 1) := by decide +kerne
 
 /-- Parallel reduction of nine small nonnegative entries. -/
 @[expose]
-def reduce9 (x : ℕ) := x - 5 * (((13 * x) >>> 6) &&& (7 * units9))
+def reduce9 (x : ℕ) :=
+  dsimp% only [NatOps.sub, NatOps.mul, NatOps.shr, NatOps.band]
+    x - 5 * (((13 * x) >>> 6) &&& (7 * units9))
 
 private theorem mask (x : ℕ) (i : Fin 9) :
     (((x >>> 6) &&& (7 * units9)) / 512 ^ i.val) % 512 = (x / 512 ^ i.val % 512) / 64 := by
@@ -116,7 +119,9 @@ theorem reduce9_eq {v : Fin 9 → ℕ} (low : ∀ i, v i ≤ 23) :
     rw [number_mul, read_number (fun j => by have := low j; omega)]
     have := low i
     omega
-  rw [reduce9, div, number_mul, number_sub 512 (fun i => Nat.mul_div_le _ _)]
+  rw [reduce9]
+  simp only [← NatOps.mul, ← NatOps.sub, ← NatOps.shr, ← NatOps.band]
+  rw [div, number_mul, number_sub 512 (fun i => Nat.mul_div_le _ _)]
   simp only [← Nat.mod_eq_sub_div_mul, mul_comm 5]
 
 end ConductorDescent.SmallNorm.Time.Ten.Fibre

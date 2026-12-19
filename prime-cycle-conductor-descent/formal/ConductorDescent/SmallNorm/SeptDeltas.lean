@@ -49,7 +49,8 @@ theorem column_eq (h : Reads a f) (hm : m ≤ 1) (hj : j < 3) :
   have diff (r : Fin 9) : a j r ≤ 12 + m + a 0 r := by
     have := h.bound j hj r
     omega
-  rw [column, units9_eq, number_mul, h.represents 0 (by decide), h.represents _ hj,
+  simp only [column, ← NatOps.add, ← NatOps.mul, ← NatOps.sub]
+  rw [units9_eq, number_mul, h.represents 0 (by decide), h.represents _ hj,
     number_add, number_sub _ (fun r => by simpa using diff r)]
   simp only [mul_one]
   exact reduce9_eq (fun r => by have := h.bound 0 (by decide) r; omega)

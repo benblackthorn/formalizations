@@ -41,7 +41,8 @@ theorem free_step :
 
 theorem choose_bit (a x y p : ℕ) :
     (choose a x y).testBit p = if a.testBit p then x.testBit p else y.testBit p := by
-  rw [choose, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_xor]
+  simp only [choose, ← NatOps.bxor, ← NatOps.band]
+  rw [Nat.testBit_xor, Nat.testBit_and, Nat.testBit_xor]
   exact (by decide : ∀ b x y : Bool, (y ^^ (b && (x ^^ y))) = if b then x else y) _ _ _
 
 theorem tally_bit (hp : p < w) :

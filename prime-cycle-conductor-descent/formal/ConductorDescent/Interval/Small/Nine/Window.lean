@@ -1,5 +1,6 @@
 module
 
+public import ConductorDescent.Support.NatOps
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.Ring
 
@@ -15,7 +16,9 @@ open Finset
 
 /-- The masks put every desired product in position 80. -/
 @[expose]
-def dot (v p : ℕ) := ((v * p) >>> 4640) % 288230376151711744
+def dot (v p : ℕ) :=
+  dsimp% only [NatOps.mul, NatOps.shr, NatOps.mod]
+    ((v * p) >>> 4640) % 288230376151711744
 
 /-- The base is large enough to accommodate every term below the chosen
 digit even if each such term is placed in the immediately preceding digit. -/
