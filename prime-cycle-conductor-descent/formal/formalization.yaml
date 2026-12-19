@@ -103,8 +103,8 @@ automation:
       tool_setup: >-
         Lean 4.37.1, Python, C++ and Rust. The published supplement built
         Mathlib 4.37.0 from source. This project pins Mathlib 4.37.1 to match
-        Lean. Lake builds the largest checks in pairs. The proof modules,
-        Challenges and Comparator configurations match the supplement.
+        Lean. Lake limits the number of simultaneous finite checks. The proof
+        modules, Challenges and Comparator configurations match the supplement.
       prompting_notes: >-
         The author set the scope and asked for the main claims to be
         formalized. The agents developed the arguments, wrote the text,

@@ -14,7 +14,7 @@ Run the [build commands](formal/README.md#build) from `formal/`. The [19 Compara
 
 All 4,601 proof and Challenge modules, the component map and the 19 Comparator configurations match the [version 1.0.0 supplement](https://doi.org/10.5281/zenodo.25343839). This checkout uses Lean and Mathlib 4.37.1. The supplement built Mathlib 4.37.0 from source with Lean 4.37.1. The [Mathlib update](https://github.com/leanprover-community/mathlib4/commit/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf) changes only its `lean-toolchain` file.
 
-The [Lake configuration](formal/lakefile.lean) replaces `lakefile.toml`. It schedules the largest finite checks in pairs to limit memory use. The manifest pins the new Mathlib revision, the proof guide gives the build commands and the project metadata records the publication, toolchain and licence.
+The [Lake configuration](formal/lakefile.lean) replaces `lakefile.toml`. It limits how many large checks run at once. The manifest pins the new Mathlib revision, the proof guide gives the build commands and the project metadata records the publication, toolchain and licence.
 
 ## Rights and notices
 
