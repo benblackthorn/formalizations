@@ -1,0 +1,334 @@
+{
+  "components": [
+    {
+      "id": "law",
+      "claim": "finite-law",
+      "scope_limit": "A probability law on rank-bounded complex matrices with measurable error events gives a finite law with the same pointwise error bound.",
+      "proof_free_statement": "WalshRank.FiniteLaw",
+      "lean_declaration": "WalshRank.finite_law",
+      "conformance_declaration": "WalshRank.Verified.law",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "correlation",
+      "claim": "thm-correlation",
+      "scope_limit": "There is an absolute c>0 such that for integers n,r≥1, sign tables of complex probabilistic rank ≤r at pointwise error 1/3 have absolute uniform Walsh correlation at most 2·2^(−cn/log²(2r)), with the factor 2 omitted when log(2r)≤c√n.",
+      "proof_free_statement": "WalshRank.Correlation",
+      "lean_declaration": "WalshRank.Bridge.correlation",
+      "conformance_declaration": "WalshRank.Verified.correlation",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "agreement",
+      "claim": "prediction-fraction",
+      "scope_limit": "For a sign table F the uniform fraction of correct predictions of H is (1+corr(F))/2.",
+      "proof_free_statement": "WalshRank.Agreement",
+      "lean_declaration": "WalshRank.agreement_fraction",
+      "conformance_declaration": "WalshRank.Verified.agreement",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "advantage",
+      "claim": "polynomial-prediction",
+      "scope_limit": "For an absolute c>0, any sign predictor of complex probabilistic rank r≤n^C at error 1/3 differs in accuracy from 1/2 by at most 2^(−cn/((C+1)log(2n))²), for integers n,r≥1 and C≥0.",
+      "proof_free_statement": "WalshRank.PolynomialPrediction",
+      "lean_declaration": "WalshRank.Bridge.polynomial_prediction",
+      "conformance_declaration": "WalshRank.Verified.advantage",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "sign",
+      "claim": "sign-overlap",
+      "scope_limit": "A sign table is nonzero, has squared Walsh cosine equal to squared uniform correlation and has correlation of absolute value at most one.",
+      "proof_free_statement": "WalshRank.SignOverlap",
+      "lean_declaration": "WalshRank.sign_overlap",
+      "conformance_declaration": "WalshRank.Verified.sign",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "overlap",
+      "claim": "thm-overlap",
+      "scope_limit": "For 0 < A ≤ n, if X ≠ 0 differs from B at ≤ 2^(-A) N² entries and rank B ≤ 2^√(An/8), its squared Walsh cosine is less than 2^(1−3A/32).",
+      "proof_free_statement": "WalshRank.OverlapBound",
+      "lean_declaration": "WalshRank.Bridge.overlap",
+      "conformance_declaration": "WalshRank.Verified.overlap",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "rigidity",
+      "claim": "cor-rigidity",
+      "scope_limit": "For 16 ≤ A ≤ n, if a complex matrix B has |B(x,y)−H(x,y)| ≤ 1/2 except on at most 2^(-A) N² entries, then rank B > 2^√(An/8).",
+      "proof_free_statement": "WalshRank.Rigidity",
+      "lean_declaration": "WalshRank.Bridge.rigidity",
+      "conformance_declaration": "WalshRank.Verified.rigidity",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "nearby",
+      "claim": "norm-example",
+      "scope_limit": "For δ>0 the matrix (1−δ)H disagrees with H everywhere and has squared Frobenius error δ² N².",
+      "proof_free_statement": "WalshRank.Nearby",
+      "lean_declaration": "WalshRank.nearby_table",
+      "conformance_declaration": "WalshRank.Verified.nearby",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "amplify",
+      "claim": "lem-amplify",
+      "scope_limit": "For integers r,k≥1, a sign table of complex probabilistic rank ≤r at error 1/3 has complex probabilistic rank ≤(2r)^(32k) at error 2^(−k).",
+      "proof_free_statement": "WalshRank.Amplify",
+      "lean_declaration": "WalshRank.amplify",
+      "conformance_declaration": "WalshRank.Verified.amplify",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "fix",
+      "claim": "fix-coins",
+      "scope_limit": "For any finite distribution on matrices of rank at most r with pointwise error at most 2^(-k) for a real table, some outcome of positive mass has at most 2^(-k) N² errors. Both parameters are nonnegative integers.",
+      "proof_free_statement": "WalshRank.FixCoins",
+      "lean_declaration": "WalshRank.fix_coins",
+      "conformance_declaration": "WalshRank.Verified.fix",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "copy",
+      "claim": "lem-copy",
+      "scope_limit": "On a finite layout take local functions i,v at a, j,u at b, g at c and h at d into a common nonempty finite alphabet. If i and j agree on the support, multiplying the tensor by the indicator of v=u and g=h=i adds at most half the length of the tour a,b,c,d,a times the base-two logarithm of the alphabet size to the cost bound. Sites may coincide.",
+      "proof_free_statement": "WalshRank.Bridge.Copy",
+      "lean_declaration": "WalshRank.Bridge.copy_labels",
+      "conformance_declaration": "WalshRank.Verified.copy",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "angle",
+      "claim": "thm-angle",
+      "scope_limit": "For n≥1, X≠0 and s>0, if the matched rectangle for X together with two independent n-bit middle wires costs at most P, the squared Walsh cosine of X is at most 2^((P−(3+√(1+s²))n)/(1+s)).",
+      "proof_free_statement": "WalshRank.Bridge.ChargedTest",
+      "lean_declaration": "WalshRank.Bridge.charged_test",
+      "conformance_declaration": "WalshRank.Verified.angle",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "rankcost",
+      "claim": "rank-cost",
+      "scope_limit": "For s>0, 0≤x≤s, ρ≥0 and rank at most 2^ρ, the matched rectangle with two middle wires costs at most (3+√(1+x²))n+(s−x)ρ.",
+      "proof_free_statement": "WalshRank.Bridge.RankCost",
+      "lean_declaration": "WalshRank.Bridge.rank_cost",
+      "conformance_declaration": "WalshRank.Verified.rankcost",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "sparsecost",
+      "claim": "sparse-cost",
+      "scope_limit": "For s>0, 0≤y≤1, ρ≥0 and support at most 2^ρ, the same rectangle costs at most (2+y+√(s²+y²))n+(1−y)ρ.",
+      "proof_free_statement": "WalshRank.Bridge.SparseCost",
+      "lean_declaration": "WalshRank.Bridge.sparse_cost",
+      "conformance_declaration": "WalshRank.Verified.sparsecost",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "comparison",
+      "claim": "thm-comparison",
+      "scope_limit": "For n ≥ 1, p,q ≥ 0 with p²+q² < 1, rank ≤ N^p and ≤ N^(1+q) edits yielding a nonzero matrix imply squared Walsh cosine ≤ 2^(1−n(1−√(1−p²)q−p√(1−q²))/(4√2)).",
+      "proof_free_statement": "WalshRank.RectComparison",
+      "lean_declaration": "WalshRank.Bridge.comparison",
+      "conformance_declaration": "WalshRank.Verified.comparison",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "margin",
+      "claim": "positive-margin",
+      "scope_limit": "For p,q ≥ 0 and p²+q²<1 the coefficient of n in the exponential decay of the squared cosine is strictly positive.",
+      "proof_free_statement": "WalshRank.PositiveMargin",
+      "lean_declaration": "WalshRank.positive_margin",
+      "conformance_declaration": "WalshRank.Verified.margin",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "grid",
+      "claim": "lem-grid",
+      "scope_limit": "For fixed planar wires of cost w and g,a,C>0 there cannot be exact expansions of rm copies for all sufficiently large integers r and integers m≥r into at least one and at most 2^(r²) arrays with respective price bounds (w−g)rm+Cmb/r and maximum absolute entry at most 2^(Crm−amb) for nonnegative counts b.",
+      "proof_free_statement": "WalshRank.Bridge.GridBound",
+      "lean_declaration": "WalshRank.Bridge.grid_bound",
+      "conformance_declaration": "WalshRank.Verified.grid",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "sampling",
+      "claim": "empirical-mean",
+      "scope_limit": "For a finite nonempty list of complex arrays with mean Y and squared norms at most B, and for each l≥1, an average of l samples with replacement has squared distance at most B/l from Y.",
+      "proof_free_statement": "WalshRank.Bridge.SampleMean",
+      "lean_declaration": "WalshRank.Bridge.sample_mean",
+      "conformance_declaration": "WalshRank.Verified.sampling",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "product",
+      "claim": "thm-product",
+      "scope_limit": "For integers t≥0 and r≥1, let t sign matrices on the same two binary word spaces have complex probabilistic rank at most r at error 1/3. Their entrywise product has probabilistic rank at most (2r)^(66(2t+k)) at error 2^(−k) for every integer k≥0. The empty product is one.",
+      "proof_free_statement": "WalshRank.ProductRank",
+      "lean_declaration": "WalshRank.Product.product_rank",
+      "conformance_declaration": "WalshRank.Verified.product",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "sums",
+      "claim": "thm-sums",
+      "scope_limit": "For independent finite inputs with binary n-bit labels, n≥1, suppose the two sums of p independent copies of each label have densities at most D,E relative to uniform, p≥2 even. For any integer r≥1, sign predictor of complex probabilistic rank ≤r at error 1/3 and separate real weights of modulus at most one, the p²-th power of the absolute weighted correlation with the Walsh sign of the labels is at most DE·2^(p²−cn/log²(2r)) for an absolute c>0.",
+      "proof_free_statement": "WalshRank.SumTest",
+      "lean_declaration": "WalshRank.Product.sum_test",
+      "conformance_declaration": "WalshRank.Verified.sums",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "conjunction",
+      "claim": "and-gate",
+      "scope_limit": "In the sign convention conjunction can be represented using a single additional disjunction level with the same fan-in bound.",
+      "proof_free_statement": "WalshRank.Gates.AndClosure",
+      "lean_declaration": "WalshRank.Gates.and_closure",
+      "conformance_declaration": "WalshRank.Verified.conjunction",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "circuits",
+      "claim": "thm-circuits",
+      "scope_limit": "For each integer d≥1 some c_d>0 works for all integers n,S,t≥1. For AND/OR circuits with free negations, depth ≤d, fan-in ≤S, leaves with ≤t disjoint equality tests, and real weights a(x), b(y) of modulus ≤1, the absolute uniform Walsh correlation of the sign or bit output multiplied by a(x)b(y) is at most 2^(1−c_d n/(log^(4d−2)(2S) log²(2St))).",
+      "proof_free_statement": "WalshRank.Gates.CircuitBound",
+      "lean_declaration": "WalshRank.Bridge.circuits",
+      "conformance_declaration": "WalshRank.Verified.circuits",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "equality",
+      "claim": "cor-leaves",
+      "scope_limit": "Corollary 5.2. Equality uses one test.",
+      "proof_free_statement": "WalshRank.Gates.EqualityLeaf",
+      "lean_declaration": "WalshRank.Gates.equality_leaf",
+      "conformance_declaration": "WalshRank.Verified.equality",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "rectangle",
+      "claim": "cor-leaves",
+      "scope_limit": "Corollary 5.2. A rectangle uses one test.",
+      "proof_free_statement": "WalshRank.Gates.RectangleLeaf",
+      "lean_declaration": "WalshRank.Gates.rectangle_leaf",
+      "conformance_declaration": "WalshRank.Verified.rectangle",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "affine",
+      "claim": "cor-leaves",
+      "scope_limit": "Corollary 5.2. A binary coset uses one test.",
+      "proof_free_statement": "WalshRank.Gates.AffineLeaf",
+      "lean_declaration": "WalshRank.Gates.affine_leaf",
+      "conformance_declaration": "WalshRank.Verified.affine",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order",
+      "claim": "cor-leaves",
+      "scope_limit": "Corollary 5.2. For arbitrary real scores on n-bit words, n≥0, the comparison u(x)≥v(y) is a disjoint union of at most n+1 equalities of separate labels.",
+      "proof_free_statement": "WalshRank.Gates.ComparisonLeaf",
+      "lean_declaration": "WalshRank.Gates.comparison_leaf",
+      "conformance_declaration": "WalshRank.Verified.order",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "rates",
+      "claim": "circuit-rates",
+      "scope_limit": "At each depth d≥1 one constant c>0 suffices for both weighted estimates of Theorem 5.1 for AND/OR circuits with free negations, with denominator log^(4d)(2S) when t=1, or ((C+3)log(2n))^(4d) when S≤n^C and t≤n+2, for every integer C≥0.",
+      "proof_free_statement": "WalshRank.CircuitRates",
+      "lean_declaration": "WalshRank.Bridge.circuit_rates",
+      "conformance_declaration": "WalshRank.Verified.rates",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "hash",
+      "claim": "hashed-leaf",
+      "scope_limit": "A leaf with at most 2^T disjoint tests has probabilistic rank at most 2^(L+2T+6) at error 2^(−L−4), for integers L ≥ 1 and T ≥ 0.",
+      "proof_free_statement": "WalshRank.Gates.HashLeaf",
+      "lean_declaration": "WalshRank.Gates.hash_leaf",
+      "conformance_declaration": "WalshRank.Verified.hash",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "gate",
+      "claim": "random-gate",
+      "scope_limit": "For integers L≥1 and b≥0, if m≤2^L sign inputs each have complex probabilistic rank ≤2^b at error 2^(−L−4), their disjunction has complex probabilistic rank ≤2^(128L(L+b+1)) at error 1/3.",
+      "proof_free_statement": "WalshRank.Gates.OneGate",
+      "lean_declaration": "WalshRank.Gates.gate_simulation",
+      "conformance_declaration": "WalshRank.Verified.gate",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "rank",
+      "claim": "formula-rank",
+      "scope_limit": "For each integer d≥1 there is an integer K_d≥1 such that for all integers L≥1 and T≥0, every AND/OR formula with free negations, depth ≤d, fan-in S≤2^L and at most t≤2^T disjoint equality tests per leaf has a sign output of complex probabilistic rank ≤2^(K_d L^(2d−1)(L+T)) at error 1/3.",
+      "proof_free_statement": "WalshRank.Gates.RankBound",
+      "lean_declaration": "WalshRank.Gates.formula_rank",
+      "conformance_declaration": "WalshRank.Verified.rank",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "weights",
+      "claim": "separate-weights",
+      "scope_limit": "A uniform correlation bound for sign tables of probabilistic rank at most r ≥ 1 at error 1/3 also bounds arbitrary separate real weights of modulus at most one, for sign and bit outputs.",
+      "proof_free_statement": "WalshRank.Gates.Weights",
+      "lean_declaration": "WalshRank.Gates.weights",
+      "conformance_declaration": "WalshRank.Verified.weights",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "isolation",
+      "claim": "isolation",
+      "scope_limit": "If m ≤ 2^L for an integer L ≥ 1, there is a random list of 32L subsets isolating a member of any fixed nonempty marked set with failure probability at most 1/8.",
+      "proof_free_statement": "WalshRank.Gates.Isolation",
+      "lean_declaration": "WalshRank.Gates.isolation",
+      "conformance_declaration": "WalshRank.Verified.isolation",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "evaluate",
+      "claim": "subset-product",
+      "scope_limit": "For integers L≥1, b≥0 and m≤2^L and any list of 32L subsets sⱼ of m indices, the entrywise polynomial 2∏ⱼ(1−∑_{i∈sⱼ}(1−Mᵢ)/2)−1 has rank ≤2^(128L(L+b+1)) on matrices Mᵢ of rank ≤2^b. At an entry with correct input signs it evaluates disjunction correctly if no index is marked or some subset isolates one mark.",
+      "proof_free_statement": "WalshRank.Gates.EvaluateGate",
+      "lean_declaration": "WalshRank.Gates.evaluate_gate",
+      "conformance_declaration": "WalshRank.Verified.evaluate",
+      "states_claim": true,
+      "hypotheses": []
+    }
+  ]
+}

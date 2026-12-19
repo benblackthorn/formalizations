@@ -1,0 +1,349 @@
+version: v0.4
+project:
+  name: Inner Product against Low Probabilistic Rank
+  description: >-
+    On two uniform independent n-bit words, a sign predictor of
+    complex probabilistic rank at most r at pointwise error 1/3 has
+    absolute correlation at most 2^(1−c n/log²(2r)) with the sign of
+    inner product modulo two. A grid of crossing wires controls the
+    Walsh cosine after sparse, arbitrary edits to a low-rank matrix.
+    Applications include tolerant rigidity,
+    products of predictions, tests on sums of labels and weighted
+    bounds for circuits on equality tests.
+  authors: [Benedek Blackthorn]
+  responsible_maintainers: [Benedek Blackthorn]
+  license: Apache-2.0
+classification:
+  arxiv: [cs.CC, math.CO]
+  msc2020: [68Q17, 15A69, 68Q15]
+sources:
+  - title: Inner Product against Low Probabilistic Rank
+    type: paper
+    authors: [Benedek Blackthorn]
+    relationship: formalizes
+    id: "https://doi.org/10.5281/zenodo.25391976"
+    location: Sections 1 to 5, from the reduction to finite laws before Theorem 1.1 through Corollary 5.2 and the circuit proof
+  - title: Arithmetic tensor geometry
+    type: paper
+    authors: [OpenAI]
+    relationship: background
+    id: "https://raw.githubusercontent.com/openai/math/d8a83e95f2784780115951f4e26343f0de305676/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf"
+    location: Section 7.1 on copying, Lemma 8.2 on wires and Theorem 8.3 on correlation with shared labels
+  - title: The logarithmic exponent of finite Fourier transforms
+    type: paper
+    authors: [OpenAI]
+    relationship: background
+    id: "https://raw.githubusercontent.com/openai/math/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf"
+    location: Section 2, especially Theorem 2.2, Lemma 2.3 and Proposition 2.4 on rectangle prices and swaps
+  - title: Inner product is outside the communication polynomial hierarchy
+    type: paper
+    authors: [Scott Duke Kominers, Justin Thaler]
+    relationship: background
+    id: "https://hexagonmath.org/2612.01917v1"
+    location: Section 2 on rectangle laws and Lemma 3.1 on agreement
+  - title: Separating PHcc from PSPACEcc via Walsh–Hadamard rigidity
+    type: paper
+    authors: [Yang Cao, Haoran Qi, Hanzhi Wang]
+    relationship: background
+    id: "arXiv:2612.21418v1"
+    location: Theorem 1.2, Lemma 2.2 equations (2) and (3) and Lemma 3.2 on the choice of shape
+  - title: Probabilistic rank and matrix rigidity
+    type: paper
+    authors: [Josh Alman, Ryan Williams]
+    relationship: background
+    id: "arXiv:1611.05558v2"
+    location: Theorem 1.5, Section 4 and Appendix D, exact rigidity, signed translations and comparisons of scores
+  - title: On polynomial approximations to AC0
+    type: paper
+    authors: [Prahladh Harsha, Srikanth Srinivasan]
+    relationship: background
+    id: "arXiv:1604.08121v2"
+    location: Lemma 5, Remark 6, Corollary 7 and the proof of Theorem 1 on amplification
+  - title: Communication and circuit complexity consequences of Fourier matrix rigidity
+    type: paper
+    authors: [Ryan Williams]
+    relationship: background
+    id: "https://people.csail.mit.edu/rrw/ai-findings/fourier-matrix-rigidity.pdf"
+    location: Theorems 1 to 5 and Lemmas 3.1 and 6.1, agreement, hashing and circuit bounds
+  - title: Quadrature and interpolation formulas for tensor products of certain classes of functions
+    type: paper
+    authors: [S. A. Smolyak]
+    relationship: background
+    id: "https://www.mathnet.ru/eng/dan27586"
+    location: Pages 1042 to 1045 on truncating products of differences
+  - title: High-dimensional approximation and applications in uncertainty quantification
+    type: other
+    authors: [Robert Scheichl, Alexander Gilbert]
+    relationship: background
+    id: "https://katana.iwr.uni-heidelberg.de/pdfs/HDA20_notes.pdf"
+    location: Part IV of the 2020 notes, Definition 4.1, equation (4.3) on the Smolyak operator
+  - title: Planar wires and the block obstruction, Lean sources
+    type: other
+    authors: [OpenAI]
+    relationship: background
+    id: "https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Transcendence"
+    location: Tensor/Price.lean, Tensor/Price/, Tensor/Robust/ and PadicLogarithms/Theorems.lean lines 78 to 156
+related_formalizations:
+  - id: "https://github.com/GUJustin/inner-product-ph-lean/tree/e788a26ded25dd8137f6093fb3c03be897e9c32e"
+    relationship: independent
+    note: >-
+      The earlier project proves exact rigidity and communication
+      lower bounds. The present proof controls the cosine with a
+      possibly inaccurate predictor.
+  - id: "https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676"
+    relationship: adapts
+    note: >-
+      The port uses the definitions, supply rules and proof of the
+      obstruction for planar wires under Apache-2.0. It includes
+      direct arithmetic proofs in place of a custom tactic. The
+      estimate for the cosine uses a new grid of Walsh crossings.
+status:
+  axioms: [propext, Classical.choice, Quot.sound]
+  sorry_count: 0
+  sorry_in_definitions: 0
+  scope: >-
+    The solution proves 33 statements covering all twelve numbered
+    results and 18 further claims. The four cases in Corollary 5.2 are
+    separate. The project includes the planar wire obstruction and uses
+    no unproved mathematical input. WChallenge is a separate copy of
+    the definitions and statements with deliberate proof placeholders.
+    It is outside the imports of the solution.
+  main_results:
+    - declaration: WalshRank.Verified.correlation
+      file: WSolution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: WalshRank.Verified.overlap
+      file: WSolution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: WalshRank.Verified.rigidity
+      file: WSolution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: WalshRank.Verified.angle
+      file: WSolution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: WalshRank.Verified.comparison
+      file: WSolution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: WalshRank.Verified.product
+      file: WSolution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: WalshRank.Verified.sums
+      file: WSolution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: WalshRank.Verified.circuits
+      file: WSolution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      literature_dependencies: []
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      models: ["GPT-6.3 Astra", "GPT-6.2 Sol"]
+      prompting_notes: >-
+        Agents translated statements, developed the mathematical
+        argument and Lean proofs, integrated the modules and reviewed
+        the statements in both directions against the paper.
+    - method: agent
+      framework: Google Antigravity CLI
+      models: ["Gemini 4 Neon"]
+      prompting_notes: >-
+        Agents checked parts of the argument and wrote Lean proofs for
+        sign normalization, entrywise tolerance and separate weights.
+        They also supplied examples of the geometric and circuit
+        estimates, checked the argument on products and documented some definitions.
+    - method: agent
+      framework: Anthropic Claude Code
+      models: ["Claude Opus 5.5"]
+      prompting_notes: >-
+        Agents reviewed the organization of the Lean project, the
+        packaging and the checks on named geometric premises.
+fidelity:
+  notes: >-
+    Signs encode a true answer as minus one. Rank is taken over the
+    complex numbers. Each prediction has a finite distribution with the
+    prescribed error at each entry, including inputs of probability zero
+    in the application to sums. In that test the two separate real
+    weights u(X), v(Y) have absolute value at most one. The power p²
+    applies to the absolute value of the entire weighted mean.
+    All logarithms have base two. We write N = 2^n and H(x,y) = (−1)^(x·y).
+    In a rectangle of width s and height one each of the two outer
+    verticals carries one n-bit label, a on the left and b on the right.
+    Both ends must agree on each label. Two more n-bit labels must
+    match between the top and bottom midpoints. On matching assignments
+    the coefficient is X(a,b), and on all other assignments it is zero.
+  divergences: >-
+    The cost definition expands the site relations of the planar layout
+    into equality on incident labels. Two middle wires travel as a
+    single pair. Cost is an asymptotic upper bound. Zero indices and
+    empty products are covered whenever the corresponding printed
+    statement allows them. The squared cosine agrees with the ratio
+    of the squared absolute inner product to the product of energies.
+    Quantifying over natural numbers with even p and p at least one
+    expresses the same condition as even p at least two.
+    The sampling statement uses square arrays. The proof first treats
+    arbitrary finite arrays in WalshRank.Bridge.sample_array, then
+    specializes to ordered pairs. Conversely, extending an array by
+    zero off a diagonal preserves means and squared errors.
+review:
+  status: agent-reviewed
+  notes: >-
+    Independent agents translated the printed statements and the Lean
+    definitions separately and compared them in both directions. They
+    checked the 33 targets, including the standalone Challenge. The
+    comparison of ordered scores uses n+1 bits to separate ties. The
+    proof of the sum test keeps the label of each fiber in the Walsh
+    character. Lean maximizes the absolute weighted average over
+    all tuples for that label. The ratio of the fiber contribution
+    to the chosen signed average times the mass bound has absolute
+    value at most one. Take zero for a zero denominator. Multiply
+    this ratio by the tuple's own weight. The predictor uses the
+    chosen tuple even if its sum differs from the fixed label.
+alignment:
+  statements:
+    - source: "Section 1. A probability law on rank-bounded complex matrices with measurable error events gives a finite law with the same pointwise error bound."
+      declaration: WalshRank.Verified.law
+      module: WSolution
+      status: unconditional
+    - source: "Theorem 1.1. There is an absolute c>0 such that for integers n,r≥1, sign tables of complex probabilistic rank ≤r at pointwise error 1/3 have absolute uniform Walsh correlation at most 2·2^(−cn/log²(2r)), with the factor 2 omitted when log(2r)≤c√n."
+      declaration: WalshRank.Verified.correlation
+      module: WSolution
+      status: unconditional
+    - source: "Section 1. For a sign table F the uniform fraction of correct predictions of H is (1+corr(F))/2."
+      declaration: WalshRank.Verified.agreement
+      module: WSolution
+      status: unconditional
+    - source: "Section 1. For an absolute c>0, any sign predictor of complex probabilistic rank r≤n^C at error 1/3 differs in accuracy from 1/2 by at most 2^(−cn/((C+1)log(2n))²), for integers n,r≥1 and C≥0."
+      declaration: WalshRank.Verified.advantage
+      module: WSolution
+      status: unconditional
+    - source: "Section 1. A sign table is nonzero, has squared Walsh cosine equal to squared uniform correlation and has correlation of absolute value at most one."
+      declaration: WalshRank.Verified.sign
+      module: WSolution
+      status: unconditional
+    - source: "Theorem 1.2. For 0 < A ≤ n, if X ≠ 0 differs from B at ≤ 2^(-A) N² entries and rank B ≤ 2^√(An/8), its squared Walsh cosine is less than 2^(1−3A/32)."
+      declaration: WalshRank.Verified.overlap
+      module: WSolution
+      status: unconditional
+    - source: "Corollary 1.3. For 16 ≤ A ≤ n, if a complex matrix B has |B(x,y)−H(x,y)| ≤ 1/2 except on at most 2^(-A) N² entries, then rank B > 2^√(An/8)."
+      declaration: WalshRank.Verified.rigidity
+      module: WSolution
+      status: unconditional
+    - source: "Section 1. For δ>0 the matrix (1−δ)H disagrees with H everywhere and has squared Frobenius error δ² N²."
+      declaration: WalshRank.Verified.nearby
+      module: WSolution
+      status: unconditional
+    - source: "Lemma 1.4. For integers r,k≥1, a sign table of complex probabilistic rank ≤r at error 1/3 has complex probabilistic rank ≤(2r)^(32k) at error 2^(−k)."
+      declaration: WalshRank.Verified.amplify
+      module: WSolution
+      status: unconditional
+    - source: "Section 1. For any finite distribution on matrices of rank at most r with pointwise error at most 2^(-k) for a real table, some outcome of positive mass has at most 2^(-k) N² errors. Both parameters are nonnegative integers."
+      declaration: WalshRank.Verified.fix
+      module: WSolution
+      status: unconditional
+    - source: "Lemma 2.1. On a finite layout take local functions i,v at a, j,u at b, g at c and h at d into a common nonempty finite alphabet. If i and j agree on the support, multiplying the tensor by the indicator of v=u and g=h=i adds at most half the length of the tour a,b,c,d,a times the base-two logarithm of the alphabet size to the cost bound. Sites may coincide."
+      declaration: WalshRank.Verified.copy
+      module: WSolution
+      status: unconditional
+    - source: "Theorem 2.2. For n≥1, X≠0 and s>0, if the matched rectangle for X together with two independent n-bit middle wires costs at most P, the squared Walsh cosine of X is at most 2^((P−(3+√(1+s²))n)/(1+s))."
+      declaration: WalshRank.Verified.angle
+      module: WSolution
+      status: unconditional
+    - source: "Section 2. For s>0, 0≤x≤s, ρ≥0 and rank at most 2^ρ, the matched rectangle with two middle wires costs at most (3+√(1+x²))n+(s−x)ρ."
+      declaration: WalshRank.Verified.rankcost
+      module: WSolution
+      status: unconditional
+    - source: "Section 2. For s>0, 0≤y≤1, ρ≥0 and support at most 2^ρ, the same rectangle costs at most (2+y+√(s²+y²))n+(1−y)ρ."
+      declaration: WalshRank.Verified.sparsecost
+      module: WSolution
+      status: unconditional
+    - source: "Theorem 2.3. For n ≥ 1, p,q ≥ 0 with p²+q² < 1, rank ≤ N^p and ≤ N^(1+q) edits yielding a nonzero matrix imply squared Walsh cosine ≤ 2^(1−n(1−√(1−p²)q−p√(1−q²))/(4√2))."
+      declaration: WalshRank.Verified.comparison
+      module: WSolution
+      status: unconditional
+    - source: "Section 2. For p,q ≥ 0 and p²+q²<1 the coefficient of n in the exponential decay of the squared cosine is strictly positive."
+      declaration: WalshRank.Verified.margin
+      module: WSolution
+      status: unconditional
+    - source: "Lemma 3.1. For fixed planar wires of cost w and g,a,C>0 there cannot be exact expansions of rm copies for all sufficiently large integers r and integers m≥r into at least one and at most 2^(r²) arrays with respective price bounds (w−g)rm+Cmb/r and maximum absolute entry at most 2^(Crm−amb) for nonnegative counts b."
+      declaration: WalshRank.Verified.grid
+      module: WSolution
+      status: unconditional
+    - source: "Section 3. For a finite nonempty list of complex arrays with mean Y and squared norms at most B, and for each l≥1, an average of l samples with replacement has squared distance at most B/l from Y."
+      declaration: WalshRank.Verified.sampling
+      module: WSolution
+      status: unconditional
+    - source: "Theorem 4.1. For integers t≥0 and r≥1, let t sign matrices on the same two binary word spaces have complex probabilistic rank at most r at error 1/3. Their entrywise product has probabilistic rank at most (2r)^(66(2t+k)) at error 2^(−k) for every integer k≥0. The empty product is one."
+      declaration: WalshRank.Verified.product
+      module: WSolution
+      status: unconditional
+    - source: "Theorem 4.2. For independent finite inputs with binary n-bit labels, n≥1, suppose the two sums of p independent copies of each label have densities at most D,E relative to uniform, p≥2 even. For any integer r≥1, sign predictor of complex probabilistic rank ≤r at error 1/3 and separate real weights of modulus at most one, the p²-th power of the absolute weighted correlation with the Walsh sign of the labels is at most DE·2^(p²−cn/log²(2r)) for an absolute c>0."
+      declaration: WalshRank.Verified.sums
+      module: WSolution
+      status: unconditional
+    - source: "Section 5. In the sign convention conjunction can be represented using a single additional disjunction level with the same fan-in bound."
+      declaration: WalshRank.Verified.conjunction
+      module: WSolution
+      status: unconditional
+    - source: "Theorem 5.1. For each integer d≥1 some c_d>0 works for all integers n,S,t≥1. For AND/OR circuits with free negations, depth ≤d, fan-in ≤S, leaves with ≤t disjoint equality tests, and real weights a(x), b(y) of modulus ≤1, the absolute uniform Walsh correlation of the sign or bit output multiplied by a(x)b(y) is at most 2^(1−c_d n/(log^(4d−2)(2S) log²(2St)))."
+      declaration: WalshRank.Verified.circuits
+      module: WSolution
+      status: unconditional
+    - source: "Corollary 5.2. Equality uses one test."
+      declaration: WalshRank.Verified.equality
+      module: WSolution
+      status: unconditional
+    - source: "Corollary 5.2. A rectangle uses one test."
+      declaration: WalshRank.Verified.rectangle
+      module: WSolution
+      status: unconditional
+    - source: "Corollary 5.2. A binary coset uses one test."
+      declaration: WalshRank.Verified.affine
+      module: WSolution
+      status: unconditional
+    - source: "Corollary 5.2. For arbitrary real scores on n-bit words, n≥0, the comparison u(x)≥v(y) is a disjoint union of at most n+1 equalities of separate labels."
+      declaration: WalshRank.Verified.order
+      module: WSolution
+      status: unconditional
+    - source: "Section 5. At each depth d≥1 one constant c>0 suffices for both weighted estimates of Theorem 5.1 for AND/OR circuits with free negations, with denominator log^(4d)(2S) when t=1, or ((C+3)log(2n))^(4d) when S≤n^C and t≤n+2, for every integer C≥0."
+      declaration: WalshRank.Verified.rates
+      module: WSolution
+      status: unconditional
+    - source: "Section 5. A leaf with at most 2^T disjoint tests has probabilistic rank at most 2^(L+2T+6) at error 2^(−L−4), for integers L ≥ 1 and T ≥ 0."
+      declaration: WalshRank.Verified.hash
+      module: WSolution
+      status: unconditional
+    - source: "Section 5. For integers L≥1 and b≥0, if m≤2^L sign inputs each have complex probabilistic rank ≤2^b at error 2^(−L−4), their disjunction has complex probabilistic rank ≤2^(128L(L+b+1)) at error 1/3."
+      declaration: WalshRank.Verified.gate
+      module: WSolution
+      status: unconditional
+    - source: "Section 5. For each integer d≥1 there is an integer K_d≥1 such that for all integers L≥1 and T≥0, every AND/OR formula with free negations, depth ≤d, fan-in S≤2^L and at most t≤2^T disjoint equality tests per leaf has a sign output of complex probabilistic rank ≤2^(K_d L^(2d−1)(L+T)) at error 1/3."
+      declaration: WalshRank.Verified.rank
+      module: WSolution
+      status: unconditional
+    - source: "Section 5. A uniform correlation bound for sign tables of probabilistic rank at most r ≥ 1 at error 1/3 also bounds arbitrary separate real weights of modulus at most one, for sign and bit outputs."
+      declaration: WalshRank.Verified.weights
+      module: WSolution
+      status: unconditional
+    - source: "Section 5. If m ≤ 2^L for an integer L ≥ 1, there is a random list of 32L subsets isolating a member of any fixed nonempty marked set with failure probability at most 1/8."
+      declaration: WalshRank.Verified.isolation
+      module: WSolution
+      status: unconditional
+    - source: "Section 5. For integers L≥1, b≥0 and m≤2^L and any list of 32L subsets sⱼ of m indices, the entrywise polynomial 2∏ⱼ(1−∑_{i∈sⱼ}(1−Mᵢ)/2)−1 has rank ≤2^(128L(L+b+1)) on matrices Mᵢ of rank ≤2^b. At an entry with correct input signs it evaluates disjunction correctly if no index is marked or some subset isolates one mark."
+      declaration: WalshRank.Verified.evaluate
+      module: WSolution
+      status: unconditional
