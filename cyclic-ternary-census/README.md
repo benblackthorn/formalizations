@@ -1,20 +1,24 @@
 # Integral complements of cyclic ternary Legendre words
 
-Benedek Blackthorn · Companion formalization for *A census of cyclic ternary Legendre pairs through length 50 and at length 56* (Version 1.0.0, 9 December 2026, [DOI 10.5281/zenodo.24992746](https://doi.org/10.5281/zenodo.24992746)).
+Benedek Blackthorn · Companion to [*A census of cyclic ternary Legendre pairs through length 50 and at length 56*, version 1.1.0](https://doi.org/10.5281/zenodo.25437271).
 
-An integral complement of a cyclic ternary word is a row of Eisenstein integers that satisfies the pair equations at every nonzero shift and the energy equation 2n at shift zero. This project proves that such a complement is a ternary mate when all its coefficients are 1 modulo 1 − ω. At lengths n ≡ 2 (mod 3), it is a ternary mate up to a common sign when its residues are invariant under a reflection, or when some positive power of three is −1 modulo n. Hence a length-50 word has a ternary mate exactly when it has an integral complement. A single-word inert-prime obstruction at length 47 is the fifth statement. The exhaustive census and unrestricted nonexistence results at lengths 47, 50 and 56 are computational and sit outside this five-statement formalization.
+An Eisenstein-integer complement satisfies the pair equations at every nonzero shift and the energy equation at zero. Theorem 5.5 recovers a ternary mate under conditions on the residues or the length. In particular, at length 50 a ternary word has a mate exactly when it has an integral complement. Lemma 3.2 gives an inert-prime test that can exclude every mate of one word at length 47.
 
-- Statements: [palomar/Challenge.lean](palomar/Challenge.lean)
-- Verification guide: [palomar/README.md](palomar/README.md)
-- Proof library guide: [formal/README.md](formal/README.md)
-- Lean toolchain: `leanprover/lean4:v4.36.0` (canonical Mathlib pinned in `palomar/lake-manifest.json` and `formal/lake-manifest.json`)
+The [first Palomar registration](https://palomar-registry.org/entry?id=PALOMAR-2026-12-10-000028&version=1) covers those five statements at its [original commit](https://github.com/benblackthorn/formalizations/tree/2b65ec37034d704c99a80e1992bdfea35cb6968d/cyclic-ternary-census/palomar). This edition adds three statements from Lemma 3.3. They concern an integer row obtained by convolution and the autocorrelation it must have. The full censuses and the unrestricted exclusions at 47, 50 and 56 rely on exhaustive computation.
 
-On Linux with Elan, Git and bubblewrap installed, build and compare the statements from this project directory:
+- [Eight statements](palomar/Challenge.lean)
+- [Comparator and examples](palomar/PALOMAR.md)
+- [Proof library](palomar/formal/README.md)
+
+## Build and inspect
+
+On Linux with Elan, Git and bubblewrap installed, start in this directory. The project pins Lean 4.36.0 and Mathlib.
 
 ```sh
-cd palomar && lake exe cache get && lake build Challenge Solution && lake comparator --config comparator.json
+cd palomar
+lake exe cache get
+lake build Challenge Solution
+lake comparator --config comparator.json
 ```
 
-The comparator ends with `Your solution is okay!`. The verification guide explains what it checks.
-
-The Palomar edition uses the [Apache License 2.0](LICENSE). You may also use these sources under the [MIT License](LICENSE-MIT).
+The Lean project is available under [Apache 2.0](LICENSE) or [MIT](LICENSE-MIT).

@@ -6,7 +6,7 @@
    "name": "ternaryCensus",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
-   "dir": "../formal",
+   "dir": "formal",
    "copy": false,
    "configFile": "lakefile.toml"},
   {"url": "https://github.com/leanprover-community/mathlib4",

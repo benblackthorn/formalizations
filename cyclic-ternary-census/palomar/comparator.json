@@ -6,7 +6,10 @@
     "Census.IntegralMates.reflectedResidues",
     "Census.IntegralMates.reversingPower",
     "Census.IntegralMates.lengthFifty",
-    "Census.IntegralMates.inertPrimeAtFortySeven"
+    "Census.IntegralMates.inertPrimeAtFortySeven",
+    "Census.IntegralMates.scalarIntegrality",
+    "Census.IntegralMates.scalarComplement",
+    "Census.IntegralMates.scalarTimeNorm"
   ],
   "definition_names": [],
   "permitted_axioms": [

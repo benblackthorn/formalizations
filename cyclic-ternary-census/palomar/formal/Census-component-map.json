@@ -1,0 +1,164 @@
+{
+  "components": [
+    {
+      "id": "lem-inert-mate",
+      "claim": "lem-inert-mate",
+      "proof_free_statement": "Census.InertCriterion",
+      "lean_declaration": "Census.inertCriterion",
+      "conformance_declaration": "Census.inertCriterionConformance",
+      "scope_limit": "The inert-prime criterion at one nontrivial length-47 frequency excludes all native ternary mates.",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "inert-catalogue",
+      "claim": "inert-catalogue",
+      "proof_free_statement": "Census.InertCatalogue",
+      "lean_declaration": "Census.inertCatalogue",
+      "conformance_declaration": "Census.inertCatalogueConformance",
+      "scope_limit": "The supplied list consists of 1,125 distinct length-47 words, each without a ternary mate.",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "first-antipodal-fibre-50",
+      "claim": "first-antipodal-fibre-50",
+      "proof_free_statement": "Census.FibreFifty",
+      "lean_declaration": "Census.fibreFifty",
+      "conformance_declaration": "Census.fibreFiftyConformance",
+      "scope_limit": "All orientations of the first supplied width-25 parent in width-five class 150 fail the length-50 native equations.",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "printed-antipodal-fibre-56",
+      "claim": "printed-antipodal-fibre-56",
+      "proof_free_statement": "Census.FibreFiftySix",
+      "lean_declaration": "Census.fibreFiftySix",
+      "conformance_declaration": "Census.fibreFiftySixConformance",
+      "scope_limit": "All orientations of the displayed pair of width-28 column words fail the length-56 native equations.",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "lem-permutation-three",
+      "claim": "lem-permutation-three",
+      "proof_free_statement": "Census.PermutationCongruence",
+      "lean_declaration": "Census.permutationCongruence",
+      "conformance_declaration": "Census.permutationCongruenceConformance",
+      "scope_limit": "For a ternary word on any finite set and any permutation of that set, the first Eisenstein coordinate of the permutation correlation is congruent to the size of the set modulo three, and the second is congruent to zero.",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "forty-moduli",
+      "claim": "forty-moduli",
+      "proof_free_statement": "Census.FiftyResidues",
+      "lean_declaration": "Census.fiftyResidues",
+      "conformance_declaration": "Census.fiftyResiduesConformance",
+      "scope_limit": "For each of the forty tabulated length-50 pairs, the native congruences hold exactly at the divisors of twelve.",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "small-field-characters",
+      "claim": "small-field-characters",
+      "proof_free_statement": "Census.QuotientCharacters",
+      "lean_declaration": "Census.quotientCharacters",
+      "conformance_declaration": "Census.quotientCharactersConformance",
+      "scope_limit": "The forty tabulated length-50 pairs fail at all primitive powers of the specified tenth-root character modulo 31. The four tabulated length-56 pairs fail at all primitive powers of the specified eighth-root character modulo 73. A native pair at either length passes the test at the corresponding base character.",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "fifty-parity-witness",
+      "claim": "fifty-parity-witness",
+      "proof_free_statement": "Census.FiftyParityWitness",
+      "lean_declaration": "Census.fiftyParityWitness",
+      "conformance_declaration": "Census.fiftyParityWitnessConformance",
+      "scope_limit": "The displayed length-50 words have their prescribed inventories, pass every proper quotient and all native lag equations modulo two, and fail modulo four.",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "prop-terminal-character",
+      "claim": "prop-terminal-character",
+      "proof_free_statement": "Census.TerminalCharacter",
+      "lean_declaration": "Census.terminalCharacter",
+      "conformance_declaration": "Census.terminalCharacterConformance",
+      "scope_limit": "One fixed character over the field of 111,109 elements rejects all 46 relative clocks for each of the 794 supplied length-47 pairings.",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "cor-quotient-lags",
+      "claim": "cor-quotient-lags",
+      "proof_free_statement": "Census.QuotientLagObstructions",
+      "lean_declaration": "Census.quotientLagObstructions",
+      "conformance_declaration": "Census.quotientLagObstructionsConformance",
+      "scope_limit": "Width-ten lags 0, 1 and 2 reject all forty tabulated length-50 pairs, and every choice of two lags misses a pair on that list. The four specified length-56 pairs have width-eight energy 52 and discrepancies -48 at lag zero, 48 at lag four and zero elsewhere. A native length-56 pair has width-eight energy 100.",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "lem-double-width",
+      "claim": "lem-double-width",
+      "proof_free_statement": "Census.DoubleWidthReduction",
+      "lean_declaration": "Census.doubleWidthReduction",
+      "conformance_declaration": "Census.doubleWidthReductionConformance",
+      "scope_limit": "For any ternary words of length n and positive h with 2h dividing n, an exact width-h quotient reduces the width-2h test to lags zero through floor(h/2).",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "lem-scalar-time",
+      "claim": "lem-scalar-time",
+      "proof_free_statement": "Census.TimeNorm.ScalarTimeIdentity",
+      "lean_declaration": "Census.TimeNorm.scalarTimeNorm",
+      "conformance_declaration": "Census.scalarTimeNormConformance",
+      "scope_limit": "At length n = 3m - 1, the row formed by taking the coefficient of 1 in the Eisenstein basis 1, omega of Y = U_B tau(U_B) - mJ has sum m and the stated autocorrelation at every shift when B has row sum -1. For a native pair with both row sums -1, that row has the stated autocorrelation profile from the residual 2m - U_A U_A*.",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "prop-even-single",
+      "claim": "prop-even-single",
+      "proof_free_statement": "Census.EvenSingleExclusions",
+      "lean_declaration": "Census.evenSingleExclusions",
+      "conformance_declaration": "Census.evenSingleConformance",
+      "scope_limit": "All 79 distinct words in the forty length-50 pairs and all eight words in the four length-56 real-sector pairs lack every ternary mate.",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "thm-factor-reconstruction",
+      "claim": "thm-factor-reconstruction",
+      "proof_free_statement": "Census.TernaryFactor.FactorReconstruction",
+      "lean_declaration": "Census.TernaryFactor.factorReconstruction",
+      "conformance_declaration": "Census.factorConformance",
+      "scope_limit": "An integral complementary factor with every coefficient congruent to one is ternary. At an admissible length, reflection of the residues or a reversing power of three forces a ternary word up to a common sign. At 50 integral factorization is equivalent to the existence of a native mate.",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "lem-scalar-time-integral",
+      "claim": "lem-scalar-time-integral",
+      "proof_free_statement": "Census.TimeNorm.ScalarIntegrality",
+      "lean_declaration": "Census.TimeNorm.scalarIntegrality",
+      "conformance_declaration": "Census.scalarIntegralityConformance",
+      "scope_limit": "At every length n = 3m - 1 and for every ternary word B of sum -1, every coefficient of Y = U_B tau(U_B) - mJ is a rational integer.",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "lem-scalar-time-complement",
+      "claim": "lem-scalar-time-complement",
+      "proof_free_statement": "Census.TimeNorm.ScalarComplement",
+      "lean_declaration": "Census.TimeNorm.scalarComplement",
+      "conformance_declaration": "Census.scalarComplementConformance",
+      "scope_limit": "At every length n = 3m - 1, if A, B form a normalized pair, then H = U_B U_B^* - 2mJ equals 2m - U_A U_A^*.",
+      "states_claim": true,
+      "hypotheses": []
+    }
+  ]
+}
