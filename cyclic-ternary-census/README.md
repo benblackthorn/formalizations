@@ -10,6 +10,15 @@ The [first Palomar registration](https://palomar-registry.org/entry?id=PALOMAR-2
 - [Comparator and examples](palomar/PALOMAR.md)
 - [Proof library](palomar/formal/README.md)
 
+## Comparison with the supplement
+
+The [archived project](https://github.com/benblackthorn/formalizations/tree/dffdecf1b9989e859eaf7836bfa73dc5ca77d2f9/cyclic-ternary-census/palomar) builds. The separate comparison with the challenge found two differences in the compiled terms.
+
+* In [IntegralMateResults.lean](palomar/formal/IntegralMateResults.lean) we restore the earlier choice of ring operations for `reflectedResidues`. The solution imports a field instance that the standalone challenge does not import.
+* In [CensusDefinitions.lean](palomar/formal/CensusDefinitions.lean) we place the factor and time-norm definitions in the same module as `omega`. The challenge reuses two generated proofs from `omega` in `Factor`, `residualSeries` and `MatchesProfile`. Separate modules gave these proofs different names.
+
+The definitions moved verbatim. The theorem and proof text, challenge, comparison targets and dependency versions are unchanged.
+
 ## Build and inspect
 
 On Linux with Elan, Git and bubblewrap installed, start in this directory. The project pins Lean 4.36.0 and Mathlib.

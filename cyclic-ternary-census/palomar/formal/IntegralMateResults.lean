@@ -16,6 +16,9 @@ namespace Census.IntegralMates
 
 open Census.TimeNorm (conv cj corr reduced residualSeries scalarRow MatchesProfile)
 
+-- Match the ring operations in Challenge even when imported proofs supply a field instance.
+attribute [-instance] ZMod.instField
+
 /-- At a length n ≡ 2 (mod 3), an integral complement whose residues are invariant under the
 reflection j ↦ c − j is a mate up to a common sign. -/
 theorem reflectedResidues {n : ℕ} [NeZero n] (hn : (n : ZMod 3) = -1) (a : Word n)
