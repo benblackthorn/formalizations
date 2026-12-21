@@ -125,8 +125,8 @@ theorem GridPlan.atoms (plan : GridPlan P n s k) (hs : 1 ≤ s) (eq : r*deg j = 
     have := Nat.le_mul_of_pos_right r (by omega : 0 < deg j)
     unfold emptyCount
     omega
-  have ten := ten_empty plan hs le_rfl good (weaken_source hp (by omega))
-      (weaken_source hq (by omega)) S cap
+  have ten := ten_empty plan hs le_rfl good (Compression.source_mono hp (by omega))
+      (Compression.source_mono hq (by omega)) S cap
   rw [size] at ten
   let D (x y : Word n) := pack (emptySet P M s (x+y)) = w
   have events : chance p q D ≤ 10*emptyRate (deg j) s^r + 1/2^s := by
@@ -370,7 +370,7 @@ theorem packing_dom (hb : b ≤ C₀) (hc : 10*slackDen ≤ C₀) (shape : GridS
     change Folded.Domination k (2^(9*s/100:ℕ)) (1/2^(2*s))
       (fun z : Word n => pack (emptySet P M s z))
     apply Digest.dominate_of_atoms (r := 3*s) (by omega) (by positivity)
-    · exact fun _ _ hp hq => cap _ _ (weaken_source hp (by omega)) (weaken_source hq (by omega))
+    · exact fun _ _ hp hq => cap _ _ (Compression.source_mono hp (by omega)) (Compression.source_mono hq (by omega))
     rw [← mul_div_assoc,mul_one,div_le_div_iff₀ (by positivity) (by positivity),
       one_mul,← pow_add]
     exact pow_le_pow_right₀ one_le_two (by omega)

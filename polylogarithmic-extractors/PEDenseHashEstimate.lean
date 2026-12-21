@@ -283,7 +283,7 @@ theorem output (y x) :
   change r.atKey _ (v y) (u x) = _
   cases m
   · simp [atKey, run, read]
-  simp only [atKey,run,read,raw,add_zero,ite_true,r.dense.1]
+  simp only [atKey,run,read,cond,raw,add_zero,ite_true,r.dense.1]
   apply congrArg r.join
   exact Prod.ext rfl (Prod.ext (add_comm _ _) (r.empty rfl _ _))
 

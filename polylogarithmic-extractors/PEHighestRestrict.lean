@@ -94,17 +94,12 @@ variable {q n m l j : ℕ}
 theorem head_glue (e : l+m=n) (x : Word l) (y : Word m) :
     window l 0 (glue e x y) = x := by
   subst n
-  funext i
-  have h := Window.get (Fin.append x y) (Fin.castAdd m i)
-  rw [Fin.append_left] at h
-  rw [window,zero_add]
-  exact h
+  exact Lengths.appended x y
 
 theorem tail_glue (e : l+m=n) (x : Word l) (y : Word m) :
     window m l (glue e x y) = y := by
   subst n
-  funext i
-  exact (Window.get (Fin.append x y) (Fin.natAdd l i)).trans (Fin.append_right _ _ i)
+  exact Readout.window_append_right x y
 
 theorem uncut (e : l+m=n) (x : Word n) : glue e (window l 0 x) (window m l x) = x := by
   subst n
@@ -233,8 +228,8 @@ theorem ends_cap (e : d+m=n) (h : b+b ≤ m) (hμ : Source μ u) (he : v+(n-(b+b
   have goal := inj_label (after_cap e h hμ he) (layout (l := b) (m := b) rfl).injective
   change ∀ z, marginalLaw μ (fun x => (window b 0 (window (b+b) 0 (window m d x)),
     window b b (window (b+b) 0 (window m d x)))) z ≤ _ at goal
-  simpa only [MultiShift.low_window (by omega : 0+b ≤ b+b),
-    MultiShift.low_window (le_refl (b+b)),ends] using goal
+  simpa only [Readout.Stream.in_prefix (by omega : 0+b ≤ b+b),
+    Readout.Stream.in_prefix (le_refl (b+b)),ends] using goal
 
 end PolylogExtractors.Matched
 
@@ -392,15 +387,8 @@ variable {n k l m u ρ : ℕ}
 
 theorem retained {X Y I J : Type} [Finite Y] [Finite J]
     {A : X → Y → Word u} (h : Observed A ρ)
-    (f : I → X) (g : J → Y) : Observed (fun i j => A (f i) (g j)) ρ := by
-  intro z
-  refine ⟨fun i j => (h z).1 (f i) (g j),?_⟩
-  obtain ⟨Ω,t,p,M,hp,hs,hM,hbad⟩ := (h z).2
-  refine ⟨Ω,t,p,fun i => (M i).submatrix f g,hp,hs,?_,?_⟩
-  · intro i
-    exact ((M i).rank_submatrix_le f g).trans (hM i)
-  · intro i j
-    exact hbad (f i) (g j)
+    (f : I → X) (g : J → Y) : Observed (fun i j => A (f i) (g j)) ρ :=
+  fun z => JointCells.pull_level (h z) f g
 
 end PolylogExtractors.Highest
 

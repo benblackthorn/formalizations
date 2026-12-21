@@ -35,9 +35,11 @@ variable {α β γ δ : Type}
 @[expose] def atom (p : Law Ω) (X : Ω → α) (ω : Ω) : ℝ :=
   ∑ ω', if X ω = X ω' then p.mass ω' else 0
 
-/-- Shannon entropy in bits of a random variable `X` on the finite space `(Ω, p)`. -/
-@[expose] def ent (p : Law Ω) (X : Ω → α) : ℝ :=
-  -∑ ω, p.mass ω * bits (atom p X ω)
+export Tuple (ent)
+
+/-- Shannon entropy in terms of the masses of the level sets. -/
+theorem ent_eq_atom (p : Law Ω) (X : Ω → α) :
+    ent p X = -∑ ω, p.mass ω * bits (atom p X ω) := rfl
 
 /-- The entropy of a random variable is the record entropy of its level sets. -/
 theorem ent_eq_recordEntropy (p : Law Ω) (X : Ω → α) :
@@ -75,7 +77,7 @@ theorem atom_mono_supp (p : Law Ω) (X : Ω → α) (Y : Ω → β) (ω : Ω)
 theorem ent_le_of_det_supp (p : Law Ω) (X : Ω → α) (Y : Ω → β)
     (h : ∀ ω ω', 0 < p.mass ω → 0 < p.mass ω' → X ω = X ω' → Y ω = Y ω') :
     ent p Y ≤ ent p X := by
-  unfold ent; rw [neg_le_neg_iff]
+  simp only [ent_eq_atom]; rw [neg_le_neg_iff]
   refine Finset.sum_le_sum fun ω _ => ?_
   rcases (p.nonneg ω).lt_or_eq with hp | hp
   · exact mul_le_mul_of_nonneg_left (bits_le_bits (atom_pos p X hp)
@@ -101,7 +103,7 @@ theorem ent_congr (p : Law Ω) (X : Ω → α) (Y : Ω → β)
 
 theorem ent_const (p : Law Ω) (c : α) : ent p (fun _ => c) = 0 := by
   have h : ∀ ω, atom p (fun _ => c) ω = 1 := fun ω => by simp [atom, p.total]
-  simp [ent, h, bits_one]
+  simp [ent_eq_atom, h, bits_one]
 
 /-- Each class of positive mass contributes total weight one. -/
 theorem sum_div_atom_le (p : Law Ω) (X : Ω → α) (a : α) :
@@ -166,7 +168,7 @@ theorem ent_le_cross (p : Law Ω) (X : Ω → α) (q : Ω' → ℝ) (Y : Ω' →
           rw [← Finset.sum_div, Finset.sum_sub_distrib, p.total]
       _ ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) log_two_pos'.le
   rw [Finset.sum_sub_distrib] at hle
-  unfold ent
+  simp only [ent_eq_atom]
   linarith
 
 /-- Submodularity of entropy, `I(A;B|C) ≥ 0`. -/
@@ -235,16 +237,8 @@ theorem ent_submod (p : Law Ω) (A : Ω → α) (B : Ω → β) (C : Ω → γ) 
     · rw [← hp]; simp
   rw [Finset.sum_congr rfl fun ω _ => hterm ω, Finset.sum_sub_distrib,
     Finset.sum_add_distrib] at h
-  unfold ent at h ⊢
+  simp only [ent_eq_atom] at h ⊢
   linarith
-
-/-- Product of two finite laws. -/
-@[expose] def Law.prod (p : Law Ω) (r : Law Ω') : Law (Ω × Ω') where
-  mass w := p.mass w.1 * r.mass w.2
-  nonneg w := mul_nonneg (p.nonneg _) (r.nonneg _)
-  total := by
-    rw [Fintype.sum_prod_type]
-    simp_rw [← Finset.mul_sum, r.total, mul_one, p.total]
 
 theorem Law.prod_pos {p : Law Ω} {r : Law Ω'} {w : Ω × Ω'} (h : 0 < (p.prod r).mass w) :
     0 < p.mass w.1 ∧ 0 < r.mass w.2 := by
@@ -257,12 +251,8 @@ theorem Law.prod_pos {p : Law Ω} {r : Law Ω'} {w : Ω × Ω'} (h : 0 < (p.prod
 theorem sum_map (p : Law Ω) (r : Law Ω') (f : Ω → Ω')
     (hf : ∀ ω', r.mass ω' = ∑ ω, if f ω = ω' then p.mass ω else 0) (g : Ω' → ℝ) :
     ∑ ω, p.mass ω * g (f ω) = ∑ ω', r.mass ω' * g ω' := by
-  simp_rw [hf, Finset.sum_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun ω _ => ?_
-  simp only [ite_mul, zero_mul]
-  rw [Finset.sum_ite_eq]
-  simp
+  simp only [hf]
+  exact (sum_image_mul f p.mass g).symm
 
 /-- Entropy only depends on the pushforward law. -/
 theorem ent_map (p : Law Ω) (r : Law Ω') (f : Ω → Ω')
@@ -273,7 +263,7 @@ theorem ent_map (p : Law Ω) (r : Law Ω') (f : Ω → Ω')
     have h := sum_map p r f hf (fun ω' => if X (f ω) = X ω' then 1 else 0)
     simp only [mul_ite, mul_one, mul_zero] at h
     simpa [atom] using h
-  unfold ent
+  simp only [ent_eq_atom]
   rw [Finset.sum_congr rfl fun ω _ => by rw [ha ω]]
   rw [sum_map p r f hf (fun ω' => bits (atom r X ω'))]
 
@@ -299,7 +289,7 @@ theorem ent_prod (p : Law Ω) (r : Law Ω') (X : Ω → α) (Y : Ω' → β) :
       · rw [bits_mul_pos (atom_pos p X ha) (atom_pos r Y hb)]; ring
       · rw [← hb]; simp
     · rw [← ha]; simp
-  unfold ent
+  simp only [ent_eq_atom]
   rw [Fintype.sum_prod_type]
   simp_rw [hterm]
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul, r.total, p.total,
@@ -418,20 +408,11 @@ end Group
 
 /-! ### Pushforward laws and relabelling -/
 
-/-- Pushforward of a finite law along a map to a finite type. -/
-@[expose] def Law.map [Fintype α] (p : Law Ω) (f : Ω → α) : Law α where
-  mass a := pmass p.mass f a
-  nonneg a := Finset.sum_nonneg fun ω _ => by split_ifs <;> simp [p.nonneg]
-  total := by
-    unfold pmass
-    rw [Finset.sum_comm]
-    simp [p.total]
-
 theorem ent_eq_map [Fintype α] (p : Law Ω) (f : Ω → α) : ent p f = ent (p.map f) id :=
   ent_map p (p.map f) f (fun _ => rfl) id
 
 theorem ent_id [Fintype α] (r : Law α) : ent r id = -∑ a, r.mass a * bits (r.mass a) := by
-  unfold ent
+  simp only [ent_eq_atom]
   congr 1
   refine Finset.sum_congr rfl fun a _ => ?_
   congr 2
@@ -1038,7 +1019,7 @@ theorem ent_chain [Fintype σ] (p : Law Ω) (X : Ω → α) (S : Ω → σ) :
         (bits (atom p (fun ω => (X ω, S ω)) ω) - bits (atom p S ω)) else 0) := by
     intro s
     rcases (pmass_nonneg p S s).lt_or_eq with hs | hs
-    · unfold ent
+    · simp only [ent_eq_atom]
       rw [mul_neg, Finset.mul_sum]
       congr 1
       refine Finset.sum_congr rfl fun ω _ => ?_
@@ -1075,7 +1056,7 @@ theorem ent_chain [Fintype σ] (p : Law Ω) (X : Ω → α) (S : Ω → σ) :
       · rw [ite_eq_right hω]
   rw [Finset.sum_congr rfl fun s _ => key s, Finset.sum_neg_distrib, Finset.sum_comm]
   simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  unfold ent
+  simp only [ent_eq_atom]
   simp only [mul_sub, Finset.sum_sub_distrib]
   ring
 
@@ -1176,7 +1157,7 @@ theorem ent_relProd_pair (p : Law Ω) (S : Ω → σ) (F : Ω → α) (F' : Ω �
         bits_mul_pos (atom_pos p F h1) (atom_pos p F' h2)]
       ring
     · rw [← hw]; simp
-  unfold ent
+  simp only [ent_eq_atom]
   rw [Finset.sum_congr rfl fun w _ => hterm w, Finset.sum_sub_distrib, Finset.sum_add_distrib,
     sum_map _ p Prod.fst (relProd_marg_fst p S) (fun ω => bits (atom p F ω)),
     sum_map _ p Prod.snd (relProd_marg_snd p S) (fun ω => bits (atom p F' ω)),
@@ -1412,7 +1393,7 @@ theorem le_ent_of_atom_le {α : Type} (p : Law Ω) (X : Ω → α) (m : ℝ)
       · exact mul_le_mul_of_nonneg_left (hb ▸ bits_le_bits (atom_pos p X hp) (h ω hp)) hp.le
       · rw [← hp]; simp
   rw [← Finset.sum_mul, p.total, one_mul] at hle
-  unfold ent
+  simp only [ent_eq_atom]
   linarith
 
 /-- The printed `blocks` estimate, keeping the last two block sums dependent: if

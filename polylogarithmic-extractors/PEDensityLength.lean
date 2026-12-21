@@ -120,7 +120,8 @@ theorem lower (a : p.k₁ ≤ p.n) (d : p.k₂ ≤ p.n)
   intro F
   obtain ⟨μ,ν,g,e,h,_,w⟩ := Shortfall.profile (p:=p.toContext) (mode:=.sum) a d f F
   refine ⟨μ,ν,g,e,h,?_⟩
-  simpa only [Mode.sum,Mode.pair,Bool.true_eq_false,ite_false,add_zero] using w
+  simpa only [profile, JointCells.Profile, volume, Mode.sum, Mode.pair, Bool.true_eq_false,
+    ite_false, add_zero] using w
 
 theorem curve_case (hc : 1 ≤ C) (i : CurveCases γ C) :
     i.val.H < i.val.lack .sum := by

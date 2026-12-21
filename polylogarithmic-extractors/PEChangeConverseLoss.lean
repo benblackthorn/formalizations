@@ -105,7 +105,7 @@ theorem Budget.hit (h : Budget p R G D m k) (X : Word (p.m/4) → Word p.n)
     (by simp) (by simp) (fun a => Fin.elim0 a)
   have a := (Dense.Seed.compare e (by positivity) (T:=T)
     (by intro _ _ z; by_cases b : z=w <;> simp [T,ind,b])).plain
-  have b := a.trans (Dense.Seed.pay (le_refl _))
+  have b := a.trans (History.Schedule.scaled_fee (le_refl _))
   by_contra! missing
   have vacuous (P : Fin 0 → Prop) : (∀ a, P a) ↔ True :=
     iff_true_intro (fun a => Fin.elim0 a)

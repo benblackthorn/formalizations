@@ -1,9 +1,12 @@
 module
 
+/- Extracted from Inner Product against Low Probabilistic Rank, commit 18bf05d.
+   See PROVENANCE.md for the changes to the shared proofs. -/
+
 public import WGeoLayout
 
-import OAITensorLayoutBasic
 import OAITensorPriceBasic
+import WGeoSparse
 
 /-! # Transfer from grid endpoints to the frame -/
 
@@ -13,11 +16,6 @@ open Classical OAI.NumberTheory.Transcendence.Tensor
 namespace WalshRank.Bridge.Grid
 
 variable {A : Type} {r : ℕ}
-
-private theorem tp_readWire {X : Type} [Finite A] {L : Layout Plane X}
-    {s t : Plane} {u v : X → A} (hu : L.At s u) (hv : L.At t v) :
-    TP L (fun x => wire A ℂ (u x, v x)) (dist s t * bits A) :=
-  (tp_wire s t A).pull (hu.local_atom.prod hv.local_atom)
 
 private noncomputable def endCheck [NeZero r]
     (z : Ends A r) (x : Entry A r) (w : Path A r) (i : Fin r) : ℂ :=
@@ -45,8 +43,8 @@ private theorem tp_endChecks [Fintype A] [NeZero r] (p q P Q D : Plane) :
   have hleaveQ (i : Fin r) : L.At (ym p q i) (fun u => (leave u.2.2 i).2) :=
     fun _ _ e => (e.2.2 (i, last r)).2 rfl
   have hc (i : Fin r) :=
-    ((tp_readWire (hstartP i) (hx i)).mul (tp_readWire (hfinishP i) (hleaveP i))).mul
-      ((tp_readWire (hstartQ i) (hy i)).mul (tp_readWire (hfinishQ i) (hleaveQ i)))
+    ((tpWireOfAt (hstartP i) (hx i)).mul (tpWireOfAt (hfinishP i) (hleaveP i))).mul
+      ((tpWireOfAt (hstartQ i) (hy i)).mul (tpWireOfAt (hfinishQ i) (hleaveQ i)))
   simpa only [endCheck, endsCost, Finset.sum_mul, add_mul] using
     (TP.prod (s := Finset.univ) (fun i _ => hc i))
 

@@ -123,7 +123,7 @@ theorem read_room : p.small/4 ≤ p.k₁-p.u-V p ∧ 8*V p ≤ credit p C ∧
 theorem len : d p + (span p C + tailBits p C) = p.length .sum p.r := by
   have u := h.read_room.2.2.2
   unfold Layout.loss at u
-  simp only [Context.length,Context.available,tailBits,Layout.loss]
+  simp only [Context.length,Context.available,cond,tailBits,Layout.loss]
   omega
 
 theorem shear_room : tailBits p C + last p ≤ mid p C := by

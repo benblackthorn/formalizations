@@ -1,5 +1,8 @@
 module
 
+/- Extracted from Inner Product against Low Probabilistic Rank, commit 18bf05d.
+   See PROVENANCE.md for the changes to the shared proofs. -/
+
 public import WGeoBase
 
 import WWord
@@ -12,13 +15,6 @@ open Classical OAI.NumberTheory.Transcendence.Tensor
 
 namespace WalshRank.Bridge
 
-private theorem walsh_orth {A : Type} [AddCommGroup A] [Fintype A]
-    (b : Walsh A) (i i' : A) :
-    (∑ s : A, b.chi s i * b.chi s i') = if i = i' then (Fintype.card A : ℂ) else 0 := by
-  have hterm : ∀ s : A, b.chi s i * b.chi s i' = b.chi (i + i') s := fun s => by
-    rw [b.add, b.symm i s, b.symm i' s]
-  simp only [hterm, b.delta, b.add_eq_zero_iff]
-
 private theorem norm_sq_eq_mul_star (z : ℂ) : ((‖z‖ ^ 2 : ℝ) : ℂ) = z * star z := by
   rw [Complex.ofReal_pow, Complex.star_def, Complex.mul_conj']
 
@@ -29,15 +25,17 @@ private theorem parseval1D {A : Type} [AddCommGroup A] [Fintype A]
   simp only [Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_natCast, norm_sq_eq_mul_star]
   calc
     (∑ s : A, (∑ i : A, g i * b.chi s i) * star (∑ i : A, g i * b.chi s i))
-      = ∑ i : A, ∑ i' : A, (g i * star (g i')) * ∑ s : A, b.chi s i * b.chi s i' := by
+      = ∑ i : A, ∑ i' : A, (g i * star (g i')) * ∑ s : A, b.chi i s * b.chi i' s := by
           simp only [star_sum, star_mul, b.star_eq]
           simp_rw [Finset.sum_mul, Finset.mul_sum]
           rw [Finset.sum_comm]
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun i' _ => Finset.sum_congr rfl fun s _ => by ac_rfl
+          exact Finset.sum_congr rfl fun i' _ => Finset.sum_congr rfl fun s _ => by
+            rw [b.symm s i, b.symm s i']
+            ac_rfl
     _ = (Fintype.card A : ℂ) * ∑ i : A, g i * star (g i) := by
-          simp_rw [walsh_orth b]
+          simp_rw [b.sum_chi_overlap]
           rw [Finset.mul_sum]
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [Fintype.sum_eq_single i]

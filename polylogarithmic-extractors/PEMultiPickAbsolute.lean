@@ -187,7 +187,8 @@ theorem loose_parity (hc : MaskTagCorrelation l mul c) (onto : Function.Surjecti
       Fintype.card (I → I) * ((radix k)⁻¹)^(790*H.card) := by
   have box := parity_box hc onto nonempty path half
     ((Nat.succ_le_succ (card_le_univ _)).trans room) sub he tag a b hp hq
-    (loose G H tag a b) (fun _ _ _ _ => loose_same sub) (fun _ _ h => h) r hr
+    (loose G H tag a b) (single_same (tag := tag) (A := a) (B := b) sub)
+    (fun _ _ h => h) r hr
   have h := probe (f := F) (g := L) box (fun _ => ()) (fun _ => ()) (loose G H tag a b)
     (fun z => ∏ i ∈ H, phase (r i) (read mul c π tag a b i z)) (fun _ _ => rfl)
   simp only [and_true] at h

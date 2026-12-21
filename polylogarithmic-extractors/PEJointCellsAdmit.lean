@@ -14,6 +14,15 @@ open Classical Finset
 namespace PolylogExtractors.JointCells
 variable {n k V T H ρ A d W : ℕ}
 
+theorem needed (h : sufficient A n k ρ W) (hk : k ≤ n) :
+    W*(ρ+1)^2 ≤ k := by
+  rcases h.2 with ht|ht
+  · have hv : 1 ≤ scale n := by unfold scale;omega
+    exact le_trans (Nat.mul_le_mul_left W (Nat.pow_le_pow_left
+      (Nat.add_le_add_left (one_le_pow₀ hv) _) _)) ht
+  exact Nat.le_of_mul_le_mul_right ((Nat.mul_le_mul_left _
+    (Nat.pow_le_pow_left hk A)).trans ht) (pow_pos h.1 _)
+
 namespace Bill
 
 theorem drop_power (hA : 1 ≤ A) (h : W*n^A ≤ k*k^A) (hn : k ≤ n) (hk : 1 ≤ k) :
@@ -23,14 +32,8 @@ theorem drop_power (hA : 1 ≤ A) (h : W*n^A ≤ k*k^A) (hn : k ≤ n) (hk : 1 �
   exact Nat.le_of_mul_le_mul_right ((Nat.mul_le_mul_left (W*n) (Nat.pow_le_pow_left hn i)).trans h)
     (Nat.pow_pos hk)
 
-theorem base (h : sufficient A n k ρ W) (hn : k ≤ n) : W ≤ k := by
-  rcases h with ⟨hk,h|h⟩
-  · exact (Nat.le_mul_of_pos_right W (Nat.pow_pos (Nat.add_pos_right ρ (Nat.pow_pos
-      (show 0 < scale n by unfold scale; omega))))).trans h
-  · have hi := (Nat.mul_le_mul_right (n^A)
-      (Nat.le_mul_of_pos_right W (Nat.pow_pos (Nat.succ_pos ρ)))).trans h
-    exact Nat.le_of_mul_le_mul_right ((Nat.mul_le_mul_left W
-      (Nat.pow_le_pow_left hn A)).trans hi) (Nat.pow_pos hk)
+theorem base (h : sufficient A n k ρ W) (hn : k ≤ n) : W ≤ k :=
+  (Nat.le_mul_of_pos_right _ (show 0 < (ρ+1)^2 by positivity)).trans (needed h hn)
 
 theorem ratio (hA : 1 ≤ A) (h : sufficient A n k ρ W) (hn : k ≤ n)
     (hv : 1 ≤ V) (ht : 10 ≤ T) (hw : T^2*V ≤ W) : T*V*readRatio V n ≤ k := by
@@ -233,17 +236,16 @@ variable {n k V T H ρ A d W : ℕ}
 open Bill
 
 theorem budget {A J C : ℕ} (ha : 1 ≤ A) (hc : 1 ≤ C) :
-    ∃ B : ℕ, 1 ≤ B ∧ ∀ (n k u r H ρ d n' : ℕ), 1 ≤ n → k ≤ n → 4 ≤ H →
-      n ≤ n' → n' ≤ n+n →
+    ∃ B : ℕ, 1 ≤ B ∧ ∀ (n k u r H ρ d n' : ℕ), k ≤ n → 4 ≤ H → n' ≤ n+n →
       sufficient A n k ρ (B * (H^6 * Nat.clog 2 (2*H) * (scale n + u + r))) →
       let L := 128*H*(scale n+u+r)
       let g := C*(20*L)*readRatio (20*L) n
-      2^160*L ≤ d → d ≤ 2^161*L →
+      d ≤ 2^161*L →
       (100*g+100*d+100*H*d ≤ k) ∧
         sufficient A n' (k/4) ρ (J*((scale n'+10*H*d+d)*(H+1)^4*Nat.clog 2 (2*(H+1)))) := by
   let B := 2^180 + (200*C)^2*2^12 + ((64+8*16^A)*J)*2^178
   refine ⟨B,by unfold B; omega,?_⟩
-  intro n k u r H ρ d n' _ hn hh _ hn' h L g _ hd
+  intro n k u r H ρ d n' hn hh hn' h L g hd
   let z := scale n+u+r
   have hz : 1 ≤ z := by unfold z scale; omega
   have h₁ : 2^180 ≤ B := by unfold B; omega
@@ -275,7 +277,7 @@ variable {A : ℕ}
 
 structure Admit (a : Kit A) (p : CellCase) : Prop where
   space : Space p a.C
-  fit : ∀ t, p.n ≤ t → t ≤ p.n+p.n →
+  fit : ∀ t, t ≤ p.n+p.n →
     sufficient A t (p.small/4) p.ρ (a.J *
       ((scale t+10*p.H*d p+d p)*(p.H+1)^4*Nat.clog 2 (2*(p.H+1))))
 
@@ -284,12 +286,11 @@ theorem domain (a : Kit A) (h : 1 ≤ A) :
   obtain ⟨B,hB,ok⟩ := budget (J := a.J) h a.hc
   refine ⟨B,hB,?_⟩
   rintro ⟨p,hn,hx,hy,h4,_,f⟩
-  have low : 2^160*L p ≤ d p := Nat.le_add_right _ _
-  have enough (t) (ht : p.n ≤ t) (u : t ≤ p.n+p.n) :=
-    ok p.n p.small p.u p.r p.H p.ρ (d p) t hn
-      ((min_le_left _ _).trans hx) h4 ht u f low (d_upper p h4)
-  exact ⟨⟨hn,hx,hy,h4,(enough p.n le_rfl (Nat.le_add_right _ _)).1⟩,
-    fun t b c => (enough t b c).2⟩
+  have enough (t) (u : t ≤ p.n+p.n) :=
+    ok p.n p.small p.u p.r p.H p.ρ (d p) t
+      ((min_le_left _ _).trans hx) h4 u f (d_upper p h4)
+  exact ⟨⟨hn,hx,hy,h4,(enough p.n (Nat.le_add_right _ _)).1⟩,
+    fun t c => (enough t c).2⟩
 
 namespace Admit
 
@@ -300,7 +301,7 @@ variable {a : Kit A} {p : CellCase} (h : Admit a p)
   have hb := big p
   have ht := h.space.hn
   have four := h.space.four
-  refine ⟨⟨t,p.small/4,10*p.H*d p,d p,p.H,p.ρ⟩,ht.trans l,?_,?_,?_,h.fit t l r⟩
+  refine ⟨⟨t,p.small/4,10*p.H*d p,d p,p.H,p.ρ⟩,ht.trans l,?_,?_,?_,h.fit t r⟩
   · change 1 ≤ 10*p.H*d p
     apply Nat.one_le_iff_ne_zero.mpr
     exact Nat.ne_of_gt (Nat.mul_pos (by omega) (by omega))

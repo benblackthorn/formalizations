@@ -14,6 +14,8 @@ before the input lengths and source laws.
 public section
 noncomputable section
 
+open scoped PolylogExtractors.Numerals
+
 namespace PolylogExtractors.Paper
 
 open Classical Finset
@@ -186,7 +188,7 @@ open Lift Compression in
 @[expose] def alignment : Prop :=
   GraphAlignment
 
-/-- Tagged products for all masks. -/
+/-- Tagged products for distinct tags or repeated tags satisfying the address condition. -/
 @[expose] def tags : Prop :=
   MaskTaggedProducts
 
@@ -347,7 +349,7 @@ open ChangeCurve in
 @[expose] def reportsBound : Prop :=
   SplitState.ManyConverse
 
-/-- A simulator with copies and no communication has the same batch converse. -/
+/-- At zero communication the batch inequality also holds with copies for b ≥ 4. -/
 @[expose] def oneToMany : Prop :=
   SplitState.OneToMany
 

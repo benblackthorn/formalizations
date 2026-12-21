@@ -397,7 +397,7 @@ theorem adverse (mode : Mode) (k l : ℕ) (s : Word u → ℕ) (F : Word n → W
     refine ⟨law X,law Y,lab X,source _ v,source _ w,?_⟩
     let p : Unit × Word u ↪ Word u := ⟨Prod.snd,fun _ _ eq => Prod.ext (Subsingleton.elim _ _) eq⟩
     have q := g.trans (net X Y F (fun a _ => lab X a) p fun i _ => lab_eq _ i)
-    simpa only [adv,score,Urn.hidden,TV.card,v,Nat.cast_pow,Nat.cast_ofNat] using! q
+    simpa only [adv,cond,score,Urn.hidden,TV.card,v,Nat.cast_pow,Nat.cast_ofNat] using! q
   | true =>
     have w : Fintype.card (Word l × Unit) = 2^l := by simp
     obtain ⟨y⟩ := Function.Embedding.nonempty_of_card_le
@@ -411,7 +411,7 @@ theorem adverse (mode : Mode) (k l : ℕ) (s : Word u → ℕ) (F : Word n → W
           exact Prod.ext (Prod.mk.inj (y.injective v.1)).1 v.2⟩
     have q := g.trans (net j y F (fun a b => (b,lab j a)) p
       fun i _ => Prod.ext rfl (lab_eq _ i))
-    simpa only [adv,score,Urn.hidden,TV.card,v,Fintype.card_unit,Nat.cast_one,pow_zero,
+    simpa only [adv,cond,score,Urn.hidden,TV.card,v,Fintype.card_unit,Nat.cast_one,pow_zero,
       Nat.cast_pow,Nat.cast_ofNat] using! q
 
 end PolylogExtractors.Shortfall

@@ -20,14 +20,11 @@ variable {n u k l m : ℕ} {D E L B R : Type}
 variable [Fintype D] [Fintype E] [Fintype L] [Fintype B] [Fintype R]
 
 omit [Fintype L] [Fintype R] in
-/-- At the extra bit the support test costs at most half on each fiber.
-    A single repeated value, or a longer output, makes this strict. -/
-theorem missing (p : L ↪ R) (f : L → B → Word m)
-    (r : 2 * Fintype.card B ≤ 2^m)
-    (bad : ∃ i, 2 * Fintype.card B < 2^m ∨ ¬ Function.Injective (f i)) :
+private theorem support_test (p : L ↪ R) (f : L → B → Word m)
+    (r : 2 * Fintype.card B ≤ 2^m) :
     ∃ T : R → Word m → ℝ, (∀ a z, 0 ≤ T a z ∧ T a z ≤ 1) ∧
       (∀ i j, T (p i) (f i j) = 1) ∧ (∀ i, avg (T (p i)) ≤ 1/2) ∧
-      ∃ i, avg (T (p i)) < 1/2 := by
+      ∀ i, 2 * Fintype.card B < 2^m ∨ ¬ Function.Injective (f i) → avg (T (p i)) < 1/2 := by
   let S (i : L) := univ.image (f i)
   let U := Function.extend p S (fun _ => ∅)
   let T (a : R) (z : Word m) : ℝ := if z ∈ U a then 1 else 0
@@ -41,8 +38,7 @@ theorem missing (p : L ↪ R) (f : L → B → Word m)
   · intro i
     rw [e,div_le_div_iff₀ (by positivity) (by positivity),one_mul,mul_comm]
     exact_mod_cast (Nat.mul_le_mul_left _ (g i)).trans r
-  obtain ⟨i,hb⟩ := bad
-  refine ⟨i,?_⟩
+  intro i hb
   rw [e,div_lt_div_iff₀ (by positivity) (by positivity),one_mul,mul_comm]
   suffices h' : 2*(S i).card < 2^m by exact_mod_cast h'
   rcases hb with w|w
@@ -55,6 +51,37 @@ theorem missing (p : L ↪ R) (f : L → B → Word m)
   have := g i
   omega
 
+omit [Fintype L] [Fintype R] in
+/-- At the extra bit the support test costs at most half on each fiber.
+    A single repeated value, or a longer output, makes this strict. -/
+theorem missing (p : L ↪ R) (f : L → B → Word m)
+    (r : 2 * Fintype.card B ≤ 2^m)
+    (bad : ∃ i, 2 * Fintype.card B < 2^m ∨ ¬ Function.Injective (f i)) :
+    ∃ T : R → Word m → ℝ, (∀ a z, 0 ≤ T a z ∧ T a z ≤ 1) ∧
+      (∀ i j, T (p i) (f i j) = 1) ∧ (∀ i, avg (T (p i)) ≤ 1/2) ∧
+      ∃ i, avg (T (p i)) < 1/2 := by
+  obtain ⟨T,t,u,v,w⟩ := support_test p f r
+  obtain ⟨i,hi⟩ := bad
+  exact ⟨T,t,u,v,i,w i hi⟩
+
+private theorem support_bound (x : D ↪ Word n) (y : E ↪ Word n)
+    (g : Word n → Word n → R) (F : Word n → Word n → Word m)
+    (T : R → Word m → ℝ) (h : ∀ a z, 0 ≤ T a z ∧ T a z ≤ 1)
+    (a : ∀ i j, T (g (x i) (y j)) (F (x i) (y j)) = 1) :
+    avg (fun b : D × E => 1 - avg (T (g (x b.1) (y b.2)))) ≤
+      distance (law x) (law y) (fun _ _ => 1) g F := by
+  apply le_trans _ (TV.bounded h)
+  let f (a b : Word n) := T (g a b) (F a b) - avg (T (g a b))
+  have z : TV.score (law x) (law y) (fun _ _ => 1) g F T =
+      avg (fun b : D × E => f (x b.1) (y b.2)) := by
+    simp only [TV.score,mul_one,mul_assoc,← mul_sum,Fintype.sum_prod_type,avg]
+    rw [law_sum]
+    simp_rw [law_sum]
+    rw [← sum_div,div_div,Fintype.card_prod,Nat.cast_mul,mul_comm]
+    rfl
+  rw [z]
+  exact le_of_eq (Avg.cong fun b => by unfold f; rw [a])
+
 theorem exceeds (x : D ↪ Word n) (y : E ↪ Word n)
     (g : Word n → Word n → R) (F : Word n → Word n → Word m)
     (T : R → Word m → ℝ) (h : ∀ a z, 0 ≤ T a z ∧ T a z ≤ 1)
@@ -63,24 +90,13 @@ theorem exceeds (x : D ↪ Word n) (y : E ↪ Word n)
     (w : ∃ i j, avg (T (g (x i) (y j))) < 1/2) :
     1/2 < distance (law x) (law y) (fun _ _ => 1) g F := by
   obtain ⟨i,j,l⟩ := w
-  apply lt_of_lt_of_le _ (TV.bounded h)
-  let f (a b : Word n) := T (g a b) (F a b) - avg (T (g a b))
-  have z : TV.score (law x) (law y) (fun _ _ => 1) g F T =
-      (∑ b : D × E, f (x b.1) (y b.2)) / Fintype.card (D × E) := by
-    simp only [TV.score,mul_one,mul_assoc,← mul_sum,Fintype.sum_prod_type]
-    rw [law_sum]
-    simp_rw [law_sum]
-    rw [← sum_div,div_div,Fintype.card_prod,Nat.cast_mul,mul_comm]
-  rw [z,lt_div_iff₀ (by exact_mod_cast Fintype.card_pos_iff.mpr ⟨(i,j)⟩),mul_comm,
+  refine lt_of_lt_of_le ?_ (support_bound x y g F T h a)
+  rw [avg,lt_div_iff₀ (by exact_mod_cast Fintype.card_pos_iff.mpr ⟨(i,j)⟩),mul_comm,
     ← nsmul_eq_mul,← card_univ,← sum_const]
   refine sum_lt_sum (fun b _ => ?_) ⟨(i,j),mem_univ _,?_⟩
-  · unfold f
-    rw [a]
-    linarith [v b.1 b.2]
-  · change 1/2 < f (x i) (y j)
-    unfold f
-    rw [a]
-    linarith
+  · linarith only [v b.1 b.2]
+  · change 1/2 < 1 - avg (T (g (x i) (y j)))
+    linarith only [l]
 
 end Boundary
 end PolylogExtractors
@@ -243,40 +259,14 @@ open Urn Boundary
 
 variable {n m : ℕ} {D E L B R : Type} [Fintype D] [Fintype E] [Fintype L] [Fintype B] [Fintype R]
 
-omit [Fintype L] [Fintype R] in
-theorem occupied (p : L ↪ R) (f : L → B → Word m)
-    (r : 2 * Fintype.card B ≤ 2^m) :
-    ∃ T : R → Word m → ℝ, (∀ a z, 0 ≤ T a z ∧ T a z ≤ 1) ∧
-      (∀ i j, T (p i) (f i j) = 1) ∧ ∀ i, avg (T (p i)) ≤ 1/2 := by
-  let S (i : L) := univ.image (f i)
-  let T (a : R) (z : Word m) : ℝ := if z ∈ Function.extend p S (fun _ => ∅) a then 1 else 0
-  have h (i : L) : Function.extend p S (fun _ => ∅) (p i) = S i := p.injective.extend_apply _ _ _
-  refine ⟨T,fun _ _ => by unfold T; split <;> simp,?_,?_⟩
-  · intro i j
-    exact ite_eq_left (by rw [h]; exact mem_image_of_mem _ (mem_univ _))
-  intro i
-  have e : avg (T (p i)) = ((S i).card:ℝ) / 2^m := by simp [avg,T,h]
-  rw [e,div_le_div_iff₀ (by positivity) (by positivity),one_mul,mul_comm]
-  exact_mod_cast (Nat.mul_le_mul_left _ (show (S i).card ≤ Fintype.card B from
-    card_image_le.trans_eq card_univ)).trans r
-
 theorem at_least [Nonempty D] [Nonempty E] (x : D ↪ Word n) (y : E ↪ Word n)
     (g : Word n → Word n → R) (F : Word n → Word n → Word m)
     (T : R → Word m → ℝ) (h : ∀ a z, 0 ≤ T a z ∧ T a z ≤ 1)
     (a : ∀ i j, T (g (x i) (y j)) (F (x i) (y j)) = 1)
     (v : ∀ i j, avg (T (g (x i) (y j))) ≤ 1/2) :
     1/2 ≤ distance (law x) (law y) (fun _ _ => 1) g F := by
-  apply le_trans _ (TV.bounded h)
-  let f (a b : Word n) := T (g a b) (F a b) - avg (T (g a b))
-  have z : TV.score (law x) (law y) (fun _ _ => 1) g F T =
-      avg (fun b : D × E => f (x b.1) (y b.2)) := by
-    simp only [TV.score,mul_one,mul_assoc,← mul_sum,Fintype.sum_prod_type,avg]
-    rw [law_sum]
-    simp_rw [law_sum]
-    rw [← sum_div,div_div,Fintype.card_prod,Nat.cast_mul,mul_comm]
-    rfl
-  rw [z]
-  exact Avg.ge fun b => by unfold f; rw [a]; linarith only [v b.1 b.2]
+  apply le_trans _ (Boundary.support_bound x y g F T h a)
+  exact Avg.ge fun b => by linarith only [v b.1 b.2]
 
 omit [Fintype L] in
 theorem by_support [Nonempty D] [Nonempty E] {ε : ℝ} (x : D ↪ Word n) (y : E ↪ Word n)
@@ -286,20 +276,18 @@ theorem by_support [Nonempty D] [Nonempty E] {ε : ℝ} (x : D ↪ Word n) (y : 
     (onto : ∀ w, ∃ i j, g (x i) (y j) = p w) (lo : ε ≤ 1/2)
     (bad : ε = 1/2 → ∃ i, 2 * Fintype.card B < 2^m ∨ ¬ Function.Injective (f i)) :
     ε < distance (law x) (law y) (fun _ _ => 1) g F := by
-  have transfer (T : R → Word m → ℝ) (u : ∀ i j, T (p i) (f i j) = 1)
-      (v : ∀ i, avg (T (p i)) ≤ 1/2) :
+  obtain ⟨T,t,u,v,strictAt⟩ := Boundary.support_test p f r
+  have transfer :
       (∀ i j, T (g (x i) (y j)) (F (x i) (y j)) = 1) ∧
       ∀ i j, avg (T (g (x i) (y j))) ≤ 1/2 := by
     constructor <;> intro i j <;> obtain ⟨w,k,a,b⟩ := col i j
     · rw [a,b,u]
     rw [a]; exact v w
   rcases lo.eq_or_lt with h|h
-  · obtain ⟨T,t,u,v,i,b⟩ := missing p f r (bad h)
+  · obtain ⟨i,hi⟩ := bad h
     obtain ⟨j,k,e⟩ := onto i
-    exact h.trans_lt (exceeds x y g F T t (transfer T u v).1 (transfer T u v).2
-      ⟨j,k,e.symm ▸ b⟩)
-  obtain ⟨T,t,u,v⟩ := occupied p f r
-  exact h.trans_le (at_least x y g F T t (transfer T u v).1 (transfer T u v).2)
+    exact h.trans_lt (exceeds x y g F T t transfer.1 transfer.2 ⟨j,k,e.symm ▸ strictAt i hi⟩)
+  exact h.trans_le (at_least x y g F T t transfer.1 transfer.2)
 
 end PolylogExtractors.Shortfall
 

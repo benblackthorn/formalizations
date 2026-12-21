@@ -96,7 +96,7 @@ theorem fractional : ∃ C : ℝ, 0 < C ∧
     exact (show ∀ x : ZMod 2, x+x=0 by decide) (u i)
   have h₁ : 1 ≤ α⁻¹ := (one_le_inv₀ hα).mpr hα'
   obtain ⟨B, hB⟩ := (ha 2 1 p le_rfl le_rfl hp (Word m) h2
-    (fun _ => imageLaw d a) α⁻¹ h₁).1
+    (fun _ => Law.map d a) α⁻¹ h₁).1
   norm_num only [Fin.sum_univ_one, Nat.cast_ofNat] at hB
   have hcost := cost_le d a hα hs B
 
@@ -346,12 +346,12 @@ theorem sum_rank {I : Type} (s : Finset I) (A : I → Matrix X Y ℂ) :
     rw [sum_insert hi, sum_insert hi]
     exact (add_rank _ _).trans (Nat.add_le_add_left ih _)
 
-private theorem factors (A : Matrix X Y ℂ) :
-    ∃ (u : X → Fin A.rank → ℂ) (v : Fin A.rank → Y → ℂ),
+theorem factors {K : Type} [Field K] (A : Matrix X Y K) :
+    ∃ (u : X → Fin A.rank → K) (v : Fin A.rank → Y → K),
       ∀ x z, A x z = ∑ k, u x k * v k z := by
-  let S := Submodule.span ℂ (Set.range A.col)
-  have : Module.Finite ℂ S := Module.Finite.span_of_finite ℂ (Set.finite_range A.col)
-  let b := Module.finBasisOfFinrankEq ℂ S A.finrank_span_range_col
+  let S := Submodule.span K (Set.range A.col)
+  have : Module.Finite K S := Module.Finite.span_of_finite K (Set.finite_range A.col)
+  let b := Module.finBasisOfFinrankEq K S A.finrank_span_range_col
   let c (z : Y) : S := ⟨A.col z, Submodule.subset_span ⟨z, rfl⟩⟩
   refine ⟨fun x k => (b k).val x, fun k z => b.repr (c z) k, ?_⟩
   intro x z

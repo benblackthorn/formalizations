@@ -343,7 +343,7 @@ open Expanded
 theorem genuine : ∃ q : Expanded.Experiment, Genuine q := by
   obtain ⟨A,_,s⟩ := Headline.seed
   obtain ⟨kit⟩ := JointCells.kit_of s staggered_reads
-  obtain ⟨C,c,_,_,u⟩ := JointChanges.adequate (A := A) kit.hj kit.hc
+  obtain ⟨C,c,_,_,u⟩ := JointChanges.adequate (A := A) kit.J kit.C
   obtain ⟨j,_,a⟩ := Sample.large (Sample.surcharge C) 1
   let p : JointChanges.Plan := ⟨Sample.listCase j (Sample.K j+3) 2 4,.sum,c⟩
   have d : p.k ≤ p.n := by change Sample.K j+3 ≤ Sample.N j;unfold Sample.N Sample.K;omega

@@ -140,18 +140,6 @@ theorem marginal_le (h : Best (binLoss R) a z) {i j : Fin J} (hij : i ≠ j)
     simpa only [f, sub_zero, add_zero] using he
   linarith only [Poisson.right_deriv hd hp hu]
 
-theorem interior_eq (h : Best (binLoss R) a z) {i j : Fin J} (hm : m < R)
-    (hi : ↑m < z i ∧ z i < ↑m + 1) (hj : ↑m < z j ∧ z j < ↑m + 1) :
-    z i = z j := by
-  rcases lt_trichotomy (z i) (z j) with hl|hl|hl
-  · have hn : j ≠ i := by rintro rfl; exact lt_irrefl _ hl
-    exact False.elim ((grad_falls hm hi.1 hj.2 hl).not_ge
-      (marginal_le h hn hm hm hj.1 hj.2.le hi.1.le hi.2))
-  · exact hl
-  have hn : i ≠ j := by rintro rfl; exact lt_irrefl _ hl
-  exact False.elim ((grad_falls hm hj.1 hi.2 hl).not_ge
-    (marginal_le h hn hm hm hi.1 hi.2.le hj.1.le hj.2))
-
 end PolylogExtractors.Bin
 
 end
@@ -168,15 +156,15 @@ variable {R J i j : ℕ} {x y : ℝ}
 
 variable {z : Fin J → ℝ} {m : ℕ}
 
-theorem strict_band (h : Best (binLoss R) (m+1:ℝ) z) (hr : J*(m+1:ℝ) ≤ R)
-    (i : Fin J) : (m:ℝ) < z i ∧ z i < m+1+1 := by
+private theorem strict_band {a : ℝ} (h : Feasible a z) (w : ∀ i j, z i ≤ z j + 1)
+    (i : Fin J) : a-1 < z i ∧ z i < a+1 := by
   constructor
   · by_contra! he
-    obtain ⟨j,hj⟩ := exists_above h.1 (show z i < m+1 by linarith)
-    linarith [width h hr j i]
+    obtain ⟨j,hj⟩ := exists_above h (show z i < a by linarith)
+    linarith [w j i]
   by_contra! he
-  obtain ⟨j,hj⟩ := exists_below h.1 (show (m:ℝ)+1 < z i by linarith)
-  linarith [width h hr i j]
+  obtain ⟨j,hj⟩ := exists_below h (show a < z i by linarith)
+  linarith [w i j]
 
 theorem room (hJ : 2 ≤ J) (hr : J*(m+1:ℝ) ≤ R) : m+1 < R := by
   have h : (2:ℝ) ≤ J := by exact_mod_cast hJ
@@ -189,7 +177,8 @@ theorem no_center (h : Best (binLoss R) (m+1:ℝ) z) (hJ : 2 ≤ J)
   intro hi
   have : Nontrivial (Fin J) := Fin.nontrivial_iff_two_le.mpr hJ
   obtain ⟨j,hj⟩ := exists_ne i
-  have hv := strict_band h hr j
+  have hv := strict_band h.1 (width h hr) j
+  rw [add_sub_cancel_right] at hv
   have hu := room hJ hr
   have hl : m < R := by omega
   have hleft : (m:ℝ) < z i := by linarith
@@ -215,7 +204,7 @@ end PolylogExtractors.Bin
 
 end
 
-/-! ## The two contact equations determine the means -/
+/-! ## The finite law on the two open intervals -/
 
 section
 
@@ -223,67 +212,13 @@ open Classical Finset
 
 namespace PolylogExtractors.Bin
 open Real Poisson Sampling
-variable {R J i j : ℕ} {x y : ℝ}
+variable {R J m : ℕ} {x : ℝ} {z : Fin J → ℝ}
 
-variable {m : ℕ}
-
-@[expose] def Meeting (R : ℕ) (lam q x y : ℝ) : Prop :=
-  lam - 1 < x ∧ x < lam ∧ lam < y ∧ y < lam + 1 ∧
-  q*x + (1-q)*y = lam ∧ deriv (binLoss R) x = deriv (binLoss R) y
-
-theorem decline (hj : j < R) (hl : (j:ℝ) < x) (hu : y < (j:ℝ)+1)
-    (hxy : x < y) : deriv (binLoss R) y < deriv (binLoss R) x := by
-  rw [(interior_derivative hj (hl.trans hxy) hu).deriv,
-    (interior_derivative hj hl (hxy.trans hu)).deriv]
-  exact grad_falls hj hl hu hxy
-
-/-- Meeting R with two distinct levels forces a strictly interior fraction. -/
-theorem proportion {a q x y : ℝ} (h : Meeting R a q x y) : 0 < q ∧ q < 1 := by
-  obtain ⟨_,hx,hy,_,he,_⟩ := h
-  constructor
-  · by_contra! hq
-    nlinarith [mul_nonpos_of_nonpos_of_nonneg hq (sub_nonneg.mpr (hx.trans hy).le)]
-  by_contra! hq
-  nlinarith [mul_nonneg (sub_nonneg.mpr hq) (sub_nonneg.mpr (hx.trans hy).le)]
-
-private theorem ordered_contact {q x y x' y' : ℝ} (h : Meeting R (m+1:ℝ) q x y)
-    (h' : Meeting R (m+1:ℝ) q x' y') (hr : m+1 < R) : x' ≤ x := by
-  by_contra! hlt
-  obtain ⟨hq,hq'⟩ := proportion h
-  obtain ⟨hx,hx',hy,hy',he,hd⟩ := h
-  obtain ⟨_,hx'',hy'',_,he',hd'⟩ := h'
-  have hg := mul_lt_mul_of_pos_left hlt hq
-  have hly : y' < y := by
-    by_contra! hle
-    linarith [mul_le_mul_of_nonneg_left hle (sub_nonneg.mpr hq'.le)]
-  have h1 := decline (by omega : m < R) (show (m:ℝ) < x by linarith) hx'' hlt
-  have h2 := decline hr (show ↑(m+1) < y' by simpa using hy'')
-    (show y < ↑(m+1) + 1 by simpa using hy') hly
-  linarith
-
-/-- Two stationary pairs with the same mixture weight coincide. -/
-theorem contact_unique {q x y x' y' : ℝ} (h : Meeting R (m+1:ℝ) q x y)
-    (h' : Meeting R (m+1:ℝ) q x' y') (hr : m+1 < R) : x' = x ∧ y' = y := by
-  have hxx := le_antisymm (ordered_contact h h' hr) (ordered_contact h' h hr)
-  subst x'
-  refine ⟨rfl, mul_left_cancel₀ (sub_pos.mpr (proportion h).2).ne' ?_⟩
-  exact add_left_cancel (h'.2.2.2.2.1.trans h.2.2.2.2.1.symm)
-
-end PolylogExtractors.Bin
-
-end
-
-/-! ## Every finite maximizer has precisely two levels -/
-
-section
-
-open Classical Finset
-
-namespace PolylogExtractors.Bin
-open Real Poisson Sampling
-variable {R J i j : ℕ} {x y : ℝ}
-
-variable {z : Fin J → ℝ} {m : ℕ}
+private theorem decline {j : ℕ} (hj : j < R) :
+    StrictAntiOn (deriv (binLoss R)) (Set.Ioo (j:ℝ) (j+1)) := by
+  intro x hx y hy hxy
+  rw [(interior_derivative hj hy.1 hy.2).deriv,(interior_derivative hj hx.1 hx.2).deriv]
+  exact grad_falls hj hx.1 hy.2 hxy
 
 theorem best_of_value (hJ : 0 < J) (ha : 0 < x) (hz : Feasible x z)
     (he : binObjective R x z = phi R J x) : Best (binLoss R) x z := by
@@ -291,51 +226,35 @@ theorem best_of_value (hJ : 0 < J) (ha : 0 < x) (hz : Feasible x z)
   have ht := (le_phi (R := R) hv ha.le).trans he.ge
   exact (div_le_div_iff_of_pos_right (by positivity : (0:ℝ) < J*x)).mp ht
 
-theorem levels (hJ : 2 ≤ J) (hl : 1 ≤ m) (hr : J*(m:ℝ) ≤ R)
-    (hz : Feasible m z) (he : binObjective R m z = phi R J m) :
-    ∃ x y : ℝ, Set.range z = {x,y} ∧
-      let q := (Nat.card {i // z i = x} : ℝ) / J
-      Meeting R m q x y ∧ ∀ x' y' : ℝ, Meeting R m q x' y' → x' = x ∧ y' = y := by
+theorem finite_form (hl : 1 ≤ m) (hr : J*(m:ℝ) ≤ R) :
+    Form (binLoss R) J m (phi R J m) := by
+  intro hJ z hz he
   obtain _ | m := m
   · omega
   rw [Nat.cast_succ] at hr hz he ⊢
-  have h := best_of_value (by omega) (by positivity) hz he
+  have h := best_of_value (R := R) (by omega) (by positivity) hz he
   have hu := room hJ hr
   have hm : m < R := by omega
-  have both : (∃ i, z i < m+1) ∧ ∃ j, m+1 < z j := by
-    let k : Fin J := ⟨0, by omega⟩
-    rcases (no_center h hJ hr k).lt_or_gt with hv | hv
-    · exact ⟨⟨k,hv⟩, exists_above hz hv⟩
-    exact ⟨exists_below hz hv, ⟨k,hv⟩⟩
-  obtain ⟨⟨i,hi⟩,j,hj⟩ := both
-  have ha := (strict_band h hr i).1
-  have hb := (strict_band h hr j).2
-  have hc : (↑(m+1):ℝ) < z j := by simpa using hj
-  have hd : z j < (↑(m+1):ℝ)+1 := by simpa using hb
-  have hn : i ≠ j := by rintro rfl; linarith
-  have hs : ∀ k, z k = z i ∨ z k = z j := by
-    intro k
-    have ht := strict_band h hr k
-    rcases (no_center h hJ hr k).lt_or_gt with hk|hk
-    · exact Or.inl (interior_eq h hm ⟨ht.1,hk⟩ ⟨ha,hi⟩)
-    exact Or.inr (interior_eq h hu ⟨by simpa using hk, by simpa using ht.2⟩ ⟨hc,hd⟩)
-  refine ⟨z i,z j,?_,?_⟩
-  · ext t
-    simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
-    constructor
-    · rintro ⟨k,rfl⟩
-      exact hs k
-    rintro (rfl|rfl)
-    · exact ⟨i,rfl⟩
-    exact ⟨j,rfl⟩
-  have hg : deriv (binLoss R) (z i) = deriv (binLoss R) (z j) := by
-    rw [(interior_derivative hm ha hi).deriv, (interior_derivative hu hc hd).deriv]
-    exact le_antisymm (marginal_le h hn.symm hu hm hc hd.le ha.le hi)
-      (marginal_le h hn hm hu ha hi.le hc.le hd)
-  let q := (Nat.card {k // z k = z i} : ℝ) / J
-  have ht : Meeting R (m+1:ℝ) q (z i) (z j) :=
-    ⟨by linarith,hi,hj,hb,average (by omega) hz hs,hg⟩
-  exact ⟨ht,fun _ _ ht' => contact_unique ht ht' hu⟩
+  have band := strict_band hz (width h hr)
+  have off := no_center h hJ hr
+  refine pair_of_stationarity (f := binLoss R) hJ hz band off ?_ ?_ ?_
+  · have piece (i : Fin J) : ∃ j : ℕ, j < R ∧ (j:ℝ) < z i ∧ z i < (j:ℝ)+1 := by
+      have b := band i
+      rw [add_sub_cancel_right] at b
+      rcases (off i).lt_or_gt with hi|hi
+      · exact ⟨m,hm,b.1,hi⟩
+      exact ⟨m+1,hu,by simpa using hi,by simpa using b.2⟩
+    intro i j
+    by_cases hij : i = j
+    · rw [hij]
+    obtain ⟨u,hu,hi,hi'⟩ := piece i
+    obtain ⟨v,hv,hj,hj'⟩ := piece j
+    rw [(interior_derivative hu hi hi').deriv,(interior_derivative hv hj hj').deriv]
+    exact le_antisymm (marginal_le h (Ne.symm hij) hv hu hj hj'.le hi.le hi')
+      (marginal_le h hij hu hv hi hi'.le hj.le hj')
+  · rw [add_sub_cancel_right]
+    exact decline hm
+  simpa only [Nat.cast_succ] using decline hu
 
 end PolylogExtractors.Bin
 
@@ -357,22 +276,34 @@ theorem loss_deriv {x : ℝ} (hl : (m:ℝ) < x) (hu : x < (m:ℝ)+1) :
     mem_of_superset (Ioo_mem_nhds hl hu) fun _ h => piece h.1.le h.2.le
   rw [eq.deriv_eq,(deriv_piece m x).deriv,marginal_piece hl.le hu]
 
-theorem touch_iff {q x y : ℝ} (hm : 1 ≤ m) :
-    Touch loss m q x y ↔ Contact m q x y := by
-  obtain _|m := m
+private theorem loss_decline (j : ℕ) :
+    StrictAntiOn (deriv loss) (Set.Ioo (j:ℝ) (j+1)) := by
+  intro x hx y hy hxy
+  rw [loss_deriv hx.1 hx.2,loss_deriv hy.1 hy.2]
+  exact marginal_falls hx.1 hy.2 hxy
+
+theorem limit_form (hm : 1 ≤ m) : Form loss J m (psi J m) := by
+  intro hJ z hz he
+  obtain _ | m := m
   · omega
-  rw [Nat.cast_succ]
-  unfold Touch Contact
-  refine and_congr_right fun h1 => and_congr_right fun h2 => and_congr_right fun h3 =>
-    and_congr_right fun h4 => and_congr_right fun _ => ?_
-  rw [loss_deriv (m:=m) (by linarith) h2,
-    loss_deriv (m:=m+1) (by simpa using h3) (by simpa using h4)]
+  rw [Nat.cast_succ] at hz he ⊢
+  have ha : (0:ℝ) < m+1 := by positivity
+  have h := (optimum_iff (by omega) ha).mp (show Optimum (m+1:ℝ) z from ⟨hz,he⟩)
+  refine pair_of_stationarity (f := loss) hJ hz (strict_band hz (Poisson.width h))
+    (fun i => not_integer h hJ i m) ?_ ?_ ?_
+  · have eq (i : Fin J) : deriv loss (z i) = marginal (z i) :=
+      loss_deriv (above_floor h hJ (positive_alloc h hJ ha i)) (Nat.lt_floor_add_one _)
+    intro i j
+    rw [eq i,eq j,stationary h hJ ha i j]
+  · rw [add_sub_cancel_right]
+    exact loss_decline m
+  simpa only [Nat.cast_succ] using loss_decline (m+1)
 
 end PolylogExtractors.Bin
 
 end
 
-/-! ## The two adjacent levels and the common replacement rule -/
+/-! ## The common replacement rule -/
 
 section
 
@@ -381,11 +312,6 @@ open Classical Finset
 namespace PolylogExtractors.Bin
 open Real Poisson Filter Topology
 variable {R J m : ℕ} {z : Fin J → ℝ}
-
-theorem limit_form (hm : 1 ≤ m) : Form loss J m (psi J m) := by
-  intro hJ z hz he
-  obtain ⟨x,y,hxy,h,u⟩ := Proofs.levels J m hJ hm z ⟨hz,he⟩
-  exact ⟨x,y,hxy,(touch_iff hm).mpr h,fun x' y' h' => u x' y' ((touch_iff hm).mp h')⟩
 
 theorem trim_limit (hJ : 0 < J) (hm : 1 ≤ m) : Trim loss J m (psi J m) := by
   have hp : (0:ℝ) < m := by positivity

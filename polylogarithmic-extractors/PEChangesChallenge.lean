@@ -23,6 +23,20 @@ The final declarations use the same names and types as their proofs in `PEProofs
 public section
 noncomputable section
 
+/- Lean can reuse the proof attached to a numeral under the name of its
+first occurrence. Use the same names in every selection of the statements. -/
+namespace PolylogExtractors.Numerals
+
+scoped instance twoBits : NeZero (2 : ℕ) := inferInstance
+scoped instance two : Nat.AtLeastTwo 2 := inferInstance
+scoped instance three : Nat.AtLeastTwo 3 := inferInstance
+scoped instance four : Nat.AtLeastTwo 4 := inferInstance
+scoped instance hundred : Nat.AtLeastTwo 100 := inferInstance
+
+end PolylogExtractors.Numerals
+
+open scoped PolylogExtractors.Numerals
+
 namespace PolylogExtractors
 open Classical
 
@@ -36,12 +50,17 @@ abbrev Word (n : ℕ) := Fin n → ZMod 2
 /-- Binary logarithm with the dimension offset from Section 1. -/
 @[expose] def scale (n : ℕ) := 20 + Nat.clog 2 (2*n)
 
+/-- A distribution of complex matrices. Every matrix obeys the rank bound,
+and at each entry the failure probability is at most ε. -/
+@[expose] def EntryRank {U V : Type} (F : U → V → ℝ) (r : ℕ) (ε : ℝ) : Prop :=
+  ∃ (Ω : Type) (_ : Fintype Ω) (p : Ω → ℝ) (M : Ω → Matrix U V ℂ),
+    (∀ ω, 0 ≤ p ω) ∧ (∑ ω, p ω) = 1 ∧ (∀ ω, (M ω).rank ≤ r) ∧
+    ∀ x y, (∑ ω, if M ω x y = (F x y : ℂ) then 0 else p ω) ≤ ε
+
 /-- Pointwise complex probabilistic rank at error one third.
     The random matrices need not be signs when a prediction fails. -/
 @[expose] def Low {X Y : Type} (f : X → Y → ℝ) (ρ : ℕ) : Prop :=
-  ∃ (Ω : Type) (_ : Fintype Ω) (p : Ω → ℝ) (M : Ω → Matrix X Y ℂ),
-    (∀ i, 0 ≤ p i) ∧ (∑ i, p i) = 1 ∧ (∀ i, (M i).rank ≤ 2 ^ ρ) ∧
-    ∀ x y, (∑ i, if M i x y = (f x y : ℂ) then 0 else p i) ≤ 1 / 3
+  EntryRank f (2^ρ) (1/3)
 
 /-- A sign, with the event represented by the value one. -/
 @[expose] def sign (p : Prop) : ℝ := if p then 1 else -1
@@ -72,9 +91,7 @@ abbrev Mode := Bool
 
 /-- Data supplied to the evaluator. Only a canonical pair is used for a sum. -/
 @[expose] def read {n : ℕ} (mode : Mode) (x y : Word n) : Word n × Word n :=
-  match mode with
-  | .pair => (x,y)
-  | .sum => (x+y,0)
+  bif mode then (x+y,0) else (x,y)
 
 /-- Input bound polynomial in the common scale n, with absolute exponent. -/
 @[expose] def Bounded {X : Type} (n r : X → ℕ) : Prop :=
@@ -85,9 +102,8 @@ abbrev Mode := Bool
   ∃ c : ℕ, ∀ x, r x < 2^((n x + 2)^c)
 
 /-- Cons a scalar onto the sequence of input registers. -/
-@[expose] def push (a : ℕ) (v : ℕ → ℕ) : ℕ → ℕ
-  | 0 => a
-  | i+1 => v i
+@[expose] def push (a : ℕ) (v : ℕ → ℕ) (i : ℕ) : ℕ :=
+  Nat.casesOn (motive := fun _ => ℕ) i a v
 
 /-- Valid steps of a loop. At a step the program sees the loop counter,
     the previous state and the old input. It cannot query its future states. -/
@@ -169,9 +185,7 @@ namespace Context
 
 /-- Entropy in the two problems before a joint observation. -/
 @[expose] def available (p : Context) (mode : Mode) :=
-  match mode with
-  | .pair => p.k₁+p.k₂
-  | .sum => p.k₁
+  bif mode then p.k₁ else p.k₁+p.k₂
 
 /-- Number of output bits at additional loss r. -/
 @[expose] def length (p : Context) (mode : Mode) (r : ℕ) :=
@@ -278,11 +292,10 @@ namespace ListCase
     or all sums in the sum problem. -/
 @[expose] def onto (v : ListCase) (mode : Mode) {l : ℕ}
     (F : Word v.n × Word v.n → Word l) : Prop :=
-  match mode with
-  | .pair =>
+  bif mode then Function.Surjective (fun z => F (z,0))
+  else
     (∃ x, Function.Surjective (fun y => F (x,y))) ∨
     (∃ y, Function.Surjective (fun x => F (x,y)))
-  | .sum => Function.Surjective (fun z => F (z,0))
 
 /-- Readable input parameters for either program. -/
 @[expose] def args (v : ListCase) : List ℕ := [v.n,v.k,v.b,v.t,v.obs,v.ρ]
@@ -292,9 +305,7 @@ end ListCase
 namespace Disclosure
 
 /-- Dimension passed to the sum construction. -/
-@[expose] def ambient (b : Mode) (n : ℕ) := match b with
-  | .pair => n+n
-  | .sum => n
+@[expose] def ambient (b : Mode) (n : ℕ) := bif b then n else n+n
 
 end Disclosure
 
@@ -305,9 +316,8 @@ end Disclosure
 
 /-- The alphabet factor for a maximum image over columns. -/
 @[expose] def letters {n l : ℕ} (mode : Mode) (F : Word n × Word n → Word l) : ℕ :=
-  match mode with
-  | .sum => Nat.card (Set.range fun z => F (z,0))
-  | .pair => Finset.univ.sup fun y => Nat.card (Set.range fun x => F (x,y))
+  bif mode then Nat.card (Set.range fun z => F (z,0))
+  else Finset.univ.sup fun y => Nat.card (Set.range fun x => F (x,y))
 
 /-- A lower bound witnessed by an observation of the first input alone.
     All changes use the same fixed second argument. -/
@@ -400,13 +410,6 @@ end PolylogExtractors
 namespace PolylogExtractors
 open Classical Finset
 
-/-- A distribution of complex matrices. Every matrix obeys the rank bound,
-and at each entry the failure probability is at most ε. -/
-@[expose] def EntryRank {U V : Type} (F : U → V → ℝ) (r : ℕ) (ε : ℝ) : Prop :=
-  ∃ (Ω : Type) (_ : Fintype Ω) (p : Ω → ℝ) (M : Ω → Matrix U V ℂ),
-    (∀ ω, 0 ≤ p ω) ∧ (∑ ω, p ω) = 1 ∧ (∀ ω, (M ω).rank ≤ r) ∧
-    ∀ x y, (∑ ω, if M ω x y = (F x y : ℂ) then 0 else p ω) ≤ ε
-
 /-- Log rank at the specified accuracy, rather than accuracy one third. -/
 @[expose] def LevelTest {X Y : Type} (F : X → Y → ℝ) (ρ z : ℕ) : Prop :=
   (∀ x y, F x y = 1 ∨ F x y = -1) ∧
@@ -478,9 +481,7 @@ namespace CellCase
 @[expose] def precision (p : CellCase) := 128 * p.H * (scale p.n + p.u + p.r)
 
 /-- Number of disclosed support bits. -/
-@[expose] def disclosed (p : CellCase) : Mode → ℕ
-  | .pair => 0
-  | .sum => p.k₂
+@[expose] def disclosed (p : CellCase) (m : Mode) := bif m then p.k₂ else 0
 
 /-- The row index T is constant for a pair and is the full second
 support index for a sum. -/

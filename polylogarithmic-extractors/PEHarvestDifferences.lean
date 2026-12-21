@@ -137,7 +137,7 @@ theorem predictions (h : Ordinary A) : Predictions A := by
     refine ⟨original d,predicates i.property.2.1 i.property.2.2 ?_ d⟩
     have k : i.val.u + i.val.r + 24 ≤ min i.val.k₁ i.val.k₂ := (hg (up i)).1
     unfold Context.length
-    cases m <;> simp only [Context.available] <;> omega
+    cases m <;> simp only [Context.available,cond] <;> omega
   have f := inputs (by omega : 2 ≤ 1089*C) (m:=m) (A:=A) (T:=T) (fun _ h => h.1)
   let π : Inputs T → Calls (fun i : Cases A C m => i.val.n) := fun x => ⟨up x.1, x.2⟩
   refine pg.runComputed π (Bounded.self _) 8 ?_ ?_

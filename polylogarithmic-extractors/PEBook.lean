@@ -6,6 +6,8 @@ public import PEBookTools
 public section
 noncomputable section
 
+open scoped PolylogExtractors.Numerals
+
 section PEHarvestLogSquare
 
 namespace PolylogExtractors.Harvest.Scale
@@ -169,10 +171,6 @@ open Classical Finset Maximum
 variable {A C n k l s U : ℕ}
 
 abbrev view (n k l b : ℕ) : Accuracy := ⟨⟨n,k,l,0,0⟩,b⟩
-
-abbrev Admit (A C : ℕ) (p : Accuracy) :=
-  1 ≤ p.n ∧ 1 ≤ p.b ∧ p.u = 0 ∧ p.ρ = 0 ∧ p.k₁+p.k₂ ≤ p.n ∧
-    sufficient A p.n p.small 0 (C * (scale p.n + p.b))
 
 abbrev cost (C n : ℕ) := 2*C*scale n^6
 
@@ -580,9 +578,8 @@ variable {n m u R : ℕ}
 
 @[expose] def adv (mode : Mode) (μ ν : Word n → ℝ) (A : Word n → Word n → Word u)
     (F : Word n → Word n → Word m) :=
-  match mode with
-  | .pair => distance μ ν (fun _ _ => 1) A F
-  | .sum => distance μ ν (fun _ _ => 1) (fun x y => (y,A x y)) F
+  bif mode then distance μ ν (fun _ _ => 1) (fun x y => (y,A x y)) F
+  else distance μ ν (fun _ _ => 1) A F
 
 end PolylogExtractors.Shortfall
 
@@ -650,6 +647,29 @@ end PolylogExtractors.Coordinates
 
 end PECoordinatesClaim
 
+section PEPricedAccuracy
+
+open Classical Finset
+
+namespace PolylogExtractors.JointCells
+
+open Real
+
+variable {J R L H B : ℕ} {p : CellCase} {m : Mode} {A : Obs p} {a : ℝ}
+
+@[expose] def volume (p : CellCase) (m : Mode) :=
+  2^(p.toContext.lack m + p.r)
+
+@[expose] def Profile (p : CellCase) (m : Mode) :=
+  phi (volume p m) (2^p.u) (load p)
+
+@[expose] def fee (sharp : Bool) (H : ℕ) (x : ℝ) :=
+  if sharp then 5/2^H else 2400003/((H:ℝ)*√x)
+
+end PolylogExtractors.JointCells
+
+end PEPricedAccuracy
+
 section PEDensityCases
 
 namespace PolylogExtractors.Density
@@ -689,10 +709,10 @@ abbrev CurveCases (γ : ℝ) (C : ℕ) :=
     4 ≤ p.H ∧ 4 ∣ p.H ∧ C*cellCharge p ≤ p.k₁}
 
 abbrev profile (p : CellCase) :=
-  phi (2^(p.lack .sum + p.r)) (2^p.u) (load p)
+  JointCells.Profile p .sum
 
 abbrev slack (p : CellCase) (b : Bool) :=
-  if b then 5/(2:ℝ)^p.H else 2400003/((p.H:ℝ)*Real.sqrt (load p))
+  JointCells.fee b p.H (JointCells.load p)
 
 @[expose] def ProfileBound (p : CellCase) : Prop :=
   ∀ F : Word p.n → Word p.n → Word (p.length .sum p.r),
@@ -712,29 +732,6 @@ abbrev slack (p : CellCase) (b : Bool) :=
 end PolylogExtractors.Density
 
 end PEDensityCases
-
-section PEPricedAccuracy
-
-open Classical Finset
-
-namespace PolylogExtractors.JointCells
-
-open Real
-
-variable {J R L H B : ℕ} {p : CellCase} {m : Mode} {A : Obs p} {a : ℝ}
-
-@[expose] def volume (p : CellCase) (m : Mode) :=
-  2^(p.toContext.lack m + p.r)
-
-@[expose] def Profile (p : CellCase) (m : Mode) :=
-  phi (volume p m) (2^p.u) (load p)
-
-@[expose] def fee (sharp : Bool) (H : ℕ) (x : ℝ) :=
-  if sharp then 5/2^H else 2400003/((H:ℝ)*√x)
-
-end PolylogExtractors.JointCells
-
-end PEPricedAccuracy
 
 section PECoordinatesSample
 
@@ -880,9 +877,8 @@ abbrev support {n : ℕ} (ν : Word n → ℝ) := univ.filter fun y => ν y ≠ 
 /-- Separate inputs may use X as the first argument. In sum mode disclose X. -/
 @[expose] def excess {n u l : ℕ} (m : Mode) (μ ν : Word n → ℝ)
     (A : Word n → Word n → Word u) (F : Word n → Word n → Word l) :=
-  match m with
-  | .pair => distance μ ν (fun _ _ => 1) A F
-  | .sum => distance μ ν (fun _ _ => 1) (fun x y => (x,A x y)) F
+  bif m then distance μ ν (fun _ _ => 1) (fun x y => (x,A x y)) F
+  else distance μ ν (fun _ _ => 1) A F
 
 @[expose] def Retains (γ : ℝ) (p : HashJob) (m : Mode) (F : Output p.rev m) :=
   ∀ μ ν : Word p.n → ℝ, Source μ p.k₁ → Source ν p.k₂ → Large γ p ν →

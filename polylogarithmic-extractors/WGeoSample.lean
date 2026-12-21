@@ -1,5 +1,8 @@
 module
 
+/- Extracted from Inner Product against Low Probabilistic Rank, commit 18bf05d.
+   See PROVENANCE.md for the changes to the shared proofs. -/
+
 public import OAITensorPrice
 public import WGeoBase
 
@@ -169,14 +172,23 @@ private theorem tp_shiftMat (b : Walsh A) (M : PhaseMat A) (a d : A) (s p : ℝ)
   simp only [Pi.smul_apply, smul_eq_mul, charged_apply, reindex, add_left_inj, shiftMat]
   split_ifs <;> ring
 
-private def deltaMat : PhaseMat A := fun x y => if x = 0 ∧ y = 0 then 1 else 0
+/-- The unit mass at the origin of the coefficient array. -/
+@[expose] def originMat {I : Type} [Zero I] : PhaseMat I :=
+  fun x y => if x = 0 ∧ y = 0 then 1 else 0
+
+theorem originMat_power (I : Type) [Zero I] (m : ℕ) :
+    (originMat : PhaseMat (Fin m → I)) =
+      (fun x y => if x = 0 ∧ y = 0 then 1 else 0) := by
+  funext x y
+  unfold originMat
+  split_ifs <;> rfl
 
 private theorem mean_coeff_shiftMat (b : Walsh A) (M : PhaseMat A)
     (hM : coeff b M 0 0 = 1) (x y : A) :
     (∑ z : Pair A, coeff b (shiftMat b M z.1 z.2) x y) / (Fintype.card (Pair A) : ℂ) =
-      deltaMat x y := by
+      originMat x y := by
   simp only [coeff_shiftMat, Fintype.sum_prod_type, ← Finset.mul_sum, ← Finset.sum_mul,
-    b.delta, Fintype.card_prod, Nat.cast_mul, deltaMat]
+    b.delta, Fintype.card_prod, Nat.cast_mul, originMat]
   by_cases hx : x = 0 <;> by_cases hy : y = 0 <;> simp [hx, hy, hM, Fintype.card_ne_zero]
 
 private theorem mass2_coeff_shiftMat (b : Walsh A) (M : PhaseMat A) (a d : A) :
@@ -214,18 +226,13 @@ theorem tp_sample (b : Walsh A)
     rw [charged_smul]
     exact hX.smul _
   let S (z : Pair (Fin m → A)) := shiftMat c M z.1 z.2
-  obtain ⟨r, hr⟩ := sample_phaseMat (fun z => coeff c (S z)) deltaMat (mass2 (coeff c M))
+  obtain ⟨r, hr⟩ := sample_phaseMat (fun z => coeff c (S z)) originMat (mass2 (coeff c M))
     (mean_coeff_shiftMat c M hM0) (fun z => (mass2_coeff_shiftMat c M z.1 z.2).le) q hq
   refine ⟨(q : ℂ)⁻¹ • ∑ i, S (r i), ?_, ?_⟩
   · rw [charged_smul]
     have hsum := TP.sum hw (fun i : Fin q => tp_shiftMat c M (r i).1 (r i).2 s (P * m) hM)
     exact (hsum.congr fun z => (charged_sum (fun i => S (r i)) z).symm).smul _
-  · have hdelta : (deltaMat : PhaseMat (Fin m → A)) =
-        (fun x y => if x = 0 ∧ y = 0 then 1 else 0) := by
-      funext x y
-      unfold deltaMat
-      split_ifs <;> rfl
-    rw [coeff_smul, coeff_sum, ← hmass, ← hdelta]
+  · rw [coeff_smul, coeff_sum, ← hmass, ← originMat_power A m]
     exact hr
 
 end WalshRank.Bridge

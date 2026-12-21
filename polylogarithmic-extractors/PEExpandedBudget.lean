@@ -315,30 +315,6 @@ end PolylogExtractors.Dense.Seed
 
 end
 
-/-! ## Dense-input sum extraction with a finite list of rational changes -/
-
-section
-
-namespace PolylogExtractors.Expanded
-open Classical Finset PolylogExtractors.Dense Dense.Binary
-
-open JointChanges (Plan)
-
-/-- The second input is disclosed, with its true joint observation and the reports.
-The field and program are fixed before choosing the inputs or their partition. -/
-@[expose] def robust (γ : ℝ) (R D : ℕ) (v : ListCase) {l : ℕ}
-    (F : Word v.n × Word v.n → Word l) : Prop :=
-  ∀ k : ℕ, (1/2+γ)*v.n ≤ k → ∀ μ ν, Source μ v.k → Source ν k →
-  ∀ (c : Word v.n → Word (width γ v.n)) (A : Word v.n → Word v.n → Word v.obs),
-    OnParts c A v.ρ → ∀ f g : Changes v.n v.t,
-    (∀ i j, Dense.Seed.RationalOn (menu v.n R) D {y | c y = i} (g j)) →
-    distance μ ν (fun _ _ => 1) (fun x y => (y,A x y,reports .sum f g F x y))
-      (fun x y => F (read .sum x y)) ≤ v.eps
-
-end PolylogExtractors.Expanded
-
-end
-
 /-! ## The common budget for all changed words on one dense part -/
 
 section

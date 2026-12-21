@@ -273,7 +273,7 @@
     {
       "id": "tags",
       "claim": "tags",
-      "scope_limit": "Tagged products for all masks.",
+      "scope_limit": "Tagged products for distinct tags or repeated tags satisfying the address condition.",
       "proof_free_statement": "PolylogExtractors.Paper.tags",
       "lean_declaration": "PolylogExtractors.maskTaggedProducts",
       "conformance_declaration": "PolylogExtractors.Verified.tags",
@@ -543,7 +543,7 @@
     {
       "id": "one-to-many",
       "claim": "one-to-many",
-      "scope_limit": "A simulator with copies and no communication has the same batch converse.",
+      "scope_limit": "At zero communication the batch inequality also holds with copies for b ≥ 4.",
       "proof_free_statement": "PolylogExtractors.Paper.oneToMany",
       "lean_declaration": "PolylogExtractors.SplitState.oneToMany",
       "conformance_declaration": "PolylogExtractors.Verified.oneToMany",

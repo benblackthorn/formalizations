@@ -210,7 +210,7 @@ theorem works (p : Params) {t : ℕ} {E : Encoder p.n p.m t} {D : Decoder p.n p.
   refine (tv_view (E := E) (R := view D L f g) (δ := δ) z ?_).trans e
   intro U h
   exact a (Budget.protocol l) (fun x => (f x,g x)) (fun t r => U (t,r))
-    (fun _ _ => h _) z
+    (fun _ _ => h.unit _) z
 
 end Code
 

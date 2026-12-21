@@ -1,5 +1,8 @@
 module
 
+/- Extracted from Inner Product against Low Probabilistic Rank, commit 18bf05d.
+   See PROVENANCE.md for the changes to the shared proofs. -/
+
 public import WGeoSample
 
 import OAITensorPriceBasic
@@ -30,9 +33,6 @@ private theorem origin_le_mass2 {A : Type} [Zero A] [Fintype A] (M : PhaseMat A)
       Finset.single_le_sum (f := fun x : A => ∑ y, ‖M x y‖ ^ 2)
         (fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _)
         (Finset.mem_univ (0 : A))
-
-private def originMat {A : Type} [Zero A] : PhaseMat A :=
-  fun x y => if x = 0 ∧ y = 0 then 1 else 0
 
 private theorem mass2_originMat (A : Type) [Zero A] [Fintype A] :
     mass2 (originMat : PhaseMat A) = 1 := by
@@ -187,10 +187,7 @@ theorem discounted_crossings {A : Type} [AddCommGroup A] [Fintype A]
   obtain ⟨Y, hY, hYerr⟩ := tp_sample b X s P m k hk (width_rectangle s hs _) hX hcoeff
   let M := coeff (b.repeat m) Y
   let E := originMat - M
-  have hδ : (originMat : PhaseMat (Fin m → A)) =
-      (fun x y => if x = 0 ∧ y = 0 then 1 else 0) := by
-    funext x y
-    by_cases h : x = 0 ∧ y = 0 <;> simp [originMat, h]
+  have hδ := originMat_power A m
   rw [← hδ] at hYerr
   have hE : mass2 E ≤ (2 : ℝ)^(-2*a*m) := by
     rw [hLpow] at hkerr

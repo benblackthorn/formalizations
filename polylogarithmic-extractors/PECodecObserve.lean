@@ -284,68 +284,6 @@ end PolylogExtractors.SplitState
 
 end
 
-/-! ## Comparing every event on the list of reports -/
-
-section
-
-open Classical Finset
-
-namespace PolylogExtractors.SplitState
-namespace Code
-variable {n m t c h : ℕ} {δ : ℝ} {D : Decoder n m} {E : Encoder n m t}
-    {T : Type} [Fintype T] {H : Word n → Word n → T}
-
-@[expose] def Binary (U : T → ℝ) := ∀ t, U t = 0 ∨ U t = 1
-
-omit [Fintype T] in
-theorem Binary.unit {U : T → ℝ} (u : Binary U) : unitTest U := by
-  intro t
-  rcases u t with e|e <;> rw [e] <;> norm_num
-
-theorem distribution {p q : T → ℝ} (a : ∑ t, p t = 1) (b : ∑ t, q t = 1)
-    (e : ∀ U : T → ℝ, Binary U → (∑ t, p t * U t) - (∑ t, q t * U t) ≤ δ) :
-    tv p q ≤ δ := by
-  let U (t : T) : ℝ := if q t ≤ p t then 1 else 0
-  have h : Binary U := by
-    intro t
-    unfold U
-    split <;> simp
-  apply tv_le a b
-  intro V w
-  refine le_trans ?_ (e U h)
-  rw [← sum_sub_distrib,← sum_sub_distrib]
-  refine sum_le_sum fun t _ => ?_
-  rw [← sub_mul,← sub_mul]
-  unfold U
-  split
-  · next v => exact mul_le_mul_of_nonneg_left (w t).2 (sub_nonneg.mpr v)
-  next v => exact mul_le_mul_of_nonpos_left (w t).1 (sub_nonpos.mpr (le_of_not_ge v))
-
-theorem events {R : WordPair n → T} (z : Word m)
-    (e : ∀ U : T → ℝ, Binary U →
-      let F := fun x y => U (R (x,y))
-      sample E z F - ambient F ≤ δ) :
-    tv (marginalLaw (marginalLaw (fair t) (E z)) R)
-       (marginalLaw (independent n) R) ≤ δ := by
-  rw [Machine.marginal_again]
-  have a : ∑ x, fair t x = 1 := by
-    simpa only [mul_one] using (show ∑ x, fair t x * 1 = 1 by rw [Bit.fair_avg,Avg.const])
-  have b : ∑ x, independent n x = 1 := by
-    simpa only [mul_one,ambient,Avg.const] using ambient_sum (n := n) (fun _ _ => 1)
-  refine distribution ((Net.marg_sum _ _).trans a) ((Net.marg_sum _ _).trans b) ?_
-  intro U h
-  rw [← Compression.moved,← Compression.moved,Bit.fair_avg]
-  have g := ambient_sum (n := n) (fun x y => U (R (x,y)))
-  simp only [Prod.mk.eta] at g
-  rw [g]
-  exact e U h
-
-end Code
-
-end PolylogExtractors.SplitState
-
-end
-
 /-! ## One bit for a specified event on one retained state -/
 
 section

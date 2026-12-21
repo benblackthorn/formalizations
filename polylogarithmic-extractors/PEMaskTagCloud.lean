@@ -70,28 +70,6 @@ end PolylogExtractors.Tagged
 
 end
 
-/-! ## Bias on a product of conditioned sets -/
-
-section
-
-namespace PolylogExtractors.Amplify.Chord
-
-open Classical Finset Module Six Boxes
-local notation "𝔽" => ZMod 2
-
-variable {X Y : Type} [Fintype X] [Fintype Y] {p : X → ℝ} {q : Y → ℝ}
-  {d ca cd : ℕ}
-
-variable {κ ι K : Type} {e f l : ℕ}
-  [Field K] [Algebra 𝔽 K] [Fintype K] [CharP K 2] [Fintype ι] [DecidableEq ι]
-  {c : κ → Word e → K} {ig ib : ι → κ}
-  {β γ : ι → K →ₗ[𝔽] 𝔽} {a : X → Address ι e} {b : Y → Address ι e}
-  {x x' : X → V ι K l} {y y' : Y → V ι K l}
-
-end PolylogExtractors.Amplify.Chord
-
-end
-
 /-! ## The ratio test on distinct pairs of tags and addresses -/
 
 section

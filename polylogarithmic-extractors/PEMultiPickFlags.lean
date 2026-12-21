@@ -187,28 +187,6 @@ end PolylogExtractors.Mosaic
 
 end
 
-/-! ## Row safety with the explicit exceptional counts -/
-
-section
-
-open Classical Finset
-
-namespace PolylogExtractors.Mosaic
-open Tower Amplify
-
-local notation "𝔽" => ZMod 2
-variable {K : Type} [Field K] [Algebra 𝔽 K] {n j e f l s H k : ℕ}
-    {P : FoldLayout j e f l} {M : GridMixer K (deg j) e f l}
-
-theorem weaken_source {X : Type} [Fintype X] {p : X → ℝ} {k' : ℕ}
-    (hp : Source p k) (hk : k' ≤ k) : Source p k' :=
-  ⟨hp.1,hp.2.1,fun x => (hp.2.2 x).trans (one_div_le_one_div_of_le
-    (by positivity) (pow_le_pow_right₀ one_le_two hk))⟩
-
-end PolylogExtractors.Mosaic
-
-end
-
 /-! ## The selected set on a single input word -/
 
 section

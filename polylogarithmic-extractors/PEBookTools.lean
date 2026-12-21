@@ -5,6 +5,8 @@ public import PEBookCore
 public section
 noncomputable section
 
+open scoped PolylogExtractors.Numerals
+
 section PEFullCells
 
 open Classical
@@ -24,9 +26,7 @@ namespace CellCase
 @[expose] def precision (p : CellCase) := 128 * p.H * (scale p.n + p.u + p.r)
 
 /-- Number of disclosed support bits. -/
-@[expose] def disclosed (p : CellCase) : Mode → ℕ
-  | .pair => 0
-  | .sum => p.k₂
+@[expose] def disclosed (p : CellCase) (m : Mode) := bif m then p.k₂ else 0
 
 /-- The row index T is constant for a pair and is the full second
 support index for a sum. -/
@@ -349,10 +349,10 @@ the same function when disclosing the first source instead. -/
   ∀ (μ ν : Word p.n → ℝ) (A : Word p.n → Word p.n → Word p.u),
     Source μ p.k₁ → Source ν p.k₂ → Observed A p.ρ →
     let out := fun x y => F (read mode x y)
-    match mode with
-    | .pair => distance μ ν (fun _ _ => 1) A out ≤ ε
-    | .sum => distance μ ν (fun _ _ => 1) (fun x y => (y,A x y)) out ≤ ε ∧
+    bif mode then
+      distance μ ν (fun _ _ => 1) (fun x y => (y,A x y)) out ≤ ε ∧
       (p.k₁ = p.k₂ → distance μ ν (fun _ _ => 1) (fun x y => (x,A x y)) out ≤ ε)
+    else distance μ ν (fun _ _ => 1) A out ≤ ε
 
 end PolylogExtractors.Highest
 
@@ -1038,9 +1038,16 @@ abbrev PredictionCases (A C : ℕ) (mode : Mode) :=
       (fun i => i.val.length mode i.val.r) (fun i => i.val.data)
       (fun i F => withError i.val mode F ∧ Predicates i.val mode F)
 
-abbrev ViewCases (A C : ℕ) :=
-  {p : Accuracy // 1 ≤ p.n ∧ 1 ≤ p.b ∧ p.u = 0 ∧ p.ρ = 0 ∧ p.k₁+p.k₂ ≤ p.n ∧
-    sufficient A p.n p.small 0 (C * (scale p.n + p.b))}
+namespace Scale
+
+/-- Entropy and size requirements for continuation without observations. -/
+abbrev Admit (A C : ℕ) (p : Accuracy) :=
+  1 ≤ p.n ∧ 1 ≤ p.b ∧ p.u = 0 ∧ p.ρ = 0 ∧ p.k₁+p.k₂ ≤ p.n ∧
+    sufficient A p.n p.small 0 (C * (scale p.n + p.b))
+
+end Scale
+
+abbrev ViewCases (A C : ℕ) := {p : Accuracy // Scale.Admit A C p}
 
 /-- The same explicit map works for both views. The program has no access to
 the machine, its size, or any of the answers seen at the cut. -/

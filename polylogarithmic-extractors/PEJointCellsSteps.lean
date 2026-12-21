@@ -54,7 +54,7 @@ private theorem reversed {k l n u d : ℕ} (e : k = l)
   rw [sum_comm]
   congr 1
   refine sum_congr rfl fun y _ => sum_congr rfl fun x _ => ?_
-  simp only [read,add_comm (X x) (Y y),mul_comm (fair k x) (fair k y)]
+  simp only [read,cond,add_comm (X x) (Y y),mul_comm (fair k x) (fair k y)]
   by_cases h : (x,A x y) = r <;> simp only [h,↓reduceIte]
   rfl
 

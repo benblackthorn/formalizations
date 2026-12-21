@@ -288,7 +288,7 @@ theorem dir_loss (hp : p.Valid) (hm : m ≤ 2*p.n) (hL : p.L ≤ p.n)
   intro a
   by_cases hz : window (q*p.L) 0 (p.direction m a) = 0
   · have hh := congrArg (window p.L 0) hz
-    rw [MultiShift.low_window (by omega : 0+p.L ≤ q*p.L)] at hh
+    rw [Readout.Stream.in_prefix (by omega : 0+p.L ≤ q*p.L)] at hh
     have e : window p.L 0 (p.direction m a) = 0 := hh.trans (by
       funext t
       simp [window,digit])

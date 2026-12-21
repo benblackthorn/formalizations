@@ -247,14 +247,11 @@ open JointCells
 
 /-- The schemes and their programs have no source, observation or adversary arguments. -/
 theorem construction {A : ℕ} (seed : JointSeed A) (bit : LastBit)
-    (fit : ∀ {J R : ℕ}, 1 ≤ J → 1 ≤ R →
-      ∃ C C₁ : ℕ, 1 ≤ C ∧ 1 ≤ C₁ ∧ ∀ (v : ListCase) (mode : Mode),
-        Valid A C v → let p : Plan := ⟨v,mode,C₁⟩
-        p.Setup ∧ sufficient A p.n (p.m/4) p.ρ (J * p.need.price) ∧
-          R*(p.u+3)*readRatio (p.u+3) (p.m-3*p.u) ≤ p.d) :
+    (fit : ∀ kit : Kit A, ∃ C C₁ : ℕ, 1 ≤ C ∧ 1 ≤ C₁ ∧
+      ∀ (v : ListCase) (mode : Mode), Valid A C v → Fits kit ⟨v,mode,C₁⟩) :
     Construction A := by
   obtain ⟨kit⟩ := kit_of seed staggered_reads
-  obtain ⟨C,C₁,hc,hc₁,w⟩ := fit kit.hj kit.hc
+  obtain ⟨C,C₁,hc,hc₁,w⟩ := fit kit
   refine ⟨C,C₁,hc,hc₁,?_⟩
   intro mode
   have base (i : Domain A C) : Fits kit ⟨i.val,mode,C₁⟩ := w _ _ i.property

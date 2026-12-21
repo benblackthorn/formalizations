@@ -7,6 +7,14 @@ noncomputable section
 
 /-! # Requests for the short seed and the long linear read -/
 
+namespace PolylogExtractors.Disclosure
+
+theorem ambient_bounds (mode : Mode) (n : ℕ) :
+    n ≤ ambient mode n ∧ ambient mode n ≤ n + n := by
+  cases mode <;> simp [ambient]
+
+end PolylogExtractors.Disclosure
+
 section
 
 open Classical Finset
@@ -23,7 +31,7 @@ variable {A : ℕ} {kit : Kit A} {p : Plan}
 namespace Fits
 
 theorem dim (h : Fits kit p) : 1 ≤ p.n ∧ p.k ≤ p.n := by
-  have m : p.v.n ≤ p.n := by unfold Plan.n Disclosure.ambient; split <;> omega
+  have m : p.v.n ≤ p.n := (Disclosure.ambient_bounds p.mode p.v.n).1
   exact ⟨h.1.dim.trans m,h.1.cap.trans m⟩
 
 @[expose] def request (h : Fits kit p) : JointCases A kit.J :=

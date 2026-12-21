@@ -54,9 +54,9 @@ theorem within (a : p.k₁ ≤ p.n) (b : p.k₂ ≤ p.n)
     attack p mode ε F := by
   have high : p.u+r ≤ p.available mode := by
     have := (le_min_iff.mp fit).1
-    cases mode <;> simp only [Context.available] <;> omega
+    cases mode <;> simp only [Context.available,cond] <;> omega
   have dom : p.available mode ≤ Disclosure.ambient mode p.n := by
-    cases mode <;> simp only [Context.available,Disclosure.ambient] <;> omega
+    cases mode <;> simp only [Context.available,cond,Disclosure.ambient] <;> omega
   have nonzero : 0 < r := by
     by_contra! zero
     have z : r = 0 := by omega
@@ -115,7 +115,7 @@ theorem over_half (a : p.k₁ ≤ p.n) (b : p.k₂ ≤ p.n) (fit : p.u < p.small
       linarith only [hes,g]
     rw [Context.optimalBits,ite_eq_left zero,Context.length] at hm
     have dom : p.available mode ≤ Disclosure.ambient mode p.n := by
-      cases mode <;> simp only [Context.available,Disclosure.ambient] <;> omega
+      cases mode <;> simp only [Context.available,cond,Disclosure.ambient] <;> omega
     unfold Context.lack at hm
     split at hm <;> omega
   obtain ⟨u,v⟩ := lt_min_iff.mp fit

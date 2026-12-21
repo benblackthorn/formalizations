@@ -38,7 +38,7 @@ theorem spectrum_project {A B : ℝ} (hA : 1 ≤ A) (hB : 1 ≤ B)
     rw [← map_nsmul, kill, map_zero]
   obtain ⟨g,hg,hg'⟩ := he.restrict_coeff W w (sumLaw p) f hf
   have hpair := he.restrict_perfect W
-  refine spectrum_step hA hB h9 hr hq hkill hpair hk (fun i => imageLaw (p i) φ) s _ b u
+  refine spectrum_step hA hB h9 hr hq hkill hpair hk (fun i => Law.map (p i) φ) s _ b u
     hs ?_ hb hb1 hu g hg r hrb ?_ ?_
   · intro H
     rw [costM_image φ hsφ, hpair.card_eq, logSize, Nat.card_eq_fintype_card]

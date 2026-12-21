@@ -157,7 +157,7 @@ theorem secure.rows (b : secure v mode F) (cap : v.k ≤ v.n) :
     Expanded.Protected v mode F := by
   intro p hp a f y₀
   exact (le_max_right _ _).trans
-    (b p _ hp (Dense.full cap) (fun x _ => a x) (row_test a) f (fun _ _ => y₀))
+    (b p _ hp (Dense.full cap) (fun x _ => a x) (Shortfall.seen a _) f (fun _ _ => y₀))
 
 /-- The two converse tests, including the full-column or full-row obstruction. -/
 theorem secure.converse (h : Prepared v c) (b : secure v mode F) :
@@ -195,7 +195,7 @@ namespace PolylogExtractors.JointChanges
 variable {A : ℕ}
 
 theorem bounds : Bounds A := by
-  obtain ⟨C,C₁,c,_,a⟩ := adequate (A := A) (J:=1) (R:=1) le_rfl le_rfl
+  obtain ⟨C,C₁,c,_,a⟩ := adequate (A := A) 1 1
   refine ⟨C,c,?_⟩
   intro v mode hv l F f
   have e : Prepared v C₁ := (a v .sum hv).1

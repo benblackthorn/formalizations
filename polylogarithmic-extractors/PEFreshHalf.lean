@@ -88,12 +88,6 @@ section
 namespace PolylogExtractors.MultiShift
 open Tower Finset
 
-theorem low_window {b d m n : ℕ} (h : b+d ≤ m) (x : Word n) :
-    window d b (window m 0 x) = window d b x := by
-  funext k
-  rw [window,digit,dite_eq_left (show b+k.val < m by omega)]
-  simp only [window,Nat.zero_add]
-
 namespace Plan
 
 variable (p : Plan)
@@ -108,7 +102,7 @@ theorem proj_block {m j : ℕ} (hj : (j+1)*p.L ≤ m) (u : K p.J) (x : Word (p.p
     Nat.lt_of_mul_lt_mul_right ((Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self j)
       (degree_pos p.J)).trans_le (hj.trans (p.padded_bounds m).1))
   rw [Nat.succ_mul] at hj
-  rw [proj, low_window hj, Nat.mul_comm j]
+  rw [proj, Readout.Stream.in_prefix hj, Nat.mul_comm j]
   let i : Fin (p.chunks m) := ⟨j,h⟩
   change p.decode (window p.L (p.L*i.val) (p.scaled m u x)) =
     u * p.decode (window p.L (p.L*i.val) x)

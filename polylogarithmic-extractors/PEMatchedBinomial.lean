@@ -237,7 +237,7 @@ theorem decouple (hp : p.Valid) (hm : m ≤ 2*p.n) (hL : p.L ≤ p.n)
   simp only [Avg.add,Avg.cmul,Avg.const]
   have H' := mul_le_mul_of_nonneg_left (clear_loss hp hm hL hq h hi) (by norm_num : (0:ℝ) ≤ 2)
   have hh : (2:ℝ) * (1/2^(60*p.A)) ≤ 1/2^(50*p.A) := by
-    simpa only [pow_one] using consume (by omega : 50*p.A+1 ≤ 60*p.A)
+    simpa only [pow_one] using History.Schedule.scaled_fee (by omega : 1+50*p.A ≤ 60*p.A)
   exact (add_le_add le_rfl (H'.trans hh)).trans (add_reciprocals (by omega) (by omega))
 
 end PolylogExtractors.Matched
@@ -326,8 +326,8 @@ theorem sum_test (e : p.d+m=n) (Y : Word l ↪ Word n)
     (show Weight (sumRow p e F (Y y)) from fun _ => hf.bound _ _)
   have h₂ := test_avg hg H
   have ha := hp.pos
-  have h₃ := h₁.trans (consume (by have := p.d_le_L; have := p.L_low; omega :
-      48*p.A+p.d ≤ 8*p.L))
+  have h₃ := h₁.trans (History.Schedule.scaled_fee (by have := p.d_le_L; have := p.L_low; omega :
+      p.d+48*p.A ≤ 8*p.L))
   refine le_trans ?_ (add_reciprocals (a := 48*p.A) (b := 48*p.A) (by omega) (by omega))
   simp only [Avg.product (X := Word p.addr) (Y := Word m)]
   exact (abs_sub_le _ _ _).trans (add_le_add h₃ h₂)

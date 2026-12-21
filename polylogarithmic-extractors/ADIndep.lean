@@ -22,30 +22,30 @@ variable {I U V W : Type} [Fintype I] [Fintype U] [Fintype V] [Fintype W]
 /-- Conditioning normalizes each nonempty fibre of a joint law. -/
 theorem mass_cond (p : Law I) (X : I → U) (S : I → W) (x : U) (s : W) :
     pmass (condLaw p S s).mass X x * pmass p.mass S s =
-      pushMass p (fun i => (X i, S i)) (x,s) := by
-  rw [pushMass_eq, pmass, mul_comm, Finset.mul_sum]
+      pmass p.mass (fun i => (X i, S i)) (x,s) := by
+  rw [pushMass_eq p (fun i => (X i, S i)) (x,s), pmass, mul_comm, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases hx : X i = x <;> simp [hx, pmass_mul_condLaw_mass]
 
 /-- Conditioning on the common label splits a product restricted to matching labels. -/
 theorem factor_cond (p : Law I) (X : I → U) (Y : I → V) (c : U → W) (d : V → W)
     (f : U → ℝ) (g : V → ℝ)
-    (hj : ∀ x y, pushMass p (fun i => (X i, Y i)) (x,y) =
+    (hj : ∀ x y, pmass p.mass (fun i => (X i, Y i)) (x,y) =
       if c x = d y then f x * g y else 0) (s : W) (hs : 0 < pmass p.mass (fun i => c (X i)) s)
     (x : U) (y : V) :
     let m := condLaw p (fun i => c (X i)) s
     pmass m.mass (fun i => (X i, Y i)) (x,y) = pmass m.mass X x * pmass m.mass Y y := by
   let S := fun i => c (X i)
   let l := pmass p.mass S s
-  have he : pushMass p (fun i => ((X i, Y i), S i)) ((x,y),s) =
-      pushMass p (fun i => (X i, Y i, c (X i))) (x,y,s) := by
+  have he : pmass p.mass (fun i => ((X i, Y i), S i)) ((x,y),s) =
+      pmass p.mass (fun i => (X i, Y i, c (X i))) (x,y,s) := by
     rw [pushMass_eq, pushMass_eq]
     simp [S, and_assoc]
-  have he' : l = pushMass p (fun i => c (X i)) s := by rw [pushMass_eq]; rfl
+
   let m := condLaw p S s
   change pmass m.mass (fun i => (X i, Y i)) (x,y) = pmass m.mass X x * pmass m.mass Y y
   apply mul_right_cancel₀ (show l * l ≠ 0 from (mul_pos hs hs).ne')
-  rw [← mul_assoc, mul_mul_mul_comm (pmass m.mass X x), mass_cond, mass_cond, mass_cond, he, he']
+  rw [← mul_assoc, mul_mul_mul_comm (pmass m.mass X x), mass_cond, mass_cond, mass_cond, he]
   exact condIndep_of_factor p X Y c d f g hj x y s
 
 omit [Fintype U] in
@@ -89,7 +89,7 @@ theorem block_indep {G : Type} [Fintype G] [AddCommGroup G] {k : ℕ}
     (∏ i, (differenceLaw (cycleLaws p (2*a) i)).mass (z i)) /
       (∑ w, repeatedMass p (4*a) w ^ 2)
   have hj (y : G × G) (z : Fin (2*a*k) → G) :
-      pushMass (blockReturn p a) (fun i => (X i, Z i)) (y,z) =
+      pmass (blockReturn p a).mass (fun i => (X i, Z i)) (y,z) =
       if c y = d z then f y * g z else 0 := by
     have h := pushMass_blockReturn_joint p a z y
     rw [pushMass_eq] at h ⊢
@@ -117,7 +117,7 @@ theorem block_forms {G : Type} [Fintype G] [AddCommGroup G] {k : ℕ}
   · simpa using block_ent p a (fun _ => False) False True
   · intro x _
     have h := pushMass_blockReturn_pair_le_rpow p a (blockY₁ x, blockY₂ x)
-    rw [← classMass_comp] at h
+    rw [atom_eq_pmass]
     exact h
 
 /-- The scale inequality needed for Lemma 4.1. -/

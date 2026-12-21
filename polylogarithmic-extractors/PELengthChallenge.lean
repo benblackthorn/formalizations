@@ -27,6 +27,20 @@ The final declarations use the same names and types as their proofs in `PEProofs
 public section
 noncomputable section
 
+/- Lean can reuse the proof attached to a numeral under the name of its
+first occurrence. Use the same names in every selection of the statements. -/
+namespace PolylogExtractors.Numerals
+
+scoped instance twoBits : NeZero (2 : ℕ) := inferInstance
+scoped instance two : Nat.AtLeastTwo 2 := inferInstance
+scoped instance three : Nat.AtLeastTwo 3 := inferInstance
+scoped instance four : Nat.AtLeastTwo 4 := inferInstance
+scoped instance thirteen : Nat.AtLeastTwo 13 := inferInstance
+
+end PolylogExtractors.Numerals
+
+open scoped PolylogExtractors.Numerals
+
 namespace PolylogExtractors
 open Classical
 
@@ -70,18 +84,16 @@ abbrev Mode := Bool
 
 /-- Data supplied to the evaluator. Only a canonical pair is used for a sum. -/
 @[expose] def read {n : ℕ} (mode : Mode) (x y : Word n) : Word n × Word n :=
-  match mode with
-  | .pair => (x,y)
-  | .sum => (x+y,0)
+  bif mode then (x+y,0) else (x,y)
 
 /-- In the sum problem both possible disclosures are required. -/
 @[expose] def error {n m u : ℕ} (mode : Mode)
     (p q : Word n → ℝ) (A : Word n → Word n → Word u)
     (out : Word n → Word n → Word m) : ℝ :=
-  match mode with
-  | .pair => distance p q (fun _ _ => 1) A out
-  | .sum => max (distance p q (fun _ _ => 1) (fun x y => (x,A x y)) out)
-                (distance p q (fun _ _ => 1) (fun x y => (y,A x y)) out)
+  bif mode then
+    max (distance p q (fun _ _ => 1) (fun x y => (x,A x y)) out)
+      (distance p q (fun _ _ => 1) (fun x y => (y,A x y)) out)
+  else distance p q (fun _ _ => 1) A out
 
 /-- Input bound polynomial in the common scale n, with absolute exponent. -/
 @[expose] def Bounded {X : Type} (n r : X → ℕ) : Prop :=
@@ -92,9 +104,8 @@ abbrev Mode := Bool
   ∃ c : ℕ, ∀ x, r x < 2^((n x + 2)^c)
 
 /-- Cons a scalar onto the sequence of input registers. -/
-@[expose] def push (a : ℕ) (v : ℕ → ℕ) : ℕ → ℕ
-  | 0 => a
-  | i+1 => v i
+@[expose] def push (a : ℕ) (v : ℕ → ℕ) (i : ℕ) : ℕ :=
+  Nat.casesOn (motive := fun _ => ℕ) i a v
 
 /-- Valid steps of a loop. At a step the program sees the loop counter,
     the previous state and the old input. It cannot query its future states. -/
@@ -193,9 +204,7 @@ namespace Context
 
 /-- Entropy in the two problems before a joint observation. -/
 @[expose] def available (p : Context) (mode : Mode) :=
-  match mode with
-  | .pair => p.k₁+p.k₂
-  | .sum => p.k₁
+  bif mode then p.k₁ else p.k₁+p.k₂
 
 /-- Number of output bits at additional loss r. -/
 @[expose] def length (p : Context) (mode : Mode) (r : ℕ) :=
@@ -227,9 +236,7 @@ open Classical
 namespace Disclosure
 
 /-- Dimension passed to the sum construction. -/
-@[expose] def ambient (b : Mode) (n : ℕ) := match b with
-  | .pair => n+n
-  | .sum => n
+@[expose] def ambient (b : Mode) (n : ℕ) := bif b then n else n+n
 
 end Disclosure
 
@@ -250,17 +257,14 @@ end Disclosure
   (∑ x, f x) / (Fintype.card X : ℝ)
 
 /-- Input length before extraction. -/
-@[expose] def capacity (n : ℕ) : Mode → ℕ
-  | .pair => n+n
-  | .sum => n
+@[expose] def capacity (n : ℕ) (m : Mode) := Disclosure.ambient m n
 
 /-- The output determines the pair, or determines the unknown summand
     once either summand is given. The latter condition also makes sense
     for a competitor with separate access to the inputs. -/
 @[expose] def Reveals {n m : ℕ} (mode : Mode) (F : Word n → Word n → Word m) : Prop :=
-  match mode with
-  | .pair => Function.Injective (Function.uncurry F)
-  | .sum => (∀ x, Function.Injective (F x)) ∧ ∀ y, Function.Injective (fun x => F x y)
+  bif mode then (∀ x, Function.Injective (F x)) ∧ ∀ y, Function.Injective (fun x => F x y)
+  else Function.Injective (Function.uncurry F)
 
 end PolylogExtractors
 
@@ -325,10 +329,10 @@ the same function when disclosing the first source instead. -/
   ∀ (μ ν : Word p.n → ℝ) (A : Word p.n → Word p.n → Word p.u),
     Source μ p.k₁ → Source ν p.k₂ → Observed A p.ρ →
     let out := fun x y => F (read mode x y)
-    match mode with
-    | .pair => distance μ ν (fun _ _ => 1) A out ≤ ε
-    | .sum => distance μ ν (fun _ _ => 1) (fun x y => (y,A x y)) out ≤ ε ∧
+    bif mode then
+      distance μ ν (fun _ _ => 1) (fun x y => (y,A x y)) out ≤ ε ∧
       (p.k₁ = p.k₂ → distance μ ν (fun _ _ => 1) (fun x y => (x,A x y)) out ≤ ε)
+    else distance μ ν (fun _ _ => 1) A out ≤ ε
 
 end PolylogExtractors.Highest
 
@@ -575,9 +579,8 @@ variable {n m u R : ℕ}
 /-- Distance from uniform given the observation and, for a sum, the second input. -/
 @[expose] def adv (mode : Mode) (μ ν : Word n → ℝ) (A : Word n → Word n → Word u)
     (F : Word n → Word n → Word m) :=
-  match mode with
-  | .pair => distance μ ν (fun _ _ => 1) A F
-  | .sum => distance μ ν (fun _ _ => 1) (fun x y => (y,A x y)) F
+  bif mode then distance μ ν (fun _ _ => 1) (fun x y => (y,A x y)) F
+  else distance μ ν (fun _ _ => 1) A F
 
 end PolylogExtractors.Shortfall
 

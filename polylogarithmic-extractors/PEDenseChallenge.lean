@@ -27,6 +27,20 @@ The final declarations use the same names and types as their proofs in `PEProofs
 public section
 noncomputable section
 
+/- Lean can reuse the proof attached to a numeral under the name of its
+first occurrence. Use the same names in every selection of the statements. -/
+namespace PolylogExtractors.Numerals
+
+scoped instance twoBits : NeZero (2 : ℕ) := inferInstance
+scoped instance two : Nat.AtLeastTwo 2 := inferInstance
+scoped instance three : Nat.AtLeastTwo 3 := inferInstance
+scoped instance four : Nat.AtLeastTwo 4 := inferInstance
+scoped instance thirteen : Nat.AtLeastTwo 13 := inferInstance
+
+end PolylogExtractors.Numerals
+
+open scoped PolylogExtractors.Numerals
+
 namespace PolylogExtractors
 open Classical
 
@@ -65,9 +79,7 @@ abbrev Mode := Bool
 
 /-- Data supplied to the evaluator. Only a canonical pair is used for a sum. -/
 @[expose] def read {n : ℕ} (mode : Mode) (x y : Word n) : Word n × Word n :=
-  match mode with
-  | .pair => (x,y)
-  | .sum => (x+y,0)
+  bif mode then (x+y,0) else (x,y)
 
 /-- Input bound polynomial in the common scale n, with absolute exponent. -/
 @[expose] def Bounded {X : Type} (n r : X → ℕ) : Prop :=
@@ -78,9 +90,8 @@ abbrev Mode := Bool
   ∃ c : ℕ, ∀ x, r x < 2^((n x + 2)^c)
 
 /-- Cons a scalar onto the sequence of input registers. -/
-@[expose] def push (a : ℕ) (v : ℕ → ℕ) : ℕ → ℕ
-  | 0 => a
-  | i+1 => v i
+@[expose] def push (a : ℕ) (v : ℕ → ℕ) (i : ℕ) : ℕ :=
+  Nat.casesOn (motive := fun _ => ℕ) i a v
 
 /-- Valid steps of a loop. At a step the program sees the loop counter,
     the previous state and the old input. It cannot query its future states. -/
@@ -162,9 +173,7 @@ namespace Context
 
 /-- Entropy in the two problems before a joint observation. -/
 @[expose] def available (p : Context) (mode : Mode) :=
-  match mode with
-  | .pair => p.k₁+p.k₂
-  | .sum => p.k₁
+  bif mode then p.k₁ else p.k₁+p.k₂
 
 /-- Number of output bits at additional loss r. -/
 @[expose] def length (p : Context) (mode : Mode) (r : ℕ) :=
@@ -261,11 +270,10 @@ namespace ListCase
     or all sums in the sum problem. -/
 @[expose] def onto (v : ListCase) (mode : Mode) {l : ℕ}
     (F : Word v.n × Word v.n → Word l) : Prop :=
-  match mode with
-  | .pair =>
+  bif mode then Function.Surjective (fun z => F (z,0))
+  else
     (∃ x, Function.Surjective (fun y => F (x,y))) ∨
     (∃ y, Function.Surjective (fun x => F (x,y)))
-  | .sum => Function.Surjective (fun z => F (z,0))
 
 /-- Readable input parameters for either program. -/
 @[expose] def args (v : ListCase) : List ℕ := [v.n,v.k,v.b,v.t,v.obs,v.ρ]
@@ -275,9 +283,7 @@ end ListCase
 namespace Disclosure
 
 /-- Dimension passed to the sum construction. -/
-@[expose] def ambient (b : Mode) (n : ℕ) := match b with
-  | .pair => n+n
-  | .sum => n
+@[expose] def ambient (b : Mode) (n : ℕ) := bif b then n else n+n
 
 end Disclosure
 
@@ -616,9 +622,8 @@ variable {n m u R : ℕ}
 /-- Distance from uniform given the observation and, for a sum, the second input. -/
 @[expose] def adv (mode : Mode) (μ ν : Word n → ℝ) (A : Word n → Word n → Word u)
     (F : Word n → Word n → Word m) :=
-  match mode with
-  | .pair => distance μ ν (fun _ _ => 1) A F
-  | .sum => distance μ ν (fun _ _ => 1) (fun x y => (y,A x y)) F
+  bif mode then distance μ ν (fun _ _ => 1) (fun x y => (y,A x y)) F
+  else distance μ ν (fun _ _ => 1) A F
 
 end PolylogExtractors.Shortfall
 
@@ -677,6 +682,22 @@ The low half encodes the constant coefficient and the high half the coefficient 
 
 end PolylogExtractors.Coordinates
 
+namespace PolylogExtractors.JointCells
+
+/-- Support volume in the cell model. -/
+@[expose] def volume (p : CellCase) (m : Mode) :=
+  2^(p.toContext.lack m + p.r)
+
+/-- Worst expected shortfall over observation laws. -/
+@[expose] def Profile (p : CellCase) (m : Mode) :=
+  phi (volume p m) (2^p.u) (load p)
+
+/-- Accuracy allowance for the two cell estimates. -/
+@[expose] def fee (sharp : Bool) (H : ℕ) (x : ℝ) :=
+  if sharp then 5/2^H else 2400003/((H:ℝ)*Real.sqrt x)
+
+end PolylogExtractors.JointCells
+
 namespace PolylogExtractors.Density
 open Classical Finset PolylogExtractors.Dense JointCells Maximum
 
@@ -718,11 +739,11 @@ abbrev CurveCases (γ : ℝ) (C : ℕ) :=
 
 /-- Optimized binomial shortfall at the given capacity and load. -/
 abbrev profile (p : CellCase) :=
-  phi (2^(p.lack .sum + p.r)) (2^p.u) (load p)
+  JointCells.Profile p .sum
 
 /-- The sharper exponential or the general moment allowance. -/
 abbrev slack (p : CellCase) (b : Bool) :=
-  if b then 5/(2:ℝ)^p.H else 2400003/((p.H:ℝ)*Real.sqrt (load p))
+  JointCells.fee b p.H (JointCells.load p)
 
 /-- Lower bound on the error for every proposed sum extractor. -/
 @[expose] def ProfileBound (p : CellCase) : Prop :=
@@ -804,9 +825,8 @@ abbrev support {n : ℕ} (ν : Word n → ℝ) := univ.filter fun y => ν y ≠ 
 /-- Separate inputs may use X as the first argument. In sum mode disclose X. -/
 @[expose] def excess {n u l : ℕ} (m : Mode) (μ ν : Word n → ℝ)
     (A : Word n → Word n → Word u) (F : Word n → Word n → Word l) :=
-  match m with
-  | .pair => distance μ ν (fun _ _ => 1) A F
-  | .sum => distance μ ν (fun _ _ => 1) (fun x y => (x,A x y)) F
+  bif m then distance μ ν (fun _ _ => 1) (fun x y => (x,A x y)) F
+  else distance μ ν (fun _ _ => 1) A F
 
 /-- Security against the admitted observations in either density regime. -/
 @[expose] def Retains (γ : ℝ) (p : HashJob) (m : Mode) (F : Output p.rev m) :=

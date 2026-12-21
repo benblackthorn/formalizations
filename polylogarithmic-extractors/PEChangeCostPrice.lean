@@ -270,9 +270,8 @@ variable {A C W V N L B R J k n m : ℕ}
 namespace Account
 variable (p : Plan)
 
-theorem ambient : p.n ≤ p.v.n + p.v.n := by
-  unfold Plan.n Disclosure.ambient
-  split <;> omega
+theorem ambient : p.n ≤ p.v.n + p.v.n :=
+  (Disclosure.ambient_bounds p.mode p.v.n).2
 
 theorem spread : p.B ≤ 2*(scale p.v.n + p.b + p.obs) := by
   have := Bill.stretch (ambient p)

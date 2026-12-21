@@ -301,7 +301,7 @@ variable {p : CellCase} {m : Mode}
 theorem bits_eq (h : p.u+p.r ≤ p.small) (m : Mode) :
     p.disclosed m + p.u + p.length m p.r + p.r = p.k₁ + p.k₂ := by
   unfold Context.small at h
-  cases m <;> simp only [CellCase.disclosed,Context.length,Context.available] <;> omega
+  cases m <;> simp only [CellCase.disclosed,Context.length,Context.available,cond] <;> omega
 
 theorem card_point (p : CellCase) :
     (Fintype.card (Point p):ℝ) = 2^(p.k₁+p.k₂) := by
@@ -329,7 +329,7 @@ theorem scale_obs (h : p.u+p.r ≤ p.small) (m : Mode) :
   rw [M,← pow_add]
   congr 1
   unfold Context.small at h
-  cases m <;> simp only [Context.length,Context.available] <;> omega
+  cases m <;> simp only [Context.length,Context.available,cond] <;> omega
 
 end PolylogExtractors.JointCells
 

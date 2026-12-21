@@ -5,6 +5,8 @@ public import PEBook
 public section
 noncomputable section
 
+open scoped PolylogExtractors.Numerals
+
 section PECodecReports
 
 open Classical Finset

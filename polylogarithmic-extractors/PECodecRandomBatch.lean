@@ -1,12 +1,10 @@
 module
 
-public import PECodecObserve
 public import PECodecProbes
+import PECodecRequest
 
 public section
 noncomputable section
-
-open PolylogExtractors.Mosaic renaming test_map → test_label
 
 /-! # Counting the response tables and tests -/
 
@@ -29,9 +27,8 @@ theorem side_bits (n ℓ t : ℕ) :
 theorem tests_bits (m ℓ t : ℕ) (h : 1 ≤ m) :
     Fintype.card (Output m ℓ t) ≤ 2^t * 2^(ℓ+ℓ+t*m) := by
   have e : Fintype.card (Report m) ≤ 2*(2^m) := by
-    rw [Fintype.card_option,Fintype.card_option,TV.card]
-    have q : 2^1 ≤ (2:ℕ)^m := Nat.pow_le_pow_right (by decide) h
-    omega
+    rw [Nat.mul_comm,← pow_succ]
+    exact Held.report_card h
   rw [Fintype.card_prod,Fintype.card_prod,TV.card,Fintype.card_fun,Fintype.card_fin]
   refine (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left e t)).trans_eq ?_
   rw [mul_pow,← pow_mul,Nat.mul_comm m t,pow_add 2 (ℓ+ℓ),pow_add 2 ℓ ℓ]
@@ -271,30 +268,23 @@ theorem term_test (J : Plan n ℓ t) (z : Word m) (s : WordPair n)
   rcases h (observe (fullDecoder u) J s) with e|e <;>
     simp [query,Test.term,e]
 
-theorem test_paid (v : Exact E (fullDecoder u)) (e : m+a = n+n) (J : Plan n ℓ t)
-    (z : Word m) (U : Output m ℓ t → ℝ) (h : Code.Binary U)
-    (g : ∀ j : Probe n m ℓ t, (query j).good j.2.2 u ε) :
-    (∑ s, marginalLaw (fair a) (E z) s * U (observe (fullDecoder u) J s)) -
-    (∑ s, independent n s * U (observe (fullDecoder u) J s)) ≤ ε := by
+theorem compared (v : Exact E (fullDecoder u)) (e : m+a = n+n) (J : Plan n ℓ t)
+    (z : Word m) (g : ∀ j : Probe n m ℓ t, (query j).good j.2.2 u ε) :
+    tv (marginalLaw (marginalLaw (fair a) (E z)) (observe (fullDecoder u) J))
+      (marginalLaw (independent n) (observe (fullDecoder u) J)) ≤ ε := by
+  rw [Machine.marginal_again]
+  refine Code.tv_view (E := E) (R := observe (fullDecoder u) J) z ?_
+  intro U h
+  dsimp only
+  rw [← Code.ambient_sum]
+  change avg (fun r => U (observe (fullDecoder u) J (E z r))) -
+    (∑ s, independent n s * U (observe (fullDecoder u) J s)) ≤ ε
+  rw [← Ordered.uniform_pull (E z) (fun s => U (observe (fullDecoder u) J s))]
   apply le_of_mul_le_mul_left _ (show 0 < (2:ℝ)^a by positivity)
   rw [← sum_sub_distrib,mul_sum,← scale_size e]
   refine le_trans ?_ (g (J,univ.filter (fun w => U w = 1),z))
   refine sum_le_sum fun s _ => ?_
   rw [term_test J z s U h,← sub_mul,← mul_assoc,mul_sub,paid v,reference e]
-
-theorem compared (v : Exact E (fullDecoder u)) (e : m+a = n+n) (J : Plan n ℓ t)
-    (z : Word m) (g : ∀ j : Probe n m ℓ t, (query j).good j.2.2 u ε) :
-    tv (marginalLaw (marginalLaw (fair a) (E z)) (observe (fullDecoder u) J))
-      (marginalLaw (independent n) (observe (fullDecoder u) J)) ≤ ε := by
-  have c : ∑ x, fair a x = 1 := by
-    simpa only [mul_one] using (show ∑ x, fair a x * 1 = 1 by rw [Bit.fair_avg,Avg.const])
-  have q : ∑ x, independent n x = 1 := by
-    simpa only [mul_one,Code.ambient,Avg.const] using Code.ambient_sum (n := n) (fun _ _ => 1)
-  refine Code.distribution ((Net.marg_sum _ _).trans ((Net.marg_sum _ _).trans c))
-    ((Net.marg_sum _ _).trans q) ?_
-  intro U h
-  rw [test_label,test_label (independent n)]
-  exact test_paid v e J z U h g
 
 end Lottery
 

@@ -113,15 +113,11 @@ variable {j m : ℕ}
 @[expose] def top (j : ℕ) (z : Word (deg j+deg j)) :=
   (bits j).symm (window (deg j) (deg j) z)
 
-theorem left_half (x y : Word m) : window m 0 (Fin.append x y) = x := by
-  funext i
-  rw [window, Nat.zero_add, digit, dite_eq_left (show i.val < m+m by omega)]
-  exact Fin.append_left x y i
+theorem left_half (x y : Word m) : window m 0 (Fin.append x y) = x :=
+  Lengths.appended x y
 
-theorem right_half (x y : Word m) : window m m (Fin.append x y) = y := by
-  funext i
-  rw [window, digit, dite_eq_left (show m+i.val < m+m by omega)]
-  exact Fin.append_right x y i
+theorem right_half (x y : Word m) : window m m (Fin.append x y) = y :=
+  Readout.window_append_right x y
 
 theorem quotient_pair (w : ℕ) (z x : K j) (r : Word (deg j+deg j)) :
     quotient j w (Fin.append (bits j z) (bits j x) + r) =
@@ -131,11 +127,7 @@ theorem quotient_pair (w : ℕ) (z x : K j) (r : Word (deg j+deg j)) :
 
 theorem base_window {D s : ℕ} (x : Word D) :
     base j (window (deg j+deg j) s x) = (bits j).symm (window (deg j) s x) := by
-  unfold base
-  apply congrArg (bits j).symm
-  funext i
-  rw [window, Nat.zero_add, digit, dite_eq_left (show i.val < deg j+deg j by omega)]
-  rfl
+  rw [base, Matched.nested (show 0+deg j ≤ deg j+deg j by omega), Nat.add_zero]
 
 end PolylogExtractors.MultiShift
 

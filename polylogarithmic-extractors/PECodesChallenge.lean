@@ -24,6 +24,17 @@ The final declarations use the same names and types as their proofs in `PEProofs
 public section
 noncomputable section
 
+/- Lean can reuse the proof attached to a numeral under the name of its
+first occurrence. Use the same names in every selection of the statements. -/
+namespace PolylogExtractors.Numerals
+
+scoped instance twoBits : NeZero (2 : ℕ) := inferInstance
+scoped instance two : Nat.AtLeastTwo 2 := inferInstance
+
+end PolylogExtractors.Numerals
+
+open scoped PolylogExtractors.Numerals
+
 namespace PolylogExtractors
 open Classical
 
@@ -57,9 +68,8 @@ abbrev Word (n : ℕ) := Fin n → ZMod 2
   ∃ c : ℕ, ∀ x, r x < 2^((n x + 2)^c)
 
 /-- Cons a scalar onto the sequence of input registers. -/
-@[expose] def push (a : ℕ) (v : ℕ → ℕ) : ℕ → ℕ
-  | 0 => a
-  | i+1 => v i
+@[expose] def push (a : ℕ) (v : ℕ → ℕ) (i : ℕ) : ℕ :=
+  Nat.casesOn (motive := fun _ => ℕ) i a v
 
 /-- Valid steps of a loop. At a step the program sees the loop counter,
     the previous state and the old input. It cannot query its future states. -/
@@ -520,7 +530,7 @@ open Classical Finset
 @[expose] def reportsBound : Prop :=
   SplitState.ManyConverse
 
-/-- A simulator with copies and no communication has the same batch converse. -/
+/-- At zero communication the batch inequality also holds with copies for b ≥ 4. -/
 @[expose] def oneToMany : Prop :=
   SplitState.OneToMany
 
@@ -631,8 +641,8 @@ theorem feedback : Paper.feedback := by sorry
 arbitrary encoding laws. -/
 theorem reportsBound : Paper.reportsBound := by sorry
 
-/-- §17.5 (`sec:feedback`). At zero communication, allowing the simulator to copy preserves the
-batch converse. -/
+/-- §17.5 (`sec:feedback`). At zero communication a simulator with copies satisfies the
+batch inequality for b ≥ 4. -/
 theorem oneToMany : Paper.oneToMany := by sorry
 
 /-- Proposition 17.3 (`prop:batch`). Uniform sampling in each decoder fiber uses exactly

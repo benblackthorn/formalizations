@@ -28,7 +28,7 @@ theorem perfect.coset_parseval {G D : Type} [Fintype G] [Fintype D]
   have hs := QuotientAddGroup.mk'_surjective (he.annLeft V)
   have he' := he.restrict_perfect V
   obtain ⟨g,hg,hc⟩ := he.restrict_coeff V y p (fun _ => 1) (fun _ => by simp)
-  have h := he'.weighted_parseval (imageLaw p φ) g hg
+  have h := he'.weighted_parseval (Law.map p φ) g hg
   rw [sum_coset (fun w => ‖weightedCoeff e p (fun _ => 1) w‖ ^ 2)]
   simp only [← hc]
   refine h.trans (Real.rpow_le_rpow_of_exponent_le one_le_two ?_)

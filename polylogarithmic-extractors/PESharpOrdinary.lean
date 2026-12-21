@@ -108,7 +108,7 @@ theorem right_width (i : QuarterCases mode) :
     width mode i.val.n = i.val.available mode := by
   obtain ⟨⟨n,a,b,u,ρ⟩,h,f,g,r,e,_⟩ := i
   change u = 0 at r
-  cases mode <;> simp only [Context.lack,Context.available,Disclosure.ambient,
+  cases mode <;> simp only [Context.lack,Context.available,cond,Disclosure.ambient,
     width] at e ⊢ <;> omega
 
 theorem write_secure (i : QuarterCases mode) :
@@ -127,7 +127,7 @@ theorem write_secure (i : QuarterCases mode) :
   cases mode
   · change distance μ ν (fun _ _ => 1) A
       (fun x y => Fin.append (bucket k (x+y)) (if a = k+1 then x else y)) ≤ 1/4
-    simp only [Context.available,Disclosure.ambient] at e
+    simp only [Context.available,cond,Disclosure.ambient] at e
     by_cases d : a = k+1
     · have w : b = k := by omega
       subst b a
@@ -142,7 +142,7 @@ theorem write_secure (i : QuarterCases mode) :
     simp only [ite_eq_right d]
     subst a b
     exact pair_bound t p q _
-  simp only [Context.available,Disclosure.ambient] at e
+  simp only [Context.available,cond,Disclosure.ambient] at e
   have y : b = k+1 := s rfl
   have x : a = k := by omega
   subst a b

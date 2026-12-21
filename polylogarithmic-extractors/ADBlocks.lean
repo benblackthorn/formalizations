@@ -1,12 +1,12 @@
 module
 
+-- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
+
 public import ADReturn
-public import ADNoise
 
 /-! # The four blocks of Lemma nine
 
-Probability preliminaries for Section 4 (`noise.tex`, Lemma nine), built on the return
-toolkit of Section 3.
+The argument in Section 4 uses the return law from Section 3.
 
 * Convolution: `sumMass_append`, `repeatedMass_add`, and the cyclic list
   `cycleLaws p n` of `n` copies of the list `p`, whose sum has law `repeatedMass p n`
@@ -35,20 +35,20 @@ theorem productMass_eq {ι G : Type} [Fintype ι] [Fintype G] [AddCommGroup G]
 
 /-- Image masses as expectations of indicators. -/
 theorem pushMass_eq_sum_mul {I Y : Type} [Fintype I] [Fintype Y] [DecidableEq Y] (p : Law I)
-    (f : I → Y) (y : Y) : pushMass p f y = ∑ x, p.mass x * if f x = y then 1 else 0 := by
+    (f : I → Y) (y : Y) : pmass p.mass f y = ∑ x, p.mass x * if f x = y then 1 else 0 := by
   rw [sum_mul_comp p f (fun y' => if y' = y then 1 else 0)]
   simp
 
 /-- Image masses as sums of masses. -/
 theorem pushMass_eq {I Y : Type} [Fintype I] [Fintype Y] [DecidableEq Y] (p : Law I)
-    (f : I → Y) (y : Y) : pushMass p f y = ∑ x, if f x = y then p.mass x else 0 := by
+    (f : I → Y) (y : Y) : pmass p.mass f y = ∑ x, if f x = y then p.mass x else 0 := by
   rw [pushMass_eq_sum_mul]
   simp
 
 /-- The image of an image law: masses of `k ∘ h` are sums of masses of `h`. -/
 theorem pushMass_comp {I Y Z : Type} [Fintype I] [Fintype Y] [Fintype Z] [DecidableEq Z]
     (p : Law I) (h : I → Y) (k : Y → Z) (z : Z) :
-    pushMass p (fun x => k (h x)) z = ∑ y, pushMass p h y * if k y = z then 1 else 0 := by
+    pmass p.mass (fun x => k (h x)) z = ∑ y, pmass p.mass h y * if k y = z then 1 else 0 := by
   rw [pushMass_eq_sum_mul]
   exact sum_mul_comp p h (fun y => if k y = z then 1 else 0)
 
@@ -76,14 +76,6 @@ theorem sumMass_append {G : Type} [Fintype G] [AddCommGroup G] {m n : ℕ}
     simp [h']
   · have h' : ¬ ∑ j, v j = z - ∑ i, u i := fun h' => h (eq_sub_iff_add_eq'.mp h')
     simp [h, h']
-
-/-- A single draw. -/
-theorem sumMass_fin_one {G : Type} [Fintype G] [AddCommGroup G] (P : Fin 1 → Law G) (z : G) :
-    sumMass P z = (P 0).mass z := by
-  unfold sumMass
-  rw [Fintype.sum_equiv (Equiv.funUnique (Fin 1) G) _
-    (fun y => if y = z then (P 0).mass y else 0) fun xs => by simp]
-  simp
 
 /-- Reindexing a family along an equality of lengths does not change the law of the sum. -/
 theorem sumMass_cast {G : Type} [Fintype G] [AddCommGroup G] {m n : ℕ} (h : m = n)
@@ -296,16 +288,16 @@ restricted to the constraint `c(u) = c'(v)`. Then `U` and `V` are conditionally 
 given `S = c(U)`: `P(U = u, V = v, S = s) P(S = s) = P(U = u, S = s) P(V = v, S = s)`. -/
 theorem condIndep_of_factor {I α β γ : Type} [Fintype I] [Fintype α] [Fintype β] [Fintype γ]
     (ν : Law I) (U : I → α) (V : I → β) (c : α → γ) (c' : β → γ) (f : α → ℝ) (g : β → ℝ)
-    (hJ : ∀ u v, pushMass ν (fun w => (U w, V w)) (u, v) = if c u = c' v then f u * g v else 0)
+    (hJ : ∀ u v, pmass ν.mass (fun w => (U w, V w)) (u, v) = if c u = c' v then f u * g v else 0)
     (u : α) (v : β) (s : γ) :
-    pushMass ν (fun w => (U w, V w, c (U w))) (u, v, s) * pushMass ν (fun w => c (U w)) s =
-      pushMass ν (fun w => (U w, c (U w))) (u, s) *
-        pushMass ν (fun w => (V w, c (U w))) (v, s) := by
-  let J := pushMass ν (fun w => (U w, V w))
+    pmass ν.mass (fun w => (U w, V w, c (U w))) (u, v, s) * pmass ν.mass (fun w => c (U w)) s =
+      pmass ν.mass (fun w => (U w, c (U w))) (u, s) *
+        pmass ν.mass (fun w => (V w, c (U w))) (v, s) := by
+  let J := pmass ν.mass (fun w => (U w, V w))
   set F : ℝ := ∑ u', if c u' = s then f u' else 0 with hF
   set Gs : ℝ := ∑ v', if c' v' = s then g v' else 0 with hGs
   -- the four laws, written through the joint law `J`
-  have hUVS : pushMass ν (fun w => (U w, V w, c (U w))) (u, v, s) =
+  have hUVS : pmass ν.mass (fun w => (U w, V w, c (U w))) (u, v, s) =
       if c u = s then J (u, v) else 0 := by
     rw [pushMass_comp ν (fun w => (U w, V w)) (fun y => (y.1, y.2, c y.1)),
       Fintype.sum_eq_single (u, v)]
@@ -313,7 +305,7 @@ theorem condIndep_of_factor {I α β γ : Type} [Fintype I] [Fintype α] [Fintyp
     · rintro ⟨u', v'⟩ hy
       have : ¬ (u' = u ∧ v' = v ∧ c u' = s) := fun h => hy (by rw [h.1, h.2.1])
       simp [this]
-  have hS : pushMass ν (fun w => c (U w)) s = F * Gs := by
+  have hS : pmass ν.mass (fun w => c (U w)) s = F * Gs := by
     rw [pushMass_comp ν (fun w => (U w, V w)) (fun y => c y.1), Fintype.sum_prod_type, hF, hGs,
       Finset.sum_mul_sum]
     refine Finset.sum_congr rfl fun u' _ => Finset.sum_congr rfl fun v' _ => ?_
@@ -323,7 +315,7 @@ theorem condIndep_of_factor {I α β γ : Type} [Fintype I] [Fintype α] [Fintyp
       · simp [h1, h2]
       · simp [h1, h2, Ne.symm h2]
     · simp [h1]
-  have hUS : pushMass ν (fun w => (U w, c (U w))) (u, s) =
+  have hUS : pmass ν.mass (fun w => (U w, c (U w))) (u, s) =
       if c u = s then f u * Gs else 0 := by
     rw [pushMass_comp ν (fun w => (U w, V w)) (fun y => (y.1, c y.1)), Fintype.sum_prod_type,
       Fintype.sum_eq_single u]
@@ -338,7 +330,7 @@ theorem condIndep_of_factor {I α β γ : Type} [Fintype I] [Fintype α] [Fintyp
       · simp [h1]
     · intro u' hu'
       simp [hu']
-  have hVS : pushMass ν (fun w => (V w, c (U w))) (v, s) =
+  have hVS : pmass ν.mass (fun w => (V w, c (U w))) (v, s) =
       if c' v = s then g v * F else 0 := by
     rw [pushMass_comp ν (fun w => (U w, V w)) (fun y => (y.2, c y.1)), Fintype.sum_prod_type]
     have hcol : ∀ u', (∑ v', J (u', v') * if ((u', v').2, c (u', v').1) = (v, s) then 1 else 0) =
@@ -439,7 +431,7 @@ theorem sum_blockReturn_mul {G : Type} [Fintype G] [AddCommGroup G] {k : ℕ}
 /-- The joint law of `Z` and the pair `(Y₁, Y₂)` after the return. -/
 theorem pushMass_blockReturn_joint {G : Type} [Fintype G] [AddCommGroup G] {k : ℕ}
     (p : Fin k → Law G) (a : ℕ) (zs : Fin (2 * a * k) → G) (y : G × G) :
-    pushMass (blockReturn p a) (fun w => (headPart w, (blockY₁ w, blockY₂ w))) (zs, y) =
+    pmass (blockReturn p a).mass (fun w => (headPart w, (blockY₁ w, blockY₂ w))) (zs, y) =
       if ∑ i, zs i = -(y.1 + y.2) then
         (∏ i, (differenceLaw (cycleLaws p (2 * a) i)).mass (zs i)) /
             (∑ z, repeatedMass p (4 * a) z ^ 2) *
@@ -478,7 +470,7 @@ theorem pushMass_blockReturn_joint {G : Type} [Fintype G] [AddCommGroup G] {k : 
 laws before the return. -/
 theorem pushMass_blockReturn_pair {G : Type} [Fintype G] [AddCommGroup G] {k : ℕ}
     (p : Fin k → Law G) (a : ℕ) (y : G × G) :
-    pushMass (blockReturn p a) (fun w => (blockY₁ w, blockY₂ w)) y =
+    pmass (blockReturn p a).mass (fun w => (blockY₁ w, blockY₂ w)) y =
       sumMass (fun i => differenceLaw (cycleLaws p (2 * a) i)) (-(y.1 + y.2)) *
         (sumMass (fun i => differenceLaw (cycleLaws p a i)) y.1 *
           sumMass (fun i => differenceLaw (cycleLaws p a i)) y.2) /
@@ -496,7 +488,7 @@ theorem pushMass_blockReturn_pair {G : Type} [Fintype G] [AddCommGroup G] {k : �
 before the return each of the three factors is largest at zero. -/
 theorem pushMass_blockReturn_pair_le {G : Type} [Fintype G] [AddCommGroup G] {k : ℕ}
     (p : Fin k → Law G) (a : ℕ) (y : G × G) :
-    pushMass (blockReturn p a) (fun w => (blockY₁ w, blockY₂ w)) y ≤
+    pmass (blockReturn p a).mass (fun w => (blockY₁ w, blockY₂ w)) y ≤
       (∑ z, repeatedMass p a z ^ 2) ^ 3 / ∑ z, repeatedMass p (4 * a) z ^ 2 := by
   rw [pushMass_blockReturn_pair]
   have ca := sum_sq_repeatedMass_pos p a
@@ -518,7 +510,7 @@ theorem pushMass_blockReturn_pair_le {G : Type} [Fintype G] [AddCommGroup G] {k 
 `(Y₁, Y₂)` has probability at most `2^{d - 3 d_a}`. -/
 theorem pushMass_blockReturn_pair_le_rpow {G : Type} [Fintype G] [AddCommGroup G] {k : ℕ}
     (p : Fin k → Law G) (a : ℕ) (y : G × G) :
-    pushMass (blockReturn p a) (fun w => (blockY₁ w, blockY₂ w)) y ≤
+    pmass (blockReturn p a).mass (fun w => (blockY₁ w, blockY₂ w)) y ≤
       (2 : ℝ) ^ (-bits (∑ z, repeatedMass p (4 * a) z ^ 2) -
         3 * -bits (∑ z, repeatedMass p a z ^ 2)) := by
   have ca := sum_sq_repeatedMass_pos p a

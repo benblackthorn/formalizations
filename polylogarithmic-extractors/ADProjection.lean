@@ -1,5 +1,7 @@
 module
 
+-- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
+
 public import ADRate
 
 /-! # Projecting lists along a surjective homomorphism (Section 8)
@@ -22,19 +24,19 @@ variable {G D : Type} [Fintype G] [Fintype D] [AddCommGroup G] [AddCommGroup D] 
 /-- The quotient collision entropy of an image law modulo `B` is the quotient collision
 entropy of the original law modulo the preimage of `B`. -/
 theorem collision_image (φ : G →+ D) (p : Law G) (B : AddSubgroup D) :
-    collision (imageLaw p φ) B = collision p (B.comap φ) := by
+    collision (Law.map p φ) B = collision p (B.comap φ) := by
   unfold collision
   congr 2
-  calc ∑ y, (imageLaw p φ).mass y * cosetMass (imageLaw p φ) B y
-      = ∑ x, p.mass x * cosetMass (imageLaw p φ) B (φ x) :=
-        sum_image_mul (⇑φ) p.mass (fun y => cosetMass (imageLaw p φ) B y)
+  calc ∑ y, (Law.map p φ).mass y * cosetMass (Law.map p φ) B y
+      = ∑ x, p.mass x * cosetMass (Law.map p φ) B (φ x) :=
+        sum_image_mul (⇑φ) p.mass (fun y => cosetMass (Law.map p φ) B y)
     _ = ∑ x, p.mass x * cosetMass p (B.comap φ) x := by simp only [cosetMass_image]
 
 omit [AddCommGroup G] [AddCommGroup D] in
 /-- Integrating against independent draws from the image laws is integrating against
 independent draws from the original laws, composed with `φ` in each coordinate. -/
 theorem sum_prod_imageLaw_mul (φ : G → D) (p : Fin k → Law G) (F : (Fin k → D) → ℝ) :
-    ∑ ys : Fin k → D, (∏ i, (imageLaw (p i) φ).mass (ys i)) * F ys =
+    ∑ ys : Fin k → D, (∏ i, (Law.map (p i) φ).mass (ys i)) * F ys =
       ∑ xs : Fin k → G, (∏ i, (p i).mass (xs i)) * F (fun i => φ (xs i)) := by
   simp only [imageLaw_mass, Fintype.prod_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
@@ -52,11 +54,11 @@ theorem sum_prod_imageLaw_mul (φ : G → D) (p : Fin k → Law G) (F : (Fin k �
 /-- Pointwise form of `sumLaw_image`: the sum of independent image draws has the law of the
 image of the independent sum. -/
 theorem sumMass_image (φ : G →+ D) (p : Fin k → Law G) (z : D) :
-    sumMass (fun i => imageLaw (p i) φ) z = ∑ x, if φ x = z then sumMass p x else 0 := by
-  calc sumMass (fun i => imageLaw (p i) φ) z
-      = ∑ y, sumMass (fun i => imageLaw (p i) φ) y * (if y = z then 1 else 0) := by
+    sumMass (fun i => Law.map (p i) φ) z = ∑ x, if φ x = z then sumMass p x else 0 := by
+  calc sumMass (fun i => Law.map (p i) φ) z
+      = ∑ y, sumMass (fun i => Law.map (p i) φ) y * (if y = z then 1 else 0) := by
         simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    _ = ∑ ys : Fin k → D, (∏ i, (imageLaw (p i) φ).mass (ys i)) *
+    _ = ∑ ys : Fin k → D, (∏ i, (Law.map (p i) φ).mass (ys i)) *
           (if ∑ i, ys i = z then 1 else 0) :=
         sum_sumMass_mul _ (fun y => if y = z then 1 else 0)
     _ = ∑ xs : Fin k → G, (∏ i, (p i).mass (xs i)) * (if ∑ i, φ (xs i) = z then 1 else 0) :=
@@ -69,23 +71,16 @@ theorem sumMass_image (φ : G →+ D) (p : Fin k → Law G) (z : D) :
 
 /-- Projecting each law of a list commutes with taking the law of the independent sum. -/
 theorem sumLaw_image (φ : G →+ D) (p : Fin k → Law G) :
-    sumLaw (fun i => imageLaw (p i) φ) = imageLaw (sumLaw p) φ := by
-  have hm : ∀ z, (sumLaw (fun i => imageLaw (p i) φ)).mass z =
-      (imageLaw (sumLaw p) φ).mass z := fun z => by
-    rw [sumLaw_mass, imageLaw_mass, sumMass_image, sumLaw_mass]
-  generalize sumLaw (fun i => imageLaw (p i) φ) = L at hm
-  generalize imageLaw (sumLaw p) φ = R at hm
-  cases L
-  cases R
-  congr 1
-  exact funext hm
+    sumLaw (fun i => Law.map (p i) φ) = Law.map (sumLaw p) φ := by
+  refine Law.ext fun z => ?_
+  rw [sumLaw_mass, imageLaw_mass, sumMass_image, sumLaw_mass]
 
 /-- Projecting a list along a surjective homomorphism preserves the cost up to the shift
 `log |G| - log |D|`: the cost at `B` is the cost of the original list at `φ⁻¹(B)`, minus the
 difference of the log orders. -/
 theorem costM_image (φ : G →+ D) (hφ : Function.Surjective φ) (p : Fin k → Law G)
     (s : ℝ) (B : AddSubgroup D) :
-    costM (fun i => imageLaw (p i) φ) s B = costM p s (B.comap φ) -
+    costM (fun i => Law.map (p i) φ) s B = costM p s (B.comap φ) -
       (bits (Fintype.card G) - bits (Fintype.card D)) := by
   have h1 := bits_index B
   have h2 := bits_index (B.comap φ)

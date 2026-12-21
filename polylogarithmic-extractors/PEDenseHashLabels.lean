@@ -227,15 +227,10 @@ theorem left (h : Bias W (fun x y => pack (u x y) (v x y)) none ε) (he : 0 ≤ 
   rw [sum_comm]
   simpa only [mul_comm (b _) (a _)] using compare h.swap he ht b a hb ha
 
-theorem pay {a b c : ℕ} (h : b+c ≤ a) :
-    (2:ℝ)^b*(1/2^a) ≤ 1/2^c := by
-  rw [mul_one_div,div_le_div_iff₀ (by positivity) (by positivity),one_mul,← pow_add]
-  exact pow_le_pow_right₀ (by norm_num) h
-
 theorem loss {a b c r : ℕ} (h : b+c+r ≤ a) :
     (2:ℝ)^b*(2^c*(1/2^a)) ≤ 1/2^r := by
   rw [← mul_assoc,← pow_add]
-  exact pay h
+  exact History.Schedule.scaled_fee h
 
 end PolylogExtractors.Dense.Seed
 

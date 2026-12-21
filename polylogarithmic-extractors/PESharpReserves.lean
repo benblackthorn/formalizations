@@ -238,7 +238,7 @@ theorem longer (a : p.k₁ ≤ p.n) (b : p.k₂ ≤ p.n) (fit : p.u+r+24 ≤ p.s
     attack p mode ε (fun x y => F (read mode x y)) := by
   by_cases d : exceptional p mode r
   · obtain ⟨q,u,rfl,rfl,k⟩ := d
-    simp only [Context.lack,Disclosure.ambient,Context.available] at q
+    simp only [Context.lack,Disclosure.ambient,Context.available,cond] at q
     have hn : p.n = p.k₁+1 := by omega
     have h := (le_min_iff.mp fit).1
     norm_num at hes
@@ -246,7 +246,7 @@ theorem longer (a : p.k₁ ≤ p.n) (b : p.k₂ ≤ p.n) (fit : p.u+r+24 ≤ p.s
     rw [eq]
     have ne : p.k₂ ≠ p.n := k.ne
     simp only [Context.optimalBits,Context.bonus,Context.lack,Context.length,
-      Context.available,Disclosure.ambient,u,hn,Nat.add_sub_cancel_left,
+      Context.available,cond,Disclosure.ambient,u,hn,Nat.add_sub_cancel_left,
       Mode.sum,Mode.pair] at hm
     have t : p.k₂ ≠ p.k₁+1 := by omega
     simp [t] at hm
@@ -383,7 +383,7 @@ theorem Screen.reserves (h : Screen A C p m) (hc : 4 ≤ C) :
   rcases h.fits with ht|ht
   · have h₁ : p.H * (scale p.n+p.u+p.r) ≤ p.small :=
       ((room_powers hh).trans (Nat.le_mul_of_pos_left _ (by omega : 0 < C))).trans
-        (need ht h.upper)
+        (Bill.base ht h.upper)
     have h₂ := (Nat.mul_le_mul_left p.H (show 1+p.u+p.r ≤ scale p.n+p.u+p.r by
       unfold scale;omega)).trans h₁
     rw [Nat.mul_add,Nat.mul_add,Nat.mul_one] at h₂

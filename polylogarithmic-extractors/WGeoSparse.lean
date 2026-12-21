@@ -1,5 +1,8 @@
 module
 
+/- Extracted from Inner Product against Low Probabilistic Rank, commit 18bf05d.
+   See PROVENANCE.md for the changes to the shared proofs. -/
+
 public import OAITensorPrice
 public import WGeoBase
 
@@ -46,7 +49,7 @@ private theorem sparseWidth (s y : ℝ) (hy : y ≤ 1) :
   rw [hab, hbc, dist_comm (bot s) (top s), dist_top_bot, hda]
   ring
 
-private theorem tpWireOfAt {P X I : Type} [Dist P] [Finite I]
+theorem tpWireOfAt {P X I : Type} [Dist P] [Finite I]
     {L : Layout P X} {a b : P} {f g : X → I} (hf : L.At a f) (hg : L.At b g) :
     TP L (fun x => wire I ℂ (f x, g x)) (dist a b * bits I) :=
   (tp_wire a b I).pull (fun _ _ _ h => ⟨fun e => hf _ _ (e ▸ h), fun e => hg _ _ (e ▸ h)⟩)

@@ -233,7 +233,8 @@ theorem tight (m : Mode) (a : 2*p.k₁ ≤ p.n) (b : p.k₂ ≤ p.n)
     have t := pad_triple (n:=p.n) ν j
     refine ⟨_,_,fun x => f (window d 0 x),pad_source hμ i,pad_source hν i,t,
       large_four u t,?_⟩
-    exact w.trans_le (pad_advantage .pair i μ ν f F)
+    simpa only [excess, Shortfall.adv, Mode.pair, Bool.cond_false, ite_true] using
+      w.trans_le (pad_advantage .pair i μ ν f F)
   | true =>
     let q : Context := ⟨d,p.k₂,p.k₁,p.u,p.ρ⟩
     have loss : 4 ≤ q.lack .sum := by
@@ -251,8 +252,8 @@ theorem tight (m : Mode) (a : 2*p.k₁ ≤ p.n) (b : p.k₂ ≤ p.n)
     refine ⟨_,_,fun x => f (window d 0 x),pad_source hμ i,pad_source hν i,t,
       large_four u t,?_⟩
     have z := w.trans_le (pad_advantage .sum i ν μ f (fun y x => F x y))
-    rw [Shortfall.adv,TV.flip] at z
-    exact z
+    rw [Shortfall.adv, Mode.sum, Bool.cond_true, TV.flip] at z
+    simpa only [excess, Mode.pair, Bool.cond_true, Bool.true_eq_false, ite_false] using z
 
 end PolylogExtractors.Density
 
@@ -367,7 +368,7 @@ theorem free : yEnt p C m ≤ p.k₁-p.u-V p ∧ xEnt p C m ≤ p.k₂-p.u-V p :
 theorem length : nameBits p C + (yBits p C m + xBits p C m) = p.length m p.r := by
   have s := h.small
   unfold Context.small slack at s
-  cases m <;> simp only [yBits,xBits,slack,Context.length,Context.available] <;>
+  cases m <;> simp only [yBits,xBits,slack,Context.length,Context.available,cond] <;>
     split <;> first | contradiction | omega
 
 omit h in

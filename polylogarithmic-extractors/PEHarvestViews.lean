@@ -311,14 +311,8 @@ open Classical Finset Maximum
 
 variable {m u n ρ : ℕ} {ε : ℝ}
 
-theorem silent (A : Word u) : Observed (fun (_ _ : Word n) => A) ρ := by
-  intro i
-  refine ⟨fun x _ => by by_cases h : A = i <;> simp [sign,h], Unit,inferInstance,fun _ => 1,fun _ =>
-    Matrix.vecMulVec (fun (_ : Word n) => (sign (A = i):ℂ)) (fun _ => 1),
-    fun _ => zero_le_one,by simp,fun _ => ?_,?_⟩
-  · exact (Matrix.rank_vecMulVec_le _ _).trans (Nat.one_le_pow _ _ (by decide))
-  intro x y
-  simp [Matrix.vecMulVec]
+theorem silent (A : Word u) : Observed (fun (_ _ : Word n) => A) ρ :=
+  Shortfall.seen (Y := Word n) (fun _ : Word n => A) ρ
 
 theorem disclosed {p : Context} {g : Word p.n × Word p.n → Word m}
     (h : Highest.secure p .sum ε g) : Cuts.Strong p.k₁ p.k₂ ε (fun x => g (x,0)) := by
@@ -328,7 +322,7 @@ theorem disclosed {p : Context} {g : Word p.n × Word p.n → Word m}
   have hs : ∀ r z, 0 ≤ S r z ∧ S r z ≤ 1 := fun r z => hT r.1 z
   have d := (h a b A ha hb (silent _)).1
   refine le_trans ?_ ((TV.bounded hs).trans d)
-  simp only [TV.score,S,Cuts.gain,read,mul_sum,mul_one]
+  simp only [TV.score,S,Cuts.gain,read,cond,mul_sum,mul_one]
   rw [sum_comm]
   exact le_of_eq (sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring)
 

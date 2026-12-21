@@ -188,9 +188,6 @@ theorem box_le (p : Source μ a) (q : Source ν b) (s : Finset X) (t : Finset Y)
   exact sum_le_sum fun x _ => sum_le_sum fun y _ =>
     mul_le_mul_of_nonneg_left (hf x y) (mul_nonneg (p.1 x) (q.1 y))
 
-theorem box_unit (p : Source μ a) (s : Finset X) : wt μ s ≤ 1 :=
-  (up p.1 (subset_univ _)).trans_eq p.2.1
-
 theorem restricted (p : Source μ a) (q : Source ν b) (s : Finset X) (t : Finset Y)
     (hf : ∀ x y, f x y ≤ 1) (hd : 1/(2:ℝ)^r ≤ δ)
     (h : 1/(2:ℝ)^r ≤ wt μ s → 1/(2:ℝ)^r ≤ wt ν t →
@@ -198,14 +195,14 @@ theorem restricted (p : Source μ a) (q : Source ν b) (s : Finset X) (t : Finse
     onBox μ ν (s,t) f ≤ δ := by
   rcases le_total (wt μ s) (1/(2:ℝ)^r) with x|x
   · exact (box_le p q s t hf).trans
-      ((mul_le_of_le_one_right (nn p.1 _) (box_unit q t)).trans (x.trans hd))
+      ((mul_le_of_le_one_right (nn p.1 _) (Replace.at_most q t)).trans (x.trans hd))
   rcases le_total (wt ν t) (1/(2:ℝ)^r) with y|y
   · exact (box_le p q s t hf).trans
-      ((mul_le_of_le_one_left (nn q.1 _) (box_unit p s)).trans (y.trans hd))
+      ((mul_le_of_le_one_left (nn q.1 _) (Replace.at_most p s)).trans (y.trans hd))
   rw [Budget.paid p q]
   exact (mul_le_mul_of_nonneg_left (h x y) (mul_nonneg (nn p.1 _) (nn q.1 _))).trans
     (mul_le_of_le_one_left (le_trans (by positivity) hd)
-      ((mul_le_of_le_one_left (nn q.1 _) (box_unit p s)).trans (box_unit q t)))
+      ((mul_le_of_le_one_left (nn q.1 _) (Replace.at_most p s)).trans (Replace.at_most q t)))
 
 theorem on_set (μ : X → ℝ) (ν : Y → ℝ) (s : Finset X) (t : Finset Y) (f : X → Y → ℝ) :
     mean μ ν (fun x y => if x ∈ s ∧ y ∈ t then f x y else 0) = onBox μ ν (s,t) f := by

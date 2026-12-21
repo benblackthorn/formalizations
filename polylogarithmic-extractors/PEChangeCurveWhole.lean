@@ -148,10 +148,8 @@ structure Plan (b : Ticket) where
   cost : b.J = seed.C
   long : LongRead b.C
 
-theorem Ready.dim (h : b.Ready) : 1 ≤ b.n := by
-  have := h.valid.1
-  unfold n Disclosure.ambient
-  split <;> omega
+theorem Ready.dim (h : b.Ready) : 1 ≤ b.n :=
+  h.valid.1.trans_le (Disclosure.ambient_bounds b.mode b.p.n).1
 
 theorem P_low (b : Ticket) : 20 ≤ b.p.P := by unfold Case.P; omega
 

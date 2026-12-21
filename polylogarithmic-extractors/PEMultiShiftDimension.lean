@@ -121,12 +121,6 @@ variable {q n m l j : ℕ}
 open MultiShift
 variable {p : Plan}
 
-theorem consume {u v d : ℕ} (hd : d+u ≤ v) :
-    (2:ℝ)^u * (1/2^v) ≤ 1/2^d := by
-  refine le_trans (mul_le_mul_of_nonneg_left (Vary.cheaper hd) (by positivity)) ?_
-  rw [pow_add]
-  exact le_of_eq (by field_simp)
-
 theorem few (hp : p.Valid) : 2^p.t ≤ 2^p.A := by
   have ha := hp.pos
   have h (k : ℕ) : 2*k ≤ 2^k := by
@@ -142,7 +136,7 @@ theorem few (hp : p.Valid) : 2^p.t ≤ 2^p.A := by
 
 theorem cost (hp : p.Valid) {s d v : ℕ} (hs : s ≤ 2^p.t) (hd : d+2*p.A ≤ v) :
     (s:ℝ)^2 * (1/2^v) ≤ 1/2^d := by
-  refine le_trans ?_ (consume hd)
+  refine le_trans ?_ (History.Schedule.scaled_fee (a := 2*p.A) (c := v) (by omega))
   apply mul_le_mul_of_nonneg_right _ (by positivity)
   rw [Nat.mul_comm 2, pow_mul]
   exact pow_le_pow_left₀ (by positivity) (by exact_mod_cast hs.trans (few hp)) _
@@ -150,7 +144,7 @@ theorem cost (hp : p.Valid) {s d v : ℕ} (hs : s ≤ 2^p.t) (hd : d+2*p.A ≤ v
 theorem streams (hp : p.Valid) {s : ℕ} (hs : s ≤ 2^p.t) :
     (p.t:ℝ) * ((s:ℝ)^2 * (1/2^(256*p.A))) ≤ 1/2^(100*p.A) := by
   have ht : p.t ≤ 2^p.A := (Nat.lt_two_pow_self (n := p.t)).le.trans (few hp)
-  refine le_trans ?_ (consume (by omega : 100*p.A+p.A ≤ 200*p.A))
+  refine le_trans ?_ (History.Schedule.scaled_fee (by omega : p.A+100*p.A ≤ 200*p.A))
   exact mul_le_mul (by exact_mod_cast ht) (cost hp hs (by omega))
     (by positivity) (by positivity)
 

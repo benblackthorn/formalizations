@@ -241,14 +241,6 @@ theorem pow_sum_le_sum_pow {ι : Type} [Fintype ι] (w z : ι → ℝ) (hw : ∀
 
 /-! ### Pushforward weights -/
 
-/-- Integrating a function against a pushforward weight. -/
-theorem sum_fiber_mul {ι Z R : Type} [Fintype ι] [Fintype Z] [CommSemiring R] (f : ι → Z)
-    (w : ι → R) (F : Z → R) :
-    ∑ z, (∑ a, if f a = z then w a else 0) * F z = ∑ a, w a * F (f a) := by
-  simp only [Finset.sum_mul, ite_mul, zero_mul]
-  rw [Finset.sum_comm]
-  simp
-
 /-- A pushforward weight has the same total. -/
 theorem sum_fiber {ι Z R : Type} [Fintype ι] [Fintype Z] [AddCommMonoid R] (f : ι → Z)
     (w : ι → R) : ∑ z, (∑ a, if f a = z then w a else 0) = ∑ a, w a := by
@@ -304,7 +296,7 @@ theorem sum_signedMass_mul (p : Law G) {t : ℕ} (s : Fin t → Bool) (F : G →
   unfold signedMass
   simp only [Complex.ofReal_sum, apply_ite Complex.ofReal, Complex.ofReal_prod,
     Complex.ofReal_zero]
-  exact sum_fiber_mul _ _ _
+  exact sum_image_mul _ _ _
 
 /-- Signs do not change the collision probability of a sum of independent draws. In a
 collision of two such sums, swap the two draws at every negative position. -/
@@ -393,7 +385,7 @@ theorem perfect.sum_mass_norm_pow_le (he : perfect e) (p : Law G) (r : Law D) (a
           (norm_signedCoeff_le ha _ xs) (norm_nonneg _))
     _ = ∑ z, signedMass p (halfSigns k) z * ‖∑ y, (r.mass y : ℂ) * e z y‖ := by
         unfold signedMass
-        rw [sum_fiber_mul]
+        rw [sum_image_mul]
 
 omit [Fintype G] in
 /-- The second even moment is exact: the `2m`-th power of the modulus of the averaged
@@ -530,7 +522,7 @@ theorem perfect.bias_pow_le_rpow (he : perfect e) (p : Law G) (r : Law D) (f : G
 
 end Collision
 
-/-! ### Annihilators and the induced perfect pairing -/
+/-! ### The left annihilator -/
 
 section Annihilator
 

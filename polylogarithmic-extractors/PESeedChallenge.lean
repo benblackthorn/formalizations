@@ -24,6 +24,18 @@ The final declarations use the same names and types as their proofs in `PEProofs
 public section
 noncomputable section
 
+/- Lean can reuse the proof attached to a numeral under the name of its
+first occurrence. Use the same names in every selection of the statements. -/
+namespace PolylogExtractors.Numerals
+
+scoped instance twoBits : NeZero (2 : ℕ) := inferInstance
+scoped instance two : Nat.AtLeastTwo 2 := inferInstance
+scoped instance three : Nat.AtLeastTwo 3 := inferInstance
+
+end PolylogExtractors.Numerals
+
+open scoped PolylogExtractors.Numerals
+
 namespace PolylogExtractors
 open Classical
 
@@ -60,9 +72,8 @@ abbrev Word (n : ℕ) := Fin n → ZMod 2
   ∃ c : ℕ, ∀ x, r x < 2^((n x + 2)^c)
 
 /-- Cons a scalar onto the sequence of input registers. -/
-@[expose] def push (a : ℕ) (v : ℕ → ℕ) : ℕ → ℕ
-  | 0 => a
-  | i+1 => v i
+@[expose] def push (a : ℕ) (v : ℕ → ℕ) (i : ℕ) : ℕ :=
+  Nat.casesOn (motive := fun _ => ℕ) i a v
 
 /-- Valid steps of a loop. At a step the program sees the loop counter,
     the previous state and the old input. It cannot query its future states. -/
@@ -847,7 +858,7 @@ open Classical Finset
 @[expose] def alignment : Prop :=
   GraphAlignment
 
-/-- Tagged products for all masks. -/
+/-- Tagged products for distinct tags or repeated tags satisfying the address condition. -/
 @[expose] def tags : Prop :=
   MaskTaggedProducts
 

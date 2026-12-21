@@ -296,15 +296,6 @@ namespace PolylogExtractors.Lift
 open Classical Finset
 local notation "𝔽" => ZMod 2
 
-private theorem label_source {X Y : Type} [Fintype X] [Fintype Y] {k : ℕ}
-    {μ : X → ℝ} {a : X → Y} (hμ : Source μ 0)
-    (ha : ∀ z, marginalLaw μ a z ≤ 1 / (2 : ℝ)^k) :
-    Source (marginalLaw μ a) k := by
-  refine ⟨fun _ => sum_nonneg fun x _ => ite_nonneg (hμ.1 x) le_rfl, ?_, ha⟩
-  unfold marginalLaw
-  rw [sum_comm]
-  simp [hμ.2.1]
-
 /-- Restricting to the support before maximizing keeps every representative
 in the source, even when values of the objective tie. -/
 theorem represent {X : Type} [Fintype X] {n m D : ℕ} (μ : X → ℝ) (a : X → Word n)
@@ -315,7 +306,7 @@ theorem represent {X : Type} [Fintype X] {n m D : ℕ} (μ : X → ℝ) (a : X �
       (∀ s, L (a (r s)) = s) ∧
       ∑ x, μ x * f x ≤ avg (fun s => f (r s)) + K / (2 : ℝ)^D ∧
       (∀ s, μ (r s) ≠ 0) := by
-  obtain ⟨L, hL⟩ := project (m := m) (D := D) (marginalLaw μ a) (label_source hμ ha)
+  obtain ⟨L, hL⟩ := project (m := m) (D := D) (marginalLaw μ a) (label_source_at hμ ha)
   let S : Set X := {x | μ x ≠ 0}
   let p (x : S) := μ x.val
   have off (x : X) (hx : x ∉ S) : μ x = 0 := not_not.mp hx

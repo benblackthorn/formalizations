@@ -51,14 +51,14 @@ variable [Fintype G]
 theorem perfect.restrict_coeff (he : perfect e) (V : AddSubgroup D) (y : D)
     (p : Law G) (f : G → ℂ) (hf : ∀ x, ‖f x‖ ≤ 1) :
     ∃ g : G ⧸ he.annLeft V → ℂ, (∀ x, ‖g x‖ ≤ 1) ∧
-      ∀ v : V, weightedCoeff (he.restrict V) (imageLaw p (QuotientAddGroup.mk' (he.annLeft V)))
+      ∀ v : V, weightedCoeff (he.restrict V) (Law.map p (QuotientAddGroup.mk' (he.annLeft V)))
         g v = weightedCoeff e p f (y + v) := by
   let φ := QuotientAddGroup.mk' (he.annLeft V)
   let w := fun x => f x * e x y
   refine ⟨pushWeight p φ w, norm_pushWeight_le p φ w (fun x => ?_), fun v => ?_⟩
   · simpa only [w, norm_mul, he.norm_eq, mul_one] using hf x
   · unfold weightedCoeff
-    change (∑ z, ((imageLaw p φ).mass z : ℂ) * pushWeight p φ w z * he.restrict V z v) = _
+    change (∑ z, ((Law.map p φ).mass z : ℂ) * pushWeight p φ w z * he.restrict V z v) = _
     simp only [imageLaw_mul_pushWeight]
     rw [sum_image_mul φ (fun x => (p.mass x : ℂ) * w x) (fun z => he.restrict V z v)]
     change (∑ x, (p.mass x : ℂ) * w x * e x v) = _

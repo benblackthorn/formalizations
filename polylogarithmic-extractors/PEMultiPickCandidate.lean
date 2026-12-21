@@ -131,24 +131,7 @@ theorem restricted_moment (hp : Source p 0) (hq : Source q 0)
     ring
   rw [← eq]
   refine le_trans ?_ (mul_le_mul_of_nonneg_left cost (by positivity))
-  unfold chance energy
-  rw [sum_comm (s := A),mul_sum]
-  refine sum_le_sum fun x _ => ?_
-  rw [← mul_sum,mul_left_comm,sum_comm (s := A)]
-  apply mul_le_mul_of_nonneg_left _ (hp.1 x)
-  rw [mul_sum]
-  refine sum_le_sum fun y _ => ?_
-  rw [← mul_sum,mul_left_comm]
-  refine mul_le_mul_of_nonneg_left ?_ (hq.1 y)
-  by_cases hd : D x y
-  · simp only [hd,ite_true,true_and]
-    split
-    · next he =>
-        rw [mul_assoc]
-        exact (show (1:ℝ) ≤ 4*(1/4) by norm_num).trans
-          (mul_le_mul_of_nonneg_left (force x y hd he) (by norm_num))
-    exact mul_nonneg (by positivity) (sum_nonneg fun _ _ => sq_nonneg _)
-  simp [hd]
+  exact chance_le_energy hp hq A W force
 
 end PolylogExtractors.Mosaic.Joint
 

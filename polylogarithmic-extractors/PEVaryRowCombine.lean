@@ -1,6 +1,7 @@
 module
 
 public import PEJointRankPairs
+import PERankUnionMatrix
 
 public section
 noncomputable section
@@ -59,23 +60,10 @@ namespace PolylogExtractors.Lift
 
 variable {X Y : Type} [Fintype Y]
 
-private theorem factors {K : Type} [Field K] (A : Matrix X Y K) :
-    ∃ (u : X → Fin A.rank → K) (v : Fin A.rank → Y → K),
-      ∀ x z, A x z = ∑ k, u x k * v k z := by
-  let S := Submodule.span K (Set.range A.col)
-  have : Module.Finite K S := Module.Finite.span_of_finite K (Set.finite_range A.col)
-  let b := Module.finBasisOfFinrankEq K S A.finrank_span_range_col
-  let c (z : Y) : S := ⟨A.col z, Submodule.subset_span ⟨z, rfl⟩⟩
-  refine ⟨fun x k => (b k).val x, fun k z => b.repr (c z) k, ?_⟩
-  intro x z
-  have h := congrArg (fun w : S => w.val x) (b.sum_repr (c z))
-  simpa only [Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply,
-    smul_eq_mul, mul_comm, c, Matrix.col_apply] using h.symm
-
 /-- The real column factorization works over the complex numbers as well. -/
 theorem rank_complexify (A : Matrix X Y ℝ) :
     (Matrix.of fun x y => (A x y : ℂ)).rank ≤ A.rank := by
-  obtain ⟨u, v, h⟩ := factors A
+  obtain ⟨u, v, h⟩ := Truncate.factors A
   let U : Matrix X (Fin A.rank) ℂ := Matrix.of fun x i => (u x i : ℂ)
   let V : Matrix (Fin A.rank) Y ℂ := Matrix.of fun i y => (v i y : ℂ)
   have eq : (Matrix.of fun x y => (A x y : ℂ)) = U * V := by
@@ -88,7 +76,7 @@ theorem rank_complexify (A : Matrix X Y ℝ) :
 /-- Taking real parts doubles the number of basis columns at most. -/
 theorem rank_real_part (A : Matrix X Y ℂ) :
     (Matrix.of fun x y => (A x y).re).rank ≤ 2 * A.rank := by
-  obtain ⟨u, v, h⟩ := factors A
+  obtain ⟨u, v, h⟩ := Truncate.factors A
   let I := Fin A.rank ⊕ Fin A.rank
   let U : Matrix X I ℝ := Matrix.of fun x =>
     Sum.elim (fun i => (u x i).re) (fun i => (u x i).im)

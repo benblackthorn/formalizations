@@ -44,7 +44,7 @@ theorem profile (hp : p.Valid) (D : Y → Input p m → Prop)
   refine (sum_le_sum H).trans ?_
   rw [sum_const,nsmul_eq_mul,card_powersetCard,card_univ,TV.card]
   exact (mul_le_mul_of_nonneg_right (pairs_cost hp hj) (by positivity)).trans
-    (consume (by omega))
+    (History.Schedule.scaled_fee (by omega))
 
 end PolylogExtractors.Matched
 
@@ -184,8 +184,8 @@ theorem output_eq : (plan p m).addr + bulk p m = p.length m p.r := by
   have h₁ := h.one
   have h₂ := h.two
   cases m <;>
-    simp only [suffix,Context.lack,Disclosure.ambient,Context.available] at hu <;>
-    simp only [bulk,Context.length,Context.available] <;> omega
+    simp only [suffix,Context.lack,Disclosure.ambient,Context.available,cond] at hu <;>
+    simp only [bulk,Context.length,Context.available,cond] <;> omega
 
 omit h in
 theorem whole : blocks p m * unitBits p m ≤ left p m ∧

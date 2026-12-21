@@ -1,5 +1,7 @@
 module
 
+-- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
+
 public import ADRate
 
 /-! # The tilted law in the relative estimate (Section 8.1)
@@ -167,7 +169,7 @@ theorem tilt_deficit {C : ℝ} (h9 : nineAt C)
     (by norm_num) hcost (k + k) hlen
   have hrm : repeatedMass (fun _ : Fin 1 => T) (k + k) = sumMass (fun _ : Fin (k + k) => T) := by
     funext z
-    simp only [repeatedMass, sumMass_single]
+    simp only [repeatedMass, sumMass_fin_one]
     rfl
   rw [repeatedCollision, hrm] at hnine
   set c := ∑ z, sumMass (fun _ : Fin (k + k) => T) z ^ 2 with hcdef

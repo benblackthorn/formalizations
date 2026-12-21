@@ -401,7 +401,7 @@ theorem ordinary_hit (h : Solves A C) (b : ample (budget A (2*C)) j) (m : Mode) 
   refine ⟨t,?_,h p m t _ _ (by norm_num) ?_ (ordinary_length j m)⟩
   · change 0 < (ordinary j).available m-3
     have s : 5 ≤ K j := by unfold K; omega
-    cases m <;> simp only [Context.available,(ordinary_K j).1,(ordinary_K j).2] <;> omega
+    cases m <;> simp only [Context.available,cond,(ordinary_K j).1,(ordinary_K j).2] <;> omega
   · change (2:ℝ)^(2+2)*(1/4)^2 = 1
     norm_num
 

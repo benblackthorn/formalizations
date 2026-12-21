@@ -346,17 +346,6 @@ variable {v : ListCase} {m : ℕ}
 abbrev basis (v : ListCase) (c : ℕ) : Plan := ⟨v,.sum,c⟩
 abbrev Prepared (v : ListCase) (c : ℕ) := (basis v c).Setup
 
-theorem row_test {X Y : Type} [Finite Y] {u ρ : ℕ} (a : X → Word u) :
-    Observed (fun x (_ : Y) => a x) ρ := by
-  intro i
-  refine ⟨fun x _ => by
-    by_cases h : a x = i <;> simp [sign,h], Unit,inferInstance,fun _ => 1,fun _ =>
-    Matrix.vecMulVec (fun x => (sign (a x = i):ℂ)) (fun _ => 1),
-    fun _ => zero_le_one,by simp,fun _ => ?_,?_⟩
-  · exact (Matrix.rank_vecMulVec_le _ _).trans (Nat.one_le_pow _ _ (by decide))
-  intro x y
-  simp [Matrix.vecMulVec]
-
 theorem secure.flip {F : Word v.n × Word v.n → Word m} (h : secure v .pair F) :
     secure v .pair (fun z => F (z.2,z.1)) := by
   intro p q a b A ha f g

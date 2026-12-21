@@ -103,20 +103,12 @@ When the coefficient is negative the bound is trivial for every subgroup. -/
 
 end ApproximateDuality
 
-/-! # Statements for Section 2 and the signed sums of Section 4
+/-! # Vocabulary for tuple compression in Section 2
 
-Claims `bsg`, `move`, `reveal`, `common`, `fix`, `iteration`, `signed` and `signs`, stated in
-the reviewed vocabulary without proofs.
-
-* A random variable is a function `f` on a finite sample space with law `p`. Its Shannon entropy
-  is `recordEntropy p (fun x y => f x = f y)`, and the entropy of its image modulo a subgroup
-  `B` is `recordEntropy p (fun x y => f x - f y ∈ B)`. Joint entropies use pairs and triples.
-* A conditional law is any law whose masses are prescribed on events of positive probability.
-* For a random tuple `Z` with law `p` on `G^t` and coefficients `z : Fin t → Fin q`,
-  `T z Z = ∑ i, z_i Z_i`, and `h = E_z H(T_z)` is averaged over the `N = q^t` coefficient
-  vectors. Further `j = E_{z,w} I(T_z;T_w)` and `j' = E_{v,z,w} I(T_z;T_w | T_v)`.
-* The doubling defect of a law `P` is `Δ(P) = H(X - X') - H(X)`, written
-  `differenceEntropy P - quotientEntropy P ⊥` as in `marton`.
+A random variable is a function `L` on a finite sample space with law `p`. Its Shannon entropy
+is `recordEntropy p (fun x y => L x = L y)`. For a random tuple `Y`, the parameter `hpar`
+averages the entropy of `form z` over the coefficient vectors `z`. A branch of `History`
+conditions on a label and passes to the corresponding quotient.
 -/
 
 namespace ApproximateDuality.Tuple

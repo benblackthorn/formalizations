@@ -406,8 +406,8 @@ private theorem cut_applied_from (allViews : Paper.cut) (small : Paper.space)
     ⟨k,o,used _ _ _ _ m (by unfold loaded;omega)⟩,?_,x,used _ _ _ _ i y⟩
   exact (Nat.le_div_iff_mul_le hv).mpr (by unfold n; omega)
 
-/-- The entropy is n−1 for the one-bit parity source. The linear-rate
-calculation spends one half of n as surplus and returns at least 128 bits. -/
+/-- The one-bit parity source has entropy n−1. Its surplus n−3 is at least
+half of n, so the linear-rate bound gives at least 128 output bits. -/
 theorem cut_applied :
     ∃ A C : ℕ, 1 ≤ A ∧ 1 ≤ C ∧ ∃ g : Code A C, Uniform g ∧
       ∃ n q v : ℕ, 2^128 ≤ n ∧ 1 ≤ q ∧ 1 ≤ v ∧ Windows g n q v :=
@@ -438,8 +438,8 @@ private theorem half_cut_from (allViews : Paper.cut) (small : Paper.space)
   exact ⟨A,C,a,c,g,u,n,q,v,b,hq,hv,used _ _ _ _ s f.le,used _ _ _ _ m (by unfold loaded; omega),
     (Nat.le_div_iff_mul_le hv).mpr (by unfold n; omega),y,used _ _ _ _ i (y.trans (by omega))⟩
 
-/-- One program serves the near-full and branching windows and still gives
-256 bits with only half of the ambient dimension as the last entropy budget. -/
+/-- One program serves all three windows. In the last window the entropy
+budget is n/2 and the error exponent n/v is at least 256. -/
 theorem half_cut :
     ∃ A C : ℕ, 1 ≤ A ∧ 1 ≤ C ∧ ∃ g : Code A C, Uniform g ∧
       ∃ n q v : ℕ, 4096 ≤ n ∧ 1 ≤ q ∧ 1 ≤ v ∧

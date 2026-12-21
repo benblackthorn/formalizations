@@ -44,7 +44,7 @@ theorem protects.attack (b : p.protects mode F r)
   rw [t] at v
   obtain ⟨μ,ν,hμ,hν,A,_,f,y,d⟩ :=
     Score.attack (u := p.obs) (t := p.t) e v a
-  exact d.trans (b μ ν hμ hν _ (JointChanges.row_test A) f (fun _ _ => y))
+  exact d.trans (b μ ν hμ hν _ (Shortfall.seen A _) f (fun _ _ => y))
 
 end PolylogExtractors.ChangeCurve.Case
 

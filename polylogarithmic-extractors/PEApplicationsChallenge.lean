@@ -24,6 +24,19 @@ The final declarations use the same names and types as their proofs in `PEProofs
 public section
 noncomputable section
 
+/- Lean can reuse the proof attached to a numeral under the name of its
+first occurrence. Use the same names in every selection of the statements. -/
+namespace PolylogExtractors.Numerals
+
+scoped instance twoBits : NeZero (2 : ℕ) := inferInstance
+scoped instance two : Nat.AtLeastTwo 2 := inferInstance
+scoped instance three : Nat.AtLeastTwo 3 := inferInstance
+scoped instance four : Nat.AtLeastTwo 4 := inferInstance
+
+end PolylogExtractors.Numerals
+
+open scoped PolylogExtractors.Numerals
+
 namespace PolylogExtractors
 open Classical
 
@@ -37,12 +50,17 @@ abbrev Word (n : ℕ) := Fin n → ZMod 2
 /-- Binary logarithm with the dimension offset from Section 1. -/
 @[expose] def scale (n : ℕ) := 20 + Nat.clog 2 (2*n)
 
+/-- A distribution of complex matrices. Every matrix obeys the rank bound,
+and at each entry the failure probability is at most ε. -/
+@[expose] def EntryRank {U V : Type} (F : U → V → ℝ) (r : ℕ) (ε : ℝ) : Prop :=
+  ∃ (Ω : Type) (_ : Fintype Ω) (p : Ω → ℝ) (M : Ω → Matrix U V ℂ),
+    (∀ ω, 0 ≤ p ω) ∧ (∑ ω, p ω) = 1 ∧ (∀ ω, (M ω).rank ≤ r) ∧
+    ∀ x y, (∑ ω, if M ω x y = (F x y : ℂ) then 0 else p ω) ≤ ε
+
 /-- Pointwise complex probabilistic rank at error one third.
     The random matrices need not be signs when a prediction fails. -/
 @[expose] def Low {X Y : Type} (f : X → Y → ℝ) (ρ : ℕ) : Prop :=
-  ∃ (Ω : Type) (_ : Fintype Ω) (p : Ω → ℝ) (M : Ω → Matrix X Y ℂ),
-    (∀ i, 0 ≤ p i) ∧ (∑ i, p i) = 1 ∧ (∀ i, (M i).rank ≤ 2 ^ ρ) ∧
-    ∀ x y, (∑ i, if M i x y = (f x y : ℂ) then 0 else p i) ≤ 1 / 3
+  EntryRank f (2^ρ) (1/3)
 
 /-- A sign, with the event represented by the value one. -/
 @[expose] def sign (p : Prop) : ℝ := if p then 1 else -1
@@ -73,9 +91,7 @@ abbrev Mode := Bool
 
 /-- Data supplied to the evaluator. Only a canonical pair is used for a sum. -/
 @[expose] def read {n : ℕ} (mode : Mode) (x y : Word n) : Word n × Word n :=
-  match mode with
-  | .pair => (x,y)
-  | .sum => (x+y,0)
+  bif mode then (x+y,0) else (x,y)
 
 /-- Input bound polynomial in the common scale n, with absolute exponent. -/
 @[expose] def Bounded {X : Type} (n r : X → ℕ) : Prop :=
@@ -86,9 +102,8 @@ abbrev Mode := Bool
   ∃ c : ℕ, ∀ x, r x < 2^((n x + 2)^c)
 
 /-- Cons a scalar onto the sequence of input registers. -/
-@[expose] def push (a : ℕ) (v : ℕ → ℕ) : ℕ → ℕ
-  | 0 => a
-  | i+1 => v i
+@[expose] def push (a : ℕ) (v : ℕ → ℕ) (i : ℕ) : ℕ :=
+  Nat.casesOn (motive := fun _ => ℕ) i a v
 
 /-- Valid steps of a loop. At a step the program sees the loop counter,
     the previous state and the old input. It cannot query its future states. -/
@@ -163,9 +178,7 @@ namespace Context
 
 /-- Entropy in the two problems before a joint observation. -/
 @[expose] def available (p : Context) (mode : Mode) :=
-  match mode with
-  | .pair => p.k₁+p.k₂
-  | .sum => p.k₁
+  bif mode then p.k₁ else p.k₁+p.k₂
 
 /-- Number of output bits at additional loss r. -/
 @[expose] def length (p : Context) (mode : Mode) (r : ℕ) :=
@@ -202,9 +215,7 @@ structure Accuracy extends Context where
 namespace Disclosure
 
 /-- Dimension passed to the sum construction. -/
-@[expose] def ambient (b : Mode) (n : ℕ) := match b with
-  | .pair => n+n
-  | .sum => n
+@[expose] def ambient (b : Mode) (n : ℕ) := bif b then n else n+n
 
 end Disclosure
 
@@ -235,13 +246,6 @@ end PolylogExtractors
 
 namespace PolylogExtractors
 open Classical Finset
-
-/-- A distribution of complex matrices. Every matrix obeys the rank bound,
-and at each entry the failure probability is at most ε. -/
-@[expose] def EntryRank {U V : Type} (F : U → V → ℝ) (r : ℕ) (ε : ℝ) : Prop :=
-  ∃ (Ω : Type) (_ : Fintype Ω) (p : Ω → ℝ) (M : Ω → Matrix U V ℂ),
-    (∀ ω, 0 ≤ p ω) ∧ (∑ ω, p ω) = 1 ∧ (∀ ω, (M ω).rank ≤ r) ∧
-    ∀ x y, (∑ ω, if M ω x y = (F x y : ℂ) then 0 else p ω) ≤ ε
 
 /-- Log rank at the specified accuracy, rather than accuracy one third. -/
 @[expose] def LevelTest {X Y : Type} (F : X → Y → ℝ) (ρ z : ℕ) : Prop :=
@@ -394,10 +398,10 @@ the same function when disclosing the first source instead. -/
   ∀ (μ ν : Word p.n → ℝ) (A : Word p.n → Word p.n → Word p.u),
     Source μ p.k₁ → Source ν p.k₂ → Observed A p.ρ →
     let out := fun x y => F (read mode x y)
-    match mode with
-    | .pair => distance μ ν (fun _ _ => 1) A out ≤ ε
-    | .sum => distance μ ν (fun _ _ => 1) (fun x y => (y,A x y)) out ≤ ε ∧
+    bif mode then
+      distance μ ν (fun _ _ => 1) (fun x y => (y,A x y)) out ≤ ε ∧
       (p.k₁ = p.k₂ → distance μ ν (fun _ _ => 1) (fun x y => (x,A x y)) out ≤ ε)
+    else distance μ ν (fun _ _ => 1) A out ≤ ε
 
 end PolylogExtractors.Highest
 
@@ -581,10 +585,17 @@ abbrev PredictionCases (A C : ℕ) (mode : Mode) :=
       (fun i => i.val.length mode i.val.r) (fun i => i.val.data)
       (fun i F => withError i.val mode F ∧ Predicates i.val mode F)
 
+namespace Scale
+
+/-- Entropy and size requirements for the continuation estimate. -/
+abbrev Admit (A C : ℕ) (p : Accuracy) :=
+  1 ≤ p.n ∧ 1 ≤ p.b ∧ p.u = 0 ∧ p.ρ = 0 ∧ p.k₁+p.k₂ ≤ p.n ∧
+    sufficient A p.n p.small 0 (C * (scale p.n + p.b))
+
+end Scale
+
 /-- Parameters of the two continuation bounds with no joint observation. -/
-abbrev ViewCases (A C : ℕ) :=
-  {p : Accuracy // 1 ≤ p.n ∧ 1 ≤ p.b ∧ p.u = 0 ∧ p.ρ = 0 ∧ p.k₁+p.k₂ ≤ p.n ∧
-    sufficient A p.n p.small 0 (C * (scale p.n + p.b))}
+abbrev ViewCases (A C : ℕ) := {p : Accuracy // Scale.Admit A C p}
 
 /-- The same explicit map works for both views. The program has no access to
 the machine, its size, or any of the answers seen at the cut. -/
@@ -613,11 +624,6 @@ variable {A C n k l s U : ℕ}
 
 /-- Source parameters for a continuation estimate with no observation. -/
 abbrev view (n k l b : ℕ) : Accuracy := ⟨⟨n,k,l,0,0⟩,b⟩
-
-/-- Entropy and size requirements for the continuation estimate. -/
-abbrev Admit (A C : ℕ) (p : Accuracy) :=
-  1 ≤ p.n ∧ 1 ≤ p.b ∧ p.u = 0 ∧ p.ρ = 0 ∧ p.k₁+p.k₂ ≤ p.n ∧
-    sufficient A p.n p.small 0 (C * (scale p.n + p.b))
 
 /-- Smaller source entropy in the logarithmic specialization. -/
 abbrev cost (C n : ℕ) := 2*C*scale n^6

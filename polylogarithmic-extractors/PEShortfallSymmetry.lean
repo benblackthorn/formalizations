@@ -21,22 +21,8 @@ theorem run {m : Mode} {X : Type} (p : X → CellCase)
     Program (fun x => (p x).n)
       (fun x => registers (((p x).args ++ [(p x).r,(p x).H]) ++ [number (u x), number (w x)]))
       (fun x => number (Sheet.formula m (h x) (u x,w x))) := by
-  let N := fun x => (p x).n
-  let v := fun x => registers (((p x).args ++ [(p x).r,(p x).H]) ++ [number (u x), number (w x)])
-  have b := Bounded.self N
-  have f : File N v p := by
-    refine ⟨Small.reg 0 (fun _ => rfl) b, Small.reg 1 (fun _ => rfl) ?_,
-      Small.reg 2 (fun _ => rfl) ?_, Small.reg 3 (fun _ => rfl) ?_,
-      Small.reg 4 (fun _ => rfl) ?_, Small.reg 5 (fun _ => rfl) ?_,
-      Small.reg 6 (fun _ => rfl) ?_⟩
-    · exact b.of_le fun i => (h i).one
-    · exact b.of_le fun i => (h i).two
-    · exact b.of_le fun i => (h i).bounds.1
-    · exact b.of_le fun i => (h i).bounds.2.1
-    · exact b.of_le fun i => (h i).bounds.2.2.1
-    exact b.of_le fun i => (h i).bounds.2.2.2
-  have l : Program N v (fun x => number (u x)) := .reg 7 (fun _ => rfl) (b.word u)
-  have r : Program N v (fun x => number (w x)) := .reg 8 (fun _ => rfl) (b.word w)
+  obtain ⟨f,l,r⟩ := File.of_registers p u w (fun i => (h i).one)
+    (fun i => (h i).two) (fun i => (h i).bounds)
   exact f.evaluate h l r
 
 end PolylogExtractors.JointCells
@@ -99,18 +85,6 @@ theorem cheaper (h : sufficient A n k ρ t) (hc : s ≤ t) :
   refine ⟨h.1,h.2.imp (fun ht => le_trans ?_ ht) (fun ht => le_trans ?_ ht)⟩
   · exact Nat.mul_le_mul_right _ hc
   exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hc)
-
-theorem needed (h : sufficient A n k ρ t) (hk : k ≤ n) :
-    t*(ρ+1)^2 ≤ k := by
-  rcases h.2 with ht|ht
-  · have hv : 1 ≤ scale n := by unfold scale;omega
-    exact le_trans (Nat.mul_le_mul_left t (Nat.pow_le_pow_left
-      (Nat.add_le_add_left (one_le_pow₀ hv) _) _)) ht
-  exact Nat.le_of_mul_le_mul_right ((Nat.mul_le_mul_left _
-    (Nat.pow_le_pow_left hk A)).trans ht) (pow_pos h.1 _)
-
-theorem need (h : sufficient A n k ρ t) (hk : k ≤ n) : t ≤ k :=
-  (Nat.le_mul_of_pos_right _ (show 0 < (ρ+1)^2 by positivity)).trans (needed h hk)
 
 end PolylogExtractors.JointCells
 
@@ -208,7 +182,7 @@ theorem bounds (hc : 2^72 ≤ C) :
   have hw : 1 ≤ scale p.n := by unfold scale;omega
   have hh := h.four
   have ht := needed (h.main hc he) h.upper
-  have hz := (need (h.main hc he) h.upper).trans h.upper
+  have hz := (Bill.base (h.main hc he) h.upper).trans h.upper
   have hm := hp.trans hz
   have hl := (Nat.le_mul_of_pos_left (scale p.n+p.u+p.r)
     (show 0 < p.H by omega)).trans hm
@@ -254,18 +228,9 @@ theorem input_costs (hc : 2^72 ≤ C) {X : Type} (w : X → CellCase)
     (h : ∀ x, Screen A C (w x) m) (u v : (x : X) → Word (w x).n) :
     File (fun x => (w x).n)
       (fun x => registers (((w x).args ++ [(w x).r,(w x).H]) ++
-        [number (u x),number (v x)])) w := by
-  have b := PolylogExtractors.Bounded.self (fun x => (w x).n)
-  refine ⟨Small.reg 0 (fun _ => rfl) b,Small.reg 1 (fun _ => rfl) ?_,
-    Small.reg 2 (fun _ => rfl) ?_, Small.reg 3 (fun _ => rfl) ?_,
-    Small.reg 4 (fun _ => rfl) ?_, Small.reg 5 (fun _ => rfl) ?_,
-    Small.reg 6 (fun _ => rfl) ?_⟩
-  · exact b.of_le fun i => (h i).one
-  · exact b.of_le fun i => (h i).two
-  · exact b.of_le fun i => ((h i).bounds hc).1
-  · exact b.of_le fun i => ((h i).bounds hc).2.1
-  · exact b.of_le fun i => ((h i).bounds hc).2.2.1
-  exact b.of_le fun i => ((h i).bounds hc).2.2.2
+        [number (u x),number (v x)])) w :=
+  (File.of_registers w u v (fun i => (h i).one) (fun i => (h i).two)
+    (fun i => (h i).bounds hc)).1
 
 end PolylogExtractors.JointCells
 

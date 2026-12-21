@@ -158,13 +158,7 @@ open Classical Finset
 namespace PolylogExtractors.Shortfall
 
 open Real Poisson
-variable {u q s : ℕ}
-
-theorem dyadic_fit (h : u ≤ q) (s : ℕ) :
-    ((2^u:ℕ):ℝ) * 2^s ≤ ((2^(q+s):ℕ):ℝ) := by
-  push_cast
-  rw [pow_add]
-  exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) h) (by positivity)
+variable {u s : ℕ}
 
 theorem cap_one (h : u ≤ 1) :
     phi (2^(1+s)) (2^u) ((2:ℝ)^s) * √((2:ℝ)^s) ≤ 0.3535 := by
@@ -284,10 +278,7 @@ theorem ordinary_margin {q u s : ℕ} (h : u ≤ q) :
     phi (2^(q+s)) (2^u) ((2:ℝ)^s) * √((2:ℝ)^s) ≤ 0.45 := by
   have hx : 0 < (2:ℝ)^s := by positivity
   have hJ : 0 < (2:ℕ)^u := by positivity
-  have hr : ((2^u:ℕ):ℝ)*(2:ℝ)^s ≤ ((2^(q+s):ℕ):ℝ) := by
-    push_cast
-    rw [pow_add]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ one_le_two h) hx.le
+  have hr := Shortfall.dyadic_fit h s
   refine (mul_le_mul_of_nonneg_right
     (((Bin.sandwich hJ hx hr).2).trans (Poisson.psi_bound hJ hx)) (sqrt_nonneg _)).trans ?_
   rw [one_div,inv_mul_le_iff₀ (by positivity)]

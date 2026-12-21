@@ -284,7 +284,7 @@ namespace PolylogExtractors.Lift
 open Classical Finset
 local notation "𝔽" => ZMod 2
 
-private theorem label_source_at {X U : Type} [Fintype X] [Fintype U]
+theorem label_source_at {X U : Type} [Fintype X] [Fintype U]
     {μ : X → ℝ} {a : X → U} {k : ℕ}
     (hμ : Source μ 0) (ha : ∀ z, marginalLaw μ a z ≤ 1/(2:ℝ)^k) :
     Source (marginalLaw μ a) k := by

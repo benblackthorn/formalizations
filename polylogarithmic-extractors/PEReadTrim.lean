@@ -83,7 +83,7 @@ theorem bounds (h : Admit a p) :
   have ht : p.H ≤ p.H * d p := Nat.le_mul_of_pos_right _ (by omega)
   rw [Nat.mul_assoc 100 p.H] at w
   refine ⟨by omega,?_,by omega,by omega⟩
-  refine rho_bound (h.fit p.n le_rfl (Nat.le_add_right _ _)) (by omega) ?_
+  refine rho_bound (h.fit p.n (Nat.le_add_right _ _)) (by omega) ?_
   have j := a.hj
   have g := h.space.four
   have y : 1 ≤ Nat.clog 2 (2*(p.H+1)) := by
@@ -104,27 +104,39 @@ section
 
 namespace PolylogExtractors.JointCells
 
-theorem program {A : ℕ} {a : Kit A} {X : Type} (p : X → CellCase)
-    (h : ∀ x, Admit a (p x)) (u w : (x : X) → Word (p x).n) (m : Mode) :
-    Program (fun x => (p x).n)
-      (fun x => registers (((p x).args ++ [(p x).r,(p x).H]) ++ [number (u x), number (w x)]))
-      (fun x => number ((h x).output m (u x,w x))) := by
-  let N := fun x => (p x).n
-  let v := fun x => registers (((p x).args ++ [(p x).r,(p x).H]) ++ [number (u x), number (w x)])
+/-- The seven parameter registers and the two input words have the same layout in both branches. -/
+theorem File.of_registers {X : Type} (p : X → CellCase) (u w : (x : X) → Word (p x).n)
+    (h₁ : ∀ i, (p i).k₁ ≤ (p i).n) (h₂ : ∀ i, (p i).k₂ ≤ (p i).n)
+    (bounds : ∀ i, (p i).u ≤ (p i).n ∧ (p i).ρ ≤ (p i).n ∧
+      (p i).r ≤ (p i).n ∧ (p i).H ≤ (p i).n) :
+    let N := fun x => (p x).n
+    let v := fun x => registers (((p x).args ++ [(p x).r,(p x).H]) ++
+      [number (u x), number (w x)])
+    File N v p ∧ Program N v (fun x => number (u x)) ∧ Program N v (fun x => number (w x)) := by
+  intro N v
   have b := Bounded.self N
   have f : File N v p := by
     refine ⟨Small.reg 0 (fun _ => rfl) b, Small.reg 1 (fun _ => rfl) ?_,
       Small.reg 2 (fun _ => rfl) ?_, Small.reg 3 (fun _ => rfl) ?_,
       Small.reg 4 (fun _ => rfl) ?_, Small.reg 5 (fun _ => rfl) ?_,
       Small.reg 6 (fun _ => rfl) ?_⟩
-    · exact b.of_le fun i => (h i).space.x
-    · exact b.of_le fun i => (h i).space.y
-    · exact b.of_le fun i => (h i).bounds.1
-    · exact b.of_le fun i => (h i).bounds.2.1
-    · exact b.of_le fun i => (h i).bounds.2.2.1
-    exact b.of_le fun i => (h i).bounds.2.2.2
+    · exact b.of_le h₁
+    · exact b.of_le h₂
+    · exact b.of_le fun i => (bounds i).1
+    · exact b.of_le fun i => (bounds i).2.1
+    · exact b.of_le fun i => (bounds i).2.2.1
+    exact b.of_le fun i => (bounds i).2.2.2
   have l : Program N v (fun x => number (u x)) := .reg 7 (fun _ => rfl) (b.word u)
   have r : Program N v (fun x => number (w x)) := .reg 8 (fun _ => rfl) (b.word w)
+  exact ⟨f,l,r⟩
+
+theorem program {A : ℕ} {a : Kit A} {X : Type} (p : X → CellCase)
+    (h : ∀ x, Admit a (p x)) (u w : (x : X) → Word (p x).n) (m : Mode) :
+    Program (fun x => (p x).n)
+      (fun x => registers (((p x).args ++ [(p x).r,(p x).H]) ++ [number (u x), number (w x)]))
+      (fun x => number ((h x).output m (u x,w x))) := by
+  obtain ⟨f,l,r⟩ := File.of_registers p u w (fun i => (h i).space.x)
+    (fun i => (h i).space.y) (fun i => (h i).bounds)
   cases m
   · exact f.pair h l r
   exact f.sum h l w

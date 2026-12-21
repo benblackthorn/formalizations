@@ -80,20 +80,6 @@ theorem collisionMass_shift_le (r : Law G) (B : AddSubgroup G) (c : G) :
 
 /-! ### Independent pairs -/
 
-/-- The law of an independent pair. -/
-def pairLaw (p : Law G) (r : Law H) : Law (G × H) where
-  mass x := p.mass x.1 * r.mass x.2
-  nonneg x := mul_nonneg (p.nonneg _) (r.nonneg _)
-  total := by
-    rw [Fintype.sum_prod_type]
-    simp only [← Finset.mul_sum, r.total, mul_one, p.total]
-
-omit [AddCommGroup G] [AddCommGroup H] in
-/-- The mass function of `pairLaw`. -/
-@[simp] theorem pairLaw_mass (p : Law G) (r : Law H) (x : G × H) :
-    (pairLaw p r).mass x = p.mass x.1 * r.mass x.2 := by
-  rfl
-
 /-- The order of a product subgroup. -/
 theorem natCard_prod (B : AddSubgroup G) (K : AddSubgroup H) :
     (Nat.card (B.prod K) : ℝ) = Nat.card B * Nat.card K := by
@@ -112,18 +98,18 @@ theorem logSize_prod (B : AddSubgroup G) (K : AddSubgroup H) :
 /-- The coset masses of an independent pair at a product subgroup factor. -/
 theorem cosetMass_pairLaw_prod (p : Law G) (r : Law H) (B : AddSubgroup G)
     (K : AddSubgroup H) (x : G × H) :
-    cosetMass (pairLaw p r) (B.prod K) x = cosetMass p B x.1 * cosetMass r K x.2 := by
+    cosetMass (Law.prod p r) (B.prod K) x = cosetMass p B x.1 * cosetMass r K x.2 := by
   simp only [cosetMass, Finset.sum_mul_sum, Fintype.sum_prod_type, ite_zero_mul_ite_zero,
-    AddSubgroup.mem_prod, Prod.fst_sub, Prod.snd_sub, pairLaw_mass]
+    AddSubgroup.mem_prod, Prod.fst_sub, Prod.snd_sub, Law.prod_mass]
 
 /-- The quotient collision entropy of an independent pair at a product subgroup is the sum
 of the quotient collision entropies. -/
 theorem collision_pairLaw_prod (p : Law G) (r : Law H) (B : AddSubgroup G)
     (K : AddSubgroup H) :
-    collision (pairLaw p r) (B.prod K) = collision p B + collision r K := by
-  have hmass : ∑ x, (pairLaw p r).mass x * cosetMass (pairLaw p r) (B.prod K) x =
+    collision (Law.prod p r) (B.prod K) = collision p B + collision r K := by
+  have hmass : ∑ x, (Law.prod p r).mass x * cosetMass (Law.prod p r) (B.prod K) x =
       (∑ x, p.mass x * cosetMass p B x) * ∑ y, r.mass y * cosetMass r K y := by
-    simp only [cosetMass_pairLaw_prod, pairLaw_mass, Fintype.sum_prod_type, Finset.sum_mul_sum]
+    simp only [cosetMass_pairLaw_prod, Law.prod_mass, Fintype.sum_prod_type, Finset.sum_mul_sum]
     exact Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => by ring
   simp only [collision]
   rw [hmass, bits_mul_pos (collisionMass_pos p B) (collisionMass_pos r K)]
@@ -187,7 +173,7 @@ theorem logSize_eq_map_fst_add (B : AddSubgroup (G × H)) :
 projection of `B` and its second coordinate lies in a coset of the kernel part, which is at
 most as likely as the kernel part itself. -/
 theorem collisionMass_pairLaw_le (p : Law G) (r : Law H) (B : AddSubgroup (G × H)) :
-    ∑ x, (pairLaw p r).mass x * cosetMass (pairLaw p r) B x ≤
+    ∑ x, (Law.prod p r).mass x * cosetMass (Law.prod p r) B x ≤
       (∑ x, p.mass x * cosetMass p (B.map (AddMonoidHom.fst G H)) x) *
         ∑ y, r.mass y * cosetMass r (B.comap (AddMonoidHom.inr G H)) y := by
   set P := B.map (AddMonoidHom.fst G H)
@@ -196,9 +182,9 @@ theorem collisionMass_pairLaw_le (p : Law G) (r : Law H) (B : AddSubgroup (G × 
   -- The conditional collision weight of the second coordinates given the first difference.
   set I : G → ℝ := fun d => ∑ y, r.mass y * ∑ w, if (d, w - y) ∈ B then r.mass w else 0
     with hIdef
-  have hexp : ∑ u, (pairLaw p r).mass u * cosetMass (pairLaw p r) B u =
+  have hexp : ∑ u, (Law.prod p r).mass u * cosetMass (Law.prod p r) B u =
       ∑ x, ∑ z, p.mass x * p.mass z * I (z - x) := by
-    simp only [cosetMass, pairLaw_mass, Fintype.sum_prod_type, Prod.mk_sub_mk]
+    simp only [cosetMass, Law.prod_mass, Fintype.sum_prod_type, Prod.mk_sub_mk]
     refine Finset.sum_congr rfl fun x _ => ?_
     simp only [hIdef, Finset.mul_sum]
     rw [Finset.sum_comm]
@@ -222,7 +208,7 @@ theorem collisionMass_pairLaw_le (p : Law G) (r : Law H) (B : AddSubgroup (G × 
       refine le_of_eq (Finset.sum_eq_zero fun y _ => ?_)
       rw [Finset.sum_eq_zero fun w _ => ite_eq_right fun hw => hd (mem_map_fst.mpr ⟨_, hw⟩),
         mul_zero]
-  calc ∑ u, (pairLaw p r).mass u * cosetMass (pairLaw p r) B u
+  calc ∑ u, (Law.prod p r).mass u * cosetMass (Law.prod p r) B u
       = ∑ x, ∑ z, p.mass x * p.mass z * I (z - x) := hexp
     _ ≤ ∑ x, ∑ z, p.mass x * p.mass z * ((if z - x ∈ P then 1 else 0) * cK) :=
         Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun z _ =>
@@ -237,10 +223,10 @@ least that of the first coordinate at the projection plus that of the second coo
 the kernel part. -/
 theorem collision_pairLaw_ge (p : Law G) (r : Law H) (B : AddSubgroup (G × H)) :
     collision p (B.map (AddMonoidHom.fst G H)) + collision r (B.comap (AddMonoidHom.inr G H)) ≤
-      collision (pairLaw p r) B := by
+      collision (Law.prod p r) B := by
   have hP := collisionMass_pos p (B.map (AddMonoidHom.fst G H))
   have hK := collisionMass_pos r (B.comap (AddMonoidHom.inr G H))
-  have hle := bits_le_bits (collisionMass_pos (pairLaw p r) B) (collisionMass_pairLaw_le p r B)
+  have hle := bits_le_bits (collisionMass_pos (Law.prod p r) B) (collisionMass_pairLaw_le p r B)
   rw [bits_mul_pos hP hK] at hle
   simp only [collision]
   linarith
@@ -252,7 +238,7 @@ theorem isLeast_pairLaw {k : ℕ} (p : Fin k → Law G) (r : Fin k → Law H) {s
     (hp : IsLeast (Set.range fun B : AddSubgroup G => logSize B + s * ∑ i, collision (p i) B) m)
     (hr : IsLeast (Set.range fun K : AddSubgroup H => logSize K + s * ∑ i, collision (r i) K) n) :
     IsLeast (Set.range fun B : AddSubgroup (G × H) =>
-      logSize B + s * ∑ i, collision (pairLaw (p i) (r i)) B) (m + n) := by
+      logSize B + s * ∑ i, collision (Law.prod (p i) (r i)) B) (m + n) := by
   obtain ⟨⟨B, hB⟩, hpl⟩ := hp
   obtain ⟨⟨K, hK⟩, hrl⟩ := hr
   refine ⟨⟨B.prod K, ?_⟩, ?_⟩
@@ -264,7 +250,7 @@ theorem isLeast_pairLaw {k : ℕ} (p : Fin k → Law G) (r : Fin k → Law H) {s
     have h2 := hrl ⟨C.comap (AddMonoidHom.inr G H), rfl⟩
     have hcol : ∑ i, collision (p i) (C.map (AddMonoidHom.fst G H)) +
         ∑ i, collision (r i) (C.comap (AddMonoidHom.inr G H)) ≤
-          ∑ i, collision (pairLaw (p i) (r i)) C := by
+          ∑ i, collision (Law.prod (p i) (r i)) C := by
       rw [← Finset.sum_add_distrib]
       exact Finset.sum_le_sum fun i _ => collision_pairLaw_ge (p i) (r i) C
     have hmul := mul_le_mul_of_nonneg_left hcol hs
@@ -354,7 +340,7 @@ private def headTail (N : ℕ) : (Fin (N + 1) → G) ≃+ G × (Fin N → G) whe
 
 /-- The law of `N + 1` copies is the law of a pair of one copy and `N` copies. -/
 private theorem pairLaw_headTail (p : Law G) (N : ℕ) (x : Fin (N + 1) → G) :
-    (pairLaw p (piLaw p N)).mass (headTail N x) = (piLaw p (N + 1)).mass x := by
+    (Law.prod p (piLaw p N)).mass (headTail N x) = (piLaw p (N + 1)).mass x := by
   rw [piLaw_mass, Fin.prod_univ_succ]
   rfl
 

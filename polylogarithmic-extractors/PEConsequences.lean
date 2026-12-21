@@ -20,7 +20,7 @@ theorem constructions :
       JointChanges.Construction A ∧ JointChanges.Bounds A := by
   obtain ⟨A,h,s,c⟩ := cells
   exact ⟨A,h,s,c,JointChanges.construction s Tilt.lastBit
-    (fun hj hr => JointChanges.adequate (A := A) hj hr), JointChanges.bounds⟩
+    (fun kit => JointChanges.adequate (A := A) kit.J kit.C), JointChanges.bounds⟩
 
 end PolylogExtractors.Headline
 
@@ -152,7 +152,7 @@ theorem affineSource :
     (emptyRead _ _ _)).1
   refine z.trans_le (le_trans ?_ ((TV.bounded (T:=fun _ => T) (fun _ => hT)).trans p))
   unfold TV.score
-  simp only [mul_one,read]
+  simp only [mul_one,read,cond]
   rw [sum_comm]
   conv_lhs => rw [← one_mul (∑ x, flat s x * f x), ← v.2.1, sum_mul]
   apply le_of_eq

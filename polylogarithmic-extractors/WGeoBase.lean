@@ -1,5 +1,8 @@
 module
 
+/- Extracted from Inner Product against Low Probabilistic Rank, commit 18bf05d.
+   See PROVENANCE.md for the changes to the shared proofs. -/
+
 public import OAITensorLayout
 public import WalshRank
 
@@ -45,6 +48,10 @@ theorem Walsh.chi_add_right (b : Walsh A) (x y z : A) :
 theorem Walsh.add_eq_zero_iff (b : Walsh A) (x y : A) : x + y = 0 ↔ x = y :=
   ⟨fun h => add_right_cancel (h.trans (b.add_self y).symm),
     fun h => h ▸ b.add_self x⟩
+
+theorem Walsh.sum_chi_overlap (b : Walsh A) (x y : A) :
+    (∑ s : A, b.chi x s * b.chi y s) = if x = y then (Fintype.card A : ℂ) else 0 := by
+  simp_rw [← b.add, b.delta, b.add_eq_zero_iff]
 
 /-- Fourier coefficient of the matrix after multiplication by the Walsh signs. -/
 @[expose]

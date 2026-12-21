@@ -295,15 +295,10 @@ theorem core_source (a : Source μ 0) (x : entropy (p := p) μ k) (e : l ≤ k) 
   rw [ite_eq_right b]
   split <;> first | exact a.1 _ | exact le_rfl
 
-theorem cheaper {X : Type} [Fintype X] {μ : X → ℝ} (a : Source μ k) (e : l ≤ k) :
-    Source μ l :=
-  ⟨a.1,a.2.1,fun z => (a.2.2 z).trans
-    (one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) e))⟩
-
 theorem Clean.light_prefix (g : B.Clean h v) (a : Source μ 0) (b : Source ν 0)
     (x : entropy (p := p) μ (6*h)) (y : entropy (p := p) ν (6*h)) :
     B.crossed μ ν (window (3*h) 0) v :=
-  g.first a b (core_source a x (by omega)) (cheaper y (by omega))
+  g.first a b (core_source a x (by omega)) (Compression.source_mono y (by omega))
 
 end Machine
 

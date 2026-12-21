@@ -39,7 +39,7 @@ theorem room (hc : 2 ≤ C) (h : p.standard A C m) :
 theorem minimum (h : p.u+p.r+24 ≤ p.small) :
     24 ≤ p.k₁ ∧ 24 ≤ p.k₂ ∧ p.u+p.r ≤ p.available m := by
   unfold Context.small at h
-  cases m <;> simp only [Context.available] <;> omega
+  cases m <;> simp only [Context.available,cond] <;> omega
 
 end PolylogExtractors.Maximum
 

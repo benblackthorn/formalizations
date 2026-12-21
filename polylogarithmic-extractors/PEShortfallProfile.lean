@@ -244,7 +244,7 @@ theorem budget_eq (fit : p.u+r ≤ p.small) :
   push_cast
   rw [div_eq_div_iff (by positivity) (by positivity),← pow_add,← pow_add,← pow_add]
   congr 1
-  cases mode <;> simp only [Urn.hidden,Context.length,Context.available] <;> omega
+  cases mode <;> simp only [Urn.hidden,Context.length,Context.available,cond] <;> omega
 
 theorem cardinality (a : p.k₁ ≤ p.n) (b : p.k₂ ≤ p.n) (fit : p.u+r ≤ p.small) :
     (2:ℕ)^(p.length mode r) * 2^(p.lack mode+r) =
@@ -252,8 +252,14 @@ theorem cardinality (a : p.k₁ ≤ p.n) (b : p.k₂ ≤ p.n) (fit : p.u+r ≤ p
   have := (le_min_iff.mp fit).1
   rw [← pow_add,← pow_add]
   congr 1
-  cases mode <;> simp only [Urn.hidden,Context.length,Context.lack,Context.available,
+  cases mode <;> simp only [Urn.hidden,Context.length,Context.lack,Context.available,cond,
     Disclosure.ambient] <;> omega
+
+theorem dyadic_fit {q : ℕ} (h : u ≤ q) (s : ℕ) :
+    ((2^u:ℕ):ℝ) * 2^s ≤ ((2^(q+s):ℕ):ℝ) := by
+  push_cast
+  rw [pow_add]
+  exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) h) (by positivity)
 
 theorem allocate_all (p : Context) (mode : Mode) {r : ℕ} (fit : p.u+r ≤ p.small) :
     ∃ w : Fin (2^p.u) → ℕ, (∑ i, w i) = 2^p.k₁ ∧
@@ -266,10 +272,7 @@ theorem allocate_all (p : Context) (mode : Mode) {r : ℕ} (fit : p.u+r ≤ p.sm
   have u : 2^p.u ≤ (2:ℕ)^p.k₁ := Nat.pow_le_pow_right (by decide) (by
     have := (le_min_iff.mp fit).1
     omega)
-  have d : ((2^p.u:ℕ):ℝ)*(2:ℝ)^r ≤ (2^(p.lack mode+r):ℕ) := by
-    push_cast
-    rw [pow_add]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) v) (by positivity)
+  have d := dyadic_fit v r
   obtain ⟨w,t,y⟩ := round_all mode (by positivity) (one_le_pow₀ (by norm_num)) (by positivity)
     (by positivity) u h d n (budget_eq (mode := mode) fit)
   refine ⟨w,t,?_⟩
@@ -318,9 +321,9 @@ theorem other_order (a : p.k₁ ≤ p.n) (b : p.k₂ ≤ p.n) (fit : p.u+r ≤ p
         adv .pair μ ν (fun _ y => f y) F := by
   let q : Context := {p with k₁ := p.k₂, k₂ := p.k₁}
   have e : p.length .pair r = q.length .pair r := by
-    simp only [q,Context.length,Context.available,add_comm p.k₁]
+    simp only [q,Context.length,Context.available,cond,add_comm p.k₁]
   have t : q.lack .pair = p.lack .pair := by
-    simp only [q,Context.lack,Context.available,add_comm p.k₁]
+    simp only [q,Context.lack,Context.available,cond,add_comm p.k₁]
   have h : q.u+r ≤ q.small := by simpa [q,Context.small,min_comm] using fit
   suffices ∀ G : Word p.n → Word p.n → Word (q.length .pair r), ∃ μ ν, ∃ f : Word p.n → Word p.u,
       Source μ p.k₁ ∧ Source ν p.k₂ ∧ Observed (fun (_ : Word p.n) y => f y) p.ρ ∧
@@ -330,18 +333,10 @@ theorem other_order (a : p.k₁ ≤ p.n) (b : p.k₂ ≤ p.n) (fit : p.u+r ≤ p
     exact this F
   clear F
   intro F
-  obtain ⟨ν,μ,f,k,l,_,d⟩ := profile (p := q) (mode := .pair) b a h (fun y x => F x y)
-  refine ⟨μ,ν,f,l,k,?_,?_⟩
-  · intro i
-    refine ⟨fun _ y => ?_,Unit,inferInstance,fun _ => 1,fun _ =>
-      Matrix.vecMulVec (fun _ => 1) (fun y => (sign (f y = i):ℂ)),
-      fun _ => zero_le_one,by simp,fun _ => ?_,?_⟩
-    · simp only [sign]; split <;> simp
-    · exact (Matrix.rank_vecMulVec_le _ _).trans (Nat.one_le_pow _ _ (by decide))
-    intro x y
-    simp [Matrix.vecMulVec]
+  obtain ⟨ν,μ,f,k,l,obs,d⟩ := profile (p := q) (mode := .pair) b a h (fun y x => F x y)
+  refine ⟨μ,ν,f,l,k,fun i => (obs i).flip,?_⟩
   rw [t] at d
-  simpa only [adv,TV.flip ν μ,ite_true] using! d
+  simpa only [adv,cond,TV.flip ν μ,ite_true] using! d
 
 end PolylogExtractors.Shortfall
 

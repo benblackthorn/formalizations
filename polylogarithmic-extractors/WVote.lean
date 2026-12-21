@@ -1,5 +1,8 @@
 module
 
+/- Extracted from Inner Product against Low Probabilistic Rank, commit 18bf05d.
+   See PROVENANCE.md for the changes to the shared proofs. -/
+
 public import WalshRank
 
 /-! # Exact multilinear majority and its matrix rank -/
@@ -37,19 +40,18 @@ theorem rank_sum_le {n : ℕ} {ι : Type*} (s : Finset ι) (A : ι → CM n) :
     rw [Finset.sum_insert hi, Finset.sum_insert hi]
     exact (rank_add_le _ _).trans (Nat.add_le_add_left ih _)
 
-private theorem rank_factor {n : ℕ} (A : CM n) :
-    ∃ (U : Word n → Fin A.rank → ℂ) (V : Fin A.rank → Word n → ℂ),
-      ∀ x y, A x y = ∑ i, U x i * V i y := by
-  let S := Submodule.span ℂ (Set.range A.col)
-  have : Module.Finite ℂ S := Module.Finite.span_of_finite ℂ (Set.finite_range A.col)
-  let b : Module.Basis (Fin A.rank) ℂ S :=
-    Module.finBasisOfFinrankEq ℂ S (Matrix.finrank_span_range_col A)
-  let col (y : Word n) : S := ⟨A.col y, Submodule.subset_span ⟨y, rfl⟩⟩
-  refine ⟨fun x i => (b i : Word n → ℂ) x, fun i y => b.repr (col y) i, ?_⟩
-  intro x y
-  have h := congrArg (fun v : S => (v : Word n → ℂ) x) (b.sum_repr (col y))
+theorem rank_factor {A : Type} [Fintype A] (M : Matrix A A ℂ) :
+    ∃ U : Matrix A (Fin M.rank) ℂ, ∃ V : Matrix (Fin M.rank) A ℂ, U * V = M := by
+  classical
+  let b := Module.finBasisOfFinrankEq ℂ M.mulVecLin.range M.finrank_range_mulVecLin
+  let column (j : A) : M.mulVecLin.range :=
+    ⟨M.mulVecLin (Pi.single j 1), ⟨Pi.single j 1, rfl⟩⟩
+  refine ⟨Matrix.of (fun i k => (b k).val i), Matrix.of (fun k j => b.repr (column j) k), ?_⟩
+  ext i j
+  have h := congrArg (fun v : M.mulVecLin.range => v.val i) (b.sum_repr (column j))
   simpa only [Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply,
-    smul_eq_mul, mul_comm, col, Matrix.col_apply] using h.symm
+    smul_eq_mul, mul_comm, column, Matrix.mulVecLin_apply, Matrix.mulVec_single_one,
+    Matrix.col_apply, Matrix.mul_apply, Matrix.of_apply] using h
 
 /-- The rank of a Hadamard product is at most the product of the ranks. -/
 theorem rank_hadamard_le {n : ℕ} (A B : CM n) :
@@ -62,8 +64,9 @@ theorem rank_hadamard_le {n : ℕ} (A B : CM n) :
     Matrix.of fun ij y => V ij.1 y * Z ij.2 y
   have heq : A.hadamard B = L * R := by
     ext x y
-    rw [Matrix.hadamard_apply, hA x y, hB x y, Matrix.mul_apply, Fintype.sum_prod_type,
-      Finset.sum_mul]
+    conv_lhs => rw [← hA, ← hB]
+    simp only [Matrix.hadamard_apply, Matrix.mul_apply, Fintype.sum_prod_type]
+    rw [Finset.sum_mul]
     simp only [L, R, Matrix.of_apply, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ =>
       Finset.sum_congr rfl fun j _ => mul_mul_mul_comm _ _ _ _

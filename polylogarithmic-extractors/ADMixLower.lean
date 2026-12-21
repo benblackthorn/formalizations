@@ -1,5 +1,7 @@
 module
 
+-- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
+
 public import ADLog
 
 /-! # The lower estimate in the mixing formula
@@ -21,16 +23,62 @@ namespace ApproximateDuality
 open scoped BigOperators
 open Classical
 
+/-! ## Finite laws and their images -/
+
+section Laws
+
+variable {Ω Ω' : Type} [Fintype Ω] [Fintype Ω']
+
+/-- Laws are determined by their masses. -/
+theorem Law.ext {μ ν : Law Ω} (h : ∀ x, μ.mass x = ν.mass x) : μ = ν := by
+  cases μ; cases ν; congr 1; exact funext h
+
+/-- Product of two finite laws. -/
+@[expose] def Law.prod (p : Law Ω) (r : Law Ω') : Law (Ω × Ω') where
+  mass w := p.mass w.1 * r.mass w.2
+  nonneg w := mul_nonneg (p.nonneg _) (r.nonneg _)
+  total := by
+    rw [Fintype.sum_prod_type]
+    simp_rw [← Finset.mul_sum, r.total, mul_one, p.total]
+
+/-- Masses of a product law. -/
+theorem Law.prod_mass (p : Law Ω) (r : Law Ω') (w : Ω × Ω') :
+    (p.prod r).mass w = p.mass w.1 * r.mass w.2 := rfl
+
+/-- The law of an image counts the full mass of each fibre. -/
+@[expose] def Law.map {I J : Type} [Fintype I] [Fintype J] (p : Law I) (f : I → J) : Law J where
+  mass y := ∑ x, if f x = y then p.mass x else 0
+  nonneg _ := Finset.sum_nonneg fun x _ => by split <;> simp [p.nonneg]
+  total := by
+    rw [Finset.sum_comm]
+    simp [p.total]
+
+/-- Summing a function of the label against a weighted image measure. -/
+theorem sum_image_mul {I G R : Type} [Fintype I] [Fintype G] [CommSemiring R]
+    (φ : I → G) (w : I → R) (k : G → R) :
+    ∑ x, (∑ i, if φ i = x then w i else 0) * k x = ∑ i, w i * k (φ i) := by
+  simp_rw [Finset.sum_mul, ite_mul, zero_mul]
+  rw [Finset.sum_comm]
+  simp [Finset.sum_ite_eq]
+
+end Laws
+
+/-! ## Sums of independent draws -/
+
+/-- A single draw. -/
+theorem sumMass_fin_one {G : Type} [Fintype G] [AddCommGroup G] (P : Fin 1 → Law G) (z : G) :
+    sumMass P z = (P 0).mass z := by
+  unfold sumMass
+  rw [Fintype.sum_equiv (Equiv.funUnique (Fin 1) G) _
+    (fun y => if y = z then (P 0).mass y else 0) fun xs => by simp]
+  simp
+
 variable {G : Type} [Fintype G] [AddCommGroup G]
 
 /-- Integrating a function against the law of the sum of independent draws. -/
 theorem sum_sumMass_mul {t : ℕ} (p : Fin t → Law G) (F : G → ℝ) :
     ∑ z, sumMass p z * F z = ∑ xs : Fin t → G, (∏ i, (p i).mass (xs i)) * F (∑ i, xs i) := by
-  unfold sumMass
-  simp_rw [Finset.sum_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun xs _ => ?_
-  simp [ite_mul]
+  exact sum_image_mul (fun xs : Fin t → G => ∑ i, xs i) (fun xs => ∏ i, (p i).mass (xs i)) F
 
 /-- The law of a sum of independent draws is nonnegative. -/
 theorem sumMass_nonneg {t : ℕ} (p : Fin t → Law G) (z : G) : 0 ≤ sumMass p z := by

@@ -37,12 +37,13 @@ private theorem lawMeasure_singleton (p : Law Ω) (x : Ω) :
   simp [lawMeasure, Set.indicator, smul_eq_mul, mul_ite]
 
 private theorem lawMeasure_map [Fintype β] [MeasurableSpace β] [MeasurableSingletonClass β]
-    (p : Law Ω) (X : Ω → β) : (lawMeasure p).map X = lawMeasure (push p X) := by
+    (p : Law Ω) (X : Ω → β) : (lawMeasure p).map X = lawMeasure (p.map X) := by
   classical
   apply Measure.ext_of_singleton
   intro y
   rw [lawMeasure_singleton, Measure.map_apply Measurable.of_discrete (measurableSet_singleton y),
-    push_mass, prob, ENNReal.ofReal_sum_of_nonneg (fun i _ => by split <;> simp [p.nonneg i])]
+    show (p.map X).mass y = prob p X y from (prob_eq_pmass p X y).symm,
+    prob, ENNReal.ofReal_sum_of_nonneg (fun i _ => by split <;> simp [p.nonneg i])]
   unfold lawMeasure
   rw [sum_apply]
   refine Finset.sum_congr rfl fun x _ => ?_
@@ -51,10 +52,10 @@ private theorem lawMeasure_map [Fintype β] [MeasurableSpace β] [MeasurableSing
   · simp [Measure.dirac_apply, Set.indicator, smul_eq_mul, h, Ne.symm h]
 
 private theorem lawMeasure_prod (p : Law Ω) :
-    (lawMeasure p).prod (lawMeasure p) = lawMeasure (prodLaw p p) := by
+    (lawMeasure p).prod (lawMeasure p) = lawMeasure (p.prod p) := by
   apply Measure.ext_of_singleton
   rintro ⟨x, y⟩
-  rw [lawMeasure_singleton, prodLaw_mass, ← Set.singleton_prod_singleton,
+  rw [lawMeasure_singleton, Law.prod_mass, ← Set.singleton_prod_singleton,
     Measure.prod_prod, lawMeasure_singleton, lawMeasure_singleton, ENNReal.ofReal_mul (p.nonneg x)]
 
 /-- Entropy in nats equals the finite-law entropy in bits times the natural logarithm of two. -/
@@ -62,19 +63,19 @@ theorem entropy_eq [Finite β] [MeasurableSpace β] [MeasurableSingletonClass β
     (p : Law Ω) (X : Ω → β) :
     entropy X (lawMeasure p) = Real.log 2 * ent p X := by
   let := Fintype.ofFinite β
-  have h : ent p X = ent (push p X) id := ent_push p X id
+  have h : ent p X = ent (p.map X) id := ent_eq_map p X
   rw [entropy_eq_sum, lawMeasure_map, tsum_fintype, h, ent_id, mul_neg, Finset.mul_sum,
     ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun y _ => ?_
-  rw [Measure.real, lawMeasure_singleton, ENNReal.toReal_ofReal ((push p X).nonneg y),
+  rw [Measure.real, lawMeasure_singleton, ENNReal.toReal_ofReal ((p.map X).nonneg y),
     Real.negMulLog, bits, mul_left_comm, mul_div_cancel₀ _ log_two_pos'.ne', neg_mul]
 
 /-- The product in PFR's self-distance uses two independent draws of the same law. -/
 theorem rdist_eq [AddCommGroup Ω] (p : Law Ω) :
     rdist id id (lawMeasure p) (lawMeasure p) =
       Real.log 2 * (differenceEntropy p - quotientEntropy p ⊥) := by
-  rw [rdist_def, Measure.map_id, lawMeasure_prod, entropy_eq, entropy_eq, differenceEntropy_eq,
-    quotientEntropy_bot]
+  rw [rdist_def, Measure.map_id, lawMeasure_prod, entropy_eq, entropy_eq,
+    ← ent_sub_eq_differenceEntropy, ← ent_id_eq_quotientEntropy]
   ring
 
 /-- Project to the subgroup supplied by the PFR theorem and bound its order. -/
@@ -123,8 +124,8 @@ public theorem marton_128 (q : ℕ) (hq : 2 ≤ q) (G : Type) [Fintype G] [AddCo
   rw [rdist_eq, entropy_eq] at hx hy
   refine ⟨H, ?_⟩
   dsimp only
-  rw [Tuple.quotientEntropy_eq, Tuple.quotientEntropy_bot]
-  rw [Tuple.quotientEntropy_bot] at hx hy
+  rw [Tuple.quotientEntropy_eq, ← ent_id_eq_quotientEntropy]
+  rw [← ent_id_eq_quotientEntropy] at hx hy
   have pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hl : Real.log 2 * logSize H = Real.log (Nat.card H) := by
     rw [logSize, bits, mul_div_cancel₀ _ pos.ne']

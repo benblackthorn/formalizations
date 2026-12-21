@@ -41,12 +41,7 @@ private theorem transpose_diagonal (u : ι → E →ₗ[𝔽] E) :
 private theorem transpose_mask (I : Finset ι) :
     blockTranspose (mask E I) = mask (Dual 𝔽 E) I := by
   let u : ι → E →ₗ[𝔽] E := fun i => if i ∈ I then LinearMap.id else 0
-  have e : mask E I = diagonal u := by
-    apply LinearMap.ext
-    intro x
-    funext i
-    change mask E I x i = u i (x i)
-    by_cases hi : i ∈ I <;> simp [blockCut_mask, u, hi]
+  have e : mask E I = diagonal u := mask_eq_diagonal I
   rw [e, transpose_diagonal]
   apply LinearMap.ext
   intro f

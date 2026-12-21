@@ -16,22 +16,36 @@ namespace Code
 variable {n m t c h : ℕ} {δ : ℝ} {D : Decoder n m} {E : Encoder n m t}
     {T : Type} [Fintype T] {H : Word n → Word n → T}
 
-theorem tv_le {p q : T → ℝ} (a : ∑ t, p t = 1) (b : ∑ t, q t = 1)
-    (e : ∀ U : T → ℝ, unitTest U → (∑ t, p t * U t) - (∑ t, q t * U t) ≤ δ) :
+@[expose] def Binary (U : T → ℝ) := ∀ t, U t = 0 ∨ U t = 1
+
+omit [Fintype T] in
+theorem Binary.unit {U : T → ℝ} (u : Binary U) : unitTest U := by
+  intro t
+  rcases u t with e|e <;> rw [e] <;> norm_num
+
+theorem distribution {p q : T → ℝ} (a : ∑ t, p t = 1) (b : ∑ t, q t = 1)
+    (e : ∀ U : T → ℝ, Binary U → (∑ t, p t * U t) - (∑ t, q t * U t) ≤ δ) :
     tv p q ≤ δ := by
   let U (t : T) : ℝ := if q t ≤ p t then 1 else 0
-  have h : unitTest U := by
+  have h : Binary U := by
     intro t
     unfold U
-    split <;> norm_num
-  have eq (t : T) : |p t - q t| = 2*(p t*U t - q t*U t) - (p t - q t) := by
-    unfold U
-    split
-    · next h => rw [abs_of_nonneg (sub_nonneg.mpr h)]; ring
-    next h => rw [abs_of_nonpos (sub_nonpos.mpr (le_of_not_ge h))]; ring
-  unfold tv
-  simp only [eq,sum_sub_distrib,← mul_sum,a,b]
-  linarith only [e U h]
+    split <;> simp
+  have hz : ∑ t, (p t - q t) = 0 := by rw [sum_sub_distrib,a,b,sub_self]
+  rw [tv,← TV.positive hz]
+  refine le_trans ?_ (e U h)
+  rw [← sum_sub_distrib]
+  refine sum_le_sum fun t _ => ?_
+  rw [← sub_mul,pos]
+  unfold U
+  split
+  · next ht => rw [max_eq_left (sub_nonneg.mpr ht),mul_one]
+  next ht => rw [max_eq_right (sub_nonpos.mpr (le_of_not_ge ht)),mul_zero]
+
+theorem tv_le {p q : T → ℝ} (a : ∑ t, p t = 1) (b : ∑ t, q t = 1)
+    (e : ∀ U : T → ℝ, unitTest U → (∑ t, p t * U t) - (∑ t, q t * U t) ≤ δ) :
+    tv p q ≤ δ :=
+  distribution a b fun U h => e U h.unit
 
 theorem ambient_sum (F : Table n ℝ) :
     (∑ s, independent n s * F s.1 s.2) = ambient F := by
@@ -40,17 +54,15 @@ theorem ambient_sum (F : Table n ℝ) :
   rfl
 
 theorem tv_view {R : WordPair n → T} (z : Word m)
-    (e : ∀ U : T → ℝ, unitTest U →
+    (e : ∀ U : T → ℝ, Binary U →
       let F := fun x y => U (R (x,y))
       sample E z F - ambient F ≤ δ) :
     tv (marginalLaw (fair t) (fun u => R (E z u)))
        (marginalLaw (independent n) R) ≤ δ := by
-  have a : ∑ x, fair t x = 1 := by
-    simpa only [mul_one,Bit.fair_avg,Avg.const] using
-      (show ∑ x, fair t x * 1 = 1 by rw [Bit.fair_avg,Avg.const])
   have b : ∑ x, independent n x = 1 := by
     simpa only [mul_one,ambient,Avg.const] using ambient_sum (n := n) (fun _ _ => 1)
-  refine tv_le ((Net.marg_sum _ _).trans a) ((Net.marg_sum _ _).trans b) ?_
+  refine distribution ((Net.marg_sum _ _).trans (Net.Board.fair_sum t))
+    ((Net.marg_sum _ _).trans b) ?_
   intro U h
   rw [← Compression.moved,← Compression.moved,Bit.fair_avg]
   have g := ambient_sum (n := n) (fun x y => U (R (x,y)))

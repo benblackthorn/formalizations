@@ -63,9 +63,8 @@ theorem qpos (b : Ticket) : 1 ≤ b.p.Q := by
   exact le_trans (Nat.one_le_pow _ _ h) (Nat.le_add_left _ _)
 
 theorem ns (x : Room b) : b.p.k ≤ b.n ∧ b.n ≤ 2*b.p.n := by
-  have h := x.valid.2.1
-  unfold n Disclosure.ambient
-  split <;> omega
+  obtain ⟨lo,hi⟩ := Disclosure.ambient_bounds b.mode b.p.n
+  exact ⟨x.valid.2.1.trans lo, by rw [two_mul]; exact hi⟩
 
 theorem small (x : Room b) : scale b.n ≤ b.p.P ∧ scale b.n ^ 2 ≤ 4*b.p.Q := by
   have hn := x.ns.2

@@ -180,7 +180,7 @@ variable [Fintype X] {n k N : ℕ} {α : ℝ}
 
 /-- The index form of the slope bound is intrinsic to the binary group. -/
 theorem spread_iff (p : Law X) (a : X → Word n) (α : ℝ) :
-    Spread p.mass a α ↔ hasSlope (imageLaw p a) α := by
+    Spread p.mass a α ↔ hasSlope (Law.map p a) α := by
   have hindex (H : AddSubgroup (Word n)) :
       (Nat.card H : ℝ) / (2:ℝ)^n = (H.index : ℝ)⁻¹ := by
     have hmul : (H.index:ℝ) * Nat.card H = 2^n := by
@@ -243,12 +243,12 @@ variable [Fintype X] {n k N : ℕ} {α : ℝ}
 
 private theorem transport (p q : Law X) (a : X → Word n)
     (H : AddSubgroup (Word n)) (b : Word n)
-    (hp : 0 < cosetMass (imageLaw p a) H b)
+    (hp : 0 < cosetMass (Law.map p a) H b)
     (e : H ≃+ Word k) (f : X → Word k)
     (hf : ∀ x, a x - b ∈ H → a x = b + (e.symm (f x)).val)
     (hq : ∀ x, q.mass x =
-      if a x - b ∈ H then p.mass x / cosetMass (imageLaw p a) H b else 0)
-    (he : hasSlope (pieceLaw (imageLaw p a) H b hp) α) :
+      if a x - b ∈ H then p.mass x / cosetMass (Law.map p a) H b else 0)
+    (he : hasSlope (pieceLaw (Law.map p a) H b hp) α) :
     Spread q.mass f α := by
   rw [spread_iff]
   have h := slope_image he e.toAddMonoidHom e.surjective
@@ -256,8 +256,8 @@ private theorem transport (p q : Law X) (a : X → Word n)
   refine le_trans (le_of_eq ?_) (h B w)
   unfold cosetMass
   refine sum_congr rfl fun z _ => ?_
-  suffices hm : (imageLaw q f).mass z =
-      (imageLaw (pieceLaw (imageLaw p a) H b hp) e.toAddMonoidHom).mass z by rw [hm]
+  suffices hm : (Law.map q f).mass z =
+      (Law.map (pieceLaw (Law.map p a) H b hp) e.toAddMonoidHom).mass z by rw [hm]
   rw [imageLaw_mass, imageLaw_mass, sum_eq_single (e.symm z)]
   · simp only [AddEquiv.coe_toAddMonoidHom, e.apply_symm_apply, ↓reduceIte,
       pieceLaw, imageLaw_mass, sum_div]
@@ -284,9 +284,9 @@ theorem piece (a : X → Word n) (hn : n ≤ N) (ha : 0 < α)
         (b : Word n) (f : X → Word k),
         (∀ x ∈ u, a x = b + E (f x)) ∧ Spread (cond μ u) f α := by
   let p := lawOn μ s hμ hs
-  obtain ⟨H, b, hp, hmass, hspread⟩ := exists_slope_piece (imageLaw p a) α
+  obtain ⟨H, b, hp, hmass, hspread⟩ := exists_slope_piece (Law.map p a) α
   let u := s.filter fun x => a x - b ∈ H
-  have eh : cosetMass (imageLaw p a) H b = wt μ u / wt μ s := by
+  have eh : cosetMass (Law.map p a) H b = wt μ u / wt μ s := by
     rw [cosetMass_imageLaw]
     exact restrict_test μ s (fun x => a x - b ∈ H)
   have hl := (le_div_iff₀ hs).mp (((index_loss H hn ha).trans hmass).trans eh.le)

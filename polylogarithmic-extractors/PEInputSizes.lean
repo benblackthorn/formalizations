@@ -165,8 +165,8 @@ theorem weave_split (c : Word m) : weave h (first h c) (second h c) = c := by
 
 theorem end_weave (x : Word a) (y : Word n) :
     ends b (weave h x y) = (window b 0 x,window b 0 y) := by
-  rw [ends,← MultiShift.low_window (by omega : 0+b ≤ b+b) (weave h x y),
-    ← MultiShift.low_window (le_refl (b+b)) (weave h x y)]
+  rw [ends,← Readout.Stream.in_prefix (by omega : 0+b ≤ b+b) (weave h x y),
+    ← Readout.Stream.in_prefix (le_refl (b+b)) (weave h x y)]
   simp only [weave,head_glue,tail_glue]
 
 theorem first_add (c w : Word m) : first h (c+w) = first h c + first h w := by

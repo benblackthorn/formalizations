@@ -2,7 +2,6 @@ module
 
 /- Adapted from OpenAI Math (Apache-2.0), d8a83e95f. Changes listed in PROVENANCE.md. -/
 
-public import Mathlib.Data.Set.PowersetCard
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
@@ -44,7 +43,7 @@ theorem det_one_add_X_mul_comm (A : Matrix n m R) (B : Matrix m n R) :
   simpa only [Matrix.smul_mul, Matrix.mul_smul, ← Matrix.map_mul] using
     Matrix.det_one_add_mul_comm ((X : R[X]) • A.map C) (B.map C)
 
-theorem det_mul_eq_sum_principal_minors (A : Matrix n m R) (B : Matrix m n R) :
+public theorem det_mul_eq_sum_principal_minors (A : Matrix n m R) (B : Matrix m n R) :
     Matrix.det (A * B) =
       ∑ s ∈ (Finset.univ : Finset m).powersetCard (Fintype.card n),
         Matrix.det ((B * A).submatrix (Subtype.val : s → m) (Subtype.val : s → m)) := by
@@ -54,45 +53,3 @@ theorem det_mul_eq_sum_principal_minors (A : Matrix n m R) (B : Matrix m n R) :
 end OAI.NumberTheory.Transcendence.CauchyBinet
 
 /- End excerpt. -/
-
-public section
-
-open Set (powersetCard)
-
-variable {m R : Type*} {k : ℕ}
-
-namespace OAI.NumberTheory.Transcendence
-
-/-- Fixed enumeration, as an equivalence with the subtype. -/
-def enumSubEquiv (I : powersetCard m k) : Fin k ≃ (I.val : Finset m) :=
-  Fintype.equivOfCardEq (by simp)
-
-/-- Fixed enumeration. -/
-@[expose]
-def enumSub (I : powersetCard m k) : Fin k ↪ m :=
-  (enumSubEquiv I).toEmbedding.trans (Function.Embedding.subtype _)
-
-end OAI.NumberTheory.Transcendence
-
-namespace Matrix
-
-open OAI.NumberTheory.Transcendence
-
-variable [CommRing R]
-
-theorem cauchyBinet [Fintype m] (A : Matrix (Fin k) m R) (B : Matrix m (Fin k) R) :
-    (A * B).det = ∑ I : powersetCard m k,
-      (A.submatrix id (enumSub I)).det * (B.submatrix (enumSub I) id).det := by
-  classical
-  rw [CauchyBinet.det_mul_eq_sum_principal_minors, Fintype.card_fin]
-  symm
-  refine Finset.sum_bij (fun I _ => I.val) (by simp)
-    (fun _ _ _ _ => Subtype.ext) ?_ ?_
-  · intro s hs
-    exact ⟨⟨s, (Finset.mem_powersetCard.mp hs).2⟩, Finset.mem_univ _, rfl⟩
-  · intro I _
-    rw [mul_comm, ← det_mul,
-      ← det_submatrix_equiv_self (enumSubEquiv I) ((B * A).submatrix _ _)]
-    rfl
-
-end Matrix

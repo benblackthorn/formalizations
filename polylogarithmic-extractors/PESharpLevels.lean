@@ -21,7 +21,7 @@ theorem both_laws : BothLaws := by
   refine ⟨exists_optimum hJ hp,limit_form hm,trim_limit hJ hm,psi_bound hJ hp,?_⟩
   intro R hr
   obtain ⟨z,hz,he⟩ := attain R J hp.le
-  exact ⟨⟨z,hz.1,he.symm⟩,fun h _ hz he => levels h hm hr hz he,
+  exact ⟨⟨z,hz.1,he.symm⟩,finite_form hm hr,
     trim_finite hm hr,sandwich hJ hp hr⟩
 
 end PolylogExtractors.Bin

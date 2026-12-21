@@ -41,10 +41,10 @@ theorem descent_paths {t q : ℕ} (hq2 : 2 ≤ q) (η A : ℝ) (hη : 0 < η) (h
       QuotientAddGroup.induction_on g fun a => by
         rw [← QuotientAddGroup.mk_nsmul, hqG, QuotientAddGroup.mk_zero]
     have hmeas : ∀ ℓ, (∃ x, p.mass x ≠ 0 ∧ L x = ℓ) →
-        weight (cond p L ℓ) (G ⧸ B₁ ℓ) < n := fun ℓ hℓ => by
+        weight (condLaw p L ℓ) (G ⧸ B₁ ℓ) < n := fun ℓ hℓ => by
       refine lt_of_lt_of_le (weight_lt p L ℓ (B₁ ℓ) hℓ fun hall hbot => ?_)
         (Nat.lt_succ_iff.mp hn)
-      have e : ∀ x, p.mass x * hpar q (cond p L (L x)) (fun y i => (Y y i : G ⧸ B₁ (L x))) =
+      have e : ∀ x, p.mass x * hpar q (condLaw p L (L x)) (fun y i => (Y y i : G ⧸ B₁ (L x))) =
           p.mass x * hpar q p Y := fun x => by
         by_cases hx : p.mass x = 0
         · simp [hx]
@@ -53,21 +53,21 @@ theorem descent_paths {t q : ℕ} (hq2 : 2 ≤ q) (η A : ℝ) (hη : 0 < η) (h
       nlinarith
     let child : (ℓ : β) → Ω → AddSubgroup (G ⧸ B₁ ℓ) := fun ℓ =>
       if h : ∃ x, p.mass x ≠ 0 ∧ L x = ℓ then Classical.choose (ih (G ⧸ B₁ ℓ) (hq' ℓ)
-        (cond p L ℓ) (fun y i => (Y y i : G ⧸ B₁ ℓ)) (hmeas ℓ h)) else fun _ => ⊤
+        (condLaw p L ℓ) (fun y i => (Y y i : G ⧸ B₁ ℓ)) (hmeas ℓ h)) else fun _ => ⊤
     have aux (ℓ : β) (h : ∃ x, p.mass x ≠ 0 ∧ L x = ℓ) :=
-      Classical.choose_spec (ih (G ⧸ B₁ ℓ) (hq' ℓ) (cond p L ℓ)
+      Classical.choose_spec (ih (G ⧸ B₁ ℓ) (hq' ℓ) (condLaw p L ℓ)
         (fun y i => (Y y i : G ⧸ B₁ ℓ)) (hmeas ℓ h))
     let tail (ℓ : β) : Ω → Ω → Prop :=
       if h : ∃ x, p.mass x ≠ 0 ∧ L x = ℓ then (aux ℓ h).2.choose else fun _ _ => False
     have hchild (x : Ω) (hx : p.mass x ≠ 0) :
-        ∑ y, (cond p L (L x)).mass y * logSize (child (L x) y) ≤
-          (1 + η) * hpar q (cond p L (L x)) (fun y i => (Y y i : G ⧸ B₁ (L x))) ∧
-        (∀ a b, (cond p L (L x)).mass a ≠ 0 → (cond p L (L x)).mass b ≠ 0 →
+        ∑ y, (condLaw p L (L x)).mass y * logSize (child (L x) y) ≤
+          (1 + η) * hpar q (condLaw p L (L x)) (fun y i => (Y y i : G ⧸ B₁ (L x))) ∧
+        (∀ a b, (condLaw p L (L x)).mass a ≠ 0 → (condLaw p L (L x)).mass b ≠ 0 →
           tail (L x) a = tail (L x) b →
           record (child (L x)) (fun y i => (Y y i : G ⧸ B₁ (L x))) a =
           record (child (L x)) (fun y i => (Y y i : G ⧸ B₁ (L x))) b) ∧
-        ent (cond p L (L x)) (tail (L x)) ≤
-          4 / (η / (100 * A)) * hpar q (cond p L (L x)) (fun y i => (Y y i : G ⧸ B₁ (L x))) := by
+        ent (condLaw p L (L x)) (tail (L x)) ≤
+          4 / (η / (100 * A)) * hpar q (condLaw p L (L x)) (fun y i => (Y y i : G ⧸ B₁ (L x))) := by
       have h : ∃ x', p.mass x' ≠ 0 ∧ L x' = L x := ⟨x, hx, rfl⟩
       simp only [child, tail, h, ↓reduceDIte]
       exact ⟨(aux (L x) h).1, (aux (L x) h).2.choose_spec.1,
@@ -77,9 +77,9 @@ theorem descent_paths {t q : ℕ} (hq2 : 2 ≤ q) (η A : ℝ) (hη : 0 < η) (h
     refine ⟨B, ?_, ?_⟩
     · simp only [hB, logSize_comap, mul_add, Finset.sum_add_distrib]
       rw [← tower p L (fun ℓ y => logSize (child ℓ y))]
-      have : ∑ x, p.mass x * ∑ y, (cond p L (L x)).mass y * logSize (child (L x) y) ≤
+      have : ∑ x, p.mass x * ∑ y, (condLaw p L (L x)).mass y * logSize (child (L x) y) ≤
           (1 + η) * ∑ x, p.mass x *
-            hpar q (cond p L (L x)) (fun y i => (Y y i : G ⧸ B₁ (L x))) := by
+            hpar q (condLaw p L (L x)) (fun y i => (Y y i : G ⧸ B₁ (L x))) := by
         rw [Finset.mul_sum]
         refine Finset.sum_le_sum fun x _ => ?_
         by_cases hx : p.mass x = 0
@@ -103,10 +103,10 @@ theorem descent_paths {t q : ℕ} (hq2 : 2 ≤ q) (η A : ℝ) (hη : 0 < η) (h
         obtain ⟨hl, ht⟩ := Prod.mk.inj ((same x y).mp he)
         change L x = L y at hl
         have hx' := prob_pos p L hx
-        have ha : (cond p L (L x)).mass x ≠ 0 := by
+        have ha : (condLaw p L (L x)).mass x ≠ 0 := by
           rw [cond_mass p L hx', ite_eq_left rfl]
           exact div_ne_zero hx hx'.ne'
-        have hb : (cond p L (L x)).mass y ≠ 0 := by
+        have hb : (condLaw p L (L x)).mass y ≠ 0 := by
           rw [cond_mass p L hx', ite_eq_left hl]
           exact div_ne_zero hy hx'.ne'
         dsimp only [rest] at ht
@@ -122,13 +122,13 @@ theorem descent_paths {t q : ℕ} (hq2 : 2 ≤ q) (η A : ℝ) (hη : 0 < η) (h
           if h : ∃ x, p.mass x ≠ 0 ∧ L x = ℓ then
             (aux ℓ h).2.choose_spec.2.2.choose else fun _ => 0
         have hu (ℓ : β) (h : ∃ x, p.mass x ≠ 0 ∧ L x = ℓ) :
-            History q (cond p L ℓ) (fun y i => (Y y i : G ⧸ B₁ ℓ)) (child ℓ) (tail ℓ) (u ℓ) ∧
-            u ℓ 0 = hpar q (cond p L ℓ) (fun y i => (Y y i : G ⧸ B₁ ℓ)) ∧
+            History q (condLaw p L ℓ) (fun y i => (Y y i : G ⧸ B₁ ℓ)) (child ℓ) (tail ℓ) (u ℓ) ∧
+            u ℓ 0 = hpar q (condLaw p L ℓ) (fun y i => (Y y i : G ⧸ B₁ ℓ)) ∧
             ∀ i, u ℓ (i + 1) ≤ (1 - η / (100 * A)) * u ℓ i := by
           simp only [child, tail, u, h, ↓reduceDIte]
           exact (aux ℓ h).2.choose_spec.2.2.choose_spec
         subst B
-        refine ⟨_, History.branch p Y L B₁ (cond p L) child tail u hlin
+        refine ⟨_, History.branch p Y L B₁ (condLaw p L) child tail u hlin
           (fun _ h => cond_mass p L h) (fun ℓ h => (hu ℓ h).1), rfl, ?_⟩
         intro i
         cases i with
@@ -149,11 +149,11 @@ theorem descent_paths {t q : ℕ} (hq2 : 2 ≤ q) (η A : ℝ) (hη : 0 < η) (h
           rw [mul_left_comm (1 - _)]
           exact mul_le_mul_of_nonneg_left ((hu (L x) ⟨x, hx, rfl⟩).2.2 j) (p.nonneg x)
       rw [ent_congr p path label (fun x y _ _ => same x y)]
-      have h1 : ent p label = ent p L + ∑ x, p.mass x * ent (cond p L (L x)) rest :=
+      have h1 : ent p label = ent p L + ∑ x, p.mass x * ent (condLaw p L (L x)) rest :=
         chain p L rest
-      have h2 : ∑ x, p.mass x * ent (cond p L (L x)) rest ≤
+      have h2 : ∑ x, p.mass x * ent (condLaw p L (L x)) rest ≤
           4 / (η / (100 * A)) * ∑ x, p.mass x *
-            hpar q (cond p L (L x)) (fun y i => (Y y i : G ⧸ B₁ (L x))) := by
+            hpar q (condLaw p L (L x)) (fun y i => (Y y i : G ⧸ B₁ (L x))) := by
         rw [Finset.mul_sum]
         refine Finset.sum_le_sum fun x _ => ?_
         by_cases hx : p.mass x = 0

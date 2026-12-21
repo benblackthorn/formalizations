@@ -34,7 +34,7 @@ theorem Access.edge (h : Access q R G D m k c)
   have r := (d.eq (fun w => q.markL a (x w)) (q.markR a)).avoid (q.guards a P)
     (fun j w => q.guardL a (x w) j) (fun j y => q.guardR a y j)
   refine le_trans (le_of_eq ?_)
-    (r.plain.trans (mul_le_mul_of_nonneg_left (Dense.Seed.pay (le_refl _)) (by positivity)))
+    (r.plain.trans (mul_le_mul_of_nonneg_left (History.Schedule.scaled_fee (le_refl _)) (by positivity)))
   congr 1
   refine sum_congr rfl fun w _ => sum_congr rfl fun y _ => ?_
   by_cases mw : μ w = 0
@@ -132,7 +132,7 @@ theorem Access.mask (h : Access q R G D m k c) :
   have K := Dense.Seed.left H (by positivity) (T:=masked_test U i T) (fun _ _ _ => b _ _ _)
   have L := (K.eq (q.rightMark U ∘ q.X) (q.leftMark U ∘ q.Y)).plain
   rw [one_mul]
-  refine le_trans (le_of_eq ?_) (L.trans (Dense.Seed.pay (le_refl _)))
+  refine le_trans (le_of_eq ?_) (L.trans (History.Schedule.scaled_fee (le_refl _)))
   congr 1
   conv_rhs => rw [sum_comm]
   refine sum_congr rfl fun y _ => ?_

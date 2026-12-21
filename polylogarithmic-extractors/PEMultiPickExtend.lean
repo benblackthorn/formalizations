@@ -85,7 +85,7 @@ variable {I J B K X Y : Type} [Fintype J] [Fintype B]
 /-- The number of hits under a uniform row has the specified binomial
 law. The last two bounds pay respectively for truncation and for
 comparison of the grid to that law. We use t = 128*a+1 so that
-PEGridIdeal.ideal applies and 16*2^(-floor(t/2)) ≤ 2^(-50*a).
+Mosaic.ideal applies and 16*2^(-floor(t/2)) ≤ 2^(-50*a).
 PEExactGridCosts proves that even 2*t lies within the row length. -/
 structure RowLaw (hit : I → J → Word d → Prop) (a t D e : ℕ) (π γ : ℝ) : Prop where
   bits : 2 ≤ a

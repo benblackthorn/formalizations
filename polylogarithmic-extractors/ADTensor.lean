@@ -31,14 +31,6 @@ section Tensor
 
 variable {G : Type} [Fintype G] [AddCommGroup G]
 
-omit [AddCommGroup G] in
-/-- Two laws with the same mass function are equal. -/
-private theorem law_ext {L₁ L₂ : Law G} (h : L₁.mass = L₂.mass) : L₁ = L₂ := by
-  cases L₁
-  cases L₂
-  cases h
-  rfl
-
 /-- The law of the sum of independent product draws is the product over coordinates of the
 law of the sum. -/
 theorem sumMass_piLaw {k : ℕ} (p : Fin k → Law G) (N : ℕ) (w : Fin N → G) :
@@ -61,7 +53,7 @@ coordinates. -/
 theorem repeatedMass_piLaw {k : ℕ} (p : Fin k → Law G) (N t : ℕ) (w : Fin N → G) :
     repeatedMass (fun i => piLaw (p i) N) t w = ∏ j, repeatedMass p t (w j) := by
   have hlaw : sumLaw (fun i => piLaw (p i) N) = piLaw (sumLaw p) N :=
-    law_ext (funext fun x => by simp only [sumLaw_mass, piLaw_mass, sumMass_piLaw])
+    Law.ext fun x => by simp only [sumLaw_mass, piLaw_mass, sumMass_piLaw]
   rw [repeatedMass_eq, hlaw]
   refine (sumMass_piLaw (fun _ : Fin t => sumLaw p) N w).trans ?_
   simp only [repeatedMass_eq]

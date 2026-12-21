@@ -264,13 +264,13 @@ theorem speaks (a : 0 < n) (b : 0 < ℓ) :
   obtain ⟨x,y⟩ := Sample.varies a b
   exact ⟨fun e => x (congrArg Prod.fst e),fun e => y (congrArg Prod.snd e)⟩
 
-/-- First move the left state. A feedback request moves the right state if
-the most recent report was a marker. The batch repeats the original pair. -/
+/-- First move the left state. With feedback, move the right state after
+a rejection. In all other later rounds, leave both states unchanged. -/
 @[expose] def ask (feedback : Bool) : Request n m ℓ := fun _ i =>
   match i with
   | 0 => fun _ => (fun x => x+1,id)
   | _+1 => fun h =>
-    if feedback = true ∧ h 0 = none then (id,fun y => y+1) else (id,id)
+    if feedback = true ∧ h 0 = some none then (id,fun y => y+1) else (id,id)
 
 theorem permitted (f : Bool) : Permitted f (ask (n := n) (m := m) (ℓ := ℓ) f) := by
   cases f
@@ -279,11 +279,22 @@ theorem permitted (f : Bool) : Permitted f (ask (n := n) (m := m) (ℓ := ℓ) f
     cases t <;> simp [ask]
   left; rfl
 
+/-- With a silent protocol, one decoder rejects (1,0) and accepts (1,1).
+The two resulting histories give different second requests. -/
+private theorem second_request (a : 0 < n) :
+    ∃ (D : Decoder n m) (w : WordPair ℓ), Protocol (n := n) ℓ ℓ (fun _ => w) ∧
+      let F : Request n m ℓ := ask true
+      F w 1 (history D F w (0,0) 1) ≠ F w 1 (history D F w (0,1) 1) := by
+  refine ⟨fun s => if s.2 = 0 then none else some 0,(0,0),Protocol.stop,?_⟩
+  intro F h
+  have j : (1 : Word n) ≠ 0 := by simpa using Sample.moved a 0
+  simpa [F,ask,history,report,j] using congrFun (congrArg Prod.snd h) 0
+
 theorem depends (a : 0 < n) : ¬ Permitted false (ask (n := n) (m := m) (ℓ := ℓ) true) := by
   rintro (e|u)
   · contradiction
-  have i := u 0 1 (fun _ => none) (fun _ => some none)
-  exact Sample.moved a 0 (by simpa [ask] using congrFun (congrArg Prod.snd i) 0)
+  obtain ⟨_,w,_,h⟩ := second_request (m := m) (ℓ := ℓ) a
+  exact h (u w 1 _ _)
 
 end PolylogExtractors.Concrete
 

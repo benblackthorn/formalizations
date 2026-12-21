@@ -1,5 +1,8 @@
 module
 
+/- Extracted from Inner Product against Low Probabilistic Rank, commit 18bf05d.
+   See PROVENANCE.md for the changes to the shared proofs. -/
+
 public import WGeoGrid
 
 /-! # Energy of the grid branches -/
@@ -55,16 +58,12 @@ private theorem twist_star (b : Walsh A) (u σ : Path A r) :
     star (twist b u σ) = twist b u σ := by
   simp [twist, pairTwist, star_prod, star_mul', b.star_eq]
 
-private theorem sum_chi_overlap (b : Walsh A) (x y : A) :
-    (∑ s : A, b.chi x s * b.chi y s) = if x = y then (Fintype.card A : ℂ) else 0 := by
-  simp_rw [← b.add, b.delta, b.add_eq_zero_iff]
-
 private theorem sum_pair_overlap (b : Walsh A) (u v : Pair A) :
     (∑ s : Pair A, pairTwist b u s * pairTwist b v s) =
       if u = v then (Fintype.card (Pair A) : ℂ) else 0 := by
   rw [Fintype.sum_prod_type]
   simp only [pairTwist, mul_mul_mul_comm (b.chi u.1 _) (b.chi u.2 _),
-    ← Finset.mul_sum, ← Finset.sum_mul, sum_chi_overlap]
+    ← Finset.mul_sum, ← Finset.sum_mul, b.sum_chi_overlap]
   by_cases h₁ : u.1 = v.1 <;> by_cases h₂ : u.2 = v.2 <;>
     simp [Prod.ext_iff, h₁, h₂, Fintype.card_prod]
 

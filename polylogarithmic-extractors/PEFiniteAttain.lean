@@ -63,11 +63,11 @@ open Classical Finset
 
 namespace PolylogExtractors.JointChanges
 open JointCells
-variable {A C W V N L B R J k n m : ℕ}
+variable {A : ℕ}
 
 open Account
 
-theorem adequate (_hj : 1 ≤ J) (_hr : 1 ≤ R) :
+theorem adequate (J R : ℕ) :
     ∃ C C₁ : ℕ, 1 ≤ C ∧ 1 ≤ C₁ ∧ ∀ (v : ListCase) (mode : Mode),
       Valid A C v →
       let p : Plan := ⟨v,mode,C₁⟩
@@ -89,9 +89,7 @@ theorem adequate (_hj : 1 ≤ J) (_hr : 1 ≤ R) :
     dsimp only [Plan.d,p,C]
     ring
   obtain ⟨hn,hk,hkn,ha,hc₂,_⟩ := hv
-  have ham : p.v.n ≤ p.n := by
-    unfold Plan.n Disclosure.ambient
-    split <;> omega
+  have ham : p.v.n ≤ p.n := (Disclosure.ambient_bounds p.mode p.v.n).1
   have H : p.Setup := ⟨hn,hkn,hc₂,ha,ht.trans ham,(dimensions p hc₁).1,room p A J hh he⟩
   have hm : 8 ≤ p.m := by
     have := H.ordered

@@ -41,18 +41,6 @@ namespace PolylogExtractors
 @[expose] def marginal (z : ℝ) : ℝ :=
   (1 - (z - ⌊z⌋₊)) * pois z ⌊z⌋₊
 
-/-- The two neighboring intervals and equal marginals. -/
-@[expose] def Contact (lam q x y : ℝ) : Prop :=
-  lam - 1 < x ∧ x < lam ∧ lam < y ∧ y < lam + 1 ∧
-  q*x + (1-q)*y = lam ∧ marginal x = marginal y
-
-/-- The noninteger contact values and their uniqueness at a fixed proportion. -/
-@[expose] def TwoLevels : Prop :=
-  ∀ J l : ℕ, 2 ≤ J → 1 ≤ l → ∀ z : Fin J → ℝ, Optimum l z →
-    ∃ x y : ℝ, Set.range z = {x,y} ∧
-      let q := (Nat.card {i // z i = x} : ℝ) / J
-      Contact l q x y ∧ ∀ x' y' : ℝ, Contact l q x' y' → x' = x ∧ y' = y
-
 /-- Allowed joint sign, with a separate pointwise rank condition. -/
 @[expose] def Test {X Y : Type} (F : X → Y → ℝ) (ℓ : ℕ) : Prop :=
   (∀ x y, F x y = 1 ∨ F x y = -1) ∧ Low F ℓ
@@ -334,13 +322,14 @@ theorem tag_count (p : CellCase) (m : Mode) (t : Word (p.disclosed m)) :
       funext i
       exact Fin.elim0 i
     simp only [e, ↓reduceIte, sum_const,card_univ,nsmul_eq_mul,TV.card_real,mul_one,
-      Context.available,pow_add]
+      Context.available,Bool.cond_false,pow_add]
   · have h : (∑ y : Word p.k₂, if p.tag true y = t then (1:ℝ) else 0) = 1 := by
       calc
         _ = (if p.tag true t = t then (1:ℝ) else 0) :=
           sum_eq_single_of_mem t (mem_univ _) (fun _ _ h => ite_eq_right h)
         _ = 1 := ite_eq_left rfl
-    simp only [h,sum_const,card_univ,nsmul_eq_mul,TV.card_real,mul_one,Context.available]
+    simp only [h,sum_const,card_univ,nsmul_eq_mul,TV.card_real,mul_one,
+      Context.available,Bool.cond_true]
 
 theorem mean_bounds (A : Obs p) (r : p.Row m) : 0 ≤ mean A r ∧ mean A r ≤ M p := by
   have lower : 0 ≤ mass A r :=

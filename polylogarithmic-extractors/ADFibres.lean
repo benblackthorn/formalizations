@@ -1,7 +1,8 @@
 module
 
+-- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
+
 public import ADTuple
-public import ADNoise
 
 /-! # Weighted compression on fibres
 

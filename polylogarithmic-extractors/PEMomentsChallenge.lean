@@ -23,6 +23,19 @@ The final declarations use the same names and types as their proofs in `PEProofs
 public section
 noncomputable section
 
+/- Lean can reuse the proof attached to a numeral under the name of its
+first occurrence. Use the same names in every selection of the statements. -/
+namespace PolylogExtractors.Numerals
+
+scoped instance twoBits : NeZero (2 : ℕ) := inferInstance
+scoped instance two : Nat.AtLeastTwo 2 := inferInstance
+scoped instance four : Nat.AtLeastTwo 4 := inferInstance
+scoped instance hundred : Nat.AtLeastTwo 100 := inferInstance
+
+end PolylogExtractors.Numerals
+
+open scoped PolylogExtractors.Numerals
+
 namespace PolylogExtractors
 open Classical
 
@@ -85,9 +98,7 @@ namespace Context
 
 /-- Entropy in the two problems before a joint observation. -/
 @[expose] def available (p : Context) (mode : Mode) :=
-  match mode with
-  | .pair => p.k₁+p.k₂
-  | .sum => p.k₁
+  bif mode then p.k₁ else p.k₁+p.k₂
 
 /-- Number of output bits at additional loss r. -/
 @[expose] def length (p : Context) (mode : Mode) (r : ℕ) :=
@@ -152,9 +163,7 @@ end ListCase
 namespace Disclosure
 
 /-- Dimension passed to the sum construction. -/
-@[expose] def ambient (b : Mode) (n : ℕ) := match b with
-  | .pair => n+n
-  | .sum => n
+@[expose] def ambient (b : Mode) (n : ℕ) := bif b then n else n+n
 
 end Disclosure
 
@@ -356,9 +365,7 @@ namespace CellCase
 @[expose] def precision (p : CellCase) := 128 * p.H * (scale p.n + p.u + p.r)
 
 /-- Number of disclosed support bits. -/
-@[expose] def disclosed (p : CellCase) : Mode → ℕ
-  | .pair => 0
-  | .sum => p.k₂
+@[expose] def disclosed (p : CellCase) (m : Mode) := bif m then p.k₂ else 0
 
 /-- The row index T is constant for a pair and is the full second
 support index for a sum. -/

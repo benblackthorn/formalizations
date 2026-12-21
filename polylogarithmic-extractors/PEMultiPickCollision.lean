@@ -295,21 +295,7 @@ variable {I X Y : Type} [DecidableEq I] {G H P Q V : Finset I} {e f l : ℕ}
 /-- Many sites in the chosen half have no partner with the same summed address. -/
 @[expose] def loose (G H : Finset I) (tag : I → Word (e/2))
     (a : X → I → Site e f l) (b : Y → I → Site e f l) (z : X × Y) :=
-  G.card ≤ 100 * (G.filter (singleAt tag H (a z.1) (b z.2))).card
-
-omit [DecidableEq I] in
-theorem loose_same (sub : G ⊆ H) {x x' : X} {y y' : Y}
-    (ha : ∀ j ∈ H, (a x j).1 = (a x' j).1)
-    (hb : ∀ j ∈ H, (b y j).1 = (b y' j).1) :
-    loose G H tag a b (x,y) ↔ loose G H tag a b (x',y') := by
-  have eq : G.filter (singleAt tag H (a x) (b y)) = G.filter (singleAt tag H (a x') (b y')) := by
-    refine filter_congr fun i hi => ?_
-    unfold singleAt
-    refine forall_congr' fun j => forall_congr' fun hj => ?_
-    rw [ha i (sub hi),hb i (sub hi),ha j hj,hb j hj]
-  change G.card ≤ 100 * (G.filter (singleAt tag H (a x) (b y))).card ↔ _
-  rw [eq]
-  rfl
+  singleEnough tag H G a b z.1 z.2
 
 @[expose] def candidates (tag : I → Word (e/2)) (G H V : Finset I) :=
   V ⊆ G ∧ 99*G.card ≤ 100*V.card ∧

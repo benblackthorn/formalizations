@@ -36,8 +36,10 @@ theorem lists (p : Params) {E : Encoder p.n p.m t} {D : Decoder p.n p.m}
     (e : price d p.ℓ p.m h j + 1 ≤ c) (g : δ+j*(3*δ) ≤ 1/(2:ℝ)^p.b) :
     ManyWorks p d j E D := by
   refine ⟨a.correct,a.uniform,?_⟩
-  intro L l f b z
-  refine events (E := E) z ?_
+  intro L l f b z W
+  change tv (marginalLaw (marginalLaw (fair t) (E z)) W) _ ≤ _
+  rw [Machine.marginal_again]
+  refine tv_view (E := E) (R := W) z ?_
   intro U u
   exact (list_event s q hm (Budget.protocol l) b e U u z).trans g
 

@@ -43,7 +43,7 @@ theorem Budget.bias (h : Budget p R G D m k)
     have hz := not_not.mp (mt (hy y) e)
     simp [hz])
   apply v.mono
-  apply Dense.Seed.pay
+  apply History.Schedule.scaled_fee
   have j := Nat.mul_le_mul_right p.ρ hj
   have i := Nat.mul_le_mul_right p.e (Nat.add_le_add_right hi 1)
   unfold tested

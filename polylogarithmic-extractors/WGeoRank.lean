@@ -1,10 +1,14 @@
 module
 
+/- Extracted from Inner Product against Low Probabilistic Rank, commit 18bf05d.
+   See PROVENANCE.md for the changes to the shared proofs. -/
+
 public import OAITensorPrice
 public import WGeoBase
 
 import OAITensorPriceBasic
 import OAITensorPriceWidth
+import WVote
 
 /-! # Supplying the rectangle through a rank factorization -/
 
@@ -60,19 +64,6 @@ private theorem perim_copy (s d : ℝ) :
     rw [show (4 : ℝ) = 2^2 by norm_num, Real.sqrt_sq (by norm_num)]
   rw [sqrt_four]
   ring
-
-private theorem rank_factor {A : Type} [Fintype A] (M : Matrix A A ℂ) :
-    ∃ U : Matrix A (Fin M.rank) ℂ, ∃ V : Matrix (Fin M.rank) A ℂ, U * V = M := by
-  classical
-  let b := Module.finBasisOfFinrankEq ℂ M.mulVecLin.range M.finrank_range_mulVecLin
-  let column (j : A) : M.mulVecLin.range :=
-    ⟨M.mulVecLin (Pi.single j 1), ⟨Pi.single j 1, rfl⟩⟩
-  refine ⟨Matrix.of (fun i k => (b k).val i), Matrix.of (fun k j => b.repr (column j) k), ?_⟩
-  ext i j
-  have h := congrArg (fun v : M.mulVecLin.range => v.val i) (b.sum_repr (column j))
-  simpa only [Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply,
-    smul_eq_mul, mul_comm, column, Matrix.mulVecLin_apply, Matrix.mulVec_single_one,
-    Matrix.col_apply, Matrix.mul_apply, Matrix.of_apply] using h
 
 private theorem tp_factored_phase {A K : Type} [Fintype A] [Fintype K]
     (U : Matrix A K ℂ) (V : Matrix K A ℂ) (s : ℝ) (l r : Plane) :

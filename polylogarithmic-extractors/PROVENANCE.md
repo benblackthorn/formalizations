@@ -6,67 +6,88 @@ Benedek Blackthorn wrote the original papers. The PE modules formalize this pape
 
 The source is [Approximate Duality, commit 18bf05d](https://github.com/benblackthorn/formalizations/tree/18bf05d67bf53618e6c2edfc1be082572a51fade/approximate-duality), by Benedek Blackthorn. We compile the portion needed for the repeated-list estimate in ADResults with Lean 4.37.1 and the Mathlib and PFR revisions in lake-manifest.json. The original project used Lean 4.37.0.
 
-Of the 37 modules, 15 are byte for byte the originals. Each changed file has a source notice. The table lists the lines we removed, including blank lines, by their original numbers. We omit the applications to matching vectors and matrix lifts and the reduction to binary rectangles. All retained proofs have their original bodies.
+Nine of the 37 files match the originals byte for byte. The others identify their source in the header. We omit the applications to matching vectors and matrix lifts and the reduction to binary rectangles. The table records the changes against the linked revision, including comments, import changes and blank lines.
 
-| Module | Lines removed in the source revision |
-| --- | --- |
-| ADBinary | 4, 6–9, 15–139, 147–154, 161–184, 186–218 |
-| ADCharacters | 528–557, 559–564, 579–582, 587–652 |
-| ADCost | 76–80 |
-| ADImage | 89–103, 112–120 |
-| ADLog | 78–85 |
-| ADMarton | 78 |
-| ADNoise | 467–470, 552–572 |
-| ADPiece | 81–207 |
-| ADProduct | 352–357, 363–372, 397–411, 443–451 |
-| ADRelative | 4 |
-| ADRestrict | 3–4 |
-| ADResults | 3–5, 8–9, 15–16, 23–49, 54–97 |
-| ADReturn | 107–121, 129–186, 335–340, 541–623, 843–857, 860–969 |
-| ADSpread | 4, 74–108 |
-| ADTensor | 3 |
-| ADTuple | 14–24 |
-| ADTupleStep | 4 |
-| ApproximateDuality | 4–5, 80–97, 105–153, 172–1072, 1139–1318 |
+| Module | Original lines changed or removed | Lines added or revised here |
+| --- | --- | --- |
+| ADBinary | 4, 6–9, 15–139, 147–154, 161–184, 186–218 | 3–4, 7 |
+| ADBlocks | 4, 8–9, 38, 44, 51, 79–86, 299, 301–304, 308, 316, 326, 341, 442, 481, 499, 521 | 3–4, 9, 38, 44, 51, 291, 293–296, 300, 308, 318, 333, 434, 473, 491, 513 |
+| ADCharacters | 3–4, 241–248, 304, 393, 528–557, 560–566, 579–582, 587–652 | 3–7, 299, 388, 525 |
+| ADCost | 76–80 | 3–4, 6 |
+| ADDeficit | 3–6, 28 | 3–9, 31 |
+| ADFibres | 4 | 3–4 |
+| ADImage | 4, 7, 24–31, 35–36, 41, 49, 53, 56, 78, 86–102, 106–122 | 3–4, 8, 25, 29–30, 35, 43, 47, 50, 72, 80–81 |
+| ADIndep | 3–4, 23–24, 31, 38–39, 42, 46, 90, 118 | 3–4, 7–8, 25–26, 33, 40–41, 44, 48, 92, 120 |
+| ADLog | 78–85 | 2–3 |
+| ADMarton | 38, 43, 52, 55, 63, 67, 74–75, 77, 125–126 | 2–3, 40, 45–46, 55, 58, 66, 70, 77–78, 127–128 |
+| ADMixLower | 29–33 | 2–3, 26–75, 81 |
+| ADNoise | 35–37, 75, 101, 166, 235, 237–244, 257–262, 273, 299, 418–426, 431, 466–469, 552–572, 1063, 1100, 1201, 1437 | 2–3, 7, 38–42, 80, 106, 171, 240, 254–255, 266, 292, 415, 1022, 1059, 1160, 1396 |
+| ADPiece | 81–207 | 3–4, 6 |
+| ADProduct | 80–93, 112, 114, 120–121, 123, 187, 196, 198, 222, 237, 240, 252, 264, 352–357, 360, 363–372, 397–411, 443–451 | 3–4, 6, 101, 103, 109–110, 112, 176, 185, 187, 211, 226, 229, 241, 253, 343 |
+| ADProjection | 25, 28–30, 37, 55–57, 59, 72–81, 88 | 2–3, 27, 30–32, 39, 57–59, 61, 74–76, 83 |
+| ADRelative | 3–4, 35, 67, 110, 114, 179 | 3–7, 38, 70, 113, 117, 182 |
+| ADRestrict | 3–4, 54, 61 | 3–4, 54, 61 |
+| ADResults | 3–5, 7–13, 15–16, 23–49, 54–97 | 3–4, 6–10, 12 |
+| ADReturn | 3–4, 13–24, 70–78, 81–86, 90–98, 102–120, 129–186, 336–341, 377, 380, 393, 395, 423–425, 428, 431, 435, 472–475, 477–479, 484, 512–514, 516–517, 532, 535, 537, 541–623, 843–969 | 3–6, 15–19, 67–68, 72–73, 77–78, 271, 274, 287, 289, 317–319, 322, 325, 329, 366–369, 371–373, 378, 406–408, 410–411, 426, 429, 431 |
+| ADSelect | 3 | 3–4, 6 |
+| ADSlope | 4, 20–27, 30, 34, 42 | 3–4, 6, 24, 28, 36 |
+| ADSpectrum | 3–6, 38 | 3–9, 41 |
+| ADSpread | 4, 6, 59–108 | 3–4, 6–7, 9 |
+| ADTensor | 3, 6, 33–40, 63 | 3–4, 7, 56 |
+| ADTilt | 170 | 2–3, 172 |
+| ADTuple | 14–24, 53, 56, 65, 67, 72–74, 78–79, 89, 91, 115, 118, 134–135, 140, 161, 163, 165 | 2–3, 44, 47, 56, 58, 63–65, 69–70, 80, 82, 106, 109, 125–126, 131, 152, 154, 156 |
+| ADTupleStep | 3–5, 34–35, 42–47, 51, 62–70, 75–178, 182–197, 200–201, 205, 207, 234, 244–246, 248, 250, 263, 273–274, 298–299, 328–461, 467–469, 487–491, 494, 496–555, 559–560, 563, 567–627, 636, 638–736, 958–959, 988, 991–992, 1011, 1026, 1029, 1036, 1068, 1118–1119, 1121, 1124–1125, 1130–1131, 1141, 1143, 1147, 1149, 1159–1160, 1162–1163, 1166, 1192, 1194, 1202, 1204, 1215, 1244, 1251, 1289, 1294, 1298, 1304, 1313, 1315, 1327 | 3–4, 6–7, 34–38, 40–42, 52, 63–64, 69–70, 76–79, 83, 85, 112, 122–124, 126, 128, 141, 151–152, 176, 229, 231, 237, 249, 251–254, 476–477, 506, 509–510, 529, 544, 547, 554, 586, 636–637, 639, 642–643, 648–649, 659, 661, 665, 667, 677–678, 680–681, 684, 710, 712, 720, 722, 733, 762, 769, 807, 812–813, 817, 823, 832, 834, 846 |
+| ApproximateDuality | 4–5, 80–97, 105–153, 173, 175–1087, 1139–1318 | 3–4, 106, 108–111 |
 
-We revised the introductions to ADBinary and ADResults. ADSpread now imports ADCharacters and ADImage directly. ADRelative imports ADFourier privately in place of ADRestrict. ADCost, ADNoise, ADPiece and ADProduct obtain the finiteness instance for additive subgroups from `Mathlib.Data.SetLike.Fintype`. These four direct imports let us omit the matrix rank import from ApproximateDuality.
+### Shared arguments
 
-We separate the imports needed for statements from those needed only inside proofs. ADCharacters and ADReturn now import ApproximateDuality directly. ADDeficit, ADRelative and ADSpectrum import ADRate directly. In each case the direct import is public. The table lists the earlier imports we made private, grouping the public imports first in each file.
-
-| Module | Imports made private |
-| --- | --- |
-| ADCharacters | ADSigns, ADMixLower |
-| ADDeficit | ADPiece, ADTilt, ADProjection, ADRestrict |
-| ADIndep | ADConditional, ADFibres |
-| ADRelative | ADProjection |
-| ADResults | ADIndep, ADRelative, ADSpectrum, ADDeficit, ADTensor |
-| ADReturn | ADGrowth, ADMixLower |
-| ADSelect | ADPiece |
-| ADSpectrum | ADProjection, ADSpecMoment, ADSelect, ADHalving |
-| ADTensor | ADCount |
-| ADTupleStep | ADGrowth |
+* [ADMixLower](ADMixLower.lean) now supplies equality of laws, their product and image, summation against the image law and the formula for a sum with one summand. ADProduct uses the product law. ADTensor and ADProjection use equality of laws. The projection, restriction, deficit and spectrum estimates use `Law.map`. ADTilt and ADRelative use the single-summand formula that replaces the separate versions in ADBlocks and ADSpread.
+* [ADNoise](ADNoise.lean) uses the tuple definition of entropy. The identity `ent_eq_atom` gives its sum over atoms. ADReturn, ADBlocks and ADIndep use the same marginal masses. ADFibres gets these through ADTuple. ADMarton uses the shared products and entropy identities.
+* [ADTupleStep](ADTupleStep.lean) proves the conditional estimate `Tuple.bsg` by applying the estimate from ADNoise to each conditional law and summing over the conditioning value. This removes the second coupling and subadditivity argument. ADTuple uses the same conditional law.
+* We revised headings and references to reflect the retained results. ADCharacters and ADImage use the common summation formula. ADSlope imports ADMixLower. ADReturn and ADTupleStep import ADNoise. ADSpread imports ADCharacters and ADImage. ADDeficit, ADRelative and ADSpectrum import ADRate. ADRelative now imports ADFourier privately. ADCost, ADNoise, ADPiece and ADProduct get the finiteness instance for additive subgroups from `Mathlib.Data.SetLike.Fintype`. This lets us omit the matrix rank import in ApproximateDuality. The other changes to imports keep proof dependencies private or drop redundant imports.
 
 ## Walsh correlation
 
 We use [Inner Product against Low Probabilistic Rank, commit 18bf05d](https://github.com/benblackthorn/formalizations/tree/18bf05d67bf53618e6c2edfc1be082572a51fade/inner-product-probabilistic-rank), by Benedek Blackthorn. The extractor uses the weighted sum estimate in [WMultiTest](WMultiTest.lean), the gate estimate in [WGLevels](WGLevels.lean) and the individual leaf tests. Follow their imports to the planar wire inequality. The proofs are part of this project. The only direct dependencies fetched by Lake are Mathlib and PFR.
 
-Of the 166 files used from the Walsh project, 149 are byte for byte the originals. The first five changed files omit the following ranges of lines, counted at the linked revision. These cuts remove statements and applications used only in that paper and unnecessary imports. The retained proofs have their original bodies except for one redundant tactic described below.
+Of the 166 files used from the Walsh project, 138 match the originals byte for byte. Each changed file identifies its source after the module header. We omit statements and applications used only in that paper. The table gives the exact changes against the Walsh revision, including those in files adapted from OpenAI Math.
 
-| Module | Lines removed in the source revision |
-| --- | --- |
-| WCorrelation | 4, 57–119 |
-| WGAffine | 27–57 |
-| WGWeights | 113–123, 134–164 |
-| WMultiFold | 5 |
-| WalshRank | 4–8, 92–97, 101–107, 207–221, 229–241, 248–260, 265–272, 347–359, 391–396, 424–429, 475–477, 486–520, 523–539 |
+| Module | Original lines changed or removed | Lines added or revised here |
+| --- | --- | --- |
+| OAISharedCompound | 5, 47, 57–98 | 46 |
+| OAISharedSpectralBooksFermion | 287–302, 346 | 330 |
+| OAITensorDiagonalDSLGrid | 11 | None |
+| OAITensorDiagonalDiskPanel | 4 | 5 |
+| OAITensorDiagonalFinal | 7 | None |
+| OAITensorDiagonalGrammarExpand | 10 | None |
+| OAITensorDiagonalGrammarStep | 343 | None |
+| OAITensorDiagonalGrammarZipper | 7–8, 113 | 7, 112 |
+| OAITensorDiagonalPatchCrossing | 5–8, 36 | 5, 33 |
+| OAITensorDiagonalPatchCut | 10 | None |
+| OAITensorDiagonalPatchFinish | 9 | None |
+| OAITensorDiagonalPatchStraighten | 9 | None |
+| OAITensorDiagonalPatchUncross | 8 | None |
+| OAITensorTropicalCrossing | 7 | None |
+| WCorrelation | 4, 57–119 | 3–5 |
+| WGAffine | 7, 27–57 | 2–4, 10 |
+| WGWeights | 7, 113–123, 134–164 | 2–4, 10 |
+| WGeoBase | None | 2–4, 51–54 |
+| WGeoDiscount | 33–35, 190–193 | 2–4, 190 |
+| WGeoEnds | 5, 16–20, 48–49 | 2–4, 9, 46–47 |
+| WGeoEnergy | 58–61, 67 | 2–4, 66 |
+| WGeoParseval | 15–21, 32, 38, 40 | 2–4, 28, 34–36, 38 |
+| WGeoRank | 63–75 | 2–4, 11 |
+| WGeoSample | 172, 177, 179, 217, 223–228 | 2–4, 175–184, 189, 191, 229, 235 |
+| WGeoSparse | 49 | 2–4, 52 |
+| WMultiFold | 5 | 2–4 |
+| WVote | 40–50, 52, 65–66 | 2–4, 43–51, 53–54, 67–69 |
+| WalshRank | 4–8, 10–14, 30, 55–57, 92–97, 100–106, 111, 207–221, 229–241, 248–260, 264–271, 347–359, 379, 390–395, 423–428, 469, 474–476, 486–520, 523–539 | 3–5, 7, 9, 25, 50, 91, 297, 375 |
 
-Each changed file has a source notice after the module header. We shortened the following headings to describe what remains.
+### Proofs shared within the Walsh argument
 
-| Module | Original lines of revised headings |
-| --- | --- |
-| WGAffine | 7 |
-| WGWeights | 7 |
-| WalshRank | 10–14, 111, 379, 469 |
+* OAISharedCompound exposes its principal-minor formula. OAISharedSpectralBooksFermion applies that formula with the cardinality of `Fin n`. This replaces a second determinant expansion.
+* WVote supplies the matrix factorization used in WGeoRank. WGeoSample and WGeoDiscount use the same matrix at the origin and its power identity.
+* WGeoSparse exposes `tpWireOfAt` for WGeoEnds. WGeoBase supplies `Walsh.sum_chi_overlap` for WGeoEnergy and WGeoParseval. The latter also uses symmetry of the pairing.
 
 ### Definitions shared with the extractors
 
@@ -137,4 +158,4 @@ We kept the upstream names and corrected comments where the bounds, assumptions 
 
 ## Independent statements
 
-The [seven Challenges](README.md#where-to-compare) repeat the definitions used by their respective goals. Their only theorem placeholders are the declarations selected for comparison. No proof or example imports a Challenge.
+The [seven Challenges](README.md#where-to-compare) repeat the definitions used by their respective goals. Each file uses the same names for the elementary facts needed to interpret numerals. Without these scoped instances Lean can name the same fact after different declarations in the two compilations. The only theorem placeholders are the declarations selected for comparison. No proof or example imports a Challenge.

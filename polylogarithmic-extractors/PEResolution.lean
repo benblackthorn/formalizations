@@ -2,7 +2,6 @@ module
 
 public import ADImage
 public import PEName
-import ADBlocks
 import ADProjection
 import WMultiProduct
 import WProductLaw
@@ -302,11 +301,11 @@ variable {X : Type} [Fintype X] {m N p : ℕ} {α : ℝ}
 /-- A spread bound pays for the entire quotient after scaling by 1/α. -/
 theorem cost_le (μ : Law X) (a : X → Word m)
     (ha : 0 < α) (hs : Spread μ.mass a α) (B : AddSubgroup (Word m)) :
-    (m:ℝ) ≤ logSize B + α⁻¹ * collision (imageLaw μ a) B := by
+    (m:ℝ) ≤ logSize B + α⁻¹ * collision (Law.map μ a) B := by
   let b : ℝ := (Nat.card B : ℝ) / (2:ℝ)^m
   have hB : (0:ℝ) < Nat.card B := by exact_mod_cast Nat.card_pos
   have hb : 0 < b := div_pos hB (by positivity)
-  have hh := collision_of_atom_bound (imageLaw μ a) B (b ^ α)
+  have hh := collision_of_atom_bound (Law.map μ a) B (b ^ α)
     (fun w => by rw [cosetMass_imageLaw]; exact hs B w)
   have hb' : bits (b ^ α) = α * (logSize B - m) := by
     have he : bits b = logSize B - m := by
@@ -324,7 +323,7 @@ theorem cost_le (μ : Law X) (a : X → Word m)
     convolution of a one-element list of image laws. -/
 theorem repeated (μ : Law X) (a : X → Word m) (p : ℕ) (z : Word m) :
     (∑ x : Fin p → X, if ∑ i, a (x i) = z then ∏ i, μ.mass (x i) else 0) =
-      repeatedMass (fun _ : Fin 1 => imageLaw μ a) p z := by
+      repeatedMass (fun _ : Fin 1 => Law.map μ a) p z := by
   have e := sum_prod_imageLaw_mul a (fun _ : Fin p => μ)
     (fun v => if ∑ i, v i = z then (1:ℝ) else 0)
   simp only [mul_ite, mul_one, mul_zero] at e

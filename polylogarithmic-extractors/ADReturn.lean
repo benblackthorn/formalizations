@@ -2,9 +2,8 @@ module
 
 -- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
 
-public import ApproximateDuality
+public import ADNoise
 import ADGrowth
-import ADMixLower
 
 public section
 noncomputable section
@@ -13,18 +12,11 @@ namespace ApproximateDuality
 
 /-! # Conditioning on a return
 
-Section 3 of the paper, from the difference laws to the upper estimate of Theorem 1.4.
-Independent differences `X_j - X_j'` are conditioned to sum to zero (`returnLaw`); the return
-probability is the collision probability of the sum (`returnMass_difference`).
-
-* Equation `low`: `recordEntropy_blockSum_eq` proves `H(R) = d - D(R‖P) - D(R‖Q)` for each
-  block sum, and `mean_recordEntropy_form_le` bounds the parameter `h` of Theorem 2.1 for the
-  returned tuple by `(q - 1)d`.
-* Record cost: `record_cost` and `collision_le_record_of_subset` show that any deterministic
-  record fixing cosets of some entries costs at least the quotient collision entropies, less
-  `d`.
-* Equation `rect` follows from Theorem 2.1 (`rect_of_compression`), and averaging at `η = 1`
-  gives the existence inequality of Theorem 1.4 (`mixing_exists_of_compression`).
+Independent differences are conditioned to sum to zero. The return probability equals the
+collision probability of the sum (`returnMass_difference`). The block sum identity
+`recordEntropy_blockSum_eq` bounds the entropy of a block after conditioning. The estimates
+`record_cost` and `collision_le_record_of_subset` bound the cost of recording cosets of
+selected entries.
 
 All logarithms are in bits. -/
 
@@ -70,42 +62,20 @@ theorem shannon_le_cross {Y : Type} [Fintype Y] (P Q : Y → ℝ) (hP : ∀ y, 0
 
 /-! ## Image laws and record entropy -/
 
-/-- Mass of the image of the law `p` under `f`. -/
-def pushMass {I Y : Type} [Fintype I] (p : Law I) (f : I → Y) (y : Y) : ℝ :=
-  ∑ x, if f x = y then p.mass x else 0
-
-/-- Image masses are nonnegative. -/
-theorem pushMass_nonneg {I Y : Type} [Fintype I] (p : Law I) (f : I → Y) (y : Y) :
-    0 ≤ pushMass p f y :=
-  Finset.sum_nonneg fun x _ => by split_ifs <;> simp [p.nonneg x]
-
 /-- Change of variables: an expectation of `g ∘ f` is an expectation under the image law. -/
 theorem sum_mul_comp {I Y : Type} [Fintype I] [Fintype Y] (p : Law I) (f : I → Y)
-    (g : Y → ℝ) : ∑ x, p.mass x * g (f x) = ∑ y, pushMass p f y * g y := by
-  simp only [pushMass, Finset.sum_mul, ite_mul, zero_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [Finset.sum_ite_eq]
-  simp
+    (g : Y → ℝ) : ∑ x, p.mass x * g (f x) = ∑ y, pmass p.mass f y * g y := by
+  exact (sum_image_mul f p.mass g).symm
 
 /-- Image laws have total mass one. -/
 theorem sum_pushMass {I Y : Type} [Fintype I] [Fintype Y] (p : Law I) (f : I → Y) :
-    ∑ y, pushMass p f y = 1 := by
-  have h := sum_mul_comp p f (fun _ => 1)
-  simp only [mul_one] at h
-  rw [← h, p.total]
-
-/-- The class of `x` under the kernel relation of `f` has the image mass of `f x`. -/
-theorem classMass_comp {I Y : Type} [Fintype I] (p : Law I) (f : I → Y) (x : I) :
-    (∑ y, if f x = f y then p.mass y else 0) = pushMass p f (f x) :=
-  Finset.sum_congr rfl fun _ _ => if_congr eq_comm rfl rfl
+    ∑ y, pmass p.mass f y = 1 := by
+  exact (p.map f).total
 
 /-- Record entropy of the kernel relation of `f` is the Shannon entropy of the image law. -/
 theorem recordEntropy_comp {I Y : Type} [Fintype I] [Fintype Y] (p : Law I) (f : I → Y) :
-    recordEntropy p (fun x y => f x = f y) = -∑ y, pushMass p f y * bits (pushMass p f y) := by
-  unfold recordEntropy
-  simp only [classMass_comp]
-  rw [sum_mul_comp p f (fun y => bits (pushMass p f y))]
+    recordEntropy p (fun x y => f x = f y) = -∑ y, pmass p.mass f y * bits (pmass p.mass f y) := by
+  exact (ent_eq_map p f).trans (ent_id (p.map f))
 
 /-- The class of a sample has at least the mass of the sample under a reflexive relation. -/
 theorem le_classMass {I : Type} [Fintype I] (p : Law I) (rel : I → I → Prop) (x : I)
@@ -298,10 +268,10 @@ theorem returnMass_difference_pos {ι G : Type} [Fintype ι] [DecidableEq ι] [F
 theorem returnMass_difference {G : Type} [Fintype G] [AddCommGroup G] (t : ℕ)
     (p : Fin t → Law G) :
     returnMass (fun i => differenceLaw (p i)) = ∑ z, (sumMass p z) ^ 2 := by
-  have hsum : ∀ z, sumMass p z = pushMass (productLaw p) (fun xs => ∑ i, xs i) z :=
+  have hsum : ∀ z, sumMass p z = pmass (productLaw p).mass (fun xs => ∑ i, xs i) z :=
     fun z => rfl
   have hR : ∑ z, (sumMass p z) ^ 2 =
-      ∑ xs, productMass p xs * pushMass (productLaw p) (fun xs => ∑ i, xs i) (∑ i, xs i) := by
+      ∑ xs, productMass p xs * pmass (productLaw p).mass (fun xs => ∑ i, xs i) (∑ i, xs i) := by
     simp only [hsum, sq]
     exact (sum_mul_comp (productLaw p) (fun xs => ∑ i, xs i) _).symm
   have hprod : ∀ z : Fin t → G, productMass (fun i => differenceLaw (p i)) z =
@@ -314,9 +284,9 @@ theorem returnMass_difference {G : Type} [Fintype G] [AddCommGroup G] (t : ℕ)
     rfl
   have hinner : ∀ xs : Fin t → G,
       (∑ z : Fin t → G, if ∑ i, z i = 0 then productMass p (xs - z) else 0) =
-        pushMass (productLaw p) (fun xs => ∑ i, xs i) (∑ i, xs i) := fun xs => by
+        pmass (productLaw p).mass (fun xs => ∑ i, xs i) (∑ i, xs i) := fun xs => by
     rw [← Equiv.sum_comp (Equiv.subLeft xs)]
-    unfold pushMass
+    unfold pmass
     refine Finset.sum_congr rfl fun ys _ => ?_
     have hs : ∑ i, (Equiv.subLeft xs ys) i = ∑ i, xs i - ∑ i, ys i := by
       simp [Equiv.subLeft, Finset.sum_sub_distrib]
@@ -344,19 +314,19 @@ theorem returnMass_difference {G : Type} [Fintype G] [AddCommGroup G] (t : ℕ)
 and `Q` are the original laws of the block sum and of the complementary block sum. -/
 theorem pushMass_returnLaw_blockSum {ι G : Type} [Fintype ι] [DecidableEq ι] [Fintype G]
     [AddCommGroup G] (μ : ι → Law G) (h : 0 < returnMass μ) (A : ι → Prop) (x : G) :
-    pushMass (returnLaw μ h) (blockSum A) x =
-      pushMass (productLaw μ) (blockSum A) x *
-        pushMass (productLaw μ) (blockSum (fun i => ¬ A i)) (-x) / returnMass μ := by
+    pmass (returnLaw μ h).mass (blockSum A) x =
+      pmass (productLaw μ).mass (blockSum A) x *
+        pmass (productLaw μ).mass (blockSum (fun i => ¬ A i)) (-x) / returnMass μ := by
   have hind := productMass_block_indep μ A (fun s => if s = x then 1 else 0)
     (fun s => if s = -x then 1 else 0)
-  have hP : ∀ y, pushMass (productLaw μ) (blockSum A) y =
+  have hP : ∀ y, pmass (productLaw μ).mass (blockSum A) y =
       ∑ z, productMass μ z * (if blockSum A z = y then 1 else 0) := fun y =>
     Finset.sum_congr rfl fun z _ => by split_ifs <;> simp [productLaw_mass]
-  have hQ : ∀ y, pushMass (productLaw μ) (blockSum (fun i => ¬ A i)) y =
+  have hQ : ∀ y, pmass (productLaw μ).mass (blockSum (fun i => ¬ A i)) y =
       ∑ z, productMass μ z * (if blockSum (fun i => ¬ A i) z = y then 1 else 0) := fun y =>
     Finset.sum_congr rfl fun z _ => by split_ifs <;> simp [productLaw_mass]
   rw [hP, hQ, ← hind, div_eq_mul_inv, Finset.sum_mul]
-  unfold pushMass
+  unfold pmass
   refine Finset.sum_congr rfl fun z _ => ?_
   rw [returnLaw_mass, div_eq_mul_inv]
   have hsum := blockSum_add_compl A z
@@ -393,19 +363,19 @@ theorem recordEntropy_blockSum_eq {ι G : Type} [Fintype ι] [DecidableEq ι] [F
     [AddCommGroup G] (μ : ι → Law G) (h : 0 < returnMass μ) (A : ι → Prop) :
     recordEntropy (returnLaw μ h) (fun x y => blockSum A x = blockSum A y) =
       -bits (returnMass μ)
-        - divergence (pushMass (returnLaw μ h) (blockSum A))
-            (pushMass (productLaw μ) (blockSum A))
-        - divergence (pushMass (returnLaw μ h) (blockSum A))
-            (fun x => pushMass (productLaw μ) (blockSum (fun i => ¬ A i)) (-x)) := by
+        - divergence (pmass (returnLaw μ h).mass (blockSum A))
+            (pmass (productLaw μ).mass (blockSum A))
+        - divergence (pmass (returnLaw μ h).mass (blockSum A))
+            (fun x => pmass (productLaw μ).mass (blockSum (fun i => ¬ A i)) (-x)) := by
   set ρ := returnMass μ with hρ
-  set R : G → ℝ := pushMass (returnLaw μ h) (blockSum A) with hRdef
-  set P : G → ℝ := pushMass (productLaw μ) (blockSum A) with hP
-  set Q : G → ℝ := fun x => pushMass (productLaw μ) (blockSum (fun i => ¬ A i)) (-x) with hQ
+  set R : G → ℝ := pmass (returnLaw μ h).mass (blockSum A) with hRdef
+  set P : G → ℝ := pmass (productLaw μ).mass (blockSum A) with hP
+  set Q : G → ℝ := fun x => pmass (productLaw μ).mass (blockSum (fun i => ¬ A i)) (-x) with hQ
   have hR : ∀ x, R x = P x * Q x / ρ := fun x => pushMass_returnLaw_blockSum μ h A x
   have hterm : ∀ x, R x * bits (R x) =
       R x * bits ρ + R x * (bits (R x) - bits (P x)) + R x * (bits (R x) - bits (Q x)) :=
     fun x => by
-    rcases (pushMass_nonneg (returnLaw μ h) (blockSum A) x).eq_or_lt with h0 | h0
+    rcases (pmass_nonneg (returnLaw μ h) (blockSum A) x).eq_or_lt with h0 | h0
     · rw [← hRdef] at h0
       simp [← h0]
     · rw [← hRdef] at h0
@@ -433,12 +403,12 @@ theorem recordEntropy_blockSum_le {ι G : Type} [Fintype ι] [DecidableEq ι] [F
     [AddCommGroup G] (μ : ι → Law G) (h : 0 < returnMass μ) (A : ι → Prop) :
     recordEntropy (returnLaw μ h) (fun x y => blockSum A x = blockSum A y) ≤
       -bits (returnMass μ) := by
-  set R : G → ℝ := pushMass (returnLaw μ h) (blockSum A) with hRdef
-  set P : G → ℝ := pushMass (productLaw μ) (blockSum A) with hP
-  set Q : G → ℝ := fun x => pushMass (productLaw μ) (blockSum (fun i => ¬ A i)) (-x) with hQ
+  set R : G → ℝ := pmass (returnLaw μ h).mass (blockSum A) with hRdef
+  set P : G → ℝ := pmass (productLaw μ).mass (blockSum A) with hP
+  set Q : G → ℝ := fun x => pmass (productLaw μ).mass (blockSum (fun i => ¬ A i)) (-x) with hQ
   have hR : ∀ x, R x = P x * Q x / returnMass μ := fun x => pushMass_returnLaw_blockSum μ h A x
-  have hPnn : ∀ x, 0 ≤ P x := fun x => pushMass_nonneg _ _ _
-  have hQnn : ∀ x, 0 ≤ Q x := fun x => pushMass_nonneg _ _ _
+  have hPnn : ∀ x, 0 ≤ P x := fun x => pmass_nonneg _ _ _
+  have hQnn : ∀ x, 0 ≤ Q x := fun x => pmass_nonneg _ _ _
   have hPQ : ∀ x, 0 < R x → 0 < P x ∧ 0 < Q x := fun x hx => by
     rw [hR] at hx
     have hpq : 0 < P x * Q x := by
@@ -453,12 +423,12 @@ theorem recordEntropy_blockSum_le {ι G : Type} [Fintype ι] [DecidableEq ι] [F
   have hPsum : ∑ x, P x = 1 := sum_pushMass _ _
   have hQsum : ∑ x, Q x = 1 := by
     have := Equiv.sum_comp (Equiv.neg G)
-      (pushMass (productLaw μ) (blockSum (fun i => ¬ A i)))
+      (pmass (productLaw μ).mass (blockSum (fun i => ¬ A i)))
     simp only [Equiv.neg_apply] at this
     rw [hQ, this, sum_pushMass]
-  have d1 := divergence_nonneg R P (pushMass_nonneg _ _) hPnn (by rw [hPsum, hRsum])
+  have d1 := divergence_nonneg R P (pmass_nonneg _ _) hPnn (by rw [hPsum, hRsum])
     fun x hx => (hPQ x hx).1
-  have d2 := divergence_nonneg R Q (pushMass_nonneg _ _) hQnn (by rw [hQsum, hRsum])
+  have d2 := divergence_nonneg R Q (pmass_nonneg _ _) hQnn (by rw [hQsum, hRsum])
     fun x hx => (hPQ x hx).2
   rw [recordEntropy_blockSum_eq]
   linarith
@@ -680,7 +650,5 @@ theorem collision_le_record_of_subset {ι G : Type} [Fintype ι] [DecidableEq ι
   record_cost (fun i => differenceLaw (p i)) h B S rel hrefl hrel
     (fun i H => ∑ u, (p i).mass u * cosetMass (p i) H u)
     (fun i H => collisionMass_pos (p i) H) (fun i H x => cosetMass_differenceLaw_le (p i) H x)
-
-/-! ## The existence inequality of Theorem 1.4 -/
 
 end ApproximateDuality

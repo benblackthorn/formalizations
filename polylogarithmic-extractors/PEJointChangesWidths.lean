@@ -260,6 +260,17 @@ end PolylogExtractors.Headline
 
 end
 
+/-! ## The target error for a list of changes -/
+
+namespace PolylogExtractors.ListCase
+
+theorem eps_pos (v : ListCase) : 0 < v.eps := by unfold eps; positivity
+
+theorem eps_le_one (v : ListCase) : v.eps ≤ 1 :=
+  div_le_self zero_le_one (one_le_pow₀ (by norm_num))
+
+end PolylogExtractors.ListCase
+
 /-! ## The two names for the hash seed -/
 
 section
@@ -312,10 +323,9 @@ theorem precision (p : Plan) : 0 < p.δ := by unfold δ; positivity
 theorem tiny (p : Plan) : p.δ ≤ 1 :=
   div_le_self zero_le_one (one_le_pow₀ (by norm_num))
 
-theorem eps_pos (p : Plan) : 0 < p.eps := by unfold eps ListCase.eps; positivity
+theorem eps_pos (p : Plan) : 0 < p.eps := p.v.eps_pos
 
-theorem eps_le_one (p : Plan) : p.eps ≤ 1 :=
-  div_le_self zero_le_one (one_le_pow₀ (by norm_num))
+theorem eps_le_one (p : Plan) : p.eps ≤ 1 := p.v.eps_le_one
 
 namespace Setup
 

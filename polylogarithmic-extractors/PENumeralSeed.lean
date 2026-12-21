@@ -343,8 +343,8 @@ theorem coding_verified :
   exact ⟨A,C,n,h,c,z,seed_checks seed,u,r,⟨protocol,speaks (by omega : 0 < n) (by decide : 0 < 2)⟩,
     use_one u v r (by change 1 ≤ 2; decide)⟩
 
-/-- Three reports distinguish the two request models. The feedback encoder
-also gives both privacy premises on one law for the converse below. -/
+/-- The second request can depend on the first reply. Separately, the
+feedback encoder gives both privacy premises on one law for three reports. -/
 theorem feedback_verified :
     ∃ n : ℕ, 64 ≤ n ∧ Shared ⟨n,5,2,4⟩ 3 ∧
       ¬ Permitted false (ask (n:=n) (m:=5) (ℓ:=2) true) ∧

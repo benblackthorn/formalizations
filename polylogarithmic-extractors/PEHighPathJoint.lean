@@ -42,18 +42,18 @@ theorem markCenter_mean (hb : (B.card : ℝ) = μ * 2^h) : avg (markCenter μ B)
   unfold markCenter
   rw [Avg.div, Avg.sub, Avg.const, hit, sub_self, zero_div]
 
+theorem markCenter_square_affine (hμ : μ < 1) (B : Finset (Word h)) (y : Word h) :
+    markCenter μ B y ^ 2 = μ / (1 - μ) + (μ / (1 - μ) - 1) * markCenter μ B y := by
+  by_cases hy : y ∈ B
+  · rw [markCenter_hit hμ hy]
+    ring
+  rw [markCenter_miss hy]
+  ring
+
 theorem markCenter_square (hμ : μ < 1) (hb : (B.card : ℝ) = μ * 2^h) :
     avg (fun y => markCenter μ B y ^ 2) = μ / (1 - μ) := by
-  let v := μ / (1 - μ)
-  have eq (y : Word h) : markCenter μ B y ^ 2 = v + (v - 1) * markCenter μ B y := by
-    by_cases hy : y ∈ B
-    · rw [markCenter_hit hμ hy]
-      ring
-    rw [markCenter_miss hy]
-    unfold v
-    ring
-  simp_rw [eq, Avg.add, Avg.const, Avg.cmul, markCenter_mean hb, mul_zero, add_zero]
-  rfl
+  simp_rw [markCenter_square_affine hμ B, Avg.add, Avg.const, Avg.cmul, markCenter_mean hb,
+    mul_zero, add_zero]
 
 end PolylogExtractors.Amplify
 

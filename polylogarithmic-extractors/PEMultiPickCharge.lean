@@ -231,19 +231,6 @@ namespace PolylogExtractors.Mosaic.Joint
 variable {I X Y : Type} [Fintype X] [Fintype Y]
 
 omit [Fintype X] in
-private theorem rank_over_sum (s : Finset I) (M : I → Matrix X Y ℂ) :
-    (∑ i ∈ s, M i).rank ≤ ∑ i ∈ s, (M i).rank := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert i s hi ih =>
-    rw [sum_insert hi, sum_insert hi]
-    refine le_trans ?_ (Nat.add_le_add_left ih (M i).rank)
-    rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin,
-      ← Matrix.finrank_range_mulVecLin, Matrix.mulVecLin_add]
-    exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
-      (Submodule.finrank_add_le_finrank_add_finrank _ _)
-
-omit [Fintype X] in
 theorem variable_sum (s : Finset I) (A : I → X → Y → ℂ) {K : ℕ}
     (k : I → ℕ) (hs : ∑ i ∈ s, (2:ℕ) ^ k i ≤ 2 ^ K)
     (h : ∀ i ∈ s, Price (k i) (A i)) :
@@ -252,7 +239,7 @@ theorem variable_sum (s : Finset I) (A : I → X → Y → ℂ) {K : ℕ}
     ext x y
     simp only [Matrix.sum_apply,Matrix.of_apply]
   rw [Price,e]
-  exact (rank_over_sum s (fun i => Matrix.of (A i))).trans
+  exact (Lift.Truncate.sum_rank s (fun i => Matrix.of (A i))).trans
     ((sum_le_sum fun i hi => show (Matrix.of (A i)).rank ≤ 2^k i from h i hi).trans hs)
 
 /-- Overlapping choices are allowed. The sending party chooses one witness

@@ -58,8 +58,7 @@ open Tower
     (ha : 80 ≤ deg j) (he : 6 * deg j ≤ e) (P : FoldLayout j e f l)
     (mul : Word f → Word f → Word f) (c : Word (e/2) → Word e → Word f)
     (s : ℕ) (z : Word n) : Finset (Cuts.State (deg j)) :=
-  empties fun i => rowCount (fineHit (deg j) s i)
-    ((kernelMixer ha he l (tripleBits j) mul c).eval (P.labels z) i)
+  emptySet P (kernelMixer ha he l (tripleBits j) mul c) s z
 
 variable {X : Type} {N n j l s p : X → ℕ} {F : X → ℕ → ℕ}
   {e₀ : ℕ} {e : X → TagSizes e₀} {P : (x : X) → LayoutAt (j x) (e x) (l x)}
@@ -107,8 +106,6 @@ open Tower
 
 @[expose] def runWidth (a : ℕ) := 2 * 3^41 * a
 
-@[expose] def runStride (a : ℕ) := ⌊(1 - tagSlack / 64) * (a : ℝ)⌋₊
-
 theorem runWidth_ge (a : ℕ) : 6*a ≤ runWidth a :=
   Nat.mul_le_mul_right a (by decide : 6 ≤ 2 * 3^41)
 
@@ -130,7 +127,7 @@ theorem run_admissible (j : ℕ) :
 
 @[expose] def runLayout (j l : ℕ) :
     FoldLayout j (runWidth (deg j)) (3 * runWidth (deg j) / 2) l where
-  stride := runStride (deg j)
+  stride := gridStride (deg j)
   addr := 2 * 3^41
   data := 2 * 3^42 * l
   addr_eq := rfl
@@ -154,8 +151,8 @@ private theorem rational_stride (a d : ℕ) (hd : 1 ≤ d) :
   have nz : (d:ℝ) ≠ 0 := by positivity
   field_simp
 
-theorem runStride_exact (a : ℕ) : runStride a = (3^36*64 - 1)*a/(3^36*64) := by
-  rw [runStride, tagSlack, div_div, ← rational_stride a (3^36*64) (by decide)]
+theorem gridStride_exact (a : ℕ) : gridStride a = (3^36*64 - 1)*a/(3^36*64) := by
+  rw [gridStride, tagSlack, div_div, ← rational_stride a (3^36*64) (by decide)]
   norm_num
 
 abbrev runLevel (C₀ n : ℕ) := level (C₀ * scale n)
@@ -168,9 +165,9 @@ theorem runLevel_ge (C₀ n : ℕ) : C₀ ≤ deg (runLevel C₀ n) := by
 variable {X : Type} {N n a : X → ℕ} {F : X → ℕ → ℕ}
 
 theorem stride_program (ha : Small N F a) :
-    Small N F (fun x => runStride (a x)) :=
+    Small N F (fun x => gridStride (a x)) :=
   (((Small.const (3^36*64-1)).mul ha).div (.const (3^36*64))).agree fun x =>
-    (runStride_exact (a x)).symm
+    (gridStride_exact (a x)).symm
 
 theorem run_rows (C₀ : ℕ) (hn : Small N F n) :
     Small N F (fun x => 2^deg (runLevel C₀ (n x))) := by
@@ -266,7 +263,7 @@ theorem run_large (h₁ : e₀ ≤ C₀) (n : ℕ) : e₀ ≤ runWidth (deg (run
   selectAt C (h₀.trans (runLevel_ge C₀ p.val.n)) (runWidth_ge _) p.property.2.1
     (runLayout j l) (mul e) (c e)
 
-/-- The exact register format and the n+s budget in ProjectionSelector. -/
+/-- The exact register format and the n+s budget in JointProjectionSelector. -/
 theorem TagRuns.selector (run : TagRuns mul c)
     (h₀ : 80 ≤ C₀) (h₁ : e₀ ≤ C₀) (C l : ℕ) :
     Program (fun z : (p : SelectorCases C₀) × Word p.val.n => z.1.val.n + z.1.val.s)

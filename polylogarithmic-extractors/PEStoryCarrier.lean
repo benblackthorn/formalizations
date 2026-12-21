@@ -338,7 +338,7 @@ variable {V : Type} [AddCommGroup V] [Module 𝔽 V]
 
 variable {j : ℕ}
 
-/-- Scalar multiplication and the squaring map, viewed as binary maps. -/
+/-- Multiplication by a fixed field element is linear over the binary field. -/
 abbrev times (a : K j) := LinearMap.mulLeft 𝔽 a
 
 theorem width (j : ℕ) : finrank 𝔽 (K j) = deg j := by

@@ -1,7 +1,9 @@
 module
 
+-- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
+
 public import ADGrowth
-import ADMixLower
+public import ADMixLower
 
 /-! Preservation of the slope test and its collision entropy consequence. -/
 
@@ -17,21 +19,13 @@ variable {G D : Type} [Fintype G] [Fintype D] [AddCommGroup G] [AddCommGroup D]
 @[expose] def hasSlope (p : Law G) (a : ℝ) : Prop :=
   ∀ (B : AddSubgroup G) x, cosetMass p B x ≤ (B.index : ℝ) ^ (-a)
 
-/-- The law of an image counts the full mass of each fibre. -/
-@[expose] def imageLaw {I J : Type} [Fintype I] [Fintype J] (p : Law I) (f : I → J) : Law J where
-  mass y := ∑ x, if f x = y then p.mass x else 0
-  nonneg _ := Finset.sum_nonneg fun x _ => by split <;> simp [p.nonneg]
-  total := by
-    rw [Finset.sum_comm]
-    simp [p.total]
-
 /-- A coset in the image pulls back to the corresponding coset of the preimage subgroup. -/
 theorem cosetMass_image (p : Law G) (f : G →+ D) (B : AddSubgroup D) (x : G) :
-    cosetMass (imageLaw p f) B (f x) = cosetMass p (B.comap f) x := by
+    cosetMass (Law.map p f) B (f x) = cosetMass p (B.comap f) x := by
   unfold cosetMass
   simp only [← Finset.sum_filter]
   rw [Finset.sum_filter _ p.mass]
-  simp only [imageLaw]
+  simp only [Law.map]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro y _
@@ -39,7 +33,7 @@ theorem cosetMass_image (p : Law G) (f : G →+ D) (B : AddSubgroup D) (x : G) :
 
 /-- A surjective homomorphism preserves a lower bound on the slope. -/
 theorem slope_image {p : Law G} {a : ℝ} (hp : hasSlope p a)
-    (f : G →+ D) (hf : Function.Surjective f) : hasSlope (imageLaw p f) a := by
+    (f : G →+ D) (hf : Function.Surjective f) : hasSlope (Law.map p f) a := by
   intro B y
   obtain ⟨x, rfl⟩ := hf y
   rw [cosetMass_image, ← B.index_comap_of_surjective hf]

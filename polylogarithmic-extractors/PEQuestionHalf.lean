@@ -161,10 +161,11 @@ theorem size {n : ℕ} {G : Word n → Word n → Word m} (r : Reveals mode G) :
   | false =>
     have a := Fintype.card_le_of_injective _ (show Function.Injective
       (Function.uncurry G) from r)
-    simpa only [Fintype.card_prod,TV.card,capacity,pow_add] using a
+    simpa only [Fintype.card_prod, TV.card, capacity, Disclosure.ambient, Bool.cond_false, pow_add] using a
   | true =>
     simp only [Reveals] at r
-    simpa only [capacity,TV.card] using Fintype.card_le_of_injective _ (r.1 0)
+    simpa only [capacity, Disclosure.ambient, Bool.cond_true, TV.card] using
+      Fintype.card_le_of_injective _ (r.1 0)
 
 theorem sufficient (a : p.halfDomain mode) (v : m+p.u = p.available mode + 1)
     (r : Reveals mode F) {μ ν : Word p.n → ℝ} (b : Source μ p.k₁) (c : Source ν p.k₂)
@@ -205,7 +206,7 @@ theorem necessary (a : p.halfDomain mode) (v : p.available mode < m+p.u)
       · rcases z with ⟨f,f'⟩ | ⟨f,f'⟩
         · exact Or.inr ⟨f,fun _ _ => f' _ _⟩
         · exact Or.inl ⟨f,fun _ _ => f' _ _⟩
-      · simp only [error] at H ⊢
+      · simp only [error, Mode.sum, Bool.cond_true] at H ⊢
         rw [TV.flip ν μ,TV.flip ν μ,max_comm] at H
         exact H
     exact badColumn p k l u d v F (.inl o)
@@ -324,7 +325,7 @@ theorem missed (h : Range p) (g : p.available m < l+p.u)
       1/2 < loss p m μ ν A F := by
   by_cases e : m = .sum ∧ p.k₁ ≠ p.k₂
   · obtain ⟨rfl,t⟩ := e
-    simp only [Context.available,recover,t,ne_eq,not_false_eq_true,and_self,↓reduceIte] at g b
+    simp only [Context.available,cond,recover,t,ne_eq,not_false_eq_true,and_self,↓reduceIte] at g b
     have hu := lt_min_iff.mp h.2.2
     obtain ⟨μ,ν,f,hg,_,he⟩ := badColumnGiven p h.1 h.2.1 hu.1
       (lt_of_le_of_lt (Nat.zero_le _) hu.2) g F
@@ -359,7 +360,8 @@ theorem enough (h : Range p) (w : l+p.u = p.available m + 1) (r : recover p m F)
     obtain ⟨rfl,t⟩ := e
     constructor
     · apply (Nat.pow_le_pow_iff_right (by decide : 1 < (2:ℕ))).mp
-      simpa only [capacity,TV.card] using Fintype.card_le_of_injective _ (r 0)
+      simpa only [capacity, Disclosure.ambient, Mode.sum, Bool.cond_true, TV.card] using
+        Fintype.card_le_of_injective _ (r 0)
     intro μ ν x y A
     simp only [loss,t,ne_eq,not_false_eq_true,and_self,↓reduceIte]
     rw [TV.flip]

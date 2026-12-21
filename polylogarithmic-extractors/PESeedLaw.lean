@@ -240,7 +240,8 @@ theorem gap (a : Source μ k) (E : Word s → Word n → Word m) (t : Word s) (y
     simp [h]
   simp
 
-theorem source_mono {q : ℕ} (a : Source μ k) (h : q ≤ k) : Source μ q :=
+theorem source_mono {X : Type} [Fintype X] {p : X → ℝ} {q : ℕ}
+    (a : Source p k) (h : q ≤ k) : Source p q :=
   ⟨a.1,a.2.1,fun x => (a.2.2 x).trans
     (one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) h))⟩
 

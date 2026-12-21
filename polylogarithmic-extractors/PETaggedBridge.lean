@@ -85,14 +85,6 @@ theorem J_scales (m : ι → K) (y x : V ι K l) :
   change (∑ i, τ (polar (x i) (scales (E K l) m y i))) = _
   simp only [scales_apply, polar_scale]
 
-omit [Fintype ι] in
-private theorem sign_sum (f : ι → 𝔽) (S : Finset ι) :
-    sign ((∑ i ∈ S, f i) = 0) = ∏ i ∈ S, sign (f i = 0) := by
-  induction S using Finset.induction_on with
-  | empty => simp [sign]
-  | @insert i S hi ih =>
-    rw [Finset.sum_insert hi, Finset.prod_insert hi, binary_mul, ih]
-
 /-- Pull the two pure products out of the sign. The remaining cross term uses
 the same diagonal scalar operator as the rank comparison. -/
 theorem product_sign (m : ι → K) (x y : V ι K l) :
@@ -100,7 +92,7 @@ theorem product_sign (m : ι → K) (x y : V ι K l) :
       (∏ i, sign (τ (m i * prod (x i)) = 0)) *
       (∏ i, sign (τ (m i * prod (y i)) = 0)) *
       sign (J τ hτ (scales (E K l) m y) x = 0) := by
-  rw [J_scales, sign_sum, ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+  rw [J_scales, Mosaic.sign_sum, ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [prod_add, mul_add, mul_add, map_add, map_add, binary_mul, binary_mul]
 

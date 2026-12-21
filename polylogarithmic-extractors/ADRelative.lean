@@ -35,7 +35,7 @@ open Classical
 the same index, and the quotient collision entropy is unchanged. -/
 theorem isSpread.image {G D : Type} [Fintype G] [Fintype D] [AddCommGroup G] [AddCommGroup D]
     {p : Law G} {b : ℝ} (hp : isSpread p b) (φ : G →+ D) (hφ : Function.Surjective φ) :
-    isSpread (imageLaw p φ) b := by
+    isSpread (Law.map p φ) b := by
   intro B
   have h1 := bits_index B
   have h2 := bits_index (B.comap φ)
@@ -67,7 +67,7 @@ theorem repeatedCollision_single (p : Law G) (t : ℕ) :
       -bits (∑ z, sumMass (fun _ : Fin t => p) z ^ 2) := by
   have he : repeatedMass (fun _ : Fin 1 => p) t = sumMass (fun _ : Fin t => p) := by
     funext z
-    simp only [repeatedMass, sumMass_single]
+    simp only [repeatedMass, sumMass_fin_one]
     rfl
   rw [repeatedCollision, he]
 
@@ -110,11 +110,11 @@ theorem isSpread_power {C : ℝ} (h9 : nineAt C) {q : ℕ} (hq : 2 ≤ q)
   have hs : (1 : ℝ) ≤ 1 / b := by
     rw [le_div_iff₀ hb]
     linarith
-  have h := h9 q hq (G ⧸ B) kill' 1 le_rfl (fun _ => imageLaw p φ) (1 / b) _ hs
+  have h := h9 q hq (G ⧸ B) kill' 1 le_rfl (fun _ => Law.map p φ) (1 / b) _ hs
     (cost_of_spread (hp.image φ hφ) hb) j (by rw [mul_one_div]; exact hj)
   rw [repeatedCollision_single] at h
   have hc : collision (sumLaw (fun _ : Fin j => p)) B =
-      -bits (∑ w, sumMass (fun _ : Fin j => imageLaw p φ) w ^ 2) := by
+      -bits (∑ w, sumMass (fun _ : Fin j => Law.map p φ) w ^ 2) := by
     have h1 := collision_image φ (sumLaw (fun _ : Fin j => p)) ⊥
     rw [AddMonoidHom.comap_bot, hker] at h1
     rw [← h1, ← sumLaw_image, collision_bot, sumLaw_mass]
@@ -179,7 +179,7 @@ theorem relative_of_deficit {C : ℝ} (hC : 1 ≤ C) (h9 : nineAt C)
   have hlen : j * (2 * (2 * m) + 1) ≤ t := by exact_mod_cast hlenR
   -- monotonicity in the number of copies at both ends
   have hmono1 := collision_power_mono p hj0
-  simp only [sumMass_single] at hmono1
+  simp only [sumMass_fin_one] at hmono1
   have hmono2 := collision_power_mono p hlen
   linarith
 

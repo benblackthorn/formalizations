@@ -240,7 +240,7 @@ theorem lengths :
   have y := (h.read_room (min_le_right p.k₁ p.k₂)).2.2.2
   have a := (halves p h.four).2.2.2
   unfold loss at x y a
-  simp only [Context.length,Context.available,tail,loss]
+  simp only [Context.length,Context.available,cond,tail,loss]
   omega
 
 theorem scale_N (x : k ≤ p.n) : scale (N p C k) ≤ L p := by

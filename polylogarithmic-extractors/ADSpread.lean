@@ -6,7 +6,7 @@ public import ADNoise
 public import ADCharacters
 public import ADImage
 
-/-! Passing from the per-scale estimate of Lemma 4.1 to spread in Section 5. -/
+/-! Bounding the number of repetitions in the scale argument of Lemma 4.1. -/
 
 public section
 noncomputable section
@@ -58,20 +58,5 @@ theorem scale_cutoff {q t : ℕ} (hq : 2 ≤ q) {A a : ℝ} (hA : 0 ≤ A) (ha :
     simp
   rw [h8] at ht
   exact_mod_cast h.trans ht
-
-variable {G : Type} [Fintype G] [AddCommGroup G]
-
-/-- A list of length one has its entry's law. -/
-theorem sumMass_single (p : Law G) (z : G) : sumMass (fun _ : Fin 1 => p) z = p.mass z := by
-  unfold sumMass
-  rw [← Equiv.sum_comp (Equiv.funUnique (Fin 1) G).symm]
-  have hx (x : G) : (∑ i : Fin 1, (Equiv.funUnique (Fin 1) G).symm x i) = x := by
-    rw [Fintype.sum_unique]; rfl
-  rw [Finset.sum_eq_single z]
-  · rw [ite_eq_left (hx z), Fintype.prod_unique]
-    rfl
-  · intro x _ h
-    rw [ite_eq_right (fun a => h ((hx x).symm.trans a))]
-  · simp
 
 end ApproximateDuality

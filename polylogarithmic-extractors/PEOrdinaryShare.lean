@@ -349,27 +349,3 @@ end ListCase
 end PolylogExtractors
 
 end
-
-/-! ## Share of the two branches in the base construction -/
-
-section
-
-open Classical
-
-namespace PolylogExtractors
-
-namespace ListCase
-
-open Finset
-
-variable {v : ListCase} {n d m j s k : ℕ} {a : Bool}
-
-theorem eps_pos (v : ListCase) : 0 < v.eps := by unfold eps; positivity
-
-theorem eps_le_one (v : ListCase) : v.eps ≤ 1 :=
-  div_le_self zero_le_one (one_le_pow₀ (by norm_num))
-
-end ListCase
-end PolylogExtractors
-
-end

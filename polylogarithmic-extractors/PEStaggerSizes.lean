@@ -28,7 +28,7 @@ theorem got_prog (S : Small n v s) (K : Small n v k) (I : Small n v i) :
   have t := key_prog (S.p.up i st) (K.p.up i st) prev
   exact (prev.add (t.div (.const 10))).agree fun _ => (got.eq_2 _ _ _).symm
 
-private theorem in_prefix {d b l a : ℕ} (h : b + d ≤ l) (r : Word a) :
+theorem in_prefix {d b l a : ℕ} (h : b + d ≤ l) (r : Word a) :
     window d b (window l 0 r) = window d b r := by
   funext j
   rw [window, digit, dite_eq_left (show b + j.val < l by omega)]

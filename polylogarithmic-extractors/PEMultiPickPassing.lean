@@ -12,10 +12,9 @@ section
 open Classical Finset
 
 namespace PolylogExtractors.Mosaic.Joint
-open Amplify
 
 variable {I X : Type} [Fintype X] [DecidableEq I] {S T : Finset I} {z D : I → X → ℝ}
-  {p q : X → ℝ} {μ C ρ : ℝ}
+  {p q : X → ℝ} {C ρ : ℝ}
 
 /-- The overlap contributes a constant term and a centered term. -/
 @[expose] def overlap (ρ : ℝ) (S T : Finset I) (i : I) : ℝ :=
@@ -23,15 +22,6 @@ variable {I X : Type} [Fintype X] [DecidableEq I] {S T : Finset I} {z D : I → 
 
 @[expose] def pairCost (ρ : ℝ) (S T : Finset I) (d : I → ℝ) :=
   ∏ i ∈ S ∪ T, (overlap ρ S T i + d i)
-
-omit [DecidableEq I] [Fintype X] in
-theorem center_relation {d : ℕ} (hm : μ < 1) (B : Finset (Word d)) (y : Word d) :
-    markCenter μ B y ^ 2 = μ/(1-μ) + (μ/(1-μ)-1) * markCenter μ B y := by
-  by_cases hy : y ∈ B
-  · rw [markCenter_hit hm hy]
-    ring
-  rw [markCenter_miss hy]
-  ring
 
 theorem covered.pair (h : covered p q z D (S ∪ T) C)
     (lo : 0 ≤ ρ) (hi : ρ ≤ 1)
@@ -315,7 +305,7 @@ theorem fixed_bound (hc : MaskTagCorrelation l mul c) (onto : Function.Surjectiv
   have ha := zero_lt_two.trans_le (radix_large hk)
   have hd' (i : κ) (z : X × Y) := (by positivity : 0 ≤ ((radix k)⁻¹)^30).trans (low i z)
   refine score_bound _ law (by positivity) hμ hm hd' small
-    (fun i z => center_relation (by linarith) _ _) ?_
+    (fun i z => markCenter_square_affine (by linarith) _ _) ?_
   intro P Q _ _
   by_cases h : (short P ∧ Set.InjOn tag ↑P) ∧ (short Q ∧ Set.InjOn tag ↑Q)
   · have eq : (fun z => if admissible p q a b tag short z P ∧

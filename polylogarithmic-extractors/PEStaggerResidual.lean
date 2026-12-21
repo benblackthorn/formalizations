@@ -221,15 +221,12 @@ theorem extend_sound {n p s j t k d c : ℕ} {A : Word p → Word n → Word j}
   obtain ⟨T, hT, opt⟩ := TV.optimal (fair (p+s)) μ (fun _ _ => 1) (fun r _ => r) (extend A E)
   let U (r : Word p) (y : Word j) (v : Word s) (z : Word t) :=
     T (Fin.append r v) (Fin.append y z)
-  have suffix (r : Word p) (v : Word s) : window s p (Fin.append r v) = v := by
-    funext i
-    exact (Window.get _ (Fin.natAdd p i)).trans (Fin.append_right _ _ i)
   have split (r : Word p) (v : Word s) (x : Word n) :
       T (Fin.append r v) (extend A E (Fin.append r v) x) - avg (T (Fin.append r v)) =
         (U r (A r x) v (E v x) - avg (U r (A r x) v)) +
         (avg (U r (A r x) v) - avg (fun y => avg (U r y v))) := by
-    rw [extend, Lengths.appended, suffix, ← Grid.append_avg (T (Fin.append r v)),
-      sub_add_sub_cancel]
+    rw [extend, Lengths.appended, window_append_right,
+      ← Grid.append_avg (T (Fin.append r v)), sub_add_sub_cancel]
   rw [← opt, Lengths.hash_score, ← Grid.append_avg]
   simp only [split, mul_add, sum_add_distrib, Avg.add]
   rw [add_comm, add_assoc δ]

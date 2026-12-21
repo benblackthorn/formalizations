@@ -241,6 +241,31 @@ variable {p : X → ℝ} {q : Y → ℝ} {Δ : X → Y → Prop} {π : ℝ} {Q h
 @[expose] def energy (p : X → ℝ) (q : Y → ℝ) (Δ : X → Y → Prop) (W : X → Y → ℝ) :=
   ∑ x, p x * ∑ y, q y * (if Δ x y then W x y ^ 2 else 0)
 
+/-- Bound the event probability by four times the scaled sum of energies. -/
+theorem chance_le_energy {I : Type} {E : X → Y → Prop}
+    (hp : Source p 0) (hq : Source q 0) (A : Finset I) (W : I → X → Y → ℝ)
+    (force : ∀ x y, Δ x y → E x y → 1/4 ≤ (2:ℝ)^Q * ∑ i ∈ A, W i x y ^ 2) :
+    chance p q (fun x y => Δ x y ∧ E x y) ≤
+      4 * (2:ℝ)^Q * ∑ i ∈ A, energy p q Δ (W i) := by
+  unfold chance energy
+  rw [sum_comm (s := A),mul_sum]
+  refine sum_le_sum fun x _ => ?_
+  rw [← mul_sum,mul_left_comm,sum_comm (s := A)]
+  apply mul_le_mul_of_nonneg_left _ (hp.1 x)
+  rw [mul_sum]
+  refine sum_le_sum fun y _ => ?_
+  rw [← mul_sum,mul_left_comm]
+  refine mul_le_mul_of_nonneg_left ?_ (hq.1 y)
+  by_cases hd : Δ x y
+  · simp only [hd,ite_true,true_and]
+    split
+    · next he =>
+        rw [mul_assoc]
+        exact (show (1:ℝ) ≤ 4*(1/4) by norm_num).trans
+          (mul_le_mul_of_nonneg_left (force x y hd he) (by norm_num))
+    exact mul_nonneg (by positivity) (sum_nonneg fun _ _ => sq_nonneg _)
+  simp [hd]
+
 theorem rescue_bound (hp : Source p 0) (hq : Source q 0) (W : Finset J → X → Y → ℝ)
     (hπ : 0 ≤ π) (hmean : Fintype.card J * π ≤ 400*h) (hQ : 204801*h+2 ≤ Q)
     (moment : ∀ U : Finset J, U.card ≤ Q → energy p q Δ (W U) ≤ (2:ℝ)^h * π^U.card) :
@@ -256,25 +281,7 @@ theorem rescue_bound (hp : Source p 0) (hq : Source q 0) (W : Finset J → X →
   apply le_trans _ (retained_small hπ hmean hQ)
   rw [mul_assoc (4 * (2:ℝ)^Q)]
   refine le_trans ?_ (mul_le_mul_of_nonneg_left total (by positivity))
-  unfold chance energy
-  rw [sum_comm (s := A),mul_sum]
-  refine sum_le_sum fun x _ => ?_
-  rw [← mul_sum,mul_left_comm,sum_comm (s := A)]
-  apply mul_le_mul_of_nonneg_left _ (hp.1 x)
-  rw [mul_sum]
-  refine sum_le_sum fun y _ => ?_
-  rw [← mul_sum,mul_left_comm]
-  refine mul_le_mul_of_nonneg_left ?_ (hq.1 y)
-  by_cases hd : Δ x y
-  · simp only [hd,ite_true,true_and]
-    split
-    · next h =>
-      unfold rescue at h
-      rw [mul_assoc]
-      exact (show (1:ℝ) ≤ 4 * (1/4) by norm_num).trans
-        (mul_le_mul_of_nonneg_left h (by norm_num))
-    exact mul_nonneg (by positivity) (sum_nonneg fun _ _ => sq_nonneg _)
-  simp [hd]
+  exact chance_le_energy (Q := Q) (E := rescue W Q) hp hq A W (fun _ _ _ h => h)
 
 end PolylogExtractors.Mosaic.Joint
 

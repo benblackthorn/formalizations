@@ -23,8 +23,10 @@ theorem population {n k : ℕ} {μ : Word n → ℝ} (r : Source μ k) : 2^k ≤
   rw [r.2.1,sum_const,card_univ,nsmul_eq_mul,mul_one_div,le_div_iff₀ (by positivity),one_mul] at s
   exact_mod_cast s
 
+/-- The coordinates and program are fixed before the input laws and partition.
+The second input is disclosed along with the joint observation and reports. -/
 theorem secure (bit : JointChanges.LastBit) (more : a = true → v.second) :
-    robust γ R D v (b.output h a) := by
+    Coordinates.robust γ (fun n => Dense.Binary.menu n R) D v (b.output h a) := by
   intro l hl μ ν hp hq c A ho f g hg
   let F := b.output h a
   let Q := reports .sum f g F
@@ -47,7 +49,7 @@ theorem secure (bit : JointChanges.LastBit) (more : a = true → v.second) :
   refine Expanded.flat bit r.good (fun x y => Q (X x) (Y y)) ?_
     (fun y z a => T (Y y,z,a)) (fun _ _ _ _ => d _ _)
   intro x y u
-  simp only [reports,read,Prod.mk.injEq,and_true,Q,F,output]
+  simp only [reports,read,cond,Prod.mk.injEq,and_true,Q,F,output]
   congr 1
 
 end PolylogExtractors.Expanded.Layout

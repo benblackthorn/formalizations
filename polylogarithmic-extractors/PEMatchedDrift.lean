@@ -377,8 +377,8 @@ theorem ends_onto {b : ℕ} (h : b+b ≤ m) :
   intro z
   let c := glue (Nat.add_sub_of_le h) (glue rfl z.1 z.2) 0
   refine ⟨c,?_⟩
-  rw [ends,← MultiShift.low_window (by omega : 0+b ≤ b+b) c,
-    ← MultiShift.low_window (le_refl (b+b)) c]
+  rw [ends,← Readout.Stream.in_prefix (by omega : 0+b ≤ b+b) c,
+    ← Readout.Stream.in_prefix (le_refl (b+b)) c]
   simp only [c,head_glue,tail_glue]
 
 variable (p : MultiShift.Plan)

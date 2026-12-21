@@ -92,7 +92,7 @@ theorem slack (w : Room M k) (h : Bool) : 4 ≤ 16*k - level k h + 1 := by
 theorem long (w : Room M k) (h m : Bool) : k-3 ≤ (job k h).rev.length m 2 := by
   have a := (levels k h).1
   have b := w.1
-  cases m <;> simp only [Context.length,HashJob.rev,Context.available] <;> omega
+  cases m <;> simp only [Context.length,HashJob.rev,Context.available,cond] <;> omega
 
 end PolylogExtractors.Inst
 

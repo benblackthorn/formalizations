@@ -158,16 +158,19 @@ theorem mask_inter (I K : Finset ι) :
   funext i
   by_cases h : i ∈ I <;> simp [blockCut_mask, h]
 
+theorem mask_eq_diagonal (I : Finset ι) :
+    mask E I = diagonal (fun i => if i ∈ I then (LinearMap.id : E →ₗ[𝔽] E) else 0) := by
+  apply LinearMap.ext
+  intro x
+  funext i
+  change mask E I x i = (if i ∈ I then (LinearMap.id : E →ₗ[𝔽] E) else 0) (x i)
+  by_cases hi : i ∈ I <;> simp [blockCut_mask, hi]
+
 variable [Fintype ι] [FiniteDimensional 𝔽 E]
 
 theorem rk_mask (I : Finset ι) : rk (mask E I) = I.card * finrank 𝔽 E := by
   let u : ι → E →ₗ[𝔽] E := fun i => if i ∈ I then LinearMap.id else 0
-  have e : mask E I = diagonal u := by
-    apply LinearMap.ext
-    intro x
-    funext i
-    change mask E I x i = u i (x i)
-    by_cases hi : i ∈ I <;> simp [blockCut_mask, u, hi]
+  have e : mask E I = diagonal u := mask_eq_diagonal I
   have cost (i : ι) : rk (u i) = if i ∈ I then finrank 𝔽 E else 0 := by
     unfold u
     by_cases hi : i ∈ I

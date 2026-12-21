@@ -153,46 +153,7 @@ namespace Poisson
 
 open Real
 
-variable {J m : ℕ} {z : Fin J → ℝ}
-
-/-- Contact with two distinct levels forces a strictly interior fraction. -/
-theorem proportion {a q x y : ℝ} (h : Contact a q x y) : 0 < q ∧ q < 1 := by
-  obtain ⟨_,hx,hy,_,he,_⟩ := h
-  constructor
-  · by_contra! hq
-    nlinarith [mul_nonpos_of_nonpos_of_nonneg hq (sub_nonneg.mpr (hx.trans hy).le)]
-  by_contra! hq
-  nlinarith [mul_nonneg (sub_nonneg.mpr hq) (sub_nonneg.mpr (hx.trans hy).le)]
-
-private theorem ordered_contact {q x y x' y' : ℝ} (h : Contact (m+1:ℝ) q x y)
-    (h' : Contact (m+1:ℝ) q x' y') : x' ≤ x := by
-  by_contra! hlt
-  obtain ⟨hq,hq'⟩ := proportion h
-  obtain ⟨hx,hx',hy,hy',he,hd⟩ := h
-  obtain ⟨_,hx'',hy'',_,he',hd'⟩ := h'
-  have hg := mul_lt_mul_of_pos_left hlt hq
-  have hly : y' < y := by
-    by_contra! hle
-    linarith [mul_le_mul_of_nonneg_left hle (sub_nonneg.mpr hq'.le)]
-  have h1 := marginal_falls (show (m:ℝ) < x by linarith) hx'' hlt
-  have h2 := marginal_falls (show ↑(m+1) < y' by simpa using hy'')
-    (show y < ↑(m+1) + 1 by simpa using hy') hly
-  linarith
-
-/-- Two stationary pairs with the same mixture weight coincide. -/
-theorem contact_unique {q x y x' y' : ℝ} (h : Contact (m+1:ℝ) q x y)
-    (h' : Contact (m+1:ℝ) q x' y') : x' = x ∧ y' = y := by
-  have hxx := le_antisymm (ordered_contact h h') (ordered_contact h' h)
-  subst x'
-  refine ⟨rfl, mul_left_cancel₀ (sub_pos.mpr (proportion h).2).ne' ?_⟩
-  exact add_left_cancel (h'.2.2.2.2.1.trans h.2.2.2.2.1.symm)
-
-private theorem same_piece {x y : ℝ} {r : ℕ} (hx : ↑r < x ∧ x < ↑r+1)
-    (hy : ↑r < y ∧ y < ↑r+1) (he : marginal x = marginal y) : x = y := by
-  rcases lt_trichotomy x y with h | h | h
-  · exact False.elim ((marginal_falls hx.1 hy.2 h).ne he.symm)
-  · exact h
-  exact False.elim ((marginal_falls hy.1 hx.2 h).ne he)
+variable {J : ℕ} {z : Fin J → ℝ}
 
 /-- Express the mean of a two-level allocation by its lower multiplicity. -/
 theorem average {a x y : ℝ} (hJ : 1 ≤ J) (h : Feasible a z)
@@ -215,59 +176,74 @@ theorem average {a x y : ℝ} (hJ : 1 ≤ J) (h : Feasible a z)
   field_simp
   linarith
 
-private theorem endpoints (h : Best loss (m+1:ℝ) z) (hJ : 2 ≤ J) :
-    (∃ i, z i < (m+1:ℝ)) ∧ ∃ j, (m+1:ℝ) < z j := by
-  let k : Fin J := ⟨0, by omega⟩
-  rcases (not_integer h hJ k m).lt_or_gt with hlt | hgt
-  · exact ⟨⟨k,hlt⟩, exists_above h.1 hlt⟩
-  exact ⟨exists_below h.1 hgt, ⟨k,hgt⟩⟩
-
-/-- All maximizers use just two levels, one on each side. -/
-theorem range_pair (h : Best loss (m+1:ℝ) z) (hJ : 2 ≤ J) :
-    ∃ i j, z i < (m+1:ℝ) ∧ (m+1:ℝ) < z j ∧ Set.range z = {z i,z j} := by
-  obtain ⟨⟨i, hi⟩, j, hj⟩ := endpoints h hJ
-  have ha : 0 < (m+1:ℝ) := by positivity
-  refine ⟨i,j,hi,hj,?_⟩
-  ext x
-  simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨k,rfl⟩
-    rcases (not_integer h hJ k m).lt_or_gt with hk | hk
-    · exact Or.inl (same_piece (r := m) ⟨by linarith [width h j k],hk⟩
-        ⟨by linarith [width h j i],hi⟩ (stationary h hJ ha k i))
-    exact Or.inr (same_piece (r := m+1)
-      ⟨by simpa using hk, by rw [Nat.cast_succ]; linarith [width h k i]⟩
-      ⟨by simpa using hj, by rw [Nat.cast_succ]; linarith [width h j i]⟩
-      (stationary h hJ ha k j))
-  rintro (rfl | rfl)
-  · exact ⟨i,rfl⟩
-  exact ⟨j,rfl⟩
-
 end Poisson
 
-open Poisson
+namespace Bin
 
-/-- Every maximizing vector gives the unique contact pair for its multiplicity. -/
-theorem Proofs.levels : TwoLevels := by
-  intro J l hJ hl z hz
-  obtain _ | m := l
-  · omega
-  rw [Nat.cast_succ] at hz ⊢
-  have ha : (0:ℝ) < m + 1 := by positivity
-  have h := (optimum_iff (by omega) ha).mp hz
-  obtain ⟨i,j,hi,hj,he⟩ := range_pair h hJ
-  refine ⟨z i,z j,he,?_⟩
-  have hs : ∀ k, z k = z i ∨ z k = z j := by
-    intro k
-    have hk : z k ∈ Set.range z := ⟨k,rfl⟩
-    rwa [he, Set.mem_insert_iff, Set.mem_singleton_iff] at hk
-  have hav := average (by omega) h.1 hs
+/-- At fixed weight, raising one level lowers the other. The derivatives
+then move in opposite directions, so equality can hold only once. -/
+private theorem contact_unique {f : ℝ → ℝ} {a q x y x' y' : ℝ}
+    (left : StrictAntiOn (deriv f) (Set.Ioo (a-1) a))
+    (right : StrictAntiOn (deriv f) (Set.Ioo a (a+1)))
+    (h : Touch f a q x y) (h' : Touch f a q x' y') : x' = x ∧ y' = y := by
+  have weight : 0 < q ∧ q < 1 := by
+    obtain ⟨_,hx,hy,_,he,_⟩ := h
+    constructor
+    · by_contra! hq
+      nlinarith [mul_nonpos_of_nonpos_of_nonneg hq (sub_nonneg.mpr (hx.trans hy).le)]
+    by_contra! hq
+    nlinarith [mul_nonneg (sub_nonneg.mpr hq) (sub_nonneg.mpr (hx.trans hy).le)]
+  have order : ∀ {u v s t : ℝ}, Touch f a q u v → Touch f a q s t → s ≤ u := by
+    rintro u v s t ⟨hu,hu',hv,hv',he,hd⟩ ⟨hs,hs',ht,ht',he',hd'⟩
+    by_contra! hlt
+    have htv : t < v := by
+      by_contra! hle
+      linarith only [he,he',mul_lt_mul_of_pos_left hlt weight.1,
+        mul_le_mul_of_nonneg_left hle (sub_nonneg.mpr weight.2.le)]
+    have h₁ := left ⟨hu,hu'⟩ ⟨hs,hs'⟩ hlt
+    have h₂ := right ⟨ht,ht'⟩ ⟨hv,hv'⟩ htv
+    rw [hd,hd'] at h₁
+    exact h₁.not_ge h₂.le
+  have hxx := le_antisymm (order h h') (order h' h)
+  subst x'
+  refine ⟨rfl,mul_left_cancel₀ (sub_pos.mpr weight.2).ne' ?_⟩
+  exact add_left_cancel (h'.2.2.2.2.1.trans h.2.2.2.2.1.symm)
+
+/-- A common derivative picks at most one value on each side of the mean.
+Feasibility forces both values to occur. -/
+theorem pair_of_stationarity {J : ℕ} {z : Fin J → ℝ} {a : ℝ} {f : ℝ → ℝ}
+    (hJ : 2 ≤ J) (hz : Feasible a z) (band : ∀ i, a-1 < z i ∧ z i < a+1)
+    (off : ∀ i, z i ≠ a) (eq : ∀ i j, deriv f (z i) = deriv f (z j))
+    (left : StrictAntiOn (deriv f) (Set.Ioo (a-1) a))
+    (right : StrictAntiOn (deriv f) (Set.Ioo a (a+1))) :
+    ∃ x y : ℝ, Set.range z = {x,y} ∧
+      let q := (Nat.card {i // z i = x} : ℝ) / J
+      Touch f a q x y ∧ ∀ x' y' : ℝ, Touch f a q x' y' → x' = x ∧ y' = y := by
+  have both : (∃ i, z i < a) ∧ ∃ j, a < z j := by
+    let k : Fin J := ⟨0, by omega⟩
+    rcases (off k).lt_or_gt with h|h
+    · exact ⟨⟨k,h⟩,Poisson.exists_above hz h⟩
+    exact ⟨Poisson.exists_below hz h,⟨k,h⟩⟩
+  obtain ⟨⟨i,hi⟩,j,hj⟩ := both
+  have hs (k : Fin J) : z k = z i ∨ z k = z j := by
+    rcases (off k).lt_or_gt with hk|hk
+    · exact Or.inl (left.injOn ⟨(band k).1,hk⟩ ⟨(band i).1,hi⟩ (eq k i))
+    exact Or.inr (right.injOn ⟨hk,(band k).2⟩ ⟨hj,(band j).2⟩ (eq k j))
+  refine ⟨z i,z j,?_,?_⟩
+  · ext t
+    simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨k,rfl⟩
+      exact hs k
+    rintro (rfl|rfl)
+    · exact ⟨i,rfl⟩
+    exact ⟨j,rfl⟩
   let q := (Nat.card {k // z k = z i} : ℝ) / J
-  have hc : Contact (m+1:ℝ) q (z i) (z j) :=
-    ⟨by linarith [width h j i], hi, hj, by linarith [width h j i], hav,
-      stationary h hJ ha i j⟩
-  exact ⟨hc,fun _ _ hc' => contact_unique hc hc'⟩
+  have ht : Touch f a q (z i) (z j) :=
+    ⟨(band i).1,hi,hj,(band j).2,Poisson.average (by omega) hz hs,eq i j⟩
+  exact ⟨ht,fun _ _ => contact_unique left right ht⟩
 
+end Bin
 end PolylogExtractors
 
 end
