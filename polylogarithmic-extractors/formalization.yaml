@@ -22,9 +22,11 @@ project:
     is at least four bits. We give the exact lengths for the remaining
     deficits as well.
 
-    The proofs cover the short sum seed, linear seeded extractors,
-    dimension expansion over arbitrary fields, and the limiting error
-    as a function of output length. Consequences include affine
+    The short sum seed uses linear seeded extractors, weighted
+    Walsh bounds and dimension expansion over arbitrary fields.
+    Comparing the factorial moments of the output counts gives
+    the limiting error as a function of output length.
+    Consequences include affine
     extraction, prediction bounds on every large submatrix, and
     extraction while retaining the continuation of a bounded-space
     process or of a strongly read-once linear branching program.
@@ -83,10 +85,16 @@ related_formalizations:
       sum density by quotient entropies. PROVENANCE.md describes the
       source and the port to Lean 4.37.1.
   - id: https://github.com/benblackthorn/formalizations/tree/18bf05d67bf53618e6c2edfc1be082572a51fade/inner-product-probabilistic-rank
-    relationship: builds-on
+    relationship: adapts
     note: >-
-      The pinned Lake dependency supplies the weighted pairing estimate
-      and the rank bounds for products and circuits.
+      The W modules supply the weighted pairing estimate and the
+      rank bounds for products and circuits. PROVENANCE.md lists the
+      changes to the imported sources.
+  - id: https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676
+    relationship: adapts
+    note: >-
+      The OAI modules and WiresAssembled include the planar wire
+      argument adapted under Apache-2.0 in the Walsh project.
 status:
   axioms: [propext, Classical.choice, Quot.sound]
   sorry_count: 0
@@ -98,10 +106,10 @@ status:
     Corollary 16.2 and Theorem 17.2 each have two entries. The two
     orders of the sampling lower bound in Section 11 and the real and
     complex character bounds in Section 15 also have separate entries.
-    Seven comparison files select disjoint families. The theorem placeholders in those files
-    are outside the solution. The proofs use the pinned Walsh
-    project and the included binary specialization of the repetition
-    estimate. Neither is an additional assumption. The main entropy
+    Seven comparison files select disjoint families. The theorem
+    placeholders in those files are outside the solution. The
+    project includes proofs of the Walsh estimates and the binary
+    repetition estimate. Neither is an additional assumption. The main entropy
     threshold is a power of the logarithm. The logarithmic threshold
     for the general low-error problem remains open.
   main_results:

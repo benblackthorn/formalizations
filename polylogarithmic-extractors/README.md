@@ -91,7 +91,7 @@ lake --no-cache --keep-toolchain build \
 
 Use Lean 4.37.1 and the revisions in [lake-manifest.json](lake-manifest.json). The Mathlib 4.37.1 release at `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` uses the same Lean version. The commands build all dependencies from source. Allow time and disk space for the first build.
 
-The [Lake configuration](lakefile.toml) also pins PFR and the WalshRank project. Lake places the latter in the `inner-product-probabilistic-rank` subdirectory of the shared repository. The part of Approximate Duality needed for the sum argument is included here.
+The [Lake configuration](lakefile.toml) also pins PFR. This directory includes the parts of *Approximate Duality* and *Inner Product against Low Probabilistic Rank* used in the proofs. The [source notes](PROVENANCE.md) give the revisions and identify the adaptations.
 
 [PEExamples](PEExamples.lean) imports the solution and examples. Each of the seven Challenges imports only Mathlib. The files contain 64 deliberate theorem placeholders in total. Expect one warning per selected name from the second build. Never import a Challenge together with the solution or with another Challenge. They define some of the same names independently.
 
@@ -118,7 +118,7 @@ Inspect the types as well as the axiom lists. The permitted axioms are `propext`
 
 ### Comparing the statements
 
-For a separate check, use an unprivileged Linux account with Git, Python 3, [Elan](https://github.com/leanprover/elan) and bubblewrap. Start in a fresh copy of `formal/` with no `.lake` directory. Review the package, its dependencies and each Challenge first. Use `lake help comparator` for the sandbox and trust assumptions. Select the configuration explicitly. For example, `lake comparator --config=comparator-length.json` checks the length family with Lean.
+For a separate check, use an unprivileged Linux account with Git, Python 3, [Elan](https://github.com/leanprover/elan) and bubblewrap. Start in a fresh copy of the directory containing this README and `lakefile.toml`, with no `.lake` directory. Review the package, its dependencies and each Challenge first. Use `lake help comparator` for the sandbox and trust assumptions. Select the configuration explicitly. For example, `lake comparator --config=comparator-length.json` checks the length family with Lean.
 
 To check all 64 statements with Lean, nanoda and verified con-ron, run the following **instead**. The temporary configuration adds only the paths of the two extra kernels shipped with Lean. The build needs access to the pinned dependencies.
 
@@ -225,4 +225,4 @@ Read the proof-free definitions in import order. [PEBookCore](PEBookCore.lean) s
 
 ## Credit and licence
 
-See [the source notes](PROVENANCE.md) for the dependencies and changes. You may use this project under [Apache 2.0](LICENSE) or the [MIT licence](LICENSE-MIT). The registration metadata names Apache 2.0 to match the root licence of the shared repository.
+See [the source notes](PROVENANCE.md) for the dependencies and changes. The [Apache License 2.0](LICENSE) covers the project. The original work is also available under the [MIT licence](LICENSE-MIT). The MIT option excludes OpenAI Math sources and their adaptations.
