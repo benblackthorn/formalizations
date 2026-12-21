@@ -1,0 +1,18 @@
+{
+  "challenge_module": "PEMomentsChallenge",
+  "solution_module": "PEProofs",
+  "theorem_names": [
+    "PolylogExtractors.Verified.slope",
+    "PolylogExtractors.Verified.product",
+    "PolylogExtractors.Verified.distinct",
+    "PolylogExtractors.Verified.moments",
+    "PolylogExtractors.Verified.second",
+    "PolylogExtractors.Verified.last"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

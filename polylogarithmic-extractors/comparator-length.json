@@ -1,0 +1,24 @@
+{
+  "challenge_module": "PELengthChallenge",
+  "solution_module": "PEProofs",
+  "theorem_names": [
+    "PolylogExtractors.Verified.length",
+    "PolylogExtractors.Verified.affineSource",
+    "PolylogExtractors.Verified.profile",
+    "PolylogExtractors.Verified.population",
+    "PolylogExtractors.Verified.twoClasses",
+    "PolylogExtractors.Verified.levels",
+    "PolylogExtractors.Verified.parity",
+    "PolylogExtractors.Verified.lower",
+    "PolylogExtractors.Verified.reverse",
+    "PolylogExtractors.Verified.half",
+    "PolylogExtractors.Verified.widths",
+    "PolylogExtractors.Verified.quarter"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

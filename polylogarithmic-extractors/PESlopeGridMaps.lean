@@ -1,0 +1,383 @@
+module
+
+public import PEGridEntryProgram
+import Mathlib.Data.Fintype.EquivFin
+
+public section
+noncomputable section
+
+/-! # A uniform list of partial permutations for arbitrary dimension -/
+
+section
+
+namespace PolylogExtractors.Grid
+
+theorem card_blockLabel : Fintype.card BlockLabel = 680577 := by
+  rw [Fintype.card_option, Fintype.card_prod, Fintype.card_prod, card_gridLabel, Fintype.card_fin]
+
+/-- After the geometric rank bound, enumerate the labels once for all dimensions and fields. -/
+theorem grid_entries_finish
+    (h : ∀ w : ℕ, 1 ≤ w → ∀ (K : Type) [Field K] (W : Submodule K (Fin w → K)),
+      let r := Module.finrank K W
+      let W' := ⨆ l : BlockLabel, W.map (act K (blockPattern w l))
+      min r (w - r) ≤ 100000 * (Module.finrank K W' - r)) :
+    DimensionExpansion := by
+  let e := (Fintype.equivFinOfCardEq card_blockLabel).symm
+  refine ⟨680577, by decide, fun w i => blockPattern w (e i), block_program e, ?_⟩
+  intro w hw
+  refine ⟨fun i => blockPattern_partial w hw (e i), ⟨e.symm none, ?_⟩, ?_⟩
+  · intro i j
+    dsimp only
+    rw [e.apply_symm_apply, blockPattern_none]
+  · intro K _ W
+    dsimp only
+    rw [e.surjective.iSup_comp (fun l => W.map (act K (blockPattern w l)))]
+    exact h w hw K W
+
+end PolylogExtractors.Grid
+
+end
+
+/-! ## Comparison of scores inside a carry class -/
+
+section
+
+namespace PolylogExtractors.Grid
+
+variable {a Q : ℕ}
+
+private def liftedScore (t : ZMod Q × ZMod Q) (z : ℕ × ℕ × ℕ) : ℤ :=
+  (t.1.val : ℤ) * z.1 + (t.2.val : ℤ) * z.2.1 + (Q : ℤ) * z.2.2
+
+private theorem score_pack (t : ZMod Q × ZMod Q) (y : Cube a) (c : GridCarry) :
+    liftedScore t (gridPack a (gridCoord y) c) = gridScore t y +
+      (a : ℤ) * liftedScore t (c.1.val, c.2.1.val, c.2.2.val) := by
+  simp only [liftedScore, gridPack, gridCoord, gridScore, Nat.cast_add, Nat.cast_mul]
+  ring
+
+/-- The parameter determines the third-coordinate coefficient within the fixed list. -/
+@[expose] def chosenShear (axis pos : Bool) (t : ZMod Q × ZMod Q) : GridMove :=
+  .inr (axis, pos, shearDigit (shearB axis pos t))
+
+theorem movePerm_chosen (a : ℕ) (hQ : 0 < Q) (axis pos : Bool) (t : ZMod Q × ZMod Q) :
+    movePerm a (chosenShear axis pos t) = cubeShear a axis pos (shearB axis pos t) := by
+  rw [chosenShear, movePerm, signed_shearDigit (abs_shearB_le hQ axis pos t)]
+
+variable [NeZero a]
+
+private theorem score_of_same_carry (m : GridMove) (t t' : ZMod Q × ZMod Q)
+    (x y : Cube a) (hc : gridCarry m x = gridCarry m y)
+    (h : liftedScore t (gridRaw a m (gridCoord x)) - gridScore t' x =
+      liftedScore t (gridRaw a m (gridCoord y)) - gridScore t' y) :
+    gridScore t (movePerm a m x) - gridScore t' x =
+      gridScore t (movePerm a m y) - gridScore t' y := by
+  rw [gridRaw_eq_pack, gridRaw_eq_pack, score_pack, score_pack, hc] at h
+  omega
+
+theorem shift_score_eq (j : Fin 3) (t : ZMod Q × ZMod Q) (x y : Cube a)
+    (hc : gridCarry (.inl j) x = gridCarry (.inl j) y) :
+    gridScore t (cubeShift a j x) - gridScore t x =
+      gridScore t (cubeShift a j y) - gridScore t y := by
+  apply score_of_same_carry (.inl j) t t x y hc
+  dsimp [gridRaw, gridCoord, liftedScore, gridScore]
+  split_ifs <;> simp only [Nat.cast_add] <;> ring
+
+private theorem score_chosen_raw (hQ : 0 < Q) (axis pos : Bool)
+    (t : ZMod Q × ZMod Q) (x : Cube a) :
+    liftedScore t (gridRaw a (chosenShear axis pos t) (gridCoord x)) -
+        gridScore (planeShear Q axis pos t) x =
+      3 * (a : ℤ) * ((t.1.val : ℤ) + t.2.val + Q) := by
+  cases axis
+  · have he : (planeShear Q false pos t).1 = t.1 := rfl
+    simp only [liftedScore, gridRaw, gridCoord, gridScore, chosenShear, Bool.false_eq_true,
+      ite_false, he, planeShear_val_false hQ, liftedCoord_int x.2.1.val_lt,
+      signed_signDigit, signed_shearDigit (abs_shearB_le hQ false pos t),
+      Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+    ring
+  · have he : (planeShear Q true pos t).2 = t.2 := rfl
+    simp only [liftedScore, gridRaw, gridCoord, gridScore, chosenShear, ite_true, he,
+      planeShear_val_true hQ, liftedCoord_int x.1.val_lt,
+      signed_signDigit, signed_shearDigit (abs_shearB_le hQ true pos t),
+      Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+    ring
+
+theorem shear_score_eq (hQ : 0 < Q) (axis pos : Bool) (t : ZMod Q × ZMod Q)
+    (x y : Cube a) (hc : gridCarry (chosenShear axis pos t) x =
+      gridCarry (chosenShear axis pos t) y) :
+    gridScore t (movePerm a (chosenShear axis pos t) x) - gridScore (planeShear Q axis pos t) x =
+      gridScore t (movePerm a (chosenShear axis pos t) y) -
+        gridScore (planeShear Q axis pos t) y := by
+  apply score_of_same_carry _ _ _ x y hc
+  rw [score_chosen_raw hQ, score_chosen_raw hQ]
+
+end PolylogExtractors.Grid
+
+end
+
+/-! ## Extending the grid maps to a union of partial blocks -/
+
+section
+
+open Classical Module
+
+namespace PolylogExtractors.Grid
+
+variable {K I A B L : Type*} [Field K]
+
+/-- The subspace generated by all images of the input subspace. -/
+@[expose] def mapSum (G : L → (A → K) →ₗ[K] (I → K)) (R : Submodule K (A → K)) :
+    Submodule K (I → K) := ⨆ l, R.map (G l)
+
+theorem map_le_mapSum (G : L → (A → K) →ₗ[K] (I → K)) (R : Submodule K (A → K)) (l : L) :
+    R.map (G l) ≤ mapSum G R := le_iSup (fun j => R.map (G j)) l
+
+theorem le_mapSum_of_id (G : L → (A → K) →ₗ[K] (A → K))
+    (hid : ∃ l, G l = LinearMap.id) (R : Submodule K (A → K)) : R ≤ mapSum G R := by
+  obtain ⟨l, hl⟩ := hid
+  simpa only [hl, Submodule.map_id] using map_le_mapSum G R l
+
+/-- The dimension of the sum is bounded by the number of maps times the input dimension. -/
+theorem finrank_mapSum_le [Fintype A] [Fintype L]
+    (G : L → (A → K) →ₗ[K] (I → K)) (R : Submodule K (A → K)) :
+    finrank K (mapSum G R) ≤ Fintype.card L * finrank K R := by
+  suffices ∀ T : Finset L,
+      finrank K (T.sup (fun j => R.map (G j)) : Submodule K (I → K)) ≤
+        T.card * finrank K R by
+    have h := this Finset.univ
+    rw [Finset.card_univ] at h
+    refine (Submodule.finrank_mono ?_).trans h
+    exact iSup_le fun l => Finset.le_sup (f := fun j => R.map (G j)) (Finset.mem_univ l)
+  intro T
+  induction T using Finset.induction_on with
+  | empty => simp
+  | insert j T hj ih =>
+    rw [Finset.sup_insert, Finset.card_insert_of_notMem hj, Nat.add_mul, Nat.one_mul,
+      Nat.add_comm (_ * _) (finrank K R)]
+    exact (Submodule.finrank_add_le_finrank_add_finrank _ _).trans
+      (Nat.add_le_add (Submodule.finrank_map_le (G j) R) ih)
+
+/-- Read one block of the injection into the grid, using zero for missing coordinates. -/
+@[expose] def blockRead (e : I ↪ B × A) (b : B) : (I → K) →ₗ[K] (A → K) :=
+  LinearMap.pi fun a =>
+    if h : ∃ i, e i = (b, a) then LinearMap.proj h.choose else 0
+
+theorem blockRead_at (e : I ↪ B × A) (w : I → K) (i : I) :
+    blockRead e (e i).1 w (e i).2 = w i := by
+  have h : ∃ j, e j = ((e i).1, (e i).2) := ⟨i, rfl⟩
+  rw [blockRead, LinearMap.pi_apply, dite_eq_left h, LinearMap.proj_apply]
+  exact congrArg w (e.injective h.choose_spec)
+
+theorem blockRead_off (e : I ↪ B × A) (w : I → K) (b : B) (a : A)
+    (h : ¬ ∃ i, e i = (b, a)) : blockRead e b w a = 0 := by
+  rw [blockRead, LinearMap.pi_apply, dite_eq_right h, LinearMap.zero_apply]
+
+/-- Write the indicated grid vector on one block, with zeros on all other blocks. -/
+@[expose] def blockWrite (e : I ↪ B × A) (b : B) : (A → K) →ₗ[K] (I → K) :=
+  LinearMap.pi fun i => if (e i).1 = b then LinearMap.proj (e i).2 else 0
+
+theorem blockWrite_apply (e : I ↪ B × A) (b : B) (z : A → K) (i : I) :
+    blockWrite e b z i = if (e i).1 = b then z (e i).2 else 0 := by
+  rw [blockWrite, LinearMap.pi_apply]
+  split <;> rfl
+
+theorem blockRead_write_first (e : I ↪ B × A) (first : B)
+    (hfull : ∀ a, ∃ i, e i = (first, a)) (z : A → K) :
+    blockRead e first (blockWrite e first z) = z := by
+  funext a
+  obtain ⟨i, hi⟩ := hfull a
+  simpa [hi, blockWrite_apply] using blockRead_at e (blockWrite e first z) i
+
+theorem blocks_reassemble [Fintype B] (e : I ↪ B × A) (w : I → K) :
+    ∑ b, blockWrite e b (blockRead e b w) = w := by
+  funext i
+  rw [Finset.sum_apply, Finset.sum_eq_single ((e i).1)]
+  · rw [blockWrite_apply, ite_eq_left rfl, blockRead_at]
+  · intro b _ hb
+    rw [blockWrite_apply, ite_eq_right hb.symm]
+  · exact fun h => (h (Finset.mem_univ _)).elim
+
+/-- Identity and all choices of input block, output block and grid map. -/
+@[expose] def blocked (e : I ↪ B × A) (G : L → (A → K) →ₗ[K] (A → K)) :
+    Option (B × B × L) → (I → K) →ₗ[K] (I → K)
+  | none => LinearMap.id
+  | some (b, c, l) => ((blockWrite e c).comp (G l)).comp (blockRead e b)
+
+theorem blockRead_single [DecidableEq I] [DecidableEq A] (e : I ↪ B × A)
+    (b : B) (j : I) (v : K) :
+    blockRead e b (Pi.single j v) =
+      if (e j).1 = b then Pi.single (e j).2 v else 0 := by
+  funext a
+  by_cases h : (e j).1 = b ∧ a = (e j).2
+  · rw [← h.1, h.2, blockRead_at, Pi.single_eq_same, ite_eq_left rfl, Pi.single_eq_same]
+  have hz : blockRead e b (Pi.single j v) a = 0 := by
+    by_cases ha : ∃ i, e i = (b, a)
+    · obtain ⟨i, hi⟩ := ha
+      have hne : i ≠ j := by
+        rintro rfl
+        exact h (by rw [hi]; exact ⟨rfl, rfl⟩)
+      have hi' := blockRead_at e (Pi.single j v) i
+      rw [hi, Pi.single_eq_of_ne hne] at hi'
+      exact hi'
+    exact blockRead_off e _ b a ha
+  rw [hz]
+  by_cases hb : (e j).1 = b
+  · have ha : a ≠ (e j).2 := fun ha => h ⟨hb, ha⟩
+    rw [ite_eq_left hb, Pi.single_eq_of_ne ha]
+  · simp only [ite_eq_right hb, Pi.zero_apply]
+
+/-- A matrix entry is inherited from the grid exactly on the chosen block pair. -/
+theorem blocked_single [DecidableEq I] [DecidableEq A]
+    (e : I ↪ B × A) (G : L → (A → K) →ₗ[K] (A → K))
+    (b c : B) (l : L) (i j : I) (v : K) :
+    blocked e G (some (b, c, l)) (Pi.single j v) i =
+      if (e i).1 = c ∧ (e j).1 = b then G l (Pi.single (e j).2 v) (e i).2 else 0 := by
+  change blockWrite e c (G l (blockRead e b (Pi.single j v))) i = _
+  rw [blockWrite_apply, blockRead_single]
+  by_cases ho : (e i).1 = c
+  · by_cases hi : (e j).1 = b <;> simp [ho, hi]
+  · simp [ho]
+
+theorem block_output (e : I ↪ B × A) (G : L → (A → K) →ₗ[K] (A → K))
+    (W : Submodule K (I → K)) (c : B) :
+    (mapSum G (mapSum (blockRead e) W)).map (blockWrite e c) ≤ mapSum (blocked e G) W := by
+  unfold mapSum
+  rw [Submodule.map_iSup]
+  refine iSup_le fun l => ?_
+  rw [Submodule.map_iSup, Submodule.map_iSup]
+  refine iSup_le fun b => ?_
+  rw [← Submodule.map_comp, ← Submodule.map_comp]
+  exact map_le_mapSum (blocked e G) W (some (b, c, l))
+
+private theorem blocks_cover [Fintype B] (e : I ↪ B × A)
+    (W : Submodule K (I → K)) (R : Submodule K (A → K)) (h : mapSum (blockRead e) W ≤ R) :
+    W ≤ mapSum (blockWrite e) R := by
+  intro w hw
+  rw [← blocks_reassemble e w]
+  refine Submodule.sum_mem _ fun b _ => map_le_mapSum (blockWrite e) R b ?_
+  exact Submodule.mem_map_of_mem (h (map_le_mapSum (blockRead e) W b
+    (Submodule.mem_map_of_mem hw)))
+
+variable [Fintype A] [Fintype I]
+
+/-- Growth of the image on a single full block is paid for by growth of the whole space. -/
+private theorem full_block_gain (read : (I → K) →ₗ[K] (A → K))
+    (write : (A → K) →ₗ[K] (I → K)) (hfull : ∀ z, read (write z) = z)
+    {W W' : Submodule K (I → K)} {R S : Submodule K (A → K)}
+    (hW : W ≤ W') (hR : W.map read ≤ R) (hS : S.map write ≤ W') :
+    finrank K S - finrank K R ≤ finrank K W' - finrank K W := by
+  have hleft : S ≤ (S.map write).map read := by
+    intro z hz
+    exact Submodule.mem_map.mpr ⟨_, Submodule.mem_map_of_mem hz, hfull z⟩
+  have hcap : S.map write ⊓ W ≤ R.map write := by
+    rintro _ ⟨⟨z, _, rfl⟩, hw⟩
+    have hz := hR (Submodule.mem_map_of_mem hw)
+    rw [hfull] at hz
+    exact Submodule.mem_map_of_mem hz
+  have h₁ := (Submodule.finrank_mono hleft).trans (Submodule.finrank_map_le _ _)
+  have h₂ := (Submodule.finrank_mono hcap).trans (Submodule.finrank_map_le _ _)
+  have h₃ := Submodule.finrank_mono (sup_le hS hW)
+  have h₄ := Submodule.finrank_sup_add_finrank_inf_eq (S.map write) W
+  omega
+
+variable [Fintype B]
+
+/-- A complement of the input projections fills all coordinates missing from the output. -/
+private theorem block_codimension (e : I ↪ B × A) (R : Submodule K (A → K))
+    (W' : Submodule K (I → K)) (hout : ∀ b, R.map (blockWrite e b) ≤ W')
+    (hB : Fintype.card B ≤ 8) :
+    Fintype.card I ≤ finrank K W' + 8 * (Fintype.card A - finrank K R) := by
+  obtain ⟨Q, hQ⟩ := R.exists_isCompl
+  have htop : (⊤ : Submodule K (I → K)) ≤ W' ⊔ mapSum (blockWrite e) Q := by
+    refine (blocks_cover e ⊤ (R ⊔ Q) (by rw [hQ.sup_eq_top]; exact le_top)).trans ?_
+    refine iSup_le fun b => ?_
+    rw [Submodule.map_sup]
+    exact sup_le_sup (hout b) (map_le_mapSum (blockWrite e) Q b)
+  have hdim := (Submodule.finrank_mono htop).trans
+    (Submodule.finrank_add_le_finrank_add_finrank _ _)
+  rw [finrank_top, finrank_pi] at hdim
+  have hdimQ := Submodule.finrank_add_eq_of_isCompl hQ
+  rw [finrank_pi] at hdimQ
+  have hsize := (finrank_mapSum_le (blockWrite e) Q).trans
+    (Nat.mul_le_mul_right _ hB)
+  omega
+
+/-- The first block fills the grid. Other blocks need only inject into it. -/
+theorem block_gain (e : I ↪ B × A) (first : B) (hfull : ∀ a, ∃ i, e i = (first, a))
+    (hB : Fintype.card B ≤ 8) (G : L → (A → K) →ₗ[K] (A → K))
+    (hid : ∃ l, G l = LinearMap.id)
+    (hgain : ∀ R : Submodule K (A → K), min (finrank K R) (Fintype.card A - finrank K R) ≤
+      10000 * (finrank K (mapSum G R) - finrank K R)) (W : Submodule K (I → K)) :
+    min (finrank K W) (Fintype.card I - finrank K W) ≤
+      80001 * (finrank K (mapSum (blocked e G) W) - finrank K W) := by
+  let R := mapSum (blockRead e) W
+  let W' := mapSum (blocked e G) W
+  have hW : W ≤ W' := le_mapSum_of_id (blocked e G) ⟨none, rfl⟩ W
+  have hout (b : B) : R.map (blockWrite e b) ≤ W' :=
+    (Submodule.map_mono (le_mapSum_of_id G hid R)).trans (block_output e G W b)
+  have hu : finrank K W ≤ 8 * finrank K R :=
+    (Submodule.finrank_mono (blocks_cover e W R le_rfl)).trans
+      ((finrank_mapSum_le (blockWrite e) R).trans (Nat.mul_le_mul_right _ hB))
+  have hv := block_codimension e R W' hout hB
+  have hs : finrank K (mapSum G R) - finrank K R ≤ finrank K W' - finrank K W :=
+    full_block_gain (blockRead e first) (blockWrite e first) (blockRead_write_first e first hfull)
+      hW (map_le_mapSum (blockRead e) W first) (block_output e G W first)
+  have hd := hgain R
+  change min (finrank K W) (Fintype.card I - finrank K W) ≤
+    80001 * (finrank K W' - finrank K W)
+  omega
+
+end PolylogExtractors.Grid
+
+end
+
+/-! ## The list of partial permutations over a field -/
+
+section
+
+namespace PolylogExtractors.Grid
+
+/-- A part sends the selected columns to their permutation images, zeroing the other columns. -/
+@[expose] def gridMap (K : Type*) [Field K] (a : ℕ) :
+    GridLabel → (Cube a → K) →ₗ[K] (Cube a → K)
+  | none => LinearMap.id
+  | some (m, c) => LinearMap.pi fun i =>
+      if gridCarry m ((movePerm a m).symm i) = c then LinearMap.proj ((movePerm a m).symm i)
+      else 0
+
+variable {K : Type*} [Field K] {a : ℕ}
+
+theorem gridMap_part (m : GridMove) (c : GridCarry) (w : Cube a → K) (i : Cube a) :
+    gridMap K a (some (m, c)) w i =
+      if gridCarry m ((movePerm a m).symm i) = c then w ((movePerm a m).symm i) else 0 := by
+  rw [gridMap, LinearMap.pi_apply]
+  split <;> rfl
+
+/-- Evaluate any column from the natural-number entry predicate. -/
+theorem gridMap_single [NeZero a] (l : GridLabel) (x y : Cube a) (v : K) :
+    gridMap K a l (Pi.single x v) y =
+      if gridEntry a l (gridCoord y) (gridCoord x) then v else 0 := by
+  rcases l with _ | ⟨m, c⟩
+  · simp only [gridMap, LinearMap.id_apply, Pi.single_apply, gridEntry_none]
+    by_cases h : x = y
+    · subst y
+      rfl
+    · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]
+  simp only [gridMap_part, Pi.single_apply, gridEntry_some]
+  by_cases h : movePerm a m x = y
+  · subst y
+    simp
+  · have hne : (movePerm a m).symm y ≠ x := by
+      intro he
+      exact h (he ▸ (movePerm a m).apply_symm_apply y)
+    simp [h, hne]
+
+theorem gridMap_part_mem (W : Submodule K (Cube a → K)) (m : GridMove) (c : GridCarry)
+    (w : Cube a → K) (hw : w ∈ W) :
+    (fun i => if gridCarry m ((movePerm a m).symm i) = c then w ((movePerm a m).symm i)
+      else 0) ∈ mapSum (gridMap K a) W := by
+  apply map_le_mapSum (gridMap K a) W (some (m, c))
+  exact Submodule.mem_map.mpr ⟨w, hw, funext (gridMap_part m c w)⟩
+
+end PolylogExtractors.Grid
+
+end

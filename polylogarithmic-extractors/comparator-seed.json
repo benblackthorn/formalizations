@@ -1,0 +1,21 @@
+{
+  "challenge_module": "PESeedChallenge",
+  "solution_module": "PEProofs",
+  "theorem_names": [
+    "PolylogExtractors.Verified.seed",
+    "PolylogExtractors.Verified.reads",
+    "PolylogExtractors.Verified.advice",
+    "PolylogExtractors.Verified.separation",
+    "PolylogExtractors.Verified.alignment",
+    "PolylogExtractors.Verified.tags",
+    "PolylogExtractors.Verified.selector",
+    "PolylogExtractors.Verified.expansion",
+    "PolylogExtractors.Verified.directions"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

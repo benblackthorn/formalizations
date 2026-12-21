@@ -1,0 +1,26 @@
+{
+  "challenge_module": "PEApplicationsChallenge",
+  "solution_module": "PEProofs",
+  "theorem_names": [
+    "PolylogExtractors.Verified.observed",
+    "PolylogExtractors.Verified.adaptive",
+    "PolylogExtractors.Verified.protocol",
+    "PolylogExtractors.Verified.eventRank",
+    "PolylogExtractors.Verified.affineTest",
+    "PolylogExtractors.Verified.circuitRank",
+    "PolylogExtractors.Verified.prediction",
+    "PolylogExtractors.Verified.hierarchy",
+    "PolylogExtractors.Verified.cut",
+    "PolylogExtractors.Verified.space",
+    "PolylogExtractors.Verified.programs",
+    "PolylogExtractors.Verified.rate",
+    "PolylogExtractors.Verified.negligible",
+    "PolylogExtractors.Verified.cutWidths"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,0 +1,610 @@
+version: v0.4
+project:
+  name: Optimal-Length Two-Source and Strong Sumset Extractors at Polylogarithmic Entropy
+  description: >-
+    Let X and Y be independent n-bit words of min-entropy at least
+    k₁ and k₂ respectively. The observer sees a u-bit label A(X,Y).
+    Write z = u+4. For each label value i we require a random complex
+    matrix of rank at most 2^((ρ+1)z). At each fixed (x,y) its entry
+    must equal 1 if A(x,y) = i and −1 otherwise, with probability at
+    least 1−2^(−z).
+
+    At total variation error 2^(−b) we extract k₁+k₂−u−2b+2 bits
+    from the pair and k₁−u−2b+2 from the sum modulo two. For the sum
+    we measure error jointly with Y. At equal thresholds the same map
+    works with X disclosed instead. For fixed ρ and positive integral or
+    half-integral b ≥ 1 it suffices that each source have min-entropy
+    at least C(log(2n)+b+u)log⁴(2n). At fixed positive entropy rate
+    one may take b+u up to a constant times n. We also give a bound
+    for highly unequal entropies.
+
+    Both lengths are optimal when the entropy deficit after observation
+    is at least four bits. We give the exact lengths for the remaining
+    deficits as well.
+
+    The proofs cover the short sum seed, linear seeded extractors,
+    dimension expansion over arbitrary fields, and the limiting error
+    as a function of output length. Consequences include affine
+    extraction, prediction bounds on every large submatrix, and
+    extraction while retaining the continuation of a bounded-space
+    process or of a strongly read-once linear branching program.
+
+    For equal thresholds k₀, an input may be disclosed along with
+    t evaluations after separate changes. Mark arguments that did
+    not change. We obtain ⌊(k₀−u−2b+2)/(t+1)⌋ bits under the list
+    threshold. We give a converse within one bit, cases of equality
+    and the limiting error for fixed t. We also give split-state codes
+    with exact sampling, communication and multiple reports.
+    For fixed t and communication fraction tending to α < 1 each way,
+    capacity is (1−α)/(t+1) in a batch and (1−α)/(2t) with feedback.
+    The explicit construction approaches the latter rate and the
+    former for odd t. The general batch existence proof has no time bound.
+  authors: [Benedek Blackthorn]
+  responsible_maintainers: [Benedek Blackthorn]
+  license: Apache-2.0
+classification:
+  arxiv: [cs.CC, cs.IT, math.CO]
+  msc2020: [68Q87, 68Q17, 60C05]
+sources:
+  - title: Optimal-Length Two-Source and Strong Sumset Extractors at Polylogarithmic Entropy
+    type: paper
+    authors: [Benedek Blackthorn]
+    relationship: formalizes
+    id: https://doi.org/10.5281/zenodo.25493976
+    location: Version 1.0.0
+  - title: Approximate Duality from the Entropy of Linear Combinations
+    type: paper
+    authors: [Benedek Blackthorn]
+    relationship: background
+    id: https://doi.org/10.5281/zenodo.25267421
+    location: Theorem 1.5 on repetition and quotient entropy
+  - title: Inner Product against Low Probabilistic Rank
+    type: paper
+    authors: [Benedek Blackthorn]
+    relationship: background
+    id: https://doi.org/10.5281/zenodo.25391976
+    location: Theorem 1.2 on Walsh correlation, Theorem 4.1 on products and Section 5 on circuits
+  - title: Low-Error Extractors
+    type: paper
+    authors: [Dean Doron, Jesse Goodman]
+    relationship: background
+    location: Theorems 1.4, 5.2 and 7.5 on simultaneous regularity and extraction, manuscript of 94 pages
+  - title: Asymptotically Optimal Two Source Extractors for Arbitrary Constant Entropy Rate
+    type: paper
+    authors: [Xin Li]
+    relationship: background
+    id: https://arxiv.org/abs/2611.32086v2
+    location: Theorems 1.5 to 1.7 and Section 4 on the attainable output lengths, Section 5 on advice
+related_formalizations:
+  - id: https://github.com/benblackthorn/formalizations/tree/18bf05d67bf53618e6c2edfc1be082572a51fade/approximate-duality
+    relationship: adapts
+    note: >-
+      The AD modules compile the part of the proof needed to bound a
+      sum density by quotient entropies. PROVENANCE.md describes the
+      source and the port to Lean 4.37.1.
+  - id: https://github.com/benblackthorn/formalizations/tree/18bf05d67bf53618e6c2edfc1be082572a51fade/inner-product-probabilistic-rank
+    relationship: builds-on
+    note: >-
+      The pinned Lake dependency supplies the weighted pairing estimate
+      and the rank bounds for products and circuits.
+status:
+  axioms: [propext, Classical.choice, Quot.sound]
+  sorry_count: 0
+  sorry_in_definitions: 0
+  scope: >-
+    The 64 declarations in PEProofs cover 29 numbered results and
+    27 further claims. Theorem 15.1 and Corollary 17.4 each have three
+    entries. The latter includes finite margins and both rate bounds.
+    Corollary 16.2 and Theorem 17.2 each have two entries. The two
+    orders of the sampling lower bound in Section 11 and the real and
+    complex character bounds in Section 15 also have separate entries.
+    Seven comparison files select disjoint families. The theorem placeholders in those files
+    are outside the solution. The proofs use the pinned Walsh
+    project and the included binary specialization of the repetition
+    estimate. Neither is an additional assumption. The main entropy
+    threshold is a power of the logarithm. The logarithmic threshold
+    for the general low-error problem remains open.
+  main_results:
+    - declaration: PolylogExtractors.Verified.length
+      file: PEProofs.lean
+      comparator_config: comparator-length.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.profile
+      file: PEProofs.lean
+      comparator_config: comparator-length.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.changes
+      file: PEProofs.lean
+      comparator_config: comparator-changes.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.prediction
+      file: PEProofs.lean
+      comparator_config: comparator-applications.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.cut
+      file: PEProofs.lean
+      comparator_config: comparator-applications.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.seed
+      file: PEProofs.lean
+      comparator_config: comparator-seed.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.reads
+      file: PEProofs.lean
+      comparator_config: comparator-seed.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.slope
+      file: PEProofs.lean
+      comparator_config: comparator-moments.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.advice
+      file: PEProofs.lean
+      comparator_config: comparator-seed.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.selector
+      file: PEProofs.lean
+      comparator_config: comparator-seed.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.expansion
+      file: PEProofs.lean
+      comparator_config: comparator-seed.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.moments
+      file: PEProofs.lean
+      comparator_config: comparator-moments.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.rounding
+      file: PEProofs.lean
+      comparator_config: comparator-changes.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.density
+      file: PEProofs.lean
+      comparator_config: comparator-dense.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.rational
+      file: PEProofs.lean
+      comparator_config: comparator-dense.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.column
+      file: PEProofs.lean
+      comparator_config: comparator-dense.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.shifts
+      file: PEProofs.lean
+      comparator_config: comparator-dense.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.curve
+      file: PEProofs.lean
+      comparator_config: comparator-changes.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.extraBit
+      file: PEProofs.lean
+      comparator_config: comparator-changes.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.coding
+      file: PEProofs.lean
+      comparator_config: comparator-codes.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.feedback
+      file: PEProofs.lean
+      comparator_config: comparator-codes.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.reportsBound
+      file: PEProofs.lean
+      comparator_config: comparator-codes.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.oneToMany
+      file: PEProofs.lean
+      comparator_config: comparator-codes.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.batch
+      file: PEProofs.lean
+      comparator_config: comparator-codes.json
+      sorry_count: 0
+      literature_dependencies: []
+    - declaration: PolylogExtractors.Verified.capacity
+      file: PEProofs.lean
+      comparator_config: comparator-codes.json
+      sorry_count: 0
+      literature_dependencies: []
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      models: ["GPT-6.3 Astra", "GPT-6.2 Sol"]
+      prompting_notes: >-
+        Agents developed the mathematics, wrote the Lean definitions and
+        proofs, integrated the modules and checked the comparison with
+        the written statements. Separate readers assessed the applications,
+        exposition and entropy estimates.
+    - method: agent
+      framework: Anthropic Claude Code
+      models: ["Claude Opus 5.5"]
+      prompting_notes: >-
+        An agent reviewed the proposed packaging of proof dependencies.
+        This review supplied no mathematical proof.
+    - method: agent
+      framework: Google Antigravity
+      models: ["Gemini 4 Neon"]
+      prompting_notes: >-
+        Separate sessions read the paper and the formal statements
+        independently. Other sessions proposed improvements and
+        examined the mathematical arguments.
+fidelity:
+  notes: >-
+    Words are functions from a finite index set to the field of two
+    elements. The sign of a true event is +1. The probability of each
+    input pair is the product of its two masses. Distance sums over
+    the retained data and output, taking half the absolute mass
+    difference in each cell. The same-input test precedes evaluation.
+    In the sum problem it compares sums, even if both summands have
+    changed. Logarithms are binary except where stated. The threshold
+    constants are independent of the input laws and observations.
+    The extraction program receives parameters and input strings only.
+    A program uses bounded loops and integer registers of polynomial
+    bit length. The supplement explains the simulation cost.
+  divergences: >-
+    For a sum extractor the common interface passes the sum and a zero
+    word as the two arguments. Either disclosure uses the same evaluator
+    at equal entropies. Programs work on promised parameters and the
+    statements provide all positivity bounds used by the construction.
+    The formalization uses a finite distribution for a random rank
+    approximation, which suffices by grouping matrices by the set of
+    entries on which they agree. Some intermediate constructions and
+    constants differ from the printed proofs. The verification notes
+    compare the witnesses, thresholds and conclusions. A proof of
+    existence need not produce precisely the same evaluator.
+review:
+  status: agent-reviewed
+  notes: >-
+    An independent agent checked the mathematical arguments in all
+    17 sections. Two further agents compared the printed claims
+    and the 64 formal statements, one starting from the paper and
+    one from the Lean files. These checks concern this project.
+    They do not constitute external peer review.
+    No human proof verification is claimed.
+alignment:
+  statements:
+    - source: "Theorem 1.1. At either threshold in the README, both modes have explicit maps of length h−u−r and of the largest possible length, for integral r = 2b−2 ≥ 0. For q ≥ 4 these lengths agree. The README lists the gains for q < 4. A two-bit gain requires q = 1, u = 0, b = 2 and either pairs or k₂ = n. The converse needs only k₁,k₂ ≤ n and u+r+24 ≤ k. The declaration includes the finite error construction."
+      declaration: PolylogExtractors.Verified.length
+      module: PEProofs
+      comparator_config: comparator-length.json
+      status: unconditional
+    - source: "Section 1. An explicit map satisfying the ordinary sum bound also works on every uniform binary affine source of dimension at least max(k₁,k₂). In particular, for equal thresholds k and u = ρ = 0 it gives k−2b+2 bits at error 2⁻ᵇ."
+      declaration: PolylogExtractors.Verified.affineSource
+      module: PEProofs
+      comparator_config: comparator-length.json
+      status: unconditional
+    - source: "Section 1. If each level sign has complex probabilistic rank at most 2ᵛ at error 1/3, the required level estimates hold with ρ = 32(v+1)."
+      declaration: PolylogExtractors.Verified.observed
+      module: PEProofs
+      comparator_config: comparator-applications.json
+      status: unconditional
+    - source: "Section 1. If each question along a u-bit path has probabilistic rank at most 2ᵛ at error 1/3, and the conjunction along each path recognizes precisely that transcript, every u-bit recoding satisfies the level bound with ρ = 332(v+1)."
+      declaration: PolylogExtractors.Verified.adaptive
+      module: PEProofs
+      comparator_config: comparator-applications.json
+      status: unconditional
+    - source: "Section 1. Any u-bit transcript with rectangular fibers, including a deterministic protocol, meets the level bound with ρ = 0 even after arbitrary u-bit recoding."
+      declaration: PolylogExtractors.Verified.protocol
+      module: PEProofs
+      comparator_config: comparator-applications.json
+      status: unconditional
+    - source: "Section 1. The sign of any event in a u-bit transcript with rectangular fibers has complex rank at most 2ᵘ."
+      declaration: PolylogExtractors.Verified.eventRank
+      module: PEProofs
+      comparator_config: comparator-applications.json
+      status: unconditional
+    - source: "Section 1. Membership of the input pair in a binary affine subspace has a sign prediction of complex rank at most four at error 1/4."
+      declaration: PolylogExtractors.Verified.affineTest
+      module: PEProofs
+      comparator_config: comparator-applications.json
+      status: unconditional
+    - source: "Section 1. For fixed depth d ≥ 1 and fan-in at most 2ᴸ, L ≥ 1, adaptive circuit questions have level parameter K_d L^(2d−1)(L+⌈log₂(n+1)⌉). The leaves may test rectangles, equality of separate labels, affine membership or comparisons of separate real scores."
+      declaration: PolylogExtractors.Verified.circuitRank
+      module: PEProofs
+      comparator_config: comparator-applications.json
+      status: unconditional
+    - source: "Theorem 1.2. At the moment thresholds in the README, H ≥ 4 a multiple of four, m = h−u−r and λ = 2ʳ, the minimax error lies between Φ−13√λ(J·2^(−k₁)+2^(−k₂)) and Φ+2400003/(H√λ). Omit the second sampling cost for sums and allow either order for pairs. The upper error term can be 5·2⁻ᴴ for H ≥ min(R,128λ), R = 2^q λ."
+      declaration: PolylogExtractors.Verified.profile
+      module: PEProofs
+      comparator_config: comparator-length.json
+      status: unconditional
+    - source: "Section 1. For J = 2ᵘ, q ≥ u, load λ = 2ʳ and capacity R = 2^q λ, the binomial and Poisson optima satisfy 0 ≤ Ψ−Φ ≤ 2^(−q)/√λ."
+      declaration: PolylogExtractors.Verified.population
+      module: PEProofs
+      comparator_config: comparator-length.json
+      status: unconditional
+    - source: "Section 1. The one-class value at Poisson load one is exp(−1). For two classes the optimum is in (0.40634,0.40635) and the smaller share of every optimizer is in (0.30530,0.30532). Existence follows from Poisson.exists_optimum."
+      declaration: PolylogExtractors.Verified.twoClasses
+      module: PEProofs
+      comparator_config: comparator-length.json
+      status: unconditional
+    - source: "Theorem 1.3. Under the list threshold in the README, a single explicit map per mode attains ⌊(k₀−u−2b+2)/(t+1)⌋ bits at error 2⁻ᵇ, retaining either input, the observation and all marked reports. The seed, cell and list constructions share a rate exponent. The same statement includes the matching upper bound when t = 1 or when b ≥ 2 and t ≤ 2^b."
+      declaration: PolylogExtractors.Verified.changes
+      module: PEProofs
+      comparator_config: comparator-changes.json
+      status: unconditional
+    - source: "Corollary 1.4. For u = 1 and b ≥ 2 under the entropy bound of Theorem 1.1, one explicit map gives h+1−2b bits. For every balanced output predicate, predictors of probabilistic rank at most 2^ρ have absolute advantage at most 2⁻ᵇ, and the target sign has probabilistic rank above 2^ρ on every 2^k₁ × 2^k₂ submatrix."
+      declaration: PolylogExtractors.Verified.prediction
+      module: PEProofs
+      comparator_config: comparator-applications.json
+      status: unconditional
+    - source: "Section 1.5. For each fixed depth d ≥ 1 and integer a ≥ 1, fan-in at most 2^(Λ^a) is allowed. Entropy at least a sufficiently large constant times Λ^(4ad+6) on each side suffices for advantage at most 2^(−⌈log₂²(2n)⌉) on every balanced output predicate."
+      declaration: PolylogExtractors.Verified.hierarchy
+      module: PEProofs
+      comparator_config: comparator-applications.json
+      status: unconditional
+    - source: "Corollary 1.5. For n,b ≥ 1, k₁+k₂ ≤ n and k = min(k₁,k₂) ≥ C(Λ+b)R(k,0), one explicit map gives k₁−2b−2 bits with the continuation retained. For space s take entropy at least k₁+k₂+2d−1, d = s+⌈log₂ n⌉+b+3. For a strongly read-once linear branching program of size S require S·2^(k₁+k₂+b+3) ≤ 2^n. The distance bound is 2^(−b−1), giving correlation at most 2⁻ᵇ."
+      declaration: PolylogExtractors.Verified.cut
+      module: PEProofs
+      comparator_config: comparator-applications.json
+      status: unconditional
+    - source: "Section 1. For 2 ≤ n and K ≤ n, use b = ⌈log²(2n)⌉, d = s+⌈log n⌉+b+3 and k₁ = K−2d+1−k₂ ≥ k₂ = 2CΛ⁶. The continuation theorem and length estimate give at least K−2s−(2C+13)Λ⁶ bits from the space-s source at error 2⁻ᵇ for the threshold constant C."
+      declaration: PolylogExtractors.Verified.space
+      module: PEProofs
+      comparator_config: comparator-applications.json
+      status: unconditional
+    - source: "Section 1. For b = ⌈log²(2n)⌉ and a sufficiently large constant C′, the common continuation theorem and its size estimate bound absolute correlation with balanced output predicates by 2⁻ᵇ up to size 2^(n−2C′Λ⁶−b−3) for large n."
+      declaration: PolylogExtractors.Verified.programs
+      module: PEProofs
+      comparator_config: comparator-applications.json
+      status: unconditional
+    - source: "Section 1. If the surplus of K over 2s is a fixed positive fraction of n, the continuation theorem and its parameter estimates give linear length and linear b for all sufficiently large n."
+      declaration: PolylogExtractors.Verified.rate
+      module: PEProofs
+      comparator_config: comparator-applications.json
+      status: unconditional
+    - source: "Section 1. For b = ⌈log²(2n)⌉ and 2ᵈ ≤ n, the numerical error bound is at most n⁻ᵈ."
+      declaration: PolylogExtractors.Verified.negligible
+      module: PEProofs
+      comparator_config: comparator-applications.json
+      status: unconditional
+    - source: "Theorem 2.1. For n,a,d ≥ 1, T = R+1, P = Λ+a+d and C P T⁴ ⌈log₂(2T)⌉ R(k,ρ) ≤ k ≤ n, a d-bit sum seed attains weighted error 2⁻ᵃ given either summand and up to R rival evaluations. Require all rival sums to differ from the original, a separate real weight bounded by one, and at most T level signs, each with some precision z in [4,P]."
+      declaration: PolylogExtractors.Verified.seed
+      module: PEProofs
+      comparator_config: comparator-seed.json
+      status: unconditional
+    - source: "Lemma 3.1. For n ≥ 1, V ≥ Λ and entropy K ≤ n, the two explicit strong reads are linear in the source for each seed and have error 2^(−V). The first gives j bits with at most 2^150 V seed bits for K ≥ max(10j,j+4V). The second gives K−8V bits with O(V(1+log₂(K/V))) seed bits for K ≥ 8V."
+      declaration: PolylogExtractors.Verified.reads
+      module: PEProofs
+      comparator_config: comparator-seed.json
+      status: unconditional
+    - source: "Lemma 4.1. Take independent inputs with m-bit labels. Require point masses at most 2^(−L) on one side, L > 0, and coset mass at most (relative size)^α on the other, 0 < α ≤ 1. For D ≥ 1 and 1 ≤ s ≤ h, a table bounded by one admitting rank 2^(Dj) approximation off product mass 2⁻ʲ at every integer j ≥ s has Walsh correlation at most 2⁻ʰ if L ≥ C hD² α⁻¹ log₂(2m/L), h integral."
+      declaration: PolylogExtractors.Verified.slope
+      module: PEProofs
+      comparator_config: comparator-moments.json
+      status: unconditional
+    - source: "Section 4.2. On n-bit pairs take at most T signs, each of complex probabilistic rank at most 2^((ρ+1)z) at error 2⁻ᶻ for some integer z in [4,P], P ≥ 1. At each integral h ≥ TP their product has rank budget 2^(196(ρ+1)h) at error 2⁻ʰ, both pointwise in probability and for agreement under any product law."
+      declaration: PolylogExtractors.Verified.product
+      module: PEProofs
+      comparator_config: comparator-moments.json
+      status: unconditional
+    - source: "Section 8. For r separate changes, h ≥ r+1 and every integer H ≥ h, each product law admits a matrix of rank at most 2^(16H) agreeing with the distinctness indicator off mass 2⁻ᴴ. Only comparisons with the original sum are required."
+      declaration: PolylogExtractors.Verified.distinct
+      module: PEProofs
+      comparator_config: comparator-moments.json
+      status: unconditional
+    - source: "Lemma 5.1. For 1 ≤ j ≤ T ≤ n, p ≥ Λ and 1 ≤ d ≤ p, under the frequency and sumset conditions of WeightedAdvice, one d-bit map bounds each centered test on valid advice by 2^(−100p) times the total dominating mass plus 2^(−h/3). The lengths satisfy l ≥ p, h ≥ 100Tp, l,h = O(T^(3/2)p) and 1 ≤ J = O(T^(3/2)). The program for l and the map has size parameter T+p."
+      declaration: PolylogExtractors.Verified.advice
+      module: PEProofs
+      comparator_config: comparator-seed.json
+      status: unconditional
+    - source: "Lemma 5.2. For v = advicePower(q), q ≥ 2p ≥ 2Λ and Q = 2^(2v), take θ of order 27v in the field of size Q⁹ and distinct z,z′ in the subfield of size Q. In W_z the constant coefficient is zero, the coefficients of θ through θ⁷ range freely over that subfield, and the coefficient of θ⁸ is the sixth plus z times the third. At most 9Q⁶ slopes of W_z enter W_z′ under a binary Frobenius power followed by an invertible fractional linear map."
+      declaration: PolylogExtractors.Verified.separation
+      module: PEProofs
+      comparator_config: comparator-seed.json
+      status: unconditional
+    - source: "Lemma 5.3. For the preceding slope spaces take r ≥ 1, w ≥ 32r divisible by 18v and G_x = {(a,xa)} over the field with 2^w elements. For distinct z,z′ and any binary linear T, at most 10Q⁶ values x in W_z have dimension of G_x ∩ T(G_y) greater than w−r for some y in W_z′."
+      declaration: PolylogExtractors.Verified.alignment
+      module: PEProofs
+      comparator_config: comparator-seed.json
+      status: unconditional
+    - source: "Section 6. For sufficiently large e = 4·3^j and m/e in the stated dimensions, 1 ≤ g ≤ 2^(e/2−1), the products on 2g sites have weighted correlation at most 2^(−μ/2), μ = 3^(−36)ge. Each side on the g sites satisfies TagCaps for the tags and data. The mask must leave at least g/100 controlled sites single, automatic for distinct tags. The field product and tags are computable in time polynomial in 2^e."
+      declaration: PolylogExtractors.Verified.tags
+      module: PEProofs
+      comparator_config: comparator-seed.json
+      status: unconditional
+    - source: "Theorem 7.1. For n ≥ 1 and a = E(C₀Λ) dividing s ≥ a, E(v) = 2·3^⌈log₃ v⌉, entropy ≥ CsΛ² suffices for an explicit s-bit selector with multiplier 2^⌊0.09s⌋ and additive error 2^(−2s) given either summand. For every product law and 1 ≤ T ≤ n, a prescribed tuple has log rank O(HΛ²) off mass 2⁻ᴴ for H ≥ Ts."
+      declaration: PolylogExtractors.Verified.selector
+      module: PEProofs
+      comparator_config: comparator-seed.json
+      status: unconditional
+    - source: "Lemma 8.1. For each w ≥ 1 an explicit family of O(1) partial permutation matrices includes the identity and expands every r-dimensional subspace over any field by at least 10⁻⁵ min(r,w−r) dimensions."
+      declaration: PolylogExtractors.Verified.expansion
+      module: PEProofs
+      comparator_config: comparator-seed.json
+      status: unconditional
+    - source: "Lemma 8.2. For 1 ≤ k ≤ n and n sufficiently large relative to a fixed power of 2D, D = n/k, a list of (2D)^O(1) binary maps gives image dimension ≥ 0.9m for some map on every subspace of dimension ≥ k/2, with m = 4·3^j ≥ n/(2D)^O(1). Both the base list and the version with pairwise sums in PairDirections are explicit in size n."
+      declaration: PolylogExtractors.Verified.directions
+      module: PEProofs
+      comparator_config: comparator-seed.json
+      status: unconditional
+    - source: "Lemma 9.1. For either mode require a Ready frame with key length at least 2L, the Fresh comparison and admissible observation, L = 128H(Λ+u+r). Retain cells of size at most 2D₀M before observation. The discarded probability and normalized deficit are each ≤ 2⁻ᴸ. For each 0 ≤ j ≤ H and real weight w(T,i) bounded by one, |E[1_G w(T,i)((Z)_j−μʲ)]| ≤ 2⁻ᴸ, using falling factorials."
+      declaration: PolylogExtractors.Verified.moments
+      module: PEProofs
+      comparator_config: comparator-moments.json
+      status: unconditional
+    - source: "Proposition 10.1. For integral λ ≥ 1 and J ≥ 1 the binomial optimum at capacity R ≥ Jλ and the Poisson optimum exist. For J ≥ 2 every maximizer uses two means in (λ−1,λ) and (λ,λ+1), determined by their proportions. The Poisson deficit is at most 1/√(2eλ). The tail bound for the finite law requires R ≥ 128λ."
+      declaration: PolylogExtractors.Verified.levels
+      module: PEProofs
+      comparator_config: comparator-length.json
+      status: unconditional
+    - source: "Section 10. For even H ≥ 2, conditioning a Bin(2H,1/2) variable on odd parity preserves moments below 2H and increases the normalized deficit at H by binom(2H−2,H−1)/(H·2^(2H)), between 1/(8H√H) and 1/(4H√H)."
+      declaration: PolylogExtractors.Verified.parity
+      module: PEProofs
+      comparator_config: comparator-length.json
+      status: unconditional
+    - source: "Section 11. Given k₁,k₂ ≤ n and u+r ≤ min(k₁,k₂), for any map of length h−u−r the finite deficit Φ up to the sampling loss of Theorem 1.2 is forced by a first-input label alone, admissible for arbitrary ρ."
+      declaration: PolylogExtractors.Verified.lower
+      module: PEProofs
+      comparator_config: comparator-length.json
+      status: unconditional
+    - source: "Section 11. For pairs the second input can carry the one-sided observation instead. The same conditions hold with k₁ and k₂ interchanged, including in the sampling loss."
+      declaration: PolylogExtractors.Verified.reverse
+      module: PEProofs
+      comparator_config: comparator-length.json
+      status: unconditional
+    - source: "Proposition 11.1. When u < k_* and m > h−u, worst-case error over sources and observations at most 1/2 is equivalent to m = h−u+1 and recovery of the inputs from the output and any disclosed summand. The extra bit fits exactly when h−u+1 ≥ D."
+      declaration: PolylogExtractors.Verified.half
+      module: PEProofs
+      comparator_config: comparator-length.json
+      status: unconditional
+    - source: "Theorem 12.1. At the README list threshold set s = (t+1)(m+1)−(k₀−u+3−2b), ε = 2⁻ᵇ and t₀ = 1 for b = 1 or 2ᵇ otherwise. The optimum is m or m+1. It is m if s ≥ (t−t₀)log₂(1/(1−ε)) or the full output alphabet is required. For x = (1−ε)/t ≤ ε let R = ε·2ˢ(1−ε+x)^(t+1)/x. Then R ≤ 4/9 gives m+1 and R ≥ 7/4 gives m."
+      declaration: PolylogExtractors.Verified.rounding
+      module: PEProofs
+      comparator_config: comparator-changes.json
+      status: unconditional
+    - source: "Lemma 12.2. For n,t ≥ 1, k₀ ≤ n and any l-bit map with M used values put K = 2^k₀, J = 2ᵘMᵗ, θ = M/2ˡ and μ = K/(MJ). A one-sided observation and changes sharing a fixed second argument force error ≥ G(θ,μ)−1/J−√(J/K)/2−t·2^(1−n), with G(θ,μ) = 1−θ+E[(θ−Z/μ)₊] for Z Poisson of mean μ."
+      declaration: PolylogExtractors.Verified.labels
+      module: PEProofs
+      comparator_config: comparator-changes.json
+      status: unconditional
+    - source: "Lemma 12.3. For integral b ≥ 1 put ε = 2⁻ᵇ, λ₀ = 1/(8ε²) and t₀ = 1 at b = 1 or 2ᵇ otherwise. Then G(θ,μ) > 1.01ε for 1−ε ≤ θ ≤ 1 and 0 < μ ≤ λ₀ θ^(−t₀−1)."
+      declaration: PolylogExtractors.Verified.margin
+      module: PEProofs
+      comparator_config: comparator-changes.json
+      status: unconditional
+    - source: "Lemma 13.1. Under the Full hypotheses of the trimmed experiment, for 0 ≤ Q(y,ℓ,s) ≤ 2 the centered count U satisfies |E Q√a U| ≤ δ^10 and E Q U² ≤ E Q |Ω| p_s + 8δ, where δ = 2^(−100B)."
+      declaration: PolylogExtractors.Verified.second
+      module: PEProofs
+      comparator_config: comparator-moments.json
+      status: unconditional
+    - source: "Section 14. Let b ≥ 1, B ≥ b+20, δ = 2^(−100B), τ = 2^(−10B) and (1−δ)·2^(2b−2) ≤ λ ≤ 2^(2b−2). On a uniform product take a nonnegative mean-one v and a balanced sign s on separate coordinates. Under the weighted first and second moment bounds in LastBit and mean absolute error ≤ 100λδ to an integer for (1+τs)λv+√(λv)U, the mean of |√(λv)U/λ+τsv| is ≤ 2^(1−b)−200δ."
+      declaration: PolylogExtractors.Verified.last
+      module: PEProofs
+      comparator_config: comparator-moments.json
+      status: unconditional
+    - source: "Section 12. With the notation of labels and margin, n,t,b ≥ 1, k₀ ≤ n, J′ = J−2ᵘ, M ≥ 2 and μ ≥ λ₀, reserving a report list gives error at least 1−θ+p(G(θ,λ₀)−(1−θ)−1/(2J′)−1/(2√(λ₀M)))−t·2^(−n), with p = (λ₀/μ)(1−M^(−t))."
+      declaration: PolylogExtractors.Verified.reserved
+      module: PEProofs
+      comparator_config: comparator-changes.json
+      status: unconditional
+    - source: "Theorem 15.1. Fix 0 < γ < 1/2 and k₁ ≤ n/2, (1/2+γ)n ≤ k₂ ≤ n. For the partwise weight bound 2^w in the README and k₁ ≥ Cγ(Λ+u+r+w), the optimal sum length given (Y,A) is k₁−u−r. The finite deficit comparison applies at k₁ ≥ Cγ(H²(Λ+u+r)+Hw) for H a positive multiple of four."
+      declaration: PolylogExtractors.Verified.density
+      module: PEProofs
+      comparator_config: comparator-dense.json
+      status: unconditional
+    - source: "Theorem 15.1. Fix 0 < γ < 1/2 and D ≥ 1. The dense list threshold in the README suffices for the sum given (Y,A) and t reports. The first changes are arbitrary. On each part the second changes are rational of degree at most D in common field coordinates chosen by the construction. The length is m or, under the sufficient rounding test, m+1. The upper bounds apply to every choice of coordinates."
+      declaration: PolylogExtractors.Verified.rational
+      module: PEProofs
+      comparator_config: comparator-dense.json
+      status: unconditional
+    - source: "Theorem 15.1. Under the dense list threshold even uniform Y, an observation of X alone and second changes constant at a common y₀ force length ≤ m+1. The bound is m under the first or blocked test, for a surjective map, at t = 1, or at b ≥ 2 and t ≤ 2^b."
+      declaration: PolylogExtractors.Verified.column
+      module: PEProofs
+      comparator_config: comparator-dense.json
+      status: unconditional
+    - source: "Section 15. Over the field of size Q = 2^ν let P,W have degree at most j ≥ 1 and W have a simple root where P is nonzero. With arbitrary real values in [−1,1] at zeros of W, the trace sign sum of P/W has magnitude ≤ 86j·2^⌊ν/2⌋."
+      declaration: PolylogExtractors.Verified.characterSum
+      module: PEProofs
+      comparator_config: comparator-dense.json
+      status: unconditional
+    - source: "Theorem 15.2. For 0 < γ < 1/4, k₁ ≤ n/2 and the read budget and partwise weight bound in the README, the exact lengths are k₁+k₂−u−r for pairs and k₂−u−r for sums given X. The latter optimum requires n−k₂+u ≥ 4. Assume k₂ ≥ (3/4+γ)n or k₂ ≥ (1/2+γ)n+Δ for an integer Δ ≥ 4 with triple-sum size ≤ 2^(k₂+Δ)."
+      declaration: PolylogExtractors.Verified.shifts
+      module: PEProofs
+      comparator_config: comparator-dense.json
+      status: unconditional
+    - source: "Theorem 16.1. Fix t ≥ 1 and λ = 2^(k₀−u−(t+1)l) with fixed integer exponent. For P = 20+⌈log(4n)⌉+u+ρ and Q = ρ+Λ² require k₀/(P⁵Q⁴⌈log P⌉⁵) → ∞. In both problems the minimax error tends to inf_{0<θ≤1}(1−θ+B_θ(μ)/μ), μ = λθ^(−t−1). One polynomial-time program on promised parameters attains this limit."
+      declaration: PolylogExtractors.Verified.curve
+      module: PEProofs
+      comparator_config: comparator-changes.json
+      status: unconditional
+    - source: "Corollary 16.2. At error 1/2, fixed t ≥ 1 and k₀−u = (t+1)m+r with 0 ≤ r ≤ t, the eventual exact optimum is m+1 if 2ʳ ≥ t+2 and m otherwise, under the growth condition of Theorem 16.1."
+      declaration: PolylogExtractors.Verified.extraBit
+      module: PEProofs
+      comparator_config: comparator-changes.json
+      status: unconditional
+    - source: "Corollary 16.2. For fixed t ≥ 1 and remainder 0 ≤ r ≤ t, the upper bound from the half-error rounding rule at error 1/2 already follows when k₀ ≥ C(t,r)P. It applies to arbitrary maps for either problem."
+      declaration: PolylogExtractors.Verified.exactHalf
+      module: PEProofs
+      comparator_config: comparator-changes.json
+      status: unconditional
+    - source: "Theorem 17.1. For m,b ≥ 1 and ℓ ≥ 0, if g = n−m−ℓ > 0 satisfies g ≥ C(b+Λ)ℛₙ(g,0), an explicit perfectly correct split-state code samples each message fiber exactly and protects the transcript and report to error 2⁻ᵇ. For 1 ≤ ℓ ≤ n, transcript protection alone forces m+ℓ+2b ≤ n+7."
+      declaration: PolylogExtractors.Verified.coding
+      module: PEProofs
+      comparator_config: comparator-codes.json
+      status: unconditional
+    - source: "Theorem 17.2. For m,b,t ≥ 1 and ℓ ≥ 0, with t reports and r = ⌊t/2⌋ in a batch or t−1 with feedback, a positive g = n−ℓ−(r+1)m ≥ Ct(b+Λ) min{Λ⁴,(tn/g)^A₀} suffices for explicit codes with exact sampling and error 2⁻ᵇ."
+      declaration: PolylogExtractors.Verified.feedback
+      module: PEProofs
+      comparator_config: comparator-codes.json
+      status: unconditional
+    - source: "Theorem 17.2. Perfect correctness and the stated uniform-state view bound imply m ≤ n for b ≥ 2 and t ≥ 1, including zero communication. When m,b,t ≥ 2 they also imply (t+1)(m−1)+2ℓ+2b ≤ 2n+8 in a batch, or tm+ℓ+2b ≤ n+t+7 with feedback."
+      declaration: PolylogExtractors.Verified.reportsBound
+      module: PEProofs
+      comparator_config: comparator-codes.json
+      status: unconditional
+    - source: "Section 17.5. For a batch at zero communication the marker comparison gives the one-to-many guarantee after replacing markers by the input message and choosing a default for rejection. For m,t ≥ 2 and b ≥ 4, perfect correctness and error at most 2⁻ᵇ with a total decoder imply (t+1)(m−1)+2b ≤ 2n+8 even for a simulator with copies."
+      declaration: PolylogExtractors.Verified.oneToMany
+      module: PEProofs
+      comparator_config: comparator-codes.json
+      status: unconditional
+    - source: "Proposition 17.3. For m,b,t ≥ 1 and ℓ ≥ 0 define B = ⌈log₂(8(2t+1)²(2ᵗ+4t+7)+1)⌉. If (t+1)m+2ℓ+2b+B ≤ 2n and m+ℓ+2b+⌈log₂(2n)⌉+B ≤ n, there are perfectly correct batch codes with the view guarantee and uniform sampling within each decoder fiber from 2n−m bits. No time bound is imposed."
+      declaration: PolylogExtractors.Verified.batch
+      module: PEProofs
+      comparator_config: comparator-codes.json
+      status: unconditional
+    - source: "Section 1. For every register construction with a computable bounded public width, a program computes the same map with its high marker. Decoding restores the whole word. This applies in particular to the maximum-length and recovery layouts."
+      declaration: PolylogExtractors.Verified.widths
+      module: PEProofs
+      comparator_config: comparator-length.json
+      status: unconditional
+    - source: "Section 1 and Section 15. The dense and rational constructions admit public output widths, including both orders of the inputs and the optional extra bit."
+      declaration: PolylogExtractors.Verified.denseWidths
+      module: PEProofs
+      comparator_config: comparator-dense.json
+      status: unconditional
+    - source: "Section 1. The width of the sum map used for the two cut applications is computable from the public parameters under its length condition."
+      declaration: PolylogExtractors.Verified.cutWidths
+      module: PEProofs
+      comparator_config: comparator-applications.json
+      status: unconditional
+    - source: "Section 1. At error one quarter with n ≥ 3, no observation and first threshold n−1, a sum map gives n−1 bits for a uniform disclosed source. At second threshold n−1 at most n−2 bits are possible."
+      declaration: PolylogExtractors.Verified.quarter
+      module: PEProofs
+      comparator_config: comparator-length.json
+      status: unconditional
+    - source: "Corollary 17.4. For ℓ ≤ n, t,m ≥ 1 and b ≥ 2 the view guarantee forces m+ℓ+2b ≤ n+8, with the stated batch and feedback bounds. For fixed t and positive fractional slack the programs achieve exponential precision uniformly, as does the exact batch construction without a time bound."
+      declaration: PolylogExtractors.Verified.capacity
+      module: PEProofs
+      comparator_config: comparator-codes.json
+      status: unconditional
+    - source: "Section 15. If W has a simple zero where P is nonzero and both degrees are at most j ≥ 1, the trace sign sum of P/W has modulus at most 86j·2^⌊ν/2⌋, even for arbitrary complex values of modulus at most one at the poles."
+      declaration: PolylogExtractors.Verified.characterSumComplex
+      module: PEProofs
+      comparator_config: comparator-dense.json
+      status: unconditional
+    - source: "Corollary 17.4. For fixed t ≥ 1 and ℓ/n tending to α < 1, perfect correctness and eventual error at most one quarter bound any positive limiting rate m/(2n) by (1−α)/(t+1) in a batch and (1−α)/(2t) with feedback."
+      declaration: PolylogExtractors.Verified.capacityUpper
+      module: PEProofs
+      comparator_config: comparator-codes.json
+      status: unconditional
+    - source: "Corollary 17.4. For fixed t ≥ 1 and ℓ/n tending to α < 1, every strictly smaller positive rate R has m = ⌊2Rn⌋ and b = ⌊n/v⌋ for a fixed v ≥ 1. The explicit thresholds are (1−α)/(2t) with feedback and (1−α)/(2⌊t/2⌋+2) for batches. Unrestricted batches reach every rate below (1−α)/(t+1)."
+      declaration: PolylogExtractors.Verified.achievableRates
+      module: PEProofs
+      comparator_config: comparator-codes.json
+      status: unconditional

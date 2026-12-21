@@ -1,0 +1,644 @@
+{
+  "components": [
+    {
+      "id": "length",
+      "claim": "thm-length",
+      "scope_limit": "Exact lengths for both problems, including every half-integral boundary.",
+      "proof_free_statement": "PolylogExtractors.Paper.length",
+      "lean_declaration": "PolylogExtractors.Maximum.lengths",
+      "conformance_declaration": "PolylogExtractors.Verified.length",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "affine-source",
+      "claim": "affine-source",
+      "scope_limit": "One evaluator gives both ordinary sum extraction and affine extraction.",
+      "proof_free_statement": "PolylogExtractors.Paper.affineSource",
+      "lean_declaration": "PolylogExtractors.Results.affineSource",
+      "conformance_declaration": "PolylogExtractors.Verified.affineSource",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "observed",
+      "claim": "observed",
+      "scope_limit": "Observation levels at the default error.",
+      "proof_free_statement": "PolylogExtractors.Paper.observed",
+      "lean_declaration": "PolylogExtractors.Question.single",
+      "conformance_declaration": "PolylogExtractors.Verified.observed",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "adaptive",
+      "claim": "adaptive",
+      "scope_limit": "Every event of a path of adaptively chosen questions.",
+      "proof_free_statement": "PolylogExtractors.Paper.adaptive",
+      "lean_declaration": "PolylogExtractors.Question.adaptive",
+      "conformance_declaration": "PolylogExtractors.Verified.adaptive",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "protocol",
+      "claim": "protocol",
+      "scope_limit": "Arbitrary recodings of transcripts with rectangular fibers.",
+      "proof_free_statement": "PolylogExtractors.Paper.protocol",
+      "lean_declaration": "PolylogExtractors.Question.protocol",
+      "conformance_declaration": "PolylogExtractors.Verified.protocol",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "event-rank",
+      "claim": "event-rank",
+      "scope_limit": "Ordinary complex rank of any transcript event.",
+      "proof_free_statement": "PolylogExtractors.Paper.eventRank",
+      "lean_declaration": "PolylogExtractors.Question.rank",
+      "conformance_declaration": "PolylogExtractors.Verified.eventRank",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "affine-test",
+      "claim": "affine-test",
+      "scope_limit": "Testing membership in a joint affine subspace.",
+      "proof_free_statement": "PolylogExtractors.Paper.affineTest",
+      "lean_declaration": "PolylogExtractors.Question.affine",
+      "conformance_declaration": "PolylogExtractors.Verified.affineTest",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "circuit-rank",
+      "claim": "circuit-rank",
+      "scope_limit": "Rank bound for computations on rectangles and comparisons.",
+      "proof_free_statement": "PolylogExtractors.Paper.circuitRank",
+      "lean_declaration": "PolylogExtractors.Question.read_circuits",
+      "conformance_declaration": "PolylogExtractors.Verified.circuitRank",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "profile",
+      "claim": "thm-error",
+      "scope_limit": "Finite minimax error and the limit with simultaneous growth of the parameters.",
+      "proof_free_statement": "PolylogExtractors.Paper.profile",
+      "lean_declaration": "PolylogExtractors.Results.profile",
+      "conformance_declaration": "PolylogExtractors.Verified.profile",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "population",
+      "claim": "population",
+      "scope_limit": "Finite population correction, uniform in the number of observed values.",
+      "proof_free_statement": "PolylogExtractors.Paper.population",
+      "lean_declaration": "PolylogExtractors.JointCells.population_gap",
+      "conformance_declaration": "PolylogExtractors.Verified.population",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "two-classes",
+      "claim": "two-classes",
+      "scope_limit": "One observed bit and the location of the unequal optimum.",
+      "proof_free_statement": "PolylogExtractors.Paper.twoClasses",
+      "lean_declaration": "PolylogExtractors.Proofs.split",
+      "conformance_declaration": "PolylogExtractors.Verified.twoClasses",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "changes",
+      "claim": "thm-changes",
+      "scope_limit": "A common exponent for the seed, moments, list sizes and converse bounds.",
+      "proof_free_statement": "PolylogExtractors.Paper.changes",
+      "lean_declaration": "PolylogExtractors.Headline.constructions",
+      "conformance_declaration": "PolylogExtractors.Verified.changes",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "prediction",
+      "claim": "cor-prediction",
+      "scope_limit": "One map resists prediction. A common sum map gives the two continuation bounds.",
+      "proof_free_statement": "PolylogExtractors.Paper.prediction",
+      "lean_declaration": "PolylogExtractors.Harvest.result",
+      "conformance_declaration": "PolylogExtractors.Verified.prediction",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "hierarchy",
+      "claim": "hierarchy",
+      "scope_limit": "Prediction by bounded-depth circuits with small descriptions.",
+      "proof_free_statement": "PolylogExtractors.Paper.hierarchy",
+      "lean_declaration": "PolylogExtractors.Results.hierarchy",
+      "conformance_declaration": "PolylogExtractors.Verified.hierarchy",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "cut",
+      "claim": "cor-cut",
+      "scope_limit": "Both small-space sources and strongly read-once linear branching programs.",
+      "proof_free_statement": "PolylogExtractors.Paper.cut",
+      "lean_declaration": "PolylogExtractors.Results.cut",
+      "conformance_declaration": "PolylogExtractors.Verified.cut",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "space",
+      "claim": "space",
+      "scope_limit": "Near-full length for the sequential source.",
+      "proof_free_statement": "PolylogExtractors.Paper.space",
+      "lean_declaration": "PolylogExtractors.Results.space",
+      "conformance_declaration": "PolylogExtractors.Verified.space",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "programs",
+      "claim": "programs",
+      "scope_limit": "Size range against strongly read-once linear branching programs.",
+      "proof_free_statement": "PolylogExtractors.Paper.programs",
+      "lean_declaration": "PolylogExtractors.Results.programs",
+      "conformance_declaration": "PolylogExtractors.Verified.programs",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "rate",
+      "claim": "rate",
+      "scope_limit": "Constant-rate specialization with exponentially small error.",
+      "proof_free_statement": "PolylogExtractors.Paper.rate",
+      "lean_declaration": "PolylogExtractors.Results.rate",
+      "conformance_declaration": "PolylogExtractors.Verified.rate",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "negligible",
+      "claim": "negligible",
+      "scope_limit": "Error smaller than each prescribed inverse power.",
+      "proof_free_statement": "PolylogExtractors.Paper.negligible",
+      "lean_declaration": "PolylogExtractors.Harvest.Scale.negligible",
+      "conformance_declaration": "PolylogExtractors.Verified.negligible",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "seed",
+      "claim": "thm-seed",
+      "scope_limit": "The short seed with signs and changes.",
+      "proof_free_statement": "PolylogExtractors.Paper.seed",
+      "lean_declaration": "PolylogExtractors.Headline.seed",
+      "conformance_declaration": "PolylogExtractors.Verified.seed",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "reads",
+      "claim": "lem-shortreads",
+      "scope_limit": "Two strong seeded extractors, each linear in the source at every seed.",
+      "proof_free_statement": "PolylogExtractors.Paper.reads",
+      "lean_declaration": "PolylogExtractors.staggered_reads",
+      "conformance_declaration": "PolylogExtractors.Verified.reads",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "slope",
+      "claim": "lem-slope",
+      "scope_limit": "A bound for a single slope.",
+      "proof_free_statement": "PolylogExtractors.Paper.slope",
+      "lean_declaration": "PolylogExtractors.Proofs.oneSlope",
+      "conformance_declaration": "PolylogExtractors.Verified.slope",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "product",
+      "claim": "product",
+      "scope_limit": "A pointwise rank bound and its distributional consequence for products.",
+      "proof_free_statement": "PolylogExtractors.Paper.product",
+      "lean_declaration": "PolylogExtractors.Results.product",
+      "conformance_declaration": "PolylogExtractors.Verified.product",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "distinct",
+      "claim": "distinct",
+      "scope_limit": "Profiling the event that no changed sum is the original sum.",
+      "proof_free_statement": "PolylogExtractors.Paper.distinct",
+      "lean_declaration": "PolylogExtractors.Lift.distinct_profile",
+      "conformance_declaration": "PolylogExtractors.Verified.distinct",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "advice",
+      "claim": "lem-advice",
+      "scope_limit": "Advice that preserves a bounded weight.",
+      "proof_free_statement": "PolylogExtractors.Paper.advice",
+      "lean_declaration": "PolylogExtractors.Comparison.advice",
+      "conformance_declaration": "PolylogExtractors.Verified.advice",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "separation",
+      "claim": "semilinear",
+      "scope_limit": "The bound for two slopes.",
+      "proof_free_statement": "PolylogExtractors.Paper.separation",
+      "lean_declaration": "PolylogExtractors.slopeSeparation",
+      "conformance_declaration": "PolylogExtractors.Verified.separation",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "alignment",
+      "claim": "align",
+      "scope_limit": "Bounding intersections with a transformed graph.",
+      "proof_free_statement": "PolylogExtractors.Paper.alignment",
+      "lean_declaration": "PolylogExtractors.graphAlignment",
+      "conformance_declaration": "PolylogExtractors.Verified.alignment",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "tags",
+      "claim": "tags",
+      "scope_limit": "Tagged products for all masks.",
+      "proof_free_statement": "PolylogExtractors.Paper.tags",
+      "lean_declaration": "PolylogExtractors.maskTaggedProducts",
+      "conformance_declaration": "PolylogExtractors.Verified.tags",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "selector",
+      "claim": "sel",
+      "scope_limit": "A projection selector with simultaneous guarantees.",
+      "proof_free_statement": "PolylogExtractors.Paper.selector",
+      "lean_declaration": "PolylogExtractors.jointProjectionSelector",
+      "conformance_declaration": "PolylogExtractors.Verified.selector",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "expansion",
+      "claim": "lem-grid",
+      "scope_limit": "Dimension expansion over every field.",
+      "proof_free_statement": "PolylogExtractors.Paper.expansion",
+      "lean_declaration": "PolylogExtractors.Grid.expansion",
+      "conformance_declaration": "PolylogExtractors.Verified.expansion",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "directions",
+      "claim": "lem-directions",
+      "scope_limit": "An explicit list of directions and its extension to pairs.",
+      "proof_free_statement": "PolylogExtractors.Paper.directions",
+      "lean_declaration": "PolylogExtractors.Results.directions",
+      "conformance_declaration": "PolylogExtractors.Verified.directions",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "moments",
+      "claim": "lem-compare",
+      "scope_limit": "Moment comparison for a fixed observed family.",
+      "proof_free_statement": "PolylogExtractors.Paper.moments",
+      "lean_declaration": "PolylogExtractors.JointCells.Frame.Ready.law",
+      "conformance_declaration": "PolylogExtractors.Verified.moments",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "levels",
+      "claim": "prop-levels",
+      "scope_limit": "The finite and Poisson optimization laws.",
+      "proof_free_statement": "PolylogExtractors.Paper.levels",
+      "lean_declaration": "PolylogExtractors.Bin.both_laws",
+      "conformance_declaration": "PolylogExtractors.Verified.levels",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "parity",
+      "claim": "parity",
+      "scope_limit": "The parity obstruction for truncated moments.",
+      "proof_free_statement": "PolylogExtractors.Paper.parity",
+      "lean_declaration": "PolylogExtractors.Harvest.Parity.example_law",
+      "conformance_declaration": "PolylogExtractors.Verified.parity",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "lower",
+      "claim": "lower",
+      "scope_limit": "Lower bound from observation of the first input.",
+      "proof_free_statement": "PolylogExtractors.Paper.lower",
+      "lean_declaration": "PolylogExtractors.Shortfall.profile",
+      "conformance_declaration": "PolylogExtractors.Verified.lower",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "reverse",
+      "claim": "lower",
+      "scope_limit": "The other order for pairs.",
+      "proof_free_statement": "PolylogExtractors.Paper.reverse",
+      "lean_declaration": "PolylogExtractors.Shortfall.other_order",
+      "conformance_declaration": "PolylogExtractors.Verified.reverse",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "half",
+      "claim": "prop-half",
+      "scope_limit": "The recovery criterion at error one half.",
+      "proof_free_statement": "PolylogExtractors.Paper.half",
+      "lean_declaration": "PolylogExtractors.Recovery.criterion",
+      "conformance_declaration": "PolylogExtractors.Verified.half",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "rounding",
+      "claim": "thm-round",
+      "scope_limit": "Both output lengths, the common alphabet and the converse criteria.",
+      "proof_free_statement": "PolylogExtractors.Paper.rounding",
+      "lean_declaration": "PolylogExtractors.Results.rounding",
+      "conformance_declaration": "PolylogExtractors.Verified.rounding",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "labels",
+      "claim": "labels",
+      "scope_limit": "Random labels on the reports.",
+      "proof_free_statement": "PolylogExtractors.Paper.labels",
+      "lean_declaration": "PolylogExtractors.Proofs.labels",
+      "conformance_declaration": "PolylogExtractors.Verified.labels",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "margin",
+      "claim": "constant",
+      "scope_limit": "Quantitative excess at the last bit.",
+      "proof_free_statement": "PolylogExtractors.Paper.margin",
+      "lean_declaration": "PolylogExtractors.Proofs.margin",
+      "conformance_declaration": "PolylogExtractors.Verified.margin",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "second",
+      "claim": "second",
+      "scope_limit": "Weighted first and second moments of the centered count.",
+      "proof_free_statement": "PolylogExtractors.Paper.second",
+      "lean_declaration": "PolylogExtractors.Expanded.Experiment.centered",
+      "conformance_declaration": "PolylogExtractors.Verified.second",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "last",
+      "claim": "last",
+      "scope_limit": "Discrete slack at the last bit.",
+      "proof_free_statement": "PolylogExtractors.Paper.last",
+      "lean_declaration": "PolylogExtractors.Tilt.lastBit",
+      "conformance_declaration": "PolylogExtractors.Verified.last",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "reserved",
+      "claim": "reserved",
+      "scope_limit": "The reserved-label comparison.",
+      "proof_free_statement": "PolylogExtractors.Paper.reserved",
+      "lean_declaration": "PolylogExtractors.Proofs.reserved",
+      "conformance_declaration": "PolylogExtractors.Verified.reserved",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "density",
+      "claim": "thm-dense",
+      "scope_limit": "Extraction when disclosing the dense summand.",
+      "proof_free_statement": "PolylogExtractors.Paper.density",
+      "lean_declaration": "PolylogExtractors.Density.result",
+      "conformance_declaration": "PolylogExtractors.Verified.density",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "rational",
+      "claim": "thm-dense",
+      "scope_limit": "Rational changes on the dense summand, in common field coordinates.",
+      "proof_free_statement": "PolylogExtractors.Paper.rational",
+      "lean_declaration": "PolylogExtractors.Coordinates.dense_lists",
+      "conformance_declaration": "PolylogExtractors.Verified.rational",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "column",
+      "claim": "thm-dense",
+      "scope_limit": "Test uniform Y, observations of X alone and changes sending Y to one common word.",
+      "proof_free_statement": "PolylogExtractors.Paper.column",
+      "lean_declaration": "PolylogExtractors.Coordinates.column_bounds",
+      "conformance_declaration": "PolylogExtractors.Verified.column",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "character-sum",
+      "claim": "character-sum",
+      "scope_limit": "Real pole values, including the signs that maximize the modulus.",
+      "proof_free_statement": "PolylogExtractors.Paper.characterSum",
+      "lean_declaration": "PolylogExtractors.Dense.Weil.character_sum",
+      "conformance_declaration": "PolylogExtractors.Verified.characterSum",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "shifts",
+      "claim": "thm-shifts",
+      "scope_limit": "Reversed disclosure and pairs, including the triple sum condition.",
+      "proof_free_statement": "PolylogExtractors.Paper.shifts",
+      "lean_declaration": "PolylogExtractors.Density.result",
+      "conformance_declaration": "PolylogExtractors.Verified.shifts",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "curve",
+      "claim": "thm-curve",
+      "scope_limit": "A single explicit family and the limiting error with reports.",
+      "proof_free_statement": "PolylogExtractors.Paper.curve",
+      "lean_declaration": "PolylogExtractors.ChangeCurve.attained",
+      "conformance_declaration": "PolylogExtractors.Verified.curve",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "extra-bit",
+      "claim": "cor-half",
+      "scope_limit": "Exact rounding with reports at error one half.",
+      "proof_free_statement": "PolylogExtractors.Paper.extraBit",
+      "lean_declaration": "PolylogExtractors.ChangeCurve.half_attained",
+      "conformance_declaration": "PolylogExtractors.Verified.extraBit",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "exact-half",
+      "claim": "cor-half",
+      "scope_limit": "The one-half converse under the weaker linear cost.",
+      "proof_free_statement": "PolylogExtractors.Paper.exactHalf",
+      "lean_declaration": "PolylogExtractors.ChangeCurve.Case.half_converse",
+      "conformance_declaration": "PolylogExtractors.Verified.exactHalf",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "coding",
+      "claim": "thm-code",
+      "scope_limit": "An exact sampler with transcript, marker and matching converse.",
+      "proof_free_statement": "PolylogExtractors.Paper.coding",
+      "lean_declaration": "PolylogExtractors.SplitState.one_report",
+      "conformance_declaration": "PolylogExtractors.Verified.coding",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "feedback",
+      "claim": "thm-feedback",
+      "scope_limit": "One uniform algorithm in each model for every positive number of reports.",
+      "proof_free_statement": "PolylogExtractors.Paper.feedback",
+      "lean_declaration": "PolylogExtractors.SplitState.all_programs",
+      "conformance_declaration": "PolylogExtractors.Verified.feedback",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "reports-bound",
+      "claim": "thm-feedback",
+      "scope_limit": "Limits on message length, communication and error for both models.",
+      "proof_free_statement": "PolylogExtractors.Paper.reportsBound",
+      "lean_declaration": "PolylogExtractors.SplitState.manyConverse",
+      "conformance_declaration": "PolylogExtractors.Verified.reportsBound",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "one-to-many",
+      "claim": "one-to-many",
+      "scope_limit": "A simulator with copies and no communication has the same batch converse.",
+      "proof_free_statement": "PolylogExtractors.Paper.oneToMany",
+      "lean_declaration": "PolylogExtractors.SplitState.oneToMany",
+      "conformance_declaration": "PolylogExtractors.Verified.oneToMany",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "batch",
+      "claim": "prop-batch",
+      "scope_limit": "Exact sampling within each decoder fiber of a batch code uses 2n−m fair bits.",
+      "proof_free_statement": "PolylogExtractors.Paper.batch",
+      "lean_declaration": "PolylogExtractors.SplitState.randomBatch",
+      "conformance_declaration": "PolylogExtractors.Verified.batch",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "widths",
+      "claim": "widths",
+      "scope_limit": "For every register construction with a computable bounded public width, a program computes the same map with its high marker. Decoding restores the whole word. This applies in particular to the maximum-length and recovery layouts.",
+      "proof_free_statement": "PolylogExtractors.Paper.widths",
+      "lean_declaration": "PolylogExtractors.Output.widths",
+      "conformance_declaration": "PolylogExtractors.Verified.widths",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "dense-widths",
+      "claim": "dense-widths",
+      "scope_limit": "The dense and rational constructions admit public output widths, including both orders of the inputs and the optional extra bit.",
+      "proof_free_statement": "PolylogExtractors.Paper.denseWidths",
+      "lean_declaration": "PolylogExtractors.Output.dense_widths",
+      "conformance_declaration": "PolylogExtractors.Verified.denseWidths",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "cut-widths",
+      "claim": "cut-widths",
+      "scope_limit": "The width of the sum map used for the two cut applications is computable from the public parameters under its length condition.",
+      "proof_free_statement": "PolylogExtractors.Paper.cutWidths",
+      "lean_declaration": "PolylogExtractors.Output.cut_widths",
+      "conformance_declaration": "PolylogExtractors.Verified.cutWidths",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "quarter",
+      "claim": "quarter",
+      "scope_limit": "At error one quarter with n ≥ 3, no observation and first threshold n−1, a sum map gives n−1 bits for a uniform disclosed source. At second threshold n−1 at most n−2 bits are possible.",
+      "proof_free_statement": "PolylogExtractors.Paper.quarter",
+      "lean_declaration": "PolylogExtractors.Sample.quarter_boundary",
+      "conformance_declaration": "PolylogExtractors.Verified.quarter",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "capacity",
+      "claim": "cor-capacity",
+      "scope_limit": "For ℓ ≤ n, t,m ≥ 1 and b ≥ 2 the view guarantee forces m+ℓ+2b ≤ n+8, with the stated batch and feedback bounds. For fixed t and positive fractional slack the programs achieve exponential precision uniformly, as does the exact batch construction without a time bound.",
+      "proof_free_statement": "PolylogExtractors.Paper.capacity",
+      "lean_declaration": "PolylogExtractors.SplitState.margins",
+      "conformance_declaration": "PolylogExtractors.Verified.capacity",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "complex-poles",
+      "claim": "character-sum",
+      "scope_limit": "If W has a simple zero where P is nonzero and both degrees are at most j ≥ 1, the trace sign sum of P/W has modulus at most 86j·2^⌊ν/2⌋, even for arbitrary complex values of modulus at most one at the poles.",
+      "proof_free_statement": "PolylogExtractors.Paper.characterSumComplex",
+      "lean_declaration": "PolylogExtractors.Dense.Weil.character_sum_complex",
+      "conformance_declaration": "PolylogExtractors.Verified.characterSumComplex",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "capacity-upper",
+      "claim": "cor-capacity",
+      "scope_limit": "For fixed t ≥ 1 and ℓ/n tending to α < 1, perfect correctness and eventual error at most one quarter bound any positive limiting rate m/(2n) by (1−α)/(t+1) in a batch and (1−α)/(2t) with feedback.",
+      "proof_free_statement": "PolylogExtractors.Paper.capacityUpper",
+      "lean_declaration": "PolylogExtractors.SplitState.capacity_upper",
+      "conformance_declaration": "PolylogExtractors.Verified.capacityUpper",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "achievable-rates",
+      "claim": "cor-capacity",
+      "scope_limit": "For fixed t ≥ 1 and ℓ/n tending to α < 1, every strictly smaller positive rate R has m = ⌊2Rn⌋ and b = ⌊n/v⌋ for a fixed v ≥ 1. The explicit thresholds are (1−α)/(2t) with feedback and (1−α)/(2⌊t/2⌋+2) for batches. Unrestricted batches reach every rate below (1−α)/(t+1).",
+      "proof_free_statement": "PolylogExtractors.Paper.achievableRates",
+      "lean_declaration": "PolylogExtractors.SplitState.achievable_rates",
+      "conformance_declaration": "PolylogExtractors.Verified.achievableRates",
+      "states_claim": true,
+      "hypotheses": []
+    }
+  ]
+}

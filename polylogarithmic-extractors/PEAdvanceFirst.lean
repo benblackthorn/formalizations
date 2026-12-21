@@ -1,0 +1,415 @@
+module
+
+public import PEAdvanceCount
+
+public section
+noncomputable section
+
+/-! # The transcript just before the first long read -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.Comparison
+open Thick Compression
+local notation "𝔽" => ZMod 2
+variable {n m d h r l w v p J q H : ℕ} {X Y : Type}
+variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
+
+namespace Start
+variable (K : Word v → Word (p+p) → Word d)
+variable (U : X → Y → Word n) (Z : Marks r → Word n →ₗ[𝔽] Word v)
+variable (A : X → Marks r → Word p → Word p) (B : Y → Marks r → Word p → Word p)
+
+abbrev Record (r v p : ℕ) := (Unit × Bundle r v) × Bundle r p × Bundle r p
+
+@[expose] def ask (A : X → Marks r → Word p → Word p) (i : Unit × Bundle r v)
+    (x : X) (j : Marks r) := A x j (window p 0 (i.2 j))
+
+@[expose] def tag (i : Record r v p) (j : Marks r) :=
+  Fin.append (window p 0 (i.1.2 j)) (i.2.1 j + i.2.2 j)
+
+@[expose] def distinguish (i : Record r v p) : Marks r → Word (p+p)
+  | none => tag i none
+  | some j => retag (tag i none) (tag i (some j))
+
+@[expose] def admissible (i : Record r v p) :=
+  ∀ j, tag i (some j) ≠ tag i none
+
+theorem admitted {i : Record r v p} (h : admissible i) (j : Marks r) :
+    distinguish i j = tag i j := by
+  cases j with
+  | none => rfl
+  | some j => exact retag_eq (h j)
+
+@[expose] def stage : Stage U r d where
+  Index := Record r v p
+  inst := inferInstance
+  len := 0 + Fintype.card (Marks r)*v
+  log := ((Log.start U).listen fun _ => Z).messages (ask A) (ask B)
+  keys i j := K (i.1.2 j) (distinguish i j)
+
+theorem len : (stage K U Z A B).len = (r+1)*v := by
+  change 0+Fintype.card (Marks r)*v = _
+  rw [zero_add,Compression.count]
+
+theorem count : Fintype.card (stage K U Z A B).Index = 2^((r+1)*(v+2*p)) := by
+  change Fintype.card ((Unit × Bundle r v) × Bundle r p × Bundle r p) = _
+  rw [Fintype.card_prod,Fintype.card_prod,Fintype.card_prod,Fintype.card_unit,one_mul,
+    Compression.size,Compression.size,two_mul,mul_add,mul_add,pow_add,pow_add]
+
+end Start
+
+end PolylogExtractors.Comparison
+
+end
+
+/-! ## Only the true names and answers contribute -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.Comparison
+open Thick Compression
+local notation "𝔽" => ZMod 2
+variable {n m d h r l w v p J q H : ℕ} {X Y : Type}
+variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
+variable (K : Word v → Word (p+p) → Word d) (Q Q' : Word m →ₗ[𝔽] Word v)
+variable (A A' : Word p → Word p) (B B' : Word p → Word p)
+theorem reconstruct (f : Word d → Word d → ℝ) (z : Word m) :
+    testAt K Q Q' A A' B B' f z = ∑ j, selected K Q Q' A A' B B' f z j := by
+  rw [Fintype.sum_eq_single (entry Q Q' B B' z)]
+  · simp [selected,entry,reply,panel,testAt,origin,role]
+  rintro ⟨⟨s,t⟩,u,v'⟩ h
+  by_cases h₁ : window p 0 (Q z) = s
+  · by_cases h₂ : window p 0 (Q' z) = t
+    · have hn : (B s,B' t) ≠ (u,v') := by
+        intro he
+        apply h
+        simp only [entry,h₁,h₂,he]
+      simp only [selected,reply,hn,↓reduceIte,zero_mul]
+    · simp [selected,panel,h₂]
+  · simp [selected,panel,h₁,ite_self]
+
+end PolylogExtractors.Comparison
+
+end
+
+/-! ## Comparison with the local evaluations fixed -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.Comparison
+open Thick Compression
+local notation "𝔽" => ZMod 2
+variable {n m d h r l w v p J q H : ℕ} {X Y : Type} [Fintype X] [Fintype Y]
+variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
+variable {K : Word v → Word (p+p) → Word d}
+variable {P : Word n →ₗ[𝔽] Word m} {Q : Word m →ₗ[𝔽] Word v} {R : ℕ}
+theorem Starts.panel_sum (hk : Starts K) (e : Excludes S h μ U)
+    (hp : ∀ x y, 0 ≤ μ x y) (ht : PerRow μ S P Q R) (Q' : Word m →ₗ[𝔽] Word v)
+    {a b : X → Word (p+p)} (hne : ∀ x, b x ≠ a x)
+    (s t : Word p) {f : X → Word d → Word d → ℝ}
+    (hf : ∀ x y, Weight (fun z => f x z y)) (hz : ∀ x y, ∑ z, f x z y = 0)
+    {B : Y → ℝ} (hb : Weight B) :
+    |∑ x, ∑ y, μ x y * B y * panel K Q Q' (a x) (b x) s t (f x) (P (U x y))| ≤
+      total μ * ((2:ℝ)^R * (1/2^d)) + (2:ℝ)^m * (1/2^h) := by
+  refine e.by_rows hp P _ B (fun x => panel_weight Q Q' _ _ _ _ (hf x)) hb ?_
+  intro x y hμ
+  obtain ⟨e',D,A,hA,hD,ha⟩ := ht x y hμ
+  refine ⟨univ.filter fun a => D a ∈ A,fun z h => mem_filter.mpr ⟨mem_univ _,ha z h⟩,?_⟩
+  intro z
+  exact (inside_bound D A _ (hk.panel_bias hD Q' (hne x) s t (hf x) (hz x)) z).trans
+    (mul_le_mul_of_nonneg_right (by exact_mod_cast hA) (by positivity))
+
+end PolylogExtractors.Comparison
+
+end
+
+/-! ## Charging the four short prescriptions -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.Comparison
+open Thick Compression
+local notation "𝔽" => ZMod 2
+variable {n m d h r l w v p J q H : ℕ} {X Y : Type} [Fintype X] [Fintype Y]
+variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
+variable {K : Word v → Word (p+p) → Word d}
+variable {P : Word n →ₗ[𝔽] Word m} {Q : Word m →ₗ[𝔽] Word v} {R : ℕ}
+theorem Starts.estimate (hk : Starts K) (e : Excludes S h μ U)
+    (hμ : ∀ x y, 0 ≤ μ x y) (hp : 1 ≤ p)
+    (ht : PerRow μ S P Q R) (Q' : Word m →ₗ[𝔽] Word v)
+    (A A' : X → Word p → Word p) (B B' : Y → Word p → Word p)
+    (f : X → Word d → Word d → ℝ) (hf : ∀ x y, Weight (fun z => f x z y))
+    (hz : ∀ x y, ∑ z, f x z y = 0) :
+    |∑ x, ∑ y, μ x y * testAt K Q Q' (A x) (A' x) (B y) (B' y) (f x) (P (U x y))| ≤
+      2^(4*p) * (total μ * ((2:ℝ)^R * (1/2^d)) + (2:ℝ)^m * (1/2^h)) := by
+  have term (j : Entry p) :
+      |∑ x, ∑ y, μ x y *
+        selected K Q Q' (A x) (A' x) (B y) (B' y) (f x) (P (U x y)) j| ≤
+      total μ * ((2:ℝ)^R * (1/2^d)) + (2:ℝ)^m * (1/2^h) := by
+    let a (x : X) := role (A x) j.1.1 j.2.1
+    let b (x : X) := retag (a x) (role (A' x) j.1.2 j.2.2)
+    simp only [selected,← mul_assoc (μ _ _)]
+    exact hk.panel_sum e hμ ht Q' (a := a) (b := b)
+      (fun _ => retag_ne hp _ _) j.1.1 j.1.2 (f := f) hf hz
+      (B := fun y => reply (B y) (B' y) j) (fun y => reply_bound _ _ _)
+  simp_rw [reconstruct K Q Q',mul_sum,
+    sum_comm (s := (univ : Finset Y)) (t := (univ : Finset (Entry p)))]
+  rw [sum_comm]
+  refine (abs_sum_le_sum_abs _ _).trans ((sum_le_sum fun j _ => term j).trans ?_)
+  rw [sum_const, card_univ, entry_card,nsmul_eq_mul]
+  simp
+
+end PolylogExtractors.Comparison
+
+end
+
+/-! ## One cover guarantee for every rival -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.Comparison
+open Thick Compression
+local notation "𝔽" => ZMod 2
+variable {n m d h r l w v p J q H : ℕ} {X Y : Type}
+variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
+
+@[expose] def HasCovers (μ : X → Y → ℝ) (S : X → Finset (Word n))
+    (Z : Word n →ₗ[𝔽] Word v) (p : ℕ) :=
+  ∀ Z' : Word n →ₗ[𝔽] Word v, PerRow μ S (join Z Z') (Six.cut (v+v) v 0) (2^14*p)
+
+theorem has_covers : ∃ C : ℕ, 1 ≤ C ∧
+    ∀ {n v J p : ℕ}, 1 ≤ p → v+v ≤ 2^200*p → C ≤ J →
+    ∀ {X Y : Type} (μ : X → Y → ℝ) (S : X → Finset (Word n))
+      (Z : Word n →ₗ[𝔽] Word v),
+    (∀ x y, μ x y ≠ 0 → ∀ z, cost J (S x) (Flat.transpose Z z) ≤ J → z = 0) →
+    HasCovers μ S Z p := by
+  obtain ⟨C,hC,h⟩ := per_row
+  refine ⟨C,hC,?_⟩
+  intro n v J p hp hv hj X Y μ S Z hg Z'
+  refine h hp hv hj μ S _ _ ?_
+  intro x y hμ z
+  rw [← LinearMap.comp_apply,← transpose_comp,first_join]
+  exact hg x y hμ z
+
+end PolylogExtractors.Comparison
+
+end
+
+/-! ## The total loss including all prescribed information -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.Comparison
+open Thick
+local notation "𝔽" => ZMod 2
+variable {n m d h r l w v p J q H : ℕ} {X Y : Type}
+variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
+
+theorem initial_price {m p R d H h : ℕ} (a : R+4*p+H ≤ d) (b : m+4*p ≤ h/2)
+    {x : ℝ} (hx : 0 ≤ x) :
+    2^(4*p) * (x * ((2:ℝ)^R * (1/2^d)) + 2^m * (1/2^h)) ≤
+      x * (1/2^H) + 1/2^(h/2) := by
+  rw [mul_add,mul_left_comm _ x,mul_left_comm _ ((2:ℝ)^R),← mul_assoc (2^R),
+      ← pow_add,mul_left_comm _ ((2:ℝ)^m),← mul_assoc (2^m),← pow_add]
+  exact add_le_add (mul_le_mul_of_nonneg_left (History.Schedule.scaled_fee a) hx)
+    (History.Schedule.scaled_fee (by omega))
+
+end PolylogExtractors.Comparison
+
+end
+
+/-! ## One rival after the two short local conversations -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.Comparison
+open Thick Compression
+local notation "𝔽" => ZMod 2
+variable {n m d h r l w v p J q H : ℕ} {X Y : Type} [Fintype X] [Fintype Y]
+variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
+variable (Z Z' : Word n →ₗ[𝔽] Word v)
+variable (A A' : X → Word p → Word p) (B B' : Y → Word p → Word p)
+@[expose] def primary (K : Word v → Word (p+p) → Word d)
+    (U : X → Y → Word n) (Z : Word n →ₗ[𝔽] Word v)
+    (A : X → Word p → Word p) (B : Y → Word p → Word p) (x : X) (y : Y) :=
+  K (Z (U x y)) (origin (A x) (B y) (Z (U x y)))
+
+@[expose] def challenger (K : Word v → Word (p+p) → Word d)
+    (U : X → Y → Word n) (Z Z' : Word n →ₗ[𝔽] Word v)
+    (A A' : X → Word p → Word p) (B B' : Y → Word p → Word p) (x : X) (y : Y) :=
+  K (Z' (U x y)) (retag (origin (A x) (B y) (Z (U x y))) (origin (A' x) (B' y) (Z' (U x y))))
+
+theorem Starts.pair {K : Word v → Word (p+p) → Word d} (hk : Starts K)
+    (e : Excludes S h μ U) (hμ : ∀ x y, 0 ≤ μ x y) (hp : 1 ≤ p)
+    (ht : HasCovers μ S Z p) (hd : 2^14*p+4*p+H ≤ d) (hh : v+v+4*p ≤ h/2)
+    (f : X → Word d → Word d → ℝ) (hf : ∀ x y, Weight (fun z => f x z y))
+    (hz : ∀ x y, ∑ z, f x z y = 0) :
+    |∑ x, ∑ y, μ x y * f x (primary K U Z A B x y)
+      (challenger K U Z Z' A A' B B' x y)| ≤ total μ * (1/2^H) + 1/2^(h/2) := by
+  have H := hk.estimate e hμ hp (ht Z') (Six.cut (v+v) v v) A A' B B' f hf hz
+  refine le_trans (le_of_eq ?_) (H.trans (initial_price hd hh
+    (sum_nonneg fun x _ => sum_nonneg fun y _ => hμ x y)))
+  apply congrArg abs
+  refine sum_congr rfl fun x _ => sum_congr rfl fun y _ => ?_
+  simp only [testAt,← LinearMap.comp_apply,first_join,second_join]
+  rfl
+
+end PolylogExtractors.Comparison
+
+end
+
+/-! ## Overestimating the history by all prefixes and one rival word -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.Comparison
+open Thick Compression
+local notation "𝔽" => ZMod 2
+variable {n m d h r l w v p J q H : ℕ} {X Y : Type}
+variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
+
+namespace Start
+variable (K : Word v → Word (p+p) → Word d)
+variable (U : X → Y → Word n) (Z : Marks r → Word n →ₗ[𝔽] Word v)
+variable (A : X → Marks r → Word p → Word p) (B : Y → Marks r → Word p → Word p)
+variable (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽] Word l)
+
+theorem one_mark {I : Finset (Fin r)} (hi : I.card ≤ 1) :
+    ∃ j : Marks r, ∀ i ∈ I, some i = j := by
+  by_cases hn : I.Nonempty
+  · obtain ⟨j,hj⟩ := hn
+    exact ⟨some j,fun i he => congrArg some (card_le_one.mp hi i he j hj)⟩
+  exact ⟨none,fun i he => False.elim (hn ⟨i,he⟩)⟩
+
+@[expose] def space (j : Marks r) (z : Word d) :=
+  allRows Z ⊔ rows ((R.draw z).comp (O j))
+
+theorem size (j : Marks r) (z : Word d) :
+    Module.finrank 𝔽 (space Z R O j z) ≤ (r+1)*v+w :=
+  (dim_add _ _).trans (Nat.add_le_add (dim_all _) (rows_size _))
+
+@[expose] def rival (j : Marks r) :=
+  challenger K U (Z none) (Z j) (fun x => A x none) (fun x => A x j)
+    (fun y => B y none) (fun y => B y j)
+
+theorem space_contains {I : Finset (Fin r)} {j : Marks r} (hi : ∀ i ∈ I, some i = j)
+    (x : X) (y : Y) :
+    let D := stage K U Z A B
+    D.span R O (D.log.atPair x y) I ≤ space Z R O j (rival K U Z A B j x y) := by
+  refine sup_le ((show rows ((stage K U Z A B).log.map
+    ((stage K U Z A B).log.atPair x y)) ≤ allRows Z from ?_).trans
+    le_sup_left) (hull_le.mpr ?_)
+  · exact (Log.start U).contained (fun _ => Z) ((stage K U Z A B).log.atPair x y).1
+      (by change rows (0 : Word n →ₗ[𝔽] Word 0) ≤ _;rw [zero_rows];exact bot_le)
+      (member_all Z)
+  intro i he
+  have hj := hi i he
+  subst j
+  exact le_sup_right
+
+end Start
+
+end PolylogExtractors.Comparison
+
+end
+
+/-! ## The small exceptional set of prefixes -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.Comparison
+open Thick Compression
+local notation "𝔽" => ZMod 2
+variable {n m d h r l w J q H : ℕ} {X Y : Type}
+variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
+
+namespace Stage
+variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽] Word l)
+
+@[expose] def fault (s : Finset (Word n)) (J q : ℕ)
+    (I K : Finset (Fin r)) (u : A.Index × Bundle r d) : Finset (Word d) :=
+  if A.accepted R O s J q I K u.1 then
+    univ.filter fun z => ¬ A.passes R O s J u.1 I K u.2 z
+  else ∅
+
+theorem fault_bound (e : R.shortLaw q H) (s : Finset (Word n)) (J : ℕ)
+    {I K : Finset (Fin r)} (hI : (2*I.card+1)*d ≤ w/4)
+    (u : A.Index × Bundle r d) :
+    density (A.fault R O s J q I K u) ≤ 1/(2:ℝ)^H := by
+  rw [fault]
+  split
+  next h =>
+    refine e (A.words R O u.1 none) (A.span R O u.1 K)
+      (A.extra R O u.1 I u.2) (cost J s) (triangle J s)
+      ((A.extra_size R O u.1 I u.2).trans hI) ?_
+    rw [words, transpose_comp]
+    exact h.2.2
+  · simp only [density,card_empty,Nat.cast_zero,zero_div]
+    positivity
+
+theorem fault_clear (s : Finset (Word n)) {I K : Finset (Fin r)}
+    {u : A.Index × Bundle r d} (e : (A.fault R O s J q I K u).Nonempty) :
+    ClearAt (A.heads R O u.1 none) (rows ((A.reveal R O I).map u)) s := by
+  by_cases h : A.accepted R O s J q I K u.1
+  · exact (A.safe_head R O h.1).mono (A.prefix_rows R O I u)
+  · simp [fault,h] at e
+
+end Stage
+
+end PolylogExtractors.Comparison
+
+end
+
+/-! ## The weighted mass of a failed short read -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.Comparison
+open Thick Compression
+local notation "𝔽" => ZMod 2
+variable {n m d h r l w J q H : ℕ} {X Y : Type} [Fintype X] [Fintype Y]
+variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
+
+namespace Stage
+variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽] Word l)
+
+@[expose] def oneReject (S : X → Finset (Word n)) (J q : ℕ)
+    (I K : Finset (Fin r)) (x : X) (y : Y) :=
+  let u := (A.reveal R O I).atPair x y
+  A.heads R O u.1 none (U x y) ∈ A.fault R O (S x) J q I K u
+
+theorem one_price (J : ℕ) (e : Excludes S h μ U) (hp : ∀ x y, 0 ≤ μ x y)
+    (hs : R.shortLaw q H) {I K : Finset (Fin r)} (hI : (2*I.card+1)*d ≤ w/4) :
+    mass μ (A.oneReject R O S J q I K) ≤ total μ * (1/(2:ℝ)^H) +
+      Fintype.card (A.Index × Bundle r d) * ((2:ℝ)^d * (1/2^h)) :=
+  (A.reveal R O I).hit e hp (fun i => A.heads R O i.1 none)
+    (fun i x => A.fault R O (S x) J q I K i)
+    (fun i x _ _ => A.fault_bound R O hs (S x) J hI i)
+    (fun _ x _ _ he => A.fault_clear R O (S x) he)
+
+end Stage
+
+end PolylogExtractors.Comparison
+
+end

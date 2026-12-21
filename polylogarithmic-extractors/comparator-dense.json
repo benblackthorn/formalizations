@@ -1,0 +1,19 @@
+{
+  "challenge_module": "PEDenseChallenge",
+  "solution_module": "PEProofs",
+  "theorem_names": [
+    "PolylogExtractors.Verified.density",
+    "PolylogExtractors.Verified.rational",
+    "PolylogExtractors.Verified.column",
+    "PolylogExtractors.Verified.characterSum",
+    "PolylogExtractors.Verified.shifts",
+    "PolylogExtractors.Verified.denseWidths",
+    "PolylogExtractors.Verified.characterSumComplex"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

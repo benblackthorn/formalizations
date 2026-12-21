@@ -1,0 +1,20 @@
+{
+  "challenge_module": "PEChangesChallenge",
+  "solution_module": "PEProofs",
+  "theorem_names": [
+    "PolylogExtractors.Verified.changes",
+    "PolylogExtractors.Verified.rounding",
+    "PolylogExtractors.Verified.labels",
+    "PolylogExtractors.Verified.margin",
+    "PolylogExtractors.Verified.reserved",
+    "PolylogExtractors.Verified.curve",
+    "PolylogExtractors.Verified.extraBit",
+    "PolylogExtractors.Verified.exactHalf"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
