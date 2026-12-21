@@ -3,6 +3,7 @@ module
 -- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
 
 public import ADFourier
+import ADBinary
 
 /-! Restricting the spectrum to a coset and projecting the original law. -/
 

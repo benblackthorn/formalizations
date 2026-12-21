@@ -3,6 +3,7 @@ module
 -- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
 
 public import ADRate
+import ADBinary
 import ADProjection
 import ADFourier
 

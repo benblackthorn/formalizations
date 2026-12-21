@@ -2,7 +2,6 @@ module
 
 -- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
 
-public import ADBinary
 public import ADSlope
 
 /-! Image laws and conditional weights under projection. -/

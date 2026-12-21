@@ -226,9 +226,6 @@ variable {n m : ℕ}
   | .pair => fun z => window m 0 z + window m n z
   | .sum => window m 0
 
-theorem dims (b : Mode) (n : ℕ) : n ≤ ambient b n ∧ ambient b n ≤ n+n := by
-  cases b <;> simp [ambient]
-
 theorem first_inj (b : Mode) (n : ℕ) : Function.Injective (first b n) := by
   cases b
   · exact west_inj

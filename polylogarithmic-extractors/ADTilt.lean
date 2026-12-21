@@ -3,6 +3,7 @@ module
 -- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
 
 public import ADRate
+import ADGrowth
 
 /-! # The tilted law in the relative estimate (Section 8.1)
 

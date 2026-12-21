@@ -33,7 +33,8 @@ variable {γ : ℝ} {R G D H : ℕ} {p : Plan} (b : Layout γ R G D H p) (h : Lo
 open JointChanges.Plan Disclosure
 
 theorem dim (b : Layout γ R G D H p) : 1 ≤ p.n ∧ p.k ≤ p.n :=
-  ⟨b.setup.dim.trans (dims _ _).1,b.setup.cap.trans (dims _ _).1⟩
+  let lo := (ambient_bounds p.mode p.v.n).1
+  ⟨b.setup.dim.trans lo, b.setup.cap.trans lo⟩
 
 @[expose] def long : LongRequest :=
   ⟨⟨p.n,p.m-3*p.u,p.u+3,b.dim.1,by have := b.dim; have := b.setup.valid_m; omega,by omega⟩,

@@ -289,7 +289,7 @@ theorem surprise_eq {x : Ω} (h : 0 < p.mass x) :
 
 theorem mean_surprise : mean p (surprise p X W) = givenH p X W := by
   rw [mean_congr (p := p) (fun _ h => surprise_eq p X W h), mean_sub]
-  simp only [mean, givenH, ent_eq_atom, neg_sub_neg]
+  rw [mean, mean, givenH, ent_eq_atom, ent_eq_atom, neg_sub_neg]
 
 theorem prob_congr {x y : Ω} (hx : X x = X y) (hw : W x = W y) :
     prob p X W x = prob p X W y := by

@@ -2,7 +2,6 @@ module
 
 -- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
 
-public import ADGrowth
 public import ADMixLower
 
 /-! Preservation of the slope test and its collision entropy consequence. -/

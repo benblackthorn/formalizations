@@ -5,6 +5,7 @@ module
 public import ADProduct
 public import ADFourier
 import ADCount
+import ADGrowth
 
 /-! # Tensor amplification and the rate for repeated sums
 

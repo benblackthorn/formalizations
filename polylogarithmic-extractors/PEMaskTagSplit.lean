@@ -1,7 +1,7 @@
 module
 
-public import PECloudMasks
 public import PETaggedBridge
+import PECloudMasks
 import PECloud
 
 public section
