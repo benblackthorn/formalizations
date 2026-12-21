@@ -4,7 +4,6 @@ module
 
 public import OAITensorDiagonalPatchCrossing
 public import OAITensorRobustBlockSpec
-public import OAITensorTropicalTrajectory
 public import OAITensorWireGeometryLogPrice
 
 import OAITensorTropicalBlock

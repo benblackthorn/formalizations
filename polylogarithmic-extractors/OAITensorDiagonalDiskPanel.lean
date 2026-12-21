@@ -1,8 +1,8 @@
 module
 
 /- Adapted from OpenAI Math (Apache-2.0), d8a83e95f. Changes listed in PROVENANCE.md. -/
-public import OAITensorDiagonalDiskEuler
 public import OAITensorDiagonalDiskSpec
+import OAITensorDiagonalDiskEuler
 
 /-!
 # Panel checker

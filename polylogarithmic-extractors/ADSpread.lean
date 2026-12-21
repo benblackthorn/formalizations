@@ -5,7 +5,6 @@ module
 public import ADNoise
 public import ADCharacters
 public import ADImage
-import ADReturn
 
 /-! Passing from the per-scale estimate of Lemma 4.1 to spread in Section 5. -/
 

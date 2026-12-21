@@ -89,7 +89,7 @@ lake --no-cache --keep-toolchain build \
   PEDenseChallenge PELengthChallenge PEMomentsChallenge PESeedChallenge
 ```
 
-The example uses two Lean threads. On machines with limited memory, set `LEAN_NUM_THREADS=1` in both command blocks. Run the comparisons in sequence so they can reuse the same compiled dependencies.
+Both examples use two Lean threads. Run the comparisons in sequence to reuse the compiled dependencies. On machines with limited memory, set `LEAN_NUM_THREADS=1` in both examples and change `--jobs=2` to `--jobs=1` for con-ron. Lake 4.37.1 requests four threads for nanoda.
 
 Use Lean 4.37.1 and the revisions in [lake-manifest.json](lake-manifest.json). The Mathlib 4.37.1 release at `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` uses the same Lean version. The commands build all dependencies from source. Allow time and disk space for the first build.
 
@@ -122,7 +122,7 @@ Inspect the types as well as the axiom lists. The permitted axioms are `propext`
 
 For a separate check, use an unprivileged Linux account with Git, Python 3, [Elan](https://github.com/leanprover/elan) and bubblewrap. Start in a fresh copy of the directory containing this README and `lakefile.toml`, with no `.lake` directory. Review the package, its dependencies and each Challenge first. Use `lake help comparator` for the sandbox and trust assumptions. Select the configuration explicitly. For example, `lake comparator --config=comparator-length.json` checks the length family with Lean.
 
-To check all 64 statements with Lean, nanoda and verified con-ron, run the following **instead**. The temporary configuration adds only the paths of the two extra kernels shipped with Lean. The build needs access to the pinned dependencies.
+To check all 64 statements with Lean, nanoda and verified con-ron, run the following **instead**. The temporary configuration selects the two extra kernels shipped with Lean. It runs con-ron in verified mode with two workers. The build needs access to the pinned dependencies.
 
 ```bash
 (
@@ -141,7 +141,7 @@ tools = Path(sys.argv[1]) / "bin"
 config = json.loads(Path(sys.argv[3]).read_text())
 config["external_kernels"] = {
     "nanoda": [str(tools / "nanoda_bin")],
-    "con-ron": [str(tools / "con-ron")],
+    "con-ron": [str(tools / "con-ron"), "--jobs=2", "--verified"],
 }
 Path(sys.argv[2]).write_text(json.dumps(config))
 PY

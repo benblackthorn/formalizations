@@ -2,6 +2,7 @@ module
 
 public import PEAtomTagSupport
 public import PEBlockCutCorner
+import PEAlmostBilinear
 
 public section
 noncomputable section

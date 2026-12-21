@@ -1,8 +1,8 @@
 module
 
 public import Mathlib.Logic.Equiv.Fintype
-public import PEAlmostBilinear
 public import PEChamberMass
+import PEAlmostBilinear
 
 public section
 noncomputable section

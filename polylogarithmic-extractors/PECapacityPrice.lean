@@ -1,7 +1,6 @@
 module
 
 public import PEBookResults
-public import PETalk
 import PECodecManyConverse
 
 public section

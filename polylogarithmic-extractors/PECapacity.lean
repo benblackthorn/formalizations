@@ -1,7 +1,8 @@
 module
 
-public import PECapacityPrice
-public import PECodecMany
+public import PEBookResults
+import PECapacityPrice
+import PECodecMany
 import PECodecRandomBatch
 
 public section

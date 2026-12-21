@@ -4,7 +4,7 @@ module
 
 public import ADRate
 import ADProjection
-import ADRestrict
+import ADFourier
 
 /-! # The relative estimate (Lemma 8.1, Section 8.1)
 

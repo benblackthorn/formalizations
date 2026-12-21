@@ -19,6 +19,7 @@ Of the 37 modules, 15 are byte for byte the originals. Each changed file has a s
 | ADNoise | 467–470, 552–572 |
 | ADPiece | 81–207 |
 | ADProduct | 352–357, 363–372, 397–411, 443–451 |
+| ADRelative | 4 |
 | ADRestrict | 3–4 |
 | ADResults | 3–5, 8–9, 15–16, 23–49, 54–97 |
 | ADReturn | 107–121, 129–186, 335–340, 541–623, 843–857, 860–969 |
@@ -28,7 +29,7 @@ Of the 37 modules, 15 are byte for byte the originals. Each changed file has a s
 | ADTupleStep | 4 |
 | ApproximateDuality | 4–5, 80–97, 105–153, 172–1072, 1139–1318 |
 
-We revised the introductions to ADBinary and ADResults. ADSpread now imports ADCharacters and ADImage publicly and ADReturn privately. ADCost, ADNoise, ADPiece and ADProduct obtain the finiteness instance for additive subgroups from `Mathlib.Data.SetLike.Fintype`. These four direct imports let us omit the matrix rank import from ApproximateDuality.
+We revised the introductions to ADBinary and ADResults. ADSpread now imports ADCharacters and ADImage directly. ADRelative imports ADFourier privately in place of ADRestrict. ADCost, ADNoise, ADPiece and ADProduct obtain the finiteness instance for additive subgroups from `Mathlib.Data.SetLike.Fintype`. These four direct imports let us omit the matrix rank import from ApproximateDuality.
 
 We separate the imports needed for statements from those needed only inside proofs. ADCharacters and ADReturn now import ApproximateDuality directly. ADDeficit, ADRelative and ADSpectrum import ADRate directly. In each case the direct import is public. The table lists the earlier imports we made private, grouping the public imports first in each file.
 
@@ -37,7 +38,7 @@ We separate the imports needed for statements from those needed only inside proo
 | ADCharacters | ADSigns, ADMixLower |
 | ADDeficit | ADPiece, ADTilt, ADProjection, ADRestrict |
 | ADIndep | ADConditional, ADFibres |
-| ADRelative | ADProjection, ADRestrict |
+| ADRelative | ADProjection |
 | ADResults | ADIndep, ADRelative, ADSpectrum, ADDeficit, ADTensor |
 | ADReturn | ADGrowth, ADMixLower |
 | ADSelect | ADPiece |
@@ -49,7 +50,7 @@ We separate the imports needed for statements from those needed only inside proo
 
 We use [Inner Product against Low Probabilistic Rank, commit 18bf05d](https://github.com/benblackthorn/formalizations/tree/18bf05d67bf53618e6c2edfc1be082572a51fade/inner-product-probabilistic-rank), by Benedek Blackthorn. The extractor uses the weighted sum estimate in [WMultiTest](WMultiTest.lean), the gate estimate in [WGLevels](WGLevels.lean) and the individual leaf tests. Follow their imports to the planar wire inequality. The proofs are part of this project. The only direct dependencies fetched by Lake are Mathlib and PFR.
 
-Of the 166 files used from the Walsh project, 151 are byte for byte the originals. The first five changed files omit the following ranges of lines, counted at the linked revision. These cuts remove statements and applications used only in that paper and unnecessary imports. The retained proofs have their original bodies except for one redundant tactic described below.
+Of the 166 files used from the Walsh project, 149 are byte for byte the originals. The first five changed files omit the following ranges of lines, counted at the linked revision. These cuts remove statements and applications used only in that paper and unnecessary imports. The retained proofs have their original bodies except for one redundant tactic described below.
 
 | Module | Lines removed in the source revision |
 | --- | --- |
@@ -86,6 +87,8 @@ The shared imports also make seven individual Mathlib imports redundant. We remo
 | PatchFinish | 9 | Mathlib.Tactic.Ring |
 | PatchStraighten | 9 | Mathlib.Order.Filter.AtTopBot.Archimedean |
 | PatchUncross | 8 | Mathlib.Tactic.Linarith |
+
+In OAITensorDiagonalDiskPanel the import of OAITensorDiagonalDiskEuler on line 4 of the Walsh revision is now private and follows the public import of OAITensorDiagonalDiskSpec. OAITensorTropicalCrossing obtains OAITensorTropicalTrajectory through the private import of OAITensorTropicalBlock, so we removed line 7 of the Walsh revision.
 
 ## Planar wire sources
 
