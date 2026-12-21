@@ -2,8 +2,9 @@ module
 
 -- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
 
-public import ADGrowth
-public import ADMixLower
+public import ApproximateDuality
+import ADGrowth
+import ADMixLower
 
 public section
 noncomputable section

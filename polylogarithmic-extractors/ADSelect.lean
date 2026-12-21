@@ -1,7 +1,9 @@
 module
 
-public import ADPiece
+-- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
+
 public import ADRate
+import ADPiece
 
 /-! # Geometric selection for the halving argument (Lemma 8.2, Section 8.2)
 

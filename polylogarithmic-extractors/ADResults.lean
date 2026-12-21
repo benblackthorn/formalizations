@@ -3,11 +3,11 @@ module
 -- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
 
 public import ADRate
-public import ADIndep
-public import ADRelative
-public import ADSpectrum
-public import ADDeficit
-public import ADTensor
+import ADIndep
+import ADRelative
+import ADSpectrum
+import ADDeficit
+import ADTensor
 
 /-! The repeated-list estimate from Approximate Duality. -/
 

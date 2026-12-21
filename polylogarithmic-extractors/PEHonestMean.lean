@@ -1,7 +1,7 @@
 module
 
 public import PECodecSalt
-public import PERationals
+import PERationals
 
 public section
 noncomputable section

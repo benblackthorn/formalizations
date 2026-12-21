@@ -1,7 +1,7 @@
 module
 
-public import ADCharacters
-public import ADImage
+-- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
+
 public import ADFourier
 
 /-! Restricting the spectrum to a coset and projecting the original law. -/

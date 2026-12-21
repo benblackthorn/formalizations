@@ -1,7 +1,7 @@
 module
 
-public import PEAvoidKernel
 public import PERankUnionMatrix
+import PEAvoidKernel
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.FieldTheory.Finiteness
 

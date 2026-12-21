@@ -1,9 +1,12 @@
 module
 
-public import ADProjection
-public import ADSpecMoment
-public import ADSelect
-public import ADHalving
+-- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
+
+public import ADRate
+import ADProjection
+import ADSpecMoment
+import ADSelect
+import ADHalving
 
 /-! Iteration inside the large spectrum (Section 8.2). -/
 

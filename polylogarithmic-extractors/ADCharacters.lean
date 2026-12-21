@@ -2,8 +2,9 @@ module
 
 -- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
 
-public import ADSigns
-public import ADMixLower
+public import ApproximateDuality
+import ADSigns
+import ADMixLower
 
 /-!
 # Character pairings and even moments

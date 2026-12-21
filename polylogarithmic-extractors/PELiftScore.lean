@@ -1,8 +1,8 @@
 module
 
 public import PESurplusFirst
-public import WRGap
-public import WSign
+import WRGap
+import WSign
 
 public section
 noncomputable section

@@ -1,7 +1,7 @@
 module
 
-public import PEMaxRows
 public import PEStaggerMoveBridge
+import PEMaxRows
 import PECone
 import PEJointCellsRestore
 

@@ -1,7 +1,7 @@
 module
 
 public import PEExerciseProducts
-public import PEInputSizes
+import PEInputSizes
 import PEProofs
 
 public section

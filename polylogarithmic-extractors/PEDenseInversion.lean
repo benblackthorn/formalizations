@@ -1,7 +1,7 @@
 module
 
 public import PEChangeCurveExponential
-public import PEChangeCurveWinning
+import PEChangeCurveWinning
 
 public section
 noncomputable section

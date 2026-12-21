@@ -1,7 +1,7 @@
 module
 
 public import PEArcProofPairing
-public import PEPairsBias
+import PEPairsBias
 
 public section
 noncomputable section

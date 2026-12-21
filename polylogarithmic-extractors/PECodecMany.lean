@@ -1,7 +1,7 @@
 module
 
-public import PEArcProof
 public import PECodecObserve
+import PEArcProof
 
 public section
 noncomputable section

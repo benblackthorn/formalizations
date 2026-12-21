@@ -1,8 +1,6 @@
 module
 
-public import Mathlib.Algebra.Algebra.ZMod
 public import PEMateCost
-
 import Mathlib.FieldTheory.Finite.Basic
 
 public section

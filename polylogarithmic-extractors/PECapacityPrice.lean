@@ -1,8 +1,8 @@
 module
 
-public import PECodecManyConverse
-public import PEArcProof
 public import PEBookResults
+public import PETalk
+import PECodecManyConverse
 
 public section
 noncomputable section

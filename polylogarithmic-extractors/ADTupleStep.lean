@@ -1,9 +1,10 @@
 module
 
-public import ADLog
-public import ApproximateDuality
-public import ADGrowth
+-- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
+
 public import Mathlib.GroupTheory.Index
+public import ADLog
+import ADGrowth
 
 /-! # Compression of linear forms (Theorem 2.1, `thm:tuple`)
 

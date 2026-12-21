@@ -1,8 +1,8 @@
 module
 
-public import ADFibres
 public import Mathlib.Data.Finset.Max
 public import PEStaggerGuess
+import ADFibres
 
 public section
 noncomputable section

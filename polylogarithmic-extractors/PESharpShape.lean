@@ -1,7 +1,7 @@
 module
 
 public import PEBorderCost
-public import PERationals
+import PERationals
 
 public section
 noncomputable section

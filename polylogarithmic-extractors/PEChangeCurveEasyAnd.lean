@@ -1,8 +1,8 @@
 module
 
 public import PEHarvestDifferences
-public import WBoost
-public import WGOne
+import WBoost
+import WGOne
 import WGHash
 import WGLeaves
 

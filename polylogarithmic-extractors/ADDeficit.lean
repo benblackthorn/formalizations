@@ -1,9 +1,12 @@
 module
 
-public import ADPiece
-public import ADTilt
-public import ADProjection
-public import ADRestrict
+-- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
+
+public import ADRate
+import ADPiece
+import ADTilt
+import ADProjection
+import ADRestrict
 
 /-! The coset estimate on the dual and relative contraction after spreading. -/
 

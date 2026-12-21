@@ -6,7 +6,7 @@ Benedek Blackthorn wrote the original papers. The PE modules formalize this pape
 
 The source is [Approximate Duality, commit 18bf05d](https://github.com/benblackthorn/formalizations/tree/18bf05d67bf53618e6c2edfc1be082572a51fade/approximate-duality), by Benedek Blackthorn. We compile the portion needed for the repeated-list estimate in ADResults with Lean 4.37.1 and the Mathlib and PFR revisions in lake-manifest.json. The original project used Lean 4.37.0.
 
-Of the 37 modules, 23 are byte for byte the originals. Each changed file has a source notice. The table lists the lines we removed, including blank lines, by their original numbers. We omit the applications to matching vectors and matrix lifts and the reduction to binary rectangles. All retained proofs have their original bodies.
+Of the 37 modules, 15 are byte for byte the originals. Each changed file has a source notice. The table lists the lines we removed, including blank lines, by their original numbers. We omit the applications to matching vectors and matrix lifts and the reduction to binary rectangles. All retained proofs have their original bodies.
 
 | Module | Lines removed in the source revision |
 | --- | --- |
@@ -19,13 +19,31 @@ Of the 37 modules, 23 are byte for byte the originals. Each changed file has a s
 | ADNoise | 467–470, 552–572 |
 | ADPiece | 81–207 |
 | ADProduct | 352–357, 363–372, 397–411, 443–451 |
+| ADRestrict | 3–4 |
 | ADResults | 3–5, 8–9, 15–16, 23–49, 54–97 |
 | ADReturn | 107–121, 129–186, 335–340, 541–623, 843–857, 860–969 |
 | ADSpread | 4, 74–108 |
+| ADTensor | 3 |
 | ADTuple | 14–24 |
+| ADTupleStep | 4 |
 | ApproximateDuality | 4–5, 80–97, 105–153, 172–1072, 1139–1318 |
 
-We revised the introductions to ADBinary and ADResults. ADSpread now imports ADCharacters, ADImage and ADReturn directly. ADCost, ADNoise, ADPiece and ADProduct obtain the finiteness instance for additive subgroups from `Mathlib.Data.SetLike.Fintype`. These four direct imports let us omit the matrix rank import from ApproximateDuality.
+We revised the introductions to ADBinary and ADResults. ADSpread now imports ADCharacters and ADImage publicly and ADReturn privately. ADCost, ADNoise, ADPiece and ADProduct obtain the finiteness instance for additive subgroups from `Mathlib.Data.SetLike.Fintype`. These four direct imports let us omit the matrix rank import from ApproximateDuality.
+
+We separate the imports needed for statements from those needed only inside proofs. ADCharacters and ADReturn now import ApproximateDuality directly. ADDeficit, ADRelative and ADSpectrum import ADRate directly. In each case the direct import is public. The table lists the earlier imports we made private, grouping the public imports first in each file.
+
+| Module | Imports made private |
+| --- | --- |
+| ADCharacters | ADSigns, ADMixLower |
+| ADDeficit | ADPiece, ADTilt, ADProjection, ADRestrict |
+| ADIndep | ADConditional, ADFibres |
+| ADRelative | ADProjection, ADRestrict |
+| ADResults | ADIndep, ADRelative, ADSpectrum, ADDeficit, ADTensor |
+| ADReturn | ADGrowth, ADMixLower |
+| ADSelect | ADPiece |
+| ADSpectrum | ADProjection, ADSpecMoment, ADSelect, ADHalving |
+| ADTensor | ADCount |
+| ADTupleStep | ADGrowth |
 
 ## Walsh correlation
 

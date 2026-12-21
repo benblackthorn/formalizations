@@ -2,8 +2,7 @@ module
 
 public import PECapacityPrice
 public import PECodecMany
-public import PECodecRandomBatch
-public import PEApplicationsMove
+import PECodecRandomBatch
 
 public section
 noncomputable section

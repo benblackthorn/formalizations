@@ -1,7 +1,10 @@
 module
 
-public import ADProjection
-public import ADRestrict
+-- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
+
+public import ADRate
+import ADProjection
+import ADRestrict
 
 /-! # The relative estimate (Lemma 8.1, Section 8.1)
 

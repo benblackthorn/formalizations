@@ -1,9 +1,10 @@
 module
 
-public import ADCharacters
+-- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
+
 public import ADProduct
 public import ADFourier
-public import ADCount
+import ADCount
 
 /-! # Tensor amplification and the rate for repeated sums
 

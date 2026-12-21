@@ -1,8 +1,8 @@
 module
 
 public import PEJointRankTail
-public import WMultiLift
-public import WMultiProduct
+import WMultiLift
+import WMultiProduct
 import PEOneSlopeEnd
 import WGHash
 import WGLeaves

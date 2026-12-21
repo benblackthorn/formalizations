@@ -1,8 +1,8 @@
 module
 
-public import PEJointCellsFour
 public import PENumeralLast
 public import PESampleUnified
+import PEJointCellsFour
 import PEConsequences
 import PEProofs
 

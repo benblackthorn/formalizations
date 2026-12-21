@@ -1,8 +1,8 @@
 module
 
-public import PECloud
 public import PECloudMasks
 public import PETaggedBridge
+import PECloud
 
 public section
 noncomputable section

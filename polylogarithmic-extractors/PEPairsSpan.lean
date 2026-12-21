@@ -1,8 +1,8 @@
 module
 
-public import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.Tactic.Abel
 public import PEHash
+import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.Tactic.Abel
 
 public section
 noncomputable section

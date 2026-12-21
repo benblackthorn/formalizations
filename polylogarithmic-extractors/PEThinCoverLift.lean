@@ -1,8 +1,8 @@
 module
 
 public import PEArcProofExceptions
-public import PEArcProofSplit
 public import PESurplusFirst
+import PEArcProofSplit
 
 public section
 noncomputable section

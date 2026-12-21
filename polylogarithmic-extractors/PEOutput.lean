@@ -2,7 +2,7 @@ module
 
 public import PEBookResults
 public import PECount
-public import PEDenseHashEstimate
+import PEDenseHashEstimate
 
 public section
 noncomputable section

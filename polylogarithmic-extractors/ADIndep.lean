@@ -1,9 +1,11 @@
 module
 
-public import ADConditional
-public import ADFibres
+-- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
+
 public import ADCost
 public import ADBlockStep
+import ADConditional
+import ADFibres
 
 /-! Conditional independence under the return law. -/
 
