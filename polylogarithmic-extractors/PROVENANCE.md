@@ -6,7 +6,7 @@ Benedek Blackthorn wrote the original papers. The PE modules formalize this pape
 
 The source is [Approximate Duality, commit 18bf05d](https://github.com/benblackthorn/formalizations/tree/18bf05d67bf53618e6c2edfc1be082572a51fade/approximate-duality), by Benedek Blackthorn. We compile the portion needed for the repeated-list estimate in ADResults with Lean 4.37.1 and the Mathlib and PFR revisions in lake-manifest.json. The original project used Lean 4.37.0.
 
-Of the 37 included modules, 23 are byte for byte the originals. The table gives the original line ranges removed from each of the others, including blank lines. Apart from the source notice in each changed file, the only additions replace the introductory comments in ADBinary and ADResults and import ADCharacters, ADImage and ADReturn directly in ADSpread. The proofs we retain have the original bodies. The omitted branches include matching vectors, matrix lifts and the reduction to binary rectangles.
+Of the 37 modules, 23 are byte for byte the originals. Each changed file has a source notice. The table lists the lines we removed, including blank lines, by their original numbers. We omit the applications to matching vectors and matrix lifts and the reduction to binary rectangles. All retained proofs have their original bodies.
 
 | Module | Lines removed in the source revision |
 | --- | --- |
@@ -25,7 +25,7 @@ Of the 37 included modules, 23 are byte for byte the originals. The table gives 
 | ADTuple | 14–24 |
 | ApproximateDuality | 4–5, 80–97, 105–153, 172–1072, 1139–1318 |
 
-To give the type of additive subgroups its finiteness instance, ADCost, ADNoise, ADPiece and ADProduct import `Mathlib.Data.SetLike.Fintype` directly. This lets us omit the matrix rank import from ApproximateDuality.
+We revised the introductions to ADBinary and ADResults. ADSpread now imports ADCharacters, ADImage and ADReturn directly. ADCost, ADNoise, ADPiece and ADProduct obtain the finiteness instance for additive subgroups from `Mathlib.Data.SetLike.Fintype`. These four direct imports let us omit the matrix rank import from ApproximateDuality.
 
 ## Walsh correlation
 
