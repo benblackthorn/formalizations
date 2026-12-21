@@ -161,7 +161,8 @@ theorem size {n : ℕ} {G : Word n → Word n → Word m} (r : Reveals mode G) :
   | false =>
     have a := Fintype.card_le_of_injective _ (show Function.Injective
       (Function.uncurry G) from r)
-    simpa only [Fintype.card_prod, TV.card, capacity, Disclosure.ambient, Bool.cond_false, pow_add] using a
+    simpa only [Fintype.card_prod, TV.card, capacity, Disclosure.ambient, Bool.cond_false,
+      pow_add] using a
   | true =>
     simp only [Reveals] at r
     simpa only [capacity, Disclosure.ambient, Bool.cond_true, TV.card] using

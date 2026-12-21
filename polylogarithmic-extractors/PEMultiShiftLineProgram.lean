@@ -1,9 +1,391 @@
 module
 
-public import PEMultiShiftScaleProgram
+public import PEPricedSheet
 
 public section
 noncomputable section
+
+open PolylogExtractors.Compression renaming ind → bit
+
+/-! # Testing the pushforward by the actual observation rows -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.JointCells.Sheet
+open Matched Fresh
+variable {p : CellCase} {m : Mode} {A : Obs p}
+
+variable {d : Draw p m}
+
+theorem Good.pullback (hd : Good d) (A : Obs p) (r : p.Row m) (g : U p m → ℝ) :
+    ∑ x, bit (cell d A r.2 r.1 x) * g x =
+      ∑ w, bit (row m A w = r) * g (d w) := by
+  refine test (D := fun w => row m A w = r) d ?_ g
+  intro w w' he he' eq
+  have ht := congrArg Prod.fst (he.trans he'.symm)
+  exact hd (Prod.ext ht eq)
+
+theorem Good.density (h : Permit p m) (hd : Good d) (A : Obs p) (r : p.Row m) :
+    avg (fun x => bit (cell d A r.2 r.1 x)) = mean A r / volume p m := by
+  have e := hd.pullback A r (fun _ => 1)
+  simp only [mul_one] at e
+  have hx : ∑ w, bit (row m A w = r) = mass A r := by
+    rw [mass_card,← sum_boole]
+    apply sum_congr rfl
+    intro x _
+    by_cases h : row m A x = r <;> simp [bit,h]
+  have hc : (Fintype.card (U p m):ℝ) = volume p m * 2^p.length m p.r := by
+    have he : (plan p m).d + bulk p m = suffix p m + p.length m p.r := by
+      rw [MultiShift.Plan.d,Nat.add_assoc,h.output_eq]
+      rfl
+    simp only [U,Input,Fintype.card_prod,Nat.cast_mul,TV.card_real,← pow_add,he]
+    rw [pow_add,volume,Nat.cast_pow,Nat.cast_ofNat]
+    rfl
+  rw [avg,e,hx,hc,mean,scale_obs h.retained]
+  have hM : M p ≠ 0 := by unfold M; positivity
+  rw [mul_div_mul_left _ _ hM,div_div,mul_comm (volume p m:ℝ)]
+
+theorem Hits.le (d : Draw p m) (A : Obs p) (h : Permit p m) (z : p.Trial m) :
+    Hits d A h z ≤ volume p m := by
+  refine (card_filter_le _ _).trans ?_
+  rw [card_univ,TV.card]
+  exact le_rfl
+
+end PolylogExtractors.JointCells.Sheet
+
+end
+
+/-! ## Grouping all suffixes at a named output -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.JointCells.Sheet
+open Matched Fresh
+variable {p : CellCase} {m : Mode} {A : Obs p}
+
+theorem counts {n q : ℕ} {a : MultiShift.Plan} (D : Input a n → Prop)
+    (f : Kept a n → ℝ) :
+    ∑ v, (count q D v : ℝ) * f v =
+      ∑ w, bit (D w) * f (Matched.push a q w).1 := by
+  rw [← (permute a q n).symm.sum_comp (fun w => bit (D w)*f (Matched.push a q w).1)]
+  conv_rhs => rw [Fintype.sum_prod_type]
+  apply sum_congr rfl
+  intro v _
+  change _ = ∑ i, bit (D (pull a q v i)) * f (Matched.push a q (pull a q v i)).1
+  simp only [backward,← sum_mul]
+  rw [count,← sum_boole]
+  rfl
+
+theorem Good.row_hits {d : Draw p m} (hd : Good d) (A : Obs p)
+    (h : Permit p m) (r : p.Row m) (g : Answer p m → ℝ) :
+    (∑ y, (Hits d A h (r,y):ℝ) * g y) =
+      ∑ w, bit (row m A w = r)*g (out h (d w)) := by
+  rw [← hd.pullback A r (fun x => g (out h x))]
+  rw [← (names h).symm.sum_comp (fun y => (Hits d A h (r,y):ℝ)*g y)]
+  simp only [Hits,Equiv.apply_symm_apply]
+  exact counts (q := blocks p m) _ (fun x => g ((names h).symm x))
+
+theorem Good.law {d : Draw p m} (hd : Good d) (A : Obs p) (h : Permit p m)
+    (g : p.Row m → Answer p m → ℝ) :
+    avg (fun z : p.Trial m => (Hits d A h z:ℝ)*g z.1 z.2) =
+      load p * avg (fun w => g (row m A w) (out h (d w))) := by
+  apply scale_trials h.retained
+  rw [Fintype.sum_prod_type]
+  simp_rw [hd.row_hits A h]
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro w _
+  simp [bit]
+
+end PolylogExtractors.JointCells.Sheet
+
+end
+
+/-! ## The deficit is an upper bound for every statistical test -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.JointCells.Sheet
+open Matched Fresh
+variable {p : CellCase} {m : Mode} {A : Obs p}
+
+theorem Good.score {d : Draw p m} (hd : Good d) (A : Obs p) (h : Permit p m)
+    (g : p.Row m → Answer p m → ℝ) :
+    TV.score (fair p.k₁) (fair p.k₂) (fun _ _ => 1)
+      (fun x y => (p.tag m y,A x y)) (fun x y => out h (d (x,y))) g =
+      avg (fun z : p.Trial m =>
+        ((Hits d A h z:ℝ) - CellTable.target p m A z) * g z.1 z.2) / load p := by
+  simp only [sub_mul,Avg.sub,hd.law A h,target_test h.retained,← mul_sub,
+    mul_div_cancel_left₀ _ (by unfold load; positivity : load p ≠ 0)]
+  rw [← Avg.sub,Avg.product]
+  simp only [TV.score,mul_one,mul_assoc,← mul_sum,Bit.fair_avg,row]
+
+theorem Good.distance_le {d : Draw p m} (hd : Good d) (A : Obs p) (h : Permit p m) :
+    distance (fair p.k₁) (fair p.k₂) (fun _ _ => 1)
+      (fun x y => (p.tag m y,A x y)) (fun x y => out h (d (x,y))) ≤
+        deficit A (Hits d A h) := by
+  let f := fun z : p.Trial m => (Hits d A h z:ℝ) - CellTable.target p m A z
+  have he := hd.law A h (fun _ _ => (1:ℝ))
+  simp only [mul_one,Avg.const] at he
+  have h₀ : avg f = 0 := by unfold f; rw [Avg.sub,he,total_mean,sub_self]
+  obtain ⟨g,b,e⟩ := TV.optimal (fair p.k₁) (fair p.k₂) (fun _ _ => 1)
+      (fun x y => (p.tag m y,A x y)) (fun x y => out h (d (x,y)))
+  rw [← e, hd.score A h]
+  apply div_le_div_of_nonneg_right _ (zero_le_one.trans (load_one p))
+  rw [← add_zero (avg (fun x => pos (CellTable.target p m A x - Hits d A h x))),← h₀,← Avg.add]
+  apply Avg.mono
+  intro x
+  have hp := b x.1 x.2
+  change f x * g x.1 x.2 ≤ _ + f x
+  rw [show CellTable.target p m A x - (Hits d A h x:ℝ) = -f x from (neg_sub _ _).symm]
+  rcases le_total 0 (f x) with t|t
+  · exact (mul_le_of_le_one_right t hp.2).trans (le_add_of_nonneg_left (le_max_right _ _))
+  exact (mul_nonpos_of_nonpos_of_nonneg t hp.1).trans (by
+    rw [pos,max_eq_left (neg_nonneg.mpr t),neg_add_cancel])
+
+end PolylogExtractors.JointCells.Sheet
+
+end
+
+/-! ## Averaging the disclosure tests over classes -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.JointCells.Sheet
+open Matched Fresh
+variable {p : CellCase} {m : Mode} {A : Obs p}
+
+variable {d : Draw p m}
+
+@[expose] def Profiles (d : Draw p m) (A : Obs p) : Prop :=
+  ∀ i, Matched.Profile (plan p m) (blocks p m) (cell d A i)
+
+theorem Good.class_moment (hd : Good d) (h : Permit p m) (hp : Profiles d A)
+    (j : ℕ) (hj : j ≤ min p.H (volume p m)) (g : p.Row m → ℝ)
+    (hg : Weight g) (i : Word p.u) :
+    |avg (fun t : T p m => avg (fun y =>
+       g (t,i)*(((Hits d A h ((t,i),y)).choose j:ℝ) -
+         ((volume p m).choose j:ℝ) * (mean A (t,i)/volume p m)^j)))| ≤
+      1/2^(35*(p.H*bits p m)) := by
+  have hh := hp i j (hj.trans (layers_range h.four m).1)
+    (fun t => g (t,i)) (fun t => hg (t,i))
+  have e (t : T p m) := hd.density h A (t,i)
+  simp only [e] at hh
+  have hr (t : T p m) : avg (fun y => ((Hits d A h ((t,i),y)).choose j:ℝ)) =
+      avg (fun z : V p m => ((count (blocks p m) (cell d A i t) z).choose j:ℝ)) :=
+    Avg.reindex (names h) (fun z => ((count (blocks p m) (cell d A i t) z).choose j:ℝ))
+  simp only [Avg.cmul,Avg.sub,Avg.const,hr,mul_sub]
+  exact hh
+
+theorem Good.bounded (hd : Good d) (h : Permit p m) (hp : Profiles d A) :
+    Bounded p m A (Hits d A h) := by
+  refine ⟨Hits.le _ _ _,?_⟩
+  intro j hj g hg
+  rw [Avg.product,Avg.product,Avg.interchange]
+  exact (Avg.abs_le _).trans (Avg.le fun i => hd.class_moment h hp j hj g hg i)
+
+end PolylogExtractors.JointCells.Sheet
+
+end
+
+/-! ## Observation classes extended off the prescribed supports -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.JointCells.Sheet
+open Matched Fresh
+variable {p : CellCase} {m : Mode} {A : Obs p}
+
+@[expose] def classOfPair (X : Word p.k₁ ↪ Word p.n) (Y : Word p.k₂ ↪ Word p.n)
+    (A : Obs p) (i : Word p.u) (x y : Word p.n) : Prop :=
+  ∃ a b, X a = x ∧ Y b = y ∧ A a b = i
+
+theorem class_cuts (X : Word p.k₁ ↪ Word p.n) (Y : Word p.k₂ ↪ Word p.n)
+    (h : Observed A p.ρ) (i : Word p.u) :
+    ClassTest p.ρ p.u (fun x y => bit (classOfPair X Y A i x y)) := by
+  let f := Function.invFun X
+  let g := Function.invFun Y
+  have e : Function.LeftInverse f X := Function.leftInverse_invFun X.injective
+  have d : Function.LeftInverse g Y := Function.leftInverse_invFun Y.injective
+  refine ⟨fun x => bit (X (f x) = x),fun y => bit (Y (g y) = y),_,i,
+    Thick.ind_weight (fun x => X (f x) = x),Thick.ind_weight (fun y => Y (g y) = y),
+    Highest.retained h f g,?_⟩
+  intro x y
+  have hc : classOfPair X Y A i x y ↔ X (f x) = x ∧ Y (g y) = y ∧ A (f x) (g y) = i := by
+    constructor
+    · rintro ⟨a,b,rfl,rfl,ht⟩
+      rw [e a,d b]
+      exact ⟨rfl,rfl,ht⟩
+    intro ht
+    exact ⟨f x,g y,ht⟩
+  by_cases h₁ : X (f x) = x <;> by_cases h₂ : Y (g y) = y <;> simp [bit,hc,h₁,h₂]
+
+end PolylogExtractors.JointCells.Sheet
+
+end
+
+/-! ## A common layout for the pair map and the counting experiment -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.JointCells.Sheet
+open Matched Fresh
+variable {p : CellCase} {m : Mode} {A : Obs p}
+
+@[expose] def loom (h : Permit p .pair) :
+    (Word p.n × Word p.n) ≃ U p .pair :=
+  (Equiv.prodCongr (layout h.input_eq) (Equiv.refl _)).trans
+    ((Equiv.prodAssoc _ _ _).trans (Equiv.prodCongr (Equiv.refl _) (cloth (weave_ok p))))
+
+variable (h : Permit p .pair)
+  (X : Word p.k₁ ↪ Word p.n) (Y : Word p.k₂ ↪ Word p.n)
+
+@[expose] def pair : Draw p .pair := fun w => loom h (X w.1,Y w.2)
+
+theorem pair_good : Good (pair h X Y) := by
+  intro x y e
+  have ht : (X x.1,Y x.2) = (X y.1,Y y.2) :=
+    (loom h).injective (congrArg Prod.snd e)
+  exact Prod.ext (X.injective (congrArg Prod.fst ht)) (Y.injective (congrArg Prod.snd ht))
+
+theorem pair_class (A : Obs p) (i : Word p.u) (t : T p .pair) (z : U p .pair) :
+    cell (pair h X Y) A i t z ↔
+      classOfPair X Y A i ((loom h).symm z).1 ((loom h).symm z).2 := by
+  constructor
+  · rintro ⟨⟨x,y⟩,e,rfl⟩
+    unfold pair
+    rw [Equiv.symm_apply_apply]
+    exact ⟨x,y,rfl,rfl,congrArg Prod.snd e⟩
+  rintro ⟨x,y,hx,hy,hi⟩
+  refine ⟨(x,y),Prod.ext ?_ hi,?_⟩
+  · funext j
+    exact Fin.elim0 j
+  change loom h (X x,Y y) = z
+  rw [hx,hy,Prod.mk.eta,Equiv.apply_symm_apply]
+
+theorem loom_symm (z : U p .pair) :
+    (loom h).symm z = (glue h.input_eq z.1 (first (weave_ok p) z.2),second (weave_ok p) z.2) := by
+  rfl
+
+end PolylogExtractors.JointCells.Sheet
+
+end
+
+/-! ## Reading a pair in block order -/
+
+section
+
+open Classical Finset
+
+namespace PolylogExtractors.JointCells.Sheet
+open Matched Fresh
+variable {p : CellCase} {m : Mode} {A : Obs p}
+
+theorem loom_apply (h : Permit p .pair) (x y : Word p.n) :
+    loom h (x,y) =
+      (window (plan p .pair).d 0 x, weave (weave_ok p)
+        (window (left p .pair) (plan p .pair).d x) y) := by
+  apply (loom h).symm.injective
+  rw [Equiv.symm_apply_apply,loom_symm]
+  simp only [first_weave,second_weave,uncut]
+
+end PolylogExtractors.JointCells.Sheet
+
+end
+
+/-! ## Small inputs to the shared randomness procedures -/
+
+section
+
+namespace PolylogExtractors.MultiShift
+open Tower Finset
+
+variable {X : Type} {N : X → ℕ} {F : X → ℕ → ℕ} {p : X → Plan} {j m : X → ℕ}
+
+/-- All parameter functions are computed by one register program each, for
+the ambient time bound N and register file F. -/
+structure Inputs (N : X → ℕ) (F : X → ℕ → ℕ) (p : X → Plan) : Prop where
+  n : Small N F (fun x => (p x).n)
+  A : Small N F (fun x => (p x).A)
+  M : Small N F (fun x => (p x).M)
+  b : Small N F (fun x => (p x).b)
+  t : Small N F (fun x => (p x).t)
+  valid : ∀ x, (p x).Valid
+
+namespace Inputs
+
+variable (H : Inputs N F p)
+include H
+
+theorem ix (r : X → ℕ) :
+    Inputs (fun z : Steps r => N z.1) (Program.indexed F r) (fun z => p z.1) :=
+  ⟨H.n.ix _,H.A.ix _,H.M.ix _,H.b.ix _,H.t.ix _,fun z => H.valid z.1⟩
+
+theorem vq : Small N F (fun x => q (p x).vIndex) :=
+  ((Small.const 256).mul (H.A.add H.n.scale)).qLevel
+
+theorem v : Small N F (fun x => (p x).v) := H.vq.degree
+
+end Inputs
+end PolylogExtractors.MultiShift
+
+end
+
+/-! ## Small field widths at each scale -/
+
+section
+
+namespace PolylogExtractors.MultiShift
+open Tower Finset
+
+variable {X : Type} {N : X → ℕ} {F : X → ℕ → ℕ} {p : X → Plan} {j m : X → ℕ}
+
+namespace Inputs
+
+variable (H : Inputs N F p)
+include H
+
+theorem arity_of (hj : Small N F j) (ht : ∀ x, j x < (p x).t) :
+    Small N F (fun x => arity (j x)) :=
+  ⟨(hj.add (.const 1)).shift, ((Small.const 2).mul H.A).b.of_le
+    fun x => (Plan.Valid.order (ht x)).trans (H.valid x).scales⟩
+
+theorem sq (hj : Small N F j) (ht : ∀ x, j x < (p x).t) :
+    Small N F (fun x => q ((p x).sIndex (j x))) := by
+  have a := H.arity_of hj ht
+  have b := ((((Small.const 128).mul H.A).add a).sub (.const 1)).div a
+  exact ((b.add (.const 40)).add (((Small.const 2).mul H.M).clog (by decide))).qLevel
+
+theorem eqWidth (hj : Small N F j) (ht : ∀ x, j x < (p x).t) :
+    Small N F (fun x => q ((p x).eIndex (j x))) :=
+  (((Small.const 128).mul H.A).add
+    ((H.arity_of hj ht).mul (H.sq hj ht).degree)).qLevel
+
+theorem aSize (hj : Small N F j) (ht : ∀ x, j x < (p x).t) :
+    Small N F (fun x => (p x).aSize (j x)) :=
+  (((H.sq hj ht).degree).add (H.sq hj ht).degree).mul (H.arity_of hj ht)
+
+theorem eSize (hj : Small N F j) (ht : ∀ x, j x < (p x).t) :
+    Small N F (fun x => (p x).eSize (j x)) :=
+  ((H.eqWidth hj ht).degree).add (H.eqWidth hj ht).degree
+
+end Inputs
+
+end PolylogExtractors.MultiShift
+
+end
 
 /-! # Programs for the cumulative starting positions and the padded length -/
 

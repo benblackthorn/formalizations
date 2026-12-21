@@ -391,7 +391,7 @@ alignment:
       module: PEProofs
       comparator_config: comparator-applications.json
       status: unconditional
-    - source: "Theorem 2.1. For n,a,d ≥ 1, T = R+1, P = Λ+a+d and C P T⁴ ⌈log₂(2T)⌉ R(k,ρ) ≤ k ≤ n, a d-bit sum seed attains weighted error 2⁻ᵃ given either summand and up to R rival evaluations. Require all rival sums to differ from the original, a separate real weight bounded by one, and at most T level signs, each with some precision z in [4,P]."
+    - source: "Theorem 2.1. For n,a,d ≥ 1, T = R+1, P = Λ+a+d and C P T⁴ ⌈log₂(2T)⌉ R(k,ρ) ≤ k ≤ n, a d-bit sum seed attains weighted error 2⁻ᵃ given either summand and up to R rival evaluations. The test has weight zero when any rival sum equals the original, without renormalization. Otherwise it multiplies a real weight of absolute value at most one on the undisclosed summand by at most T level signs, each with some precision z in [4,P]."
       declaration: PolylogExtractors.Verified.seed
       module: PEProofs
       comparator_config: comparator-seed.json
@@ -431,7 +431,7 @@ alignment:
       module: PEProofs
       comparator_config: comparator-seed.json
       status: unconditional
-    - source: "Section 6. For sufficiently large e = 4·3^j and m/e in the stated dimensions, 1 ≤ g ≤ 2^(e/2−1), the products on 2g sites have weighted correlation at most 2^(−μ/2), μ = 3^(−36)ge. Each side on the g sites satisfies TagCaps for the tags and data. The mask must leave at least g/100 controlled sites single, automatic for distinct tags. The field product and tags are computable in time polynomial in 2^e."
+    - source: "Section 6. For sufficiently large e = 4·3^j and sufficiently large l, put m = 3el and take 1 ≤ g ≤ 2^(e/2−1). On 2g or 2g−1 sites the tagged products have weighted correlation at most 2^(−μ/2), where μ = 3^(−36)ge. In each input the addresses and data on the same g controlled sites satisfy the marginal bounds in TagCaps. A nonzero address mask requires at least g/100 controlled sites whose tag and summed address together identify a unique site. Distinct tags suffice. The field product and tag coefficients are computable in time polynomial in 2^e."
       declaration: PolylogExtractors.Verified.tags
       module: PEProofs
       comparator_config: comparator-seed.json
@@ -481,12 +481,12 @@ alignment:
       module: PEProofs
       comparator_config: comparator-length.json
       status: unconditional
-    - source: "Theorem 12.1. At the README list threshold set s = (t+1)(m+1)−(k₀−u+3−2b), ε = 2⁻ᵇ and t₀ = 1 for b = 1 or 2ᵇ otherwise. The optimum is m or m+1. It is m if s ≥ (t−t₀)log₂(1/(1−ε)) or the full output alphabet is required. For x = (1−ε)/t ≤ ε let R = ε·2ˢ(1−ε+x)^(t+1)/x. Then R ≤ 4/9 gives m+1 and R ≥ 7/4 gives m."
+    - source: "Theorem 12.1. At the README list threshold set s = (t+1)(m+1)−(k₀−u+3−2b), ε = 2⁻ᵇ and t₀ = 1 for b = 1 or 2ᵇ otherwise. The optimum is m or m+1. It is m if s ≥ (t−t₀)log₂(1/(1−ε)). The optimum is also m if we require the sum map to be onto or, in the pair problem, the pair map to be onto along at least one row or column. For x = (1−ε)/t ≤ ε let R = ε·2ˢ(1−ε+x)^(t+1)/x. Then R ≤ 4/9 gives m+1 and R ≥ 7/4 gives m."
       declaration: PolylogExtractors.Verified.rounding
       module: PEProofs
       comparator_config: comparator-changes.json
       status: unconditional
-    - source: "Lemma 12.2. For n,t ≥ 1, k₀ ≤ n and any l-bit map with M used values put K = 2^k₀, J = 2ᵘMᵗ, θ = M/2ˡ and μ = K/(MJ). A one-sided observation and changes sharing a fixed second argument force error ≥ G(θ,μ)−1/J−√(J/K)/2−t·2^(1−n), with G(θ,μ) = 1−θ+E[(θ−Z/μ)₊] for Z Poisson of mean μ."
+    - source: "Lemma 12.2. For n,t ≥ 1 and k₀ ≤ n, let M be the image size of the l-bit sum map or the largest image size of the l-bit pair map with its second argument fixed. Put K = 2^k₀, J = 2ᵘMᵗ, θ = M/2ˡ and μ = K/(MJ). A one-sided observation and changes sharing a fixed second argument force error ≥ G(θ,μ)−1/J−√(J/K)/2−t·2^(1−n), with G(θ,μ) = 1−θ+E[(θ−Z/μ)₊] for Z Poisson of mean μ."
       declaration: PolylogExtractors.Verified.labels
       module: PEProofs
       comparator_config: comparator-changes.json
