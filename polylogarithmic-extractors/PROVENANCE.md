@@ -60,7 +60,7 @@ Of the 166 files used from the Walsh project, 149 are byte for byte the original
 | WMultiFold | 5 |
 | WalshRank | 4–8, 92–97, 101–107, 207–221, 229–241, 248–260, 265–272, 347–359, 391–396, 424–429, 475–477, 486–520, 523–539 |
 
-Each of the fifteen changed files has a source notice after the module header. We shortened the following headings to describe what remains.
+Each changed file has a source notice after the module header. We shortened the following headings to describe what remains.
 
 | Module | Original lines of revised headings |
 | --- | --- |
