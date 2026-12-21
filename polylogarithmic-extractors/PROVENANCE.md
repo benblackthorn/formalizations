@@ -23,13 +23,15 @@ Of the 37 included modules, 23 are byte for byte the originals. The table gives 
 | ADReturn | 107–121, 129–186, 335–340, 541–623, 843–857, 860–969 |
 | ADSpread | 4, 74–108 |
 | ADTuple | 14–24 |
-| ApproximateDuality | 4, 80–97, 105–153, 172–1072, 1139–1318 |
+| ApproximateDuality | 4–5, 80–97, 105–153, 172–1072, 1139–1318 |
+
+To give the type of additive subgroups its finiteness instance, ADCost, ADNoise, ADPiece and ADProduct import `Mathlib.Data.SetLike.Fintype` directly. This lets us omit the matrix rank import from ApproximateDuality.
 
 ## Walsh correlation
 
 We use [Inner Product against Low Probabilistic Rank, commit 18bf05d](https://github.com/benblackthorn/formalizations/tree/18bf05d67bf53618e6c2edfc1be082572a51fade/inner-product-probabilistic-rank), by Benedek Blackthorn. The extractor uses the weighted sum estimate in [WMultiTest](WMultiTest.lean), the gate estimate in [WGLevels](WGLevels.lean) and the individual leaf tests. Follow their imports to the planar wire inequality. The proofs are part of this project. The only direct dependencies fetched by Lake are Mathlib and PFR.
 
-Of the 166 files used from the Walsh project, 161 are byte for byte the originals. The other five files omit the following ranges of lines, counted at the linked revision. These cuts remove statements and applications used only in that paper and unnecessary imports. The retained proofs have their original bodies.
+Of the 166 files used from the Walsh project, 151 are byte for byte the originals. The first five changed files omit the following ranges of lines, counted at the linked revision. These cuts remove statements and applications used only in that paper and unnecessary imports. The retained proofs have their original bodies except for one redundant tactic described below.
 
 | Module | Lines removed in the source revision |
 | --- | --- |
@@ -37,15 +39,35 @@ Of the 166 files used from the Walsh project, 161 are byte for byte the original
 | WGAffine | 27–57 |
 | WGWeights | 113–123, 134–164 |
 | WMultiFold | 5 |
-| WalshRank | 8, 92–97, 101–107, 207–221, 229–241, 248–260, 265–272, 347–359, 391–396, 424–429, 475–477, 486–520, 523–539 |
+| WalshRank | 4–8, 92–97, 101–107, 207–221, 229–241, 248–260, 265–272, 347–359, 391–396, 424–429, 475–477, 486–520, 523–539 |
 
-Each changed file has a source notice after the module header. We shortened the following headings to describe what remains.
+Each of the fifteen changed files has a source notice after the module header. We shortened the following headings to describe what remains.
 
 | Module | Original lines of revised headings |
 | --- | --- |
 | WGAffine | 7 |
 | WGWeights | 7 |
 | WalshRank | 10–14, 111, 379, 469 |
+
+### Definitions shared with the extractors
+
+The names in the Walsh proof retain their meanings. In [WalshRank](WalshRank.lean) one public import of [PEBookCore](PEBookCore.lean) supplies the four Mathlib imports on lines 4–7 of the source. We define `Word` (line 30) by `PolylogExtractors.Word` and use `PolylogExtractors.EntryRank` as the body of `PRankOn` (lines 55–57). Thus the extractor and its Walsh estimate use the same binary words and the same distributional definition of rank.
+
+Two type abbreviations in the planar proof also share a representation with the extractors. Relative to the Walsh revision, [OAITensorDiagonalPatchCrossing](OAITensorDiagonalPatchCrossing.lean) imports [PEBookTools](PEBookTools.lean) in place of its four direct Mathlib imports. Its wire label of width `w` uses `PolylogExtractors.Cuts.State w`, the finite type of size `2^w`. [OAITensorDiagonalGrammarZipper](OAITensorDiagonalGrammarZipper.lean) imports [PEBookCore](PEBookCore.lean) in place of the separate Finset import. Its stubs use `PolylogExtractors.Steps k`, pairs of an index `i` and a position below `k i`. The type abbreviations reduce to the same expressions as before.
+
+With these imports the `gcongr` step in `cap_mono` in [OAITensorDiagonalGrammarStep](OAITensorDiagonalGrammarStep.lean) closes the goal. We removed the following `omega` on line 343 of the Walsh revision.
+
+The shared imports also make seven individual Mathlib imports redundant. We removed the following lines of the Walsh revision. All seven module names begin with `OAITensorDiagonal`.
+
+| Module suffix | Line | Import removed |
+| --- | --- | --- |
+| DSLGrid | 11 | Mathlib.Tactic.FinCases |
+| Final | 7 | Mathlib.Tactic.NormNum |
+| GrammarExpand | 10 | Mathlib.Tactic.Linarith |
+| PatchCut | 10 | Mathlib.Tactic.Linarith |
+| PatchFinish | 9 | Mathlib.Tactic.Ring |
+| PatchStraighten | 9 | Mathlib.Order.Filter.AtTopBot.Archimedean |
+| PatchUncross | 8 | Mathlib.Tactic.Linarith |
 
 ## Planar wire sources
 

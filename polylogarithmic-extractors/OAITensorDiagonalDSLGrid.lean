@@ -8,7 +8,6 @@ public import OAITensorDiagonalGrammarSpec
 import OAITensorDiagonalDSLRealize
 import OAITensorDiagonalGrammarReset
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.FinCases
 
 noncomputable section
 

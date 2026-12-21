@@ -17,18 +17,18 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def clearOn (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
-    (s : ℕ) (row : R → RowIndex (deg j)) (i : R) (a b : Word n) : ℂ :=
+    (s : ℕ) (row : R → Cuts.State (deg j)) (i : R) (a b : Word n) : ℂ :=
   if (M.readout (fineHit (deg j) s) P.labels P.labels).count a b (row i) = 0 then 1 else 0
 
 omit [LinearOrder I] [Fintype R] in
 theorem Regime.certificate (r : Regime P M n s)
     (g : Margins n (deg j) s (Fintype.card I) h) (hp : Source p 0) (hq : Source q 0)
     (F : X → I → Word n) (L : Y → I → Word n)
-    (word : R → I) (row : R → RowIndex (deg j)) (size : S.card ≤ n^8)
+    (word : R → I) (row : R → Cuts.State (deg j)) (size : S.card ≤ n^8)
     {valid : X → Y → Prop} (dis : ∀ x y, valid x y → Function.Injective (F x + L y))
     (ok : ∀ x y, valid x y → ¬ fallback P M s m word row F L p q S x y) :
     Step (fun i x y => clearOn P M s row i (F x (word i)) (L y (word i))) valid S m
@@ -60,12 +60,12 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def measureRows (P : FoldLayout j e f l) (M : Engine K (deg j) e f l) (s : ℕ)
-    (word : R → I) (row : R → RowIndex (deg j)) (F : X → I → Word n) (L : Y → I → Word n) :
-    Readout R (RowIndex (deg j)) X Y (Panel j e f l) (Site e f l) :=
+    (word : R → I) (row : R → Cuts.State (deg j)) (F : X → I → Word n) (L : Y → I → Word n) :
+    Readout R (Cuts.State (deg j)) X Y (Panel j e f l) (Site e f l) :=
   let V := M.readout (fineHit (deg j) s) (P.labels (n := n)) P.labels
   { left := fun i x => V.left (row i) (F x (word i))
     right := fun i y => V.right (row i) (L y (word i))
@@ -74,7 +74,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
     test := fun i => V.test (row i) }
 
 @[expose] def measured (P : FoldLayout j e f l) (M : Engine K (deg j) e f l) (s : ℕ)
-    (word : R → I) (row : R → RowIndex (deg j)) (F : X → I → Word n) (L : Y → I → Word n)
+    (word : R → I) (row : R → Cuts.State (deg j)) (F : X → I → Word n) (L : Y → I → Word n)
     (i : R) (x : X) (y : Y) :=
   (M.readout (fineHit (deg j) s) P.labels P.labels).count (F x (word i)) (L y (word i)) (row i)
 
@@ -83,12 +83,12 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
 
 omit [LinearOrder I] [Fintype I] [LinearOrder R] [Fintype R] in
 theorem measured_cut (P : FoldLayout j e f l) (M : Engine K (deg j) e f l) (s : ℕ)
-    (word : R → I) (row : R → RowIndex (deg j))
+    (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (i : R) :
     Price (cutPrice (deg j) e f l) (fun x y =>
       (cut (cutoff (deg j)) (measured P M s word row F L i x y) : ℂ)) := by
   let : Fintype (Panel j e f l) := inferInstance
-  have hj : Fintype.card (RowIndex (deg j)) + 1 ≤ 2^(deg j+1) := by
+  have hj : Fintype.card (Cuts.State (deg j)) + 1 ≤ 2^(deg j+1) := by
     rw [Fintype.card_fin,pow_succ,mul_two]
     exact Nat.add_le_add_left (Nat.one_le_pow _ _ (by decide)) _
   exact (measureRows P M s word row F L).price (t := cutoff (deg j)) i hj
@@ -113,7 +113,7 @@ variable {X K : Type} [Fintype X] [Field K] [Algebra (ZMod 2) K]
   {M : Engine K (deg j) e f l}
 
 @[expose] def panelPass (p : X → ℝ) (S : Finset X) (P : FoldLayout j e f l)
-    (v : X → Word n) (x : X) (i : RowIndex (deg j)) :=
+    (v : X → Word n) (x : X) (i : Cuts.State (deg j)) :=
   let d := bundleCount (deg j)
   labelCap p S (fun y b => (P.panel d i (v y) b).1) (bundleBound d e) x ∧
   labelCap p S (fun y b => (P.panel d i (v y) b).2) (bundleBound d (2*f*l)) x
@@ -124,8 +124,8 @@ theorem Regime.panel_list (r : Regime P M n s) (hp : Source p 0)
       ∀ x, 2*exceptions (deg j) < (univ.filter fun i => ¬ panelPass p S P v x i).card →
       v x ∈ W := by
   let d := bundleCount (deg j)
-  let a (i : RowIndex (deg j)) (x : X) (b : Fin d) := (P.panel d i (v x) b).1
-  let z (i : RowIndex (deg j)) (x : X) (b : Fin d) := (P.panel d i (v x) b).2
+  let a (i : Cuts.State (deg j)) (x : X) (b : Fin d) := (P.panel d i (v x) b).1
+  let z (i : Cuts.State (deg j)) (x : X) (b : Fin d) := (P.panel d i (v x) b).2
   obtain ⟨A,ha,key⟩ := capCandidates (l := d*P.addr) (r := P.stride) hp S v a
     (fun i x y => P.panel_addr i (v x) (v y)) r.ra (markBits_bound d e)
   obtain ⟨D,hd,val⟩ := capCandidates (l := d*P.data) (r := P.stride) hp S v z
@@ -231,31 +231,31 @@ open Amplify Tower
 
 variable {R I X : Type} [LinearOrder R] [Fintype X] {n j e f l : ℕ}
 
-abbrev SiteIndex (R : Type) (a : ℕ) := Slot R (RowIndex a) (BundleIndex a)
+abbrev SiteIndex (R : Type) (a : ℕ) := Slot R (Cuts.State a) (BundleIndex a)
 abbrev Panels (T : Finset R) (j e f l : ℕ) := T → Panel j e f l
 
-@[expose] def atRow (row : R → RowIndex (deg j)) (i : SiteIndex R (deg j)) :
+@[expose] def atRow (row : R → Cuts.State (deg j)) (i : SiteIndex R (deg j)) :
     GridIndex (deg j) := ⟨row i.1,i.2⟩
 
-@[expose] def unfoldRows (P : FoldLayout j e f l) (word : R → I) (row : R → RowIndex (deg j))
+@[expose] def unfoldRows (P : FoldLayout j e f l) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (x : X) (i : SiteIndex R (deg j)) :=
   P.labels (F x (word i.1)) (atRow row i)
 
-@[expose] def pass (P : FoldLayout j e f l) (word : R → I) (row : R → RowIndex (deg j))
+@[expose] def pass (P : FoldLayout j e f l) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (p : X → ℝ) (x : X) :=
   rowChecks p (unfoldRows P word row F) x
 
 @[expose] def disclose (P : FoldLayout j e f l) (word : R → I)
-    (row : R → RowIndex (deg j)) (F : X → I → Word n) (T : Finset R)
+    (row : R → Cuts.State (deg j)) (F : X → I → Word n) (T : Finset R)
     (x : X) : Panels T j e f l :=
   panelView P (inside word T) (inside row T) F x
 
 @[expose] def readPanels (P : FoldLayout j e f l) (word : R → I)
-    (row : R → RowIndex (deg j)) (F : X → I → Word n) (T : Finset R)
+    (row : R → Cuts.State (deg j)) (F : X → I → Word n) (T : Finset R)
     (z : Panels T j e f l) (U : Finset R) :=
   univ.filter fun y => ∀ i : T, i.val ∈ U → disclose P word row F T y i = z i
 
-theorem readPanels_eq (P : FoldLayout j e f l) (word : R → I) (row : R → RowIndex (deg j))
+theorem readPanels_eq (P : FoldLayout j e f l) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (T : Finset R) (U : Finset R) (sub : U ⊆ T) (x : X) :
     let z := unfoldRows P word row F
     let hist := history (fun i y b => (z y ⟨i,.inr b⟩).1) (fun i y b => (z y ⟨i,.inr b⟩).2) U

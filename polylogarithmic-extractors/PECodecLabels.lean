@@ -160,28 +160,40 @@ theorem Safe.quarter (a : Safe p d t μ D) : 1/(2:ℝ)^p.b ≤ 1/4 := by
   exact one_div_le_one_div_of_le (by norm_num)
     ((show (4:ℝ) = 2^2 by norm_num).le.trans (pow_le_pow_right₀ (by norm_num) a.accuracy))
 
-theorem Safe.pick (a : Safe p d t μ D) : ∃ s, 2^(p.m-1) ≤ (reachable D s).card := by
-  have h := Avg.ge a.available
+/-- If each message occurs with probability at least L, the lists
+must hold at least an L fraction of the message space. -/
+theorem hit_capacity {X : Type} [Fintype X] {ω : X → ℝ} {m C : ℕ} {L : ℝ}
+    (source : Source ω 0) (S : X → Finset (Word m))
+    (hit : ∀ z, L ≤ chance ω (fun x => z ∈ S x)) (cap : ∀ x, (S x).card ≤ C) :
+    L ≤ (C : ℝ) / 2^m := by
+  have h := Avg.ge hit
   unfold chance Mosaic.Joint.prob at h
   rw [Avg.sum] at h
-  obtain ⟨s,_,u⟩ := exists_max_image univ (fun s => (reachable D s).card) univ_nonempty
-  have e : 1-1/(2:ℝ)^p.b ≤ (reachable D s).card / (2:ℝ)^p.m := by
-    refine h.trans ?_
-    have b := independent_source p.n
-    refine le_trans ?_ (show (∑ x, independent p.n x * ((reachable D s).card/(2:ℝ)^p.m)) =
-      (reachable D s).card/(2:ℝ)^p.m by rw [← sum_mul,b.2.1,one_mul]).le
-    refine sum_le_sum fun x hx => ?_
-    rw [Avg.cmul]
-    refine mul_le_mul_of_nonneg_left ?_ (b.1 _)
-    refine (Avg.cong ?_).le.trans ((avg_hit (reachable D x)).le.trans ?_)
-    · intro j
-      congr 1
-    exact div_le_div_of_nonneg_right (by exact_mod_cast u x hx) (by positivity)
-  have v := (le_div_iff₀ (by positivity)).mp ((show (1:ℝ)/2 ≤ 1-1/2^p.b by
-    linarith only [a.quarter]).trans e)
-  have y : p.m-1+1 = p.m := by have := a.message; omega
-  rw [show (2:ℝ)^p.m = 2^(p.m-1)*2 by rw [← pow_succ,y]] at v
-  exact ⟨s,by exact_mod_cast (show (2:ℝ)^(p.m-1) ≤ (reachable D s).card by linarith only [v])⟩
+  refine h.trans (le_trans ?_ (show (∑ x, ω x * ((C:ℝ)/2^m)) = (C:ℝ)/2^m by
+    rw [← sum_mul,source.2.1,one_mul]).le)
+  refine sum_le_sum fun x _ => ?_
+  rw [Avg.cmul]
+  refine mul_le_mul_of_nonneg_left ?_ (source.1 _)
+  refine (Avg.cong ?_).le.trans ((avg_hit (S x)).le.trans ?_)
+  · intro z
+    congr 1
+  exact div_le_div_of_nonneg_right (by exact_mod_cast cap x) (by positivity)
+
+theorem pick_half {n m : ℕ} {ω : WordPair n → ℝ} (D : Decoder n m)
+    (hm : 1 ≤ m) (source : Source ω 0)
+    (hit : ∀ z, 1/2 ≤ chance ω (fun s => z ∈ reachable D s)) :
+    ∃ s, 2^(m-1) ≤ (reachable D s).card := by
+  obtain ⟨s,_,u⟩ := exists_max_image univ (fun x => (reachable D x).card) univ_nonempty
+  have e := hit_capacity (C := (reachable D s).card) source (reachable D) hit
+    (fun x => u x (mem_univ _))
+  have v := (le_div_iff₀ (by positivity)).mp e
+  have y : m-1+1 = m := by omega
+  rw [show (2:ℝ)^m = 2^(m-1)*2 by rw [← pow_succ,y]] at v
+  exact ⟨s,by exact_mod_cast (show (2:ℝ)^(m-1) ≤ (reachable D s).card by linarith only [v])⟩
+
+theorem Safe.pick (a : Safe p d t μ D) : ∃ s, 2^(p.m-1) ≤ (reachable D s).card := by
+  refine pick_half D (by have := a.message; omega) (independent_source p.n) fun z => ?_
+  exact (show (1:ℝ)/2 ≤ 1-1/2^p.b by linarith only [a.quarter]).trans (a.available z)
 
 end Limit
 
@@ -211,12 +223,15 @@ structure Alphabet (p : Params) (D : Decoder p.n p.m) where
   left : ∀ i, D (X i,sy) = some (symbol i)
   right : ∀ i, D (sx,Y i) = some (symbol i)
 
-theorem Safe.alphabet (a : Safe p d t μ D) : Nonempty (Alphabet p D) := by
-  obtain ⟨s,b⟩ := a.pick
+/-- Reserve half the messages as symbols. The complementary half supplies
+the targets, so a target can never be mistaken for a symbol. -/
+theorem Alphabet.of_reachable (hm : 1 ≤ p.m)
+    (h : ∃ s, 2^(p.m-1) ≤ (reachable D s).card) : Nonempty (Alphabet p D) := by
+  obtain ⟨s,b⟩ := h
   obtain ⟨G,u,c⟩ := exists_subset_card_eq b
   let e : Word (p.m-1) ≃ ↥G := Fintype.equivOfCardEq (by rw [Fintype.card_coe,c,TV.card])
   have c' : Gᶜ.card = 2^(p.m-1) := by
-    have y : p.m-1+1 = p.m := by have := a.message; omega
+    have y : p.m-1+1 = p.m := by omega
     rw [card_compl,TV.card,c,show 2^p.m = 2^(p.m-1)*2 by rw [← pow_succ,y]]
     omega
   let f : Word (p.m-1) ≃ ↥(Gᶜ : Finset (Word p.m)) :=
@@ -229,6 +244,9 @@ theorem Safe.alphabet (a : Safe p d t μ D) : Nonempty (Alphabet p D) := by
   intro i j w
   exact mem_compl.mp (f i).property (show (f i).val ∈ G from
     (show (f i).val = (e j).val from w) ▸ (e j).property)
+
+theorem Safe.alphabet (a : Safe p d t μ D) : Nonempty (Alphabet p D) :=
+  Alphabet.of_reachable (by have := a.message; omega) a.pick
 
 end Limit
 

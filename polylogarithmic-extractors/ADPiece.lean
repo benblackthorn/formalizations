@@ -3,6 +3,7 @@ module
 -- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
 
 public import ADSlope
+import Mathlib.Data.SetLike.Fintype
 
 /-! Selecting a dense coset and obtaining slope after translation (Sections 5 and 8). -/
 

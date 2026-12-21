@@ -1,6 +1,6 @@
 module
 
-public import PEMixed
+public import PEHash
 
 public section
 noncomputable section

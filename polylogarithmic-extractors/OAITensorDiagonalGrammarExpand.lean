@@ -7,7 +7,6 @@ public import OAITensorDiagonalGrammarReset
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring.RingNF
 
 /-!

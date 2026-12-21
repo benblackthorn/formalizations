@@ -1,6 +1,7 @@
 module
 
 public import PEExactGridRounding
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 public section
 noncomputable section

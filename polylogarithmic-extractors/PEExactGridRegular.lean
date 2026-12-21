@@ -64,7 +64,7 @@ variable {R I X Y : Type} [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {mul : Word f → Word f → Word f} {c : Word (e/2) → Word e → Word f}
   {π : Word f →ₗ[𝔽] Word d} {μ : ℝ} {P : FoldLayout j e f l}
   {tag : GridIndex (deg j) ↪ Word (e/2)}
-  {word : R → I} {row : R → RowIndex (deg j)}
+  {word : R → I} {row : R → Cuts.State (deg j)}
 
 theorem board_charge (hμ : 0 ≤ μ) (hm : μ < 1) {S U : Finset R} (sub : U ⊆ S)
     (p : X → ℝ) (q : Y → ℝ) (F : X → I → Word n) (L : Y → I → Word n)
@@ -107,18 +107,18 @@ variable {R I X Y : Type} [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {mul : Word f → Word f → Word f} {c : Word (e/2) → Word e → Word f}
   {π : Word f →ₗ[𝔽] Word d} {μ : ℝ} {P : FoldLayout j e f l}
   {tag : GridIndex (deg j) ↪ Word (e/2)}
-  {word : R → I} {row : R → RowIndex (deg j)} {F : X → I → Word n}
+  {word : R → I} {row : R → Cuts.State (deg j)} {F : X → I → Word n}
   {L : Y → I → Word n} {S : Finset R} {x : X} {y : Y}
 
 @[expose] def poorSample (P : FoldLayout j e f l) (p : X → ℝ) (F : X → I → Word n)
-    (word : R → I) (row : R → RowIndex (deg j)) (S : Finset R) (m : ℕ) (x : X) :=
+    (word : R → I) (row : R → Cuts.State (deg j)) (S : Finset R) (m : ℕ) (x : X) :=
   ∃ ω, nice S (deg j) ω ∧ tooMany S m
     (sparse (scan (checks P word row F p) x) (2*exceptions (deg j))) ω
 
 @[expose] def missedCells (mul : Word f → Word f → Word f)
     (c : Word (e/2) → Word e → Word f) (π : Word f →ₗ[𝔽] Word d)
     (P : FoldLayout j e f l) (tag : GridIndex (deg j) ↪ Word (e/2))
-    (word : R → I) (row : R → RowIndex (deg j))
+    (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n)
     (B : (U : Finset R) → Bins U j e f l d) (S : Finset R) (x : X) (y : Y) :=
   ∀ U ⊆ S, ∀ i, read mul c π (cellTag tag (inside row U))
@@ -139,7 +139,7 @@ theorem retain (hk : IndexRange n (deg j)) (hμ : 0 < μ) (hm : μ ≤ 1/2)
   refine scan_keep hμ.le h1.le (scan_past (checks P word row F p) x)
     (scan_past (checks P word row L q) y) S m (by positivity) (scan_cost hk rate)
     (schedule_cost hk small hg) (nice S (deg j))
-    (likely hk hμ.le h1.le (by simp [RowIndex]) rate small)
+    (likely hk hμ.le h1.le (by simp [Cuts.State]) rate small)
     (fun ω good bad => left ⟨ω,good,bad⟩) (fun ω good bad => right ⟨ω,good,bad⟩)
     _ ?_
   intro U hu
@@ -260,19 +260,19 @@ namespace PolylogExtractors.Mosaic.Joint
 open Tower
 
 abbrev Engine (K : Type) [Field K] [Algebra (ZMod 2) K] (a e f l : ℕ) :=
-  Mixer (RowIndex a) (RowIndex a) (BundleIndex a) K e f l (3*a)
+  Mixer (Cuts.State a) (Cuts.State a) (BundleIndex a) K e f l (3*a)
 
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K]
   {j e f l n s a : ℕ}
 
-@[expose] def bins (M : Engine K (deg j) e f l) (s : ℕ) (row : R → RowIndex (deg j))
+@[expose] def bins (M : Engine K (deg j) e f l) (s : ℕ) (row : R → Cuts.State (deg j))
     (U : Finset R) : Bins U j e f l (3*deg j) :=
   fun u v i =>
     let r := (ofLex i).1
     let b := (ofLex i).2
     shifted (fineHit (deg j) s (row r.val) b) (M.shift (row r.val) b (u r) (v r))
 
-theorem bins_size (M : Engine K (deg j) e f l) (row : R → RowIndex (deg j)) (U : Finset R)
+theorem bins_size (M : Engine K (deg j) e f l) (row : R → Cuts.State (deg j)) (U : Finset R)
     (hs : 1 ≤ s) (ha : 4 ≤ deg j) (size : 3200*s ≤ 2^deg j)
     (u v : U → Panel j e f l) (i : BoardCell U j) :
     ((bins M s row U u v i).card : ℝ) = hitRate (deg j) s * 2^(3*deg j) := by
@@ -280,7 +280,7 @@ theorem bins_size (M : Engine K (deg j) e f l) (row : R → RowIndex (deg j)) (U
   exact (div_mul_cancel₀ _ (by positivity)).symm
 
 theorem shifted_miss (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
-    (word : R → I) (row : R → RowIndex (deg j)) (F : X → I → Word n) (L : Y → I → Word n)
+    (word : R → I) (row : R → Cuts.State (deg j)) (F : X → I → Word n) (L : Y → I → Word n)
     {S : Finset R} {x : X} {y : Y}
     (empty : ∀ i ∈ S, (M.readout (fineHit (deg j) s) P.labels P.labels).count
       (F x (word i)) (L y (word i)) (row i) = 0) :

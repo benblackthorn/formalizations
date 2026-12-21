@@ -1,13 +1,10 @@
 module
 
 /- Extracted from Inner Product against Low Probabilistic Rank, commit 18bf05d.
-   See PROVENANCE.md for the omitted declarations and changes to headings. -/
+   Two definitions use the same objects as PEBookCore. See PROVENANCE.md. -/
 
 public import OAIWireData
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Algebra.Field.ZMod
+public import PEBookCore
 
 /-! # Definitions for the Walsh estimates -/
 
@@ -25,7 +22,7 @@ open Classical
 namespace WalshRank
 
 /-- An input on one side of the communication problem. -/
-abbrev Word (n : ℕ) := Fin n → ZMod 2
+abbrev Word (n : ℕ) := PolylogExtractors.Word n
 
 /-- Complex matrices on two binary inputs. -/
 abbrev CM (n : ℕ) := Matrix (Word n) (Word n) ℂ
@@ -50,9 +47,7 @@ variable {n : ℕ}
 /-- Pointwise probabilistic rank using finitely many random outcomes. -/
 @[expose] def PRankOn {U V : Type} (F : U → V → ℝ)
     (r : ℕ) (ε : ℝ) : Prop :=
-  ∃ (Ω : Type) (_ : Fintype Ω) (p : Ω → ℝ) (M : Ω → Matrix U V ℂ),
-    (∀ ω, 0 ≤ p ω) ∧ (∑ ω, p ω) = 1 ∧ (∀ ω, (M ω).rank ≤ r) ∧
-    ∀ x y, (∑ ω, if M ω x y = (F x y : ℂ) then 0 else p ω) ≤ ε
+  PolylogExtractors.EntryRank F r ε
 
 /-- Pointwise probabilistic rank on two binary inputs. -/
 @[expose] def PRank (f : Table n) (r : ℕ) (ε : ℝ) : Prop :=

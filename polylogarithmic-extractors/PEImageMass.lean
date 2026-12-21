@@ -2,7 +2,8 @@ module
 
 public import ADPiece
 public import ApproximateDuality
-public import PEResolution
+public import ADImage
+public import PEName
 
 public section
 noncomputable section

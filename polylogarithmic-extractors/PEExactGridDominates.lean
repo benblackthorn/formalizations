@@ -112,7 +112,7 @@ local notation "𝔽" => ZMod 2
 
 variable {K : Type} [Field K] [Algebra 𝔽 K] [Fintype K]
     {j e f l n s k r : ℕ} {P : FoldLayout j e f l} {M : GridMixer K (deg j) e f l}
-    {pack : Finset (RowIndex (deg j)) → Word s}
+    {pack : Finset (Cuts.State (deg j)) → Word s}
 
 theorem GridPlan.atoms (plan : GridPlan P n s k) (hs : 1 ≤ s) (eq : r*deg j = s)
     (good : M.Good (2*cutoff (deg j))) (lists : PackProperty r pack) :
@@ -333,7 +333,7 @@ local notation "𝔽" => ZMod 2
 
 variable {K : Type} [Field K] [Algebra 𝔽 K] [Fintype K]
     {j e f l n s b C₀ k r : ℕ} {P : FoldLayout j e f l} {M : GridMixer K (deg j) e f l}
-    {pack : Finset (RowIndex (deg j)) → Word s}
+    {pack : Finset (Cuts.State (deg j)) → Word s}
 
 @[expose] def selectEntropy (b C₀ : ℕ) := gridFactor b*scalePrice C₀^2+3
 

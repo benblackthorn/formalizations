@@ -60,7 +60,7 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 open Compression
@@ -181,11 +181,11 @@ theorem Mixer.Good.subrows [Fintype I] [Fintype A] [Fintype J] [Fintype B]
 
 variable [Fintype I] {P : FoldLayout j e f l}
 
-@[expose] def sublabels (P : FoldLayout j e f l) (v : I ↪ RowIndex (deg j))
-    (z : Word n) (i : Slot I (RowIndex (deg j)) (BundleIndex (deg j))) :=
+@[expose] def sublabels (P : FoldLayout j e f l) (v : I ↪ Cuts.State (deg j))
+    (z : Word n) (i : Slot I (Cuts.State (deg j)) (BundleIndex (deg j))) :=
   P.labels z (rowEmbedding v i)
 
-theorem GridPlan.subrow_mass (h : GridPlan P n s k) (v : I ↪ RowIndex (deg j))
+theorem GridPlan.subrow_mass (h : GridPlan P n s k) (v : I ↪ Cuts.State (deg j))
     {p : Word n → ℝ} (hp : Source p k) :
     wt p (univ.filter fun x => ¬ history_regular
       (rowChecks p (sublabels P v)) (missed (deg j)) (10*(400*s)) x) ≤ 1/(2:ℝ)^(10*s+1) := by
@@ -226,7 +226,7 @@ variable {K I : Type} [Field K] [Algebra 𝔽 K] [Fintype K] [Fintype I] [Linear
 
 theorem GridPlan.outside (plan : GridPlan P n s k) (hs : 1 ≤ s)
     (good : M.Good (2*cutoff (deg j))) (hp : Source p k) (hq : Source q k)
-    (v : I ↪ RowIndex (deg j)) :
+    (v : I ↪ Cuts.State (deg j)) :
     chance p q (fun x y => ∀ i, 0 < (M.readout (fineHit (deg j) s)
       P.labels P.labels).count x y (v i)) ≤
         8*(1-emptyRate (deg j) s)^Fintype.card I + 1/2^(10*s) := by
@@ -283,10 +283,10 @@ theorem GridPlan.few (plan : GridPlan P n s k) (hs : 1 ≤ s) (eq : r*deg j = s)
   let a := deg j
   have ha : 80 ≤ a := plan.range.width
   have count := plan.enough eq
-  let F (S : Finset (RowIndex (deg j))) (x y : Word n) := emptySet P M s (x+y) ⊆ S
+  let F (S : Finset (Cuts.State (deg j))) (x y : Word n) := emptySet P M s (x+y) ⊆ S
   have each : ∀ S, S.card = r → chance p q (F S) ≤ 9/2^(10*s) := by
     intro S size
-    let v : ↥(Sᶜ) ↪ RowIndex (deg j) := ⟨Subtype.val,Subtype.val_injective⟩
+    let v : ↥(Sᶜ) ↪ Cuts.State (deg j) := ⟨Subtype.val,Subtype.val_injective⟩
     have cap : 2^a ≤ 2*Fintype.card ↥(Sᶜ) := by
       rw [Fintype.card_coe,card_compl,Fintype.card_fin,size]
       unfold a
@@ -307,7 +307,7 @@ theorem GridPlan.few (plan : GridPlan P n s k) (hs : 1 ≤ s) (eq : r*deg j = s)
   apply le_trans _ (ub.trans (outside_sum hs eq))
   refine chance_mono (drop_cap hp) (drop_cap hq) ?_
   intro x y small
-  have cap : r ≤ (univ : Finset (RowIndex (deg j))).card := by
+  have cap : r ≤ (univ : Finset (Cuts.State (deg j))).card := by
     rw [card_univ,Fintype.card_fin]
     omega
   obtain ⟨S,sub,_,size⟩ := exists_subsuperset_card_eq (subset_univ _) small.le cap
@@ -354,9 +354,9 @@ theorem Calibration.pack_cost {n a s r : ℕ} {μ π : ℝ} (spec : Calibration 
 
 /-- Each answer produced from at least r rows specifies r particular
 rows that must have been empty. Nothing is imposed on the failure answer. -/
-@[expose] def PackProperty {a s : ℕ} (r : ℕ) (pack : Finset (RowIndex a) → Word s) : Prop :=
-  ∀ w, ∃ S : Finset (RowIndex a), S.card = r ∧
-    ∀ E : Finset (RowIndex a), r ≤ E.card → pack E = w → S ⊆ E
+@[expose] def PackProperty {a s : ℕ} (r : ℕ) (pack : Finset (Cuts.State a) → Word s) : Prop :=
+  ∀ w, ∃ S : Finset (Cuts.State a), S.card = r ∧
+    ∀ E : Finset (Cuts.State a), r ≤ E.card → pack E = w → S ⊆ E
 
 end PolylogExtractors.Mosaic
 

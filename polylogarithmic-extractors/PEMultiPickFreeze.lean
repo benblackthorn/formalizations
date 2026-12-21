@@ -11,9 +11,8 @@ section
 
 namespace PolylogExtractors.Mosaic
 
-abbrev RowIndex (a : ℕ) := Cuts.State a
 abbrev BundleIndex (a : ℕ) := Fin (bundleCount a)
-abbrev GridIndex (a : ℕ) := Slot (RowIndex a) (RowIndex a) (BundleIndex a)
+abbrev GridIndex (a : ℕ) := Slot (Cuts.State a) (Cuts.State a) (BundleIndex a)
 
 variable {a e : ℕ}
 
@@ -49,7 +48,7 @@ theorem privateTags_number (ha : 80 ≤ a) (he : 6*a ≤ e) (v : GridIndex a) :
 
 theorem gridCard (a : ℕ) :
     Fintype.card (GridIndex a) = 2^a * (2^a + bundleCount a) := by
-  simp [GridIndex, Slot, RowIndex, BundleIndex, Fintype.card_sigma]
+  simp [GridIndex, Slot, Cuts.State, BundleIndex, Fintype.card_sigma]
 
 end PolylogExtractors.Mosaic
 
@@ -92,9 +91,9 @@ theorem decodeData_inj (f l : ℕ) : Function.Injective (decodeData f l) := by
   · exact congrArg Prod.fst hx
   exact congrArg Prod.snd hx
 
-@[expose] def indexWord (i : RowIndex d) : Word d := Place.word d i.val
+@[expose] def indexWord (i : Cuts.State d) : Word d := Place.word d i.val
 
-theorem indexWord_number (i : RowIndex d) : number (indexWord i) = i.val := by
+theorem indexWord_number (i : Cuts.State d) : number (indexWord i) = i.val := by
   rw [indexWord, Place.number_word, Nat.mod_eq_of_lt i.isLt]
 
 theorem indexWord_inj (d : ℕ) : Function.Injective (indexWord (d := d)) := by
@@ -127,7 +126,7 @@ namespace FoldLayout
 
 variable (P : FoldLayout j e f l)
 
-@[expose] def cell (i : RowIndex (deg j)) (x : Word n) : Site e f l :=
+@[expose] def cell (i : Cuts.State (deg j)) (x : Word n) : Site e f l :=
   (Strip.relabel P.addr_eq (Folded.project j P.addr P.stride (indexWord i) x),
    decodeData f l (Strip.relabel P.data_eq (Folded.project j P.data P.stride (indexWord i) x)))
 
@@ -135,7 +134,7 @@ theorem widthA (r : ℕ) : r * P.addr * deg j = r * e := by rw [mul_assoc, P.add
 
 theorem widthD (r : ℕ) : r * P.data * deg j = r * (2*f*l) := by rw [mul_assoc, P.data_eq]
 
-@[expose] def panel (r : ℕ) (i : RowIndex (deg j)) (x : Word n) (b : Fin r) : Site e f l :=
+@[expose] def panel (r : ℕ) (i : Cuts.State (deg j)) (x : Word n) (b : Fin r) : Site e f l :=
   (blocks (P.widthA r) (Folded.project j (r * P.addr) P.stride (indexWord i) x) b,
    decodeData f l (blocks (P.widthD r)
       (Folded.project j (r * P.data) P.stride (indexWord i) x) b))
@@ -191,8 +190,8 @@ private theorem first_read {i r u : ℕ} {x y : Word n} {z : K j} (hr : 0 < r)
 
 theorem addresses (P : FoldLayout j e f l) (ha : 0 < P.addr)
     {x y : Word n} (ne : x ≠ y) :
-    (univ.filter fun i : RowIndex (deg j) => (P.cell i x).1 = (P.cell i y).1).card ≤ n := by
-  let v (i : RowIndex (deg j)) := (bits j).symm (indexWord i)
+    (univ.filter fun i : Cuts.State (deg j) => (P.cell i x).1 = (P.cell i y).1).card ≤ n := by
+  let v (i : Cuts.State (deg j)) := (bits j).symm (indexWord i)
   have inj : Function.Injective v := (bits j).symm.injective.comp (indexWord_inj _)
   let i := level n
   let Q := Vertex.row j i 0 x - Vertex.row j i 0 y
@@ -236,15 +235,15 @@ variable {κ R I K : Type} [Fintype κ] [Fintype R] {j e f l n : ℕ}
 /-- Within one fixed pair of row positions the tag fixes the common
 column, and the row addresses coincide at no more than n columns. -/
 theorem conflicts_bound (P : FoldLayout j e f l) (ha : 0 < P.addr)
-    (enc : R × RowIndex (deg j) ≃ κ) (tag : κ → K)
-    (word : R → I) (row : R → RowIndex (deg j))
+    (enc : R × Cuts.State (deg j) ≃ κ) (tag : κ → K)
+    (word : R → I) (row : R → Cuts.State (deg j))
     (sep : ∀ r s, word r = word s → row r = row s → r = s)
     (same : ∀ r s i i', tag (enc (r,i)) = tag (enc (s,i')) → row r = row s ∧ i = i')
     (z : κ → Word e) (u : I → Word n) (hu : Function.Injective u)
     (labels : ∀ r i, z (enc (r,i)) = (P.cell i (u (word r))).1) :
     (univ.filter (conflicts tag z)).card ≤ (Fintype.card R)^2*n := by
   let S (r s : R) := if word r = word s then ∅ else
-    univ.filter fun i : RowIndex (deg j) => (P.cell i (u (word r))).1 = (P.cell i (u (word s))).1
+    univ.filter fun i : Cuts.State (deg j) => (P.cell i (u (word r))).1 = (P.cell i (u (word s))).1
   let V (w : R × R) := (S w.1 w.2).image fun i => enc (w.1,i)
   have size (w : R × R) : (V w).card ≤ n := by
     refine card_image_le.trans ?_
@@ -286,19 +285,19 @@ abbrev Panel (j e f l : ℕ) := BundleIndex (deg j) → Site e f l
 variable {R I X Y : Type} {j e f l n : ℕ}
 
 @[expose] def cellView (P : FoldLayout j e f l) (word : R → I)
-    (F : X → I → Word n) (x : X) (i : Cell R (RowIndex (deg j))) :=
+    (F : X → I → Word n) (x : X) (i : Cell R (Cuts.State (deg j))) :=
   P.cell (ofLex i).2 (F x (word (ofLex i).1))
 
 @[expose] def panelView (P : FoldLayout j e f l) (word : R → I)
-    (row : R → RowIndex (deg j)) (F : X → I → Word n) (x : X) (r : R) : Panel j e f l :=
+    (row : R → Cuts.State (deg j)) (F : X → I → Word n) (x : X) (r : R) : Panel j e f l :=
   P.panel _ (row r) (F x (word r))
 
-@[expose] def cellTag (tag : GridIndex (deg j) ↪ Word (e/2)) (row : R → RowIndex (deg j))
-    (i : Cell R (RowIndex (deg j))) :=
+@[expose] def cellTag (tag : GridIndex (deg j) ↪ Word (e/2)) (row : R → Cuts.State (deg j))
+    (i : Cell R (Cuts.State (deg j))) :=
   tag ⟨row (ofLex i).1,.inl (ofLex i).2⟩
 
 theorem cellTag_eq {tag : GridIndex (deg j) ↪ Word (e/2)}
-    {row : R → RowIndex (deg j)} {u v : Cell R (RowIndex (deg j))}
+    {row : R → Cuts.State (deg j)} {u v : Cell R (Cuts.State (deg j))}
     (h : cellTag tag row u = cellTag tag row v) :
     row (ofLex u).1 = row (ofLex v).1 ∧ (ofLex u).2 = (ofLex v).2 := by
   have he := tag.injective h
@@ -307,7 +306,7 @@ theorem cellTag_eq {tag : GridIndex (deg j) ↪ Word (e/2)}
 variable [Fintype R]
 
 theorem collision_count (P : FoldLayout j e f l) (ha : 0 < P.addr)
-    (tag : GridIndex (deg j) ↪ Word (e/2)) (word : R → I) (row : R → RowIndex (deg j))
+    (tag : GridIndex (deg j) ↪ Word (e/2)) (word : R → I) (row : R → Cuts.State (deg j))
     (sep : ∀ r s, word r = word s → row r = row s → r = s)
     (F : X → I → Word n) (L : Y → I → Word n) (size : Fintype.card R ≤ n^9)
     (x : X) (y : Y) (h : Function.Injective (F x + L y)) :
@@ -325,10 +324,10 @@ theorem collision_count (P : FoldLayout j e f l) (ha : 0 < P.addr)
     (by rw [← pow_mul,← pow_succ])
 
 theorem cell_size (hk : IndexRange n (deg j)) (size : Fintype.card R ≤ n^9) :
-    Fintype.card (Cell R (RowIndex (deg j))) ≤ n^10 * 2^deg j ∧
-    Fintype.card (Cell R (RowIndex (deg j))) + 1 ≤ 2^deg j *
+    Fintype.card (Cell R (Cuts.State (deg j))) ≤ n^10 * 2^deg j ∧
+    Fintype.card (Cell R (Cuts.State (deg j))) + 1 ≤ 2^deg j *
       (2^deg j + bundleCount (deg j)) + 1 := by
-  simp only [Cell,Fintype.card_lex,Fintype.card_prod,RowIndex,Fintype.card_fin]
+  simp only [Cell,Fintype.card_lex,Fintype.card_prod,Cuts.State,Fintype.card_fin]
   have h := hk.large
   exact ⟨Nat.mul_le_mul_right _ (size.trans (Nat.pow_le_pow_right (by omega) (by decide))),
     Nat.succ_le_succ (Nat.mul_le_mul (size.trans (hk.reserve_le

@@ -4,8 +4,7 @@ module
 
 public import OAITensorDiagonalDiskWindow
 public import OAITensorDiagonalGrammarProject
-
-import Mathlib.Algebra.BigOperators.Ring.Finset
+public import PEBookCore
 
 /-!
 # Programming assemblies of windows
@@ -110,7 +109,7 @@ theorem flip_out {n : ℕ} (w : Window b n) {d : Dart w.V}
   exact hd ⟨s, by simpa [w.fixed] using congrArg w.G.flip h⟩
 
 /-- Type of stubs, given family of window arities. -/
-abbrev Stubs (k : I → ℕ) := (i : I) × Fin (k i)
+abbrev Stubs (k : I → ℕ) := PolylogExtractors.Steps k
 
 variable (w : ∀ i, Window b (k i))
 

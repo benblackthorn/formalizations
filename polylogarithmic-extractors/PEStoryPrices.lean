@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Analysis.Convex.Mul
+public import PEThickReach
 public import PEVaryRowUnion
 
 public section

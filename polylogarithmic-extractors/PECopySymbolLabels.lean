@@ -217,27 +217,8 @@ theorem Valid.available (h : Valid t b μ D) (z : Word m) :
   linarith only [w,l,r,h.small]
 
 theorem Valid.pick (h : Valid t b μ D) :
-    ∃ s, 2^(m-1) ≤ (reachable (some ∘ D) s).card := by
-  let S := reachable (some ∘ D)
-  have a := Avg.ge h.available
-  unfold chance Mosaic.Joint.prob at a
-  rw [Avg.sum] at a
-  obtain ⟨s,_,u⟩ := exists_max_image univ (fun s => (S s).card) univ_nonempty
-  have e : (1:ℝ)/2 ≤ (S s).card / (2:ℝ)^m := by
-    refine a.trans ?_
-    refine le_trans ?_ (show (∑ x, μ 0 x * ((S s).card/(2:ℝ)^m)) =
-      (S s).card/(2:ℝ)^m by rw [← sum_mul,(h.source 0).2.1,one_mul]).le
-    refine sum_le_sum fun x hx => ?_
-    rw [Avg.cmul]
-    refine mul_le_mul_of_nonneg_left ?_ ((h.source 0).1 _)
-    refine (Avg.cong ?_).le.trans ((avg_hit (S x)).le.trans ?_)
-    · intro i
-      congr 1
-    exact div_le_div_of_nonneg_right (by exact_mod_cast u x hx) (by positivity)
-  have v := (le_div_iff₀ (by positivity)).mp e
-  have y : m-1+1 = m := by have := h.message; omega
-  rw [show (2:ℝ)^m = 2^(m-1)*2 by rw [← pow_succ,y]] at v
-  exact ⟨s,by exact_mod_cast (show (2:ℝ)^(m-1) ≤ (S s).card by linarith only [v])⟩
+    ∃ s, 2^(m-1) ≤ (reachable (some ∘ D) s).card :=
+  pick_half (some ∘ D) (by have := h.message; omega) (h.source 0) h.available
 
 end PolylogExtractors.SplitState.Copies
 
@@ -256,24 +237,9 @@ variable {n m t b : ℕ} {μ : Word m → WordPair n → ℝ} {D : WordPair n �
 
 abbrev Menu (D : WordPair n → Word m) := Alphabet ⟨n,m,0,0⟩ (some ∘ D)
 
-theorem Valid.alphabet (h : Valid t b μ D) : Nonempty (Menu D) := by
-  obtain ⟨s,c⟩ := h.pick
-  obtain ⟨G,u,a⟩ := exists_subset_card_eq c
-  let e : Word (m-1) ≃ ↥G := Fintype.equivOfCardEq (by rw [Fintype.card_coe,a,TV.card])
-  have d : Gᶜ.card = 2^(m-1) := by
-    have q : m-1+1 = m := by have := h.message; omega
-    rw [card_compl,TV.card,a,show 2^m = 2^(m-1)*2 by rw [← pow_succ,q]]
-    omega
-  let f : Word (m-1) ≃ ↥(Gᶜ : Finset (Word m)) :=
-    Fintype.equivOfCardEq (by rw [Fintype.card_coe,d,TV.card])
-  have r (i) := (mem_filter.mp (u (e i).property)).2
-  choose X hx using fun i => (r i).1
-  choose Y hy using fun i => (r i).2
-  refine ⟨⟨⟨fun i => f i,fun _ _ v => f.injective (Subtype.ext v)⟩,
-    ⟨fun i => e i,fun _ _ v => e.injective (Subtype.ext v)⟩,?_,s.1,s.2,X,Y,hx,hy⟩⟩
-  intro i j w
-  exact mem_compl.mp (f i).property (show (f i).val ∈ G from
-    (show (f i).val = (e j).val from w) ▸ (e j).property)
+theorem Valid.alphabet (h : Valid t b μ D) : Nonempty (Menu D) :=
+  Alphabet.of_reachable (p := ⟨n,m,0,0⟩) (D := some ∘ D)
+    (by change 1 ≤ m; have := h.message; omega) h.pick
 
 theorem Valid.restricted (h : Valid t b μ D) (A : Menu D)
     (i : Word (m-1)) (s : WordPair n) (v : 0 < μ (A.target i) s) :
@@ -303,16 +269,8 @@ variable {n m k ℓ t a b : ℕ} {ε : ℝ} {μ : Word k → WordPair n → ℝ}
 theorem PairTest.score (h : PairTest μ a b ε) (hμ : ∀ z, Source (μ z) 0)
     (z z' : Word k) (f : Word n → Word a) (g : Word n → Word b)
     (P : Word a × Word b → Prop) :
-    ∑ s, (μ z s - μ z' s) * sign (P (f s.1,g s.2)) ≤ 4*ε := by
-  have e := h z z' f g P
-  have key (s : WordPair n) : (μ z s - μ z' s) * sign (P (f s.1,g s.2)) =
-      2*(μ z s*(if P (f s.1,g s.2) then 1 else 0)) -
-      2*(μ z' s*(if P (f s.1,g s.2) then 1 else 0)) - (μ z s - μ z' s) := by
-    by_cases b : P (f s.1,g s.2) <;> simp [sign,b]
-    ring
-  simp only [key,sum_sub_distrib,← mul_sum,(hμ z).2.1,(hμ z').2.1]
-  unfold chance Mosaic.Joint.prob at e
-  linarith only [e]
+    ∑ s, (μ z s - μ z' s) * sign (P (f s.1,g s.2)) ≤ 4*ε :=
+  (event_iff_score (hμ z) (hμ z') (fun s => P (f s.1,g s.2)) ε).mp (h z z' f g P)
 
 theorem PairTest.bins (h : PairTest μ (a+1) (b+1) ε)
     (hμ : ∀ z, Source (μ z) 0) (z z' : Word k)
@@ -323,8 +281,8 @@ theorem PairTest.bins (h : PairTest μ (a+1) (b+1) ε)
   simp only [pair_sign] at e
   refine le_trans ?_ e
   apply le_of_eq
-  exact (sum_congr rfl fun j _ => (face_abs (V j)).symm).trans
-    (transfer (pair f g) (μ z - μ z') σ τ (face ∘ V))
+  exact (sum_congr rfl fun j _ => (orientation_abs (V j)).symm).trans
+    (transfer (pair f g) (μ z - μ z') σ τ (orientation ∘ V))
 
 theorem PairTest.drop (h : PairTest μ (a+1) (b+1) ε) : PairTest μ a b ε := by
   intro z z' f g P

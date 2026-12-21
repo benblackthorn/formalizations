@@ -305,21 +305,21 @@ variable {I A X Y : Type} [Fintype I] [Fintype X] [Fintype Y]
   {p : X → ℝ} {q : Y → ℝ} {a r B Q : ℕ} {x : X} {y : Y}
 
 /-- Empties in a single word are determined by its two labels. -/
-@[expose] def atWords (rows : A → A → Finset (RowIndex a)) (f : X → I → A) (g : Y → I → A)
+@[expose] def atWords (rows : A → A → Finset (Cuts.State a)) (f : X → I → A) (g : Y → I → A)
     (x : X) (y : Y) (i : I) := rows (f x i) (g y i)
 
 @[expose] def weight (B Q : ℕ) (w : I → Word (r*a)) (p : X → ℝ) (q : Y → ℝ)
-    (f : X → I → A) (g : Y → I → A) (rows : A → A → Finset (RowIndex a))
-    (S : I → Finset (RowIndex a)) (U : Finset (I × RowIndex a)) (x : X) (y : Y) : ℂ :=
+    (f : X → I → A) (g : Y → I → A) (rows : A → A → Finset (Cuts.State a))
+    (S : I → Finset (Cuts.State a)) (U : Finset (I × Cuts.State a)) (x : X) (y : Y) : ℂ :=
   if answers w S ∧ U ⊆ forbidden r S then
     series (2^a) Q B p q f g x y Prod.fst
       (board (atWords rows f g x y) ∩ forbidden r S) U
   else 0
 
-variable {f : X → I → A} {g : Y → I → A} {rows : A → A → Finset (RowIndex a)}
+variable {f : X → I → A} {g : Y → I → A} {rows : A → A → Finset (Cuts.State a)}
 
 theorem weight_price [Fintype A] [Zero A] (hp : Source p 0) (hq : Source q 0)
-    (w : I → Word (r*a)) (S : I → Finset (RowIndex a)) (U : Finset (I × RowIndex a))
+    (w : I → Word (r*a)) (S : I → Finset (Cuts.State a)) (U : Finset (I × Cuts.State a))
     (hi : Fintype.card I ≤ 2^a) :
     Price (seriesCost I (a+1) B Q) (weight B Q w p q f g rows S U) := by
   unfold weight
@@ -343,8 +343,8 @@ variable [Zero A]
 
 theorem weight_correct (hp : Source p 0) (hq : Source q 0) (w : I → Word (r*a))
     (safe : ¬ overflow B Q p q f g x y Prod.fst (board (atWords rows f g x y)))
-    (S : I → Finset (RowIndex a)) :
-    (∑ U ∈ small (I × RowIndex a) Q, weight B Q w p q f g rows S U x y *
+    (S : I → Finset (Cuts.State a)) :
+    (∑ U ∈ small (I × Cuts.State a) Q, weight B Q w p q f g rows S U x y *
       (if board S ∪ U ⊆ board (atWords rows f g x y) then 1 else 0)) =
       if answers w S ∧ board S ⊆ board (atWords rows f g x y) ∧
         board (atWords rows f g x y) ∩ forbidden r S = ∅ then 1 else 0 := by
@@ -355,7 +355,7 @@ theorem weight_correct (hp : Source p 0) (hq : Source q 0) (w : I → Word (r*a)
     intro i
     apply (counts_mono Prod.fst hl i).trans
     rw [show E = board (atWords rows f g x y) from rfl,board_counts]
-    exact (card_le_univ _).trans_eq (by simp [RowIndex])
+    exact (card_le_univ _).trans_eq (by simp [Cuts.State])
   have ho : ¬ overflow B Q p q f g x y Prod.fst L := by
     rintro ⟨T,ht,hc,hw⟩
     exact safe ⟨T,ht.trans hl,hc,hw⟩
@@ -379,7 +379,7 @@ theorem weight_correct (hp : Source p 0) (hq : Source q 0) (w : I → Word (r*a)
 theorem selection_exact (hp : Source p 0) (hq : Source q 0) (w : I → Word (r*a))
     (safe : ¬ overflow B Q p q f g x y Prod.fst (board (atWords rows f g x y))) :
     (∑ S ∈ lists I a r,
-      ∑ U ∈ small (I × RowIndex a) Q, weight B Q w p q f g rows S U x y *
+      ∑ U ∈ small (I × Cuts.State a) Q, weight B Q w p q f g rows S U x y *
         (if board S ∪ U ⊆ board (atWords rows f g x y) then 1 else 0)) =
       if answers w (atWords rows f g x y) then 1 else 0 := by
   rw [answers_sum]

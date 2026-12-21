@@ -354,16 +354,16 @@ variable {R I X Y : Type} [LinearOrder R] [Fintype R] [LinearOrder I] [Fintype I
   {mul : Word f → Word f → Word f} {c : Word (e/2) → Word e → Word f}
   {π : Word f →ₗ[𝔽] Word d} {μ : ℝ} {P : FoldLayout j e f l}
   {tag : GridIndex (deg j) ↪ Word (e/2)}
-  {word : R → I} {row : R → RowIndex (deg j)}
+  {word : R → I} {row : R → Cuts.State (deg j)}
 
-abbrev BoardCell (R : Type) (j : ℕ) := Cell R (RowIndex (deg j))
+abbrev BoardCell (R : Type) (j : ℕ) := Cell R (Cuts.State (deg j))
 abbrev Bins (R : Type) (j e f l d : ℕ) :=
   (R → Panel j e f l) → (R → Panel j e f l) → BoardCell R j → Finset (Word d)
 
 @[expose] def rowScore (mul : Word f → Word f → Word f)
     (c : Word (e/2) → Word e → Word f) (π : Word f →ₗ[𝔽] Word d)
     (P : FoldLayout j e f l) (tag : GridIndex (deg j) ↪ Word (e/2))
-    (word : R → I) (row : R → RowIndex (deg j))
+    (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ)
     (B : Bins R j e f l d) (short : Finset (BoardCell R j) → Prop) (μ : ℝ)
     (x : X) (y : Y) :=

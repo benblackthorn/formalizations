@@ -7,7 +7,6 @@ public import OAITensorDiagonalPatchDecoder
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Combinatorics.Additive.Dissociation
 import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.Linarith
 
 /-!
 # Signed generation on a cut

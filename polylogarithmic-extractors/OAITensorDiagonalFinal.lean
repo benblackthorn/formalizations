@@ -4,7 +4,6 @@ module
 
 public import OAITensorDiagonalHost
 public import OAITensorDiagonalGrammarSpec
-import Mathlib.Tactic.NormNum
 
 /-!
 # Modular tensor diagonal: final step

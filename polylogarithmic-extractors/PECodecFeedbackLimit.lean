@@ -48,19 +48,9 @@ theorem Labels.capacity (h : Labels μ a b ε)
     rw [certain (A := fun s => z ∈ A (f s.1,g s.2)) (hμ z) (fun s y =>
       v _ _ (ok _ _ y))] at w
     exact sub_le_iff_le_add.mpr w
-  have w := Avg.ge e
-  unfold chance Mosaic.Joint.prob at w
-  rw [Avg.sum] at w
-  have m := independent_source n
-  refine w.trans (le_trans ?_ (show (∑ i, independent n i * (2^(n-a+(n-b))/(2:ℝ)^k)) =
-    2^(n-a+(n-b))/(2:ℝ)^k by rw [← sum_mul,m.2.1,one_mul]).le)
-  refine sum_le_sum fun x _ => ?_
-  rw [Avg.cmul]
-  refine mul_le_mul_of_nonneg_left ?_ (m.1 _)
-  refine (Avg.cong ?_).le.trans ((avg_hit (A (R x))).le.trans ?_)
-  · intro j
-    congr 1
-  exact div_le_div_of_nonneg_right (by exact_mod_cast c (R x)) (by positivity)
+  simpa only [Nat.cast_pow,Nat.cast_ofNat] using
+    hit_capacity (C := 2^(n-a+(n-b))) (independent_source n) (fun s => A (R s)) e
+      (fun s => c (R s))
 
 end Limit
 
@@ -78,17 +68,19 @@ namespace PolylogExtractors.SplitState
 namespace Limit
 variable {n m k ℓ t a b : ℕ} {ε : ℝ} {μ : Word k → WordPair n → ℝ}
 
-theorem Labels.remaining (h : Labels μ a b ε)
-    (hμ : ∀ z, Source (μ z) 0) (D : Decoder n k)
-    (ok : ∀ z s, 0 < μ z s → D s = some z) (he : ε ≤ 1/4) :
-    k ≤ n-a+(n-b) := by
+theorem length_of_capacity (he : ε ≤ 1/4) (h : 1-ε ≤ 2^m / (2:ℝ)^k) : k ≤ m := by
   by_contra! hh
-  have c := (le_div_iff₀ (by positivity)).mp (h.capacity hμ D ok)
-  have v : (2:ℝ)^(n-a+(n-b)+1) ≤ 2^k :=
-    pow_le_pow_right₀ (by norm_num) hh
+  have c := (le_div_iff₀ (by positivity)).mp h
+  have v : (2:ℝ)^(m+1) ≤ 2^k := pow_le_pow_right₀ (by norm_num) hh
   rw [pow_succ] at v
   have w : 0 < (2:ℝ)^k := by positivity
   linarith only [c,v,mul_le_mul_of_nonneg_right he w.le,w]
+
+theorem Labels.remaining (h : Labels μ a b ε)
+    (hμ : ∀ z, Source (μ z) 0) (D : Decoder n k)
+    (ok : ∀ z s, 0 < μ z s → D s = some z) (he : ε ≤ 1/4) :
+    k ≤ n-a+(n-b) :=
+  length_of_capacity he (h.capacity hμ D ok)
 
 theorem Labels.room (h : Labels μ a b ε)
     (hμ : ∀ z, Source (μ z) 0) (D : Decoder n k)

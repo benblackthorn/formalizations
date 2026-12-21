@@ -279,11 +279,11 @@ theorem complement (g : Cheap P v) : Cheap (fun x y => ¬ P x y) v := by
 
 variable {a p : ℕ}
 
-theorem first_predict (E : Word n → Finset (RowIndex a))
-    (hp : 1 ≤ a) (S : Finset (RowIndex a)) (hs : S.card ≤ p)
+theorem first_predict (E : Word n → Finset (Cuts.State a))
+    (hp : 1 ≤ a) (S : Finset (Cuts.State a)) (hs : S.card ≤ p)
     (h : ∀ i, Cheap (fun x y => i ∈ E (x+y)) v) :
     Cheap (fun x y => firstRows p (E (x+y)) = S) (listCost a v) := by
-  let r (i : RowIndex a) (x y : Word n) :=
+  let r (i : Cuts.State a) (x y : Word n) :=
     if i ∈ S then i ∈ E (x+y) else if banned p S i then i ∉ E (x+y) else True
   have eq : (fun x y => firstRows p (E (x+y)) = S) = fun x y => ∀ i, r i x y := by
     funext x y
@@ -301,7 +301,7 @@ theorem first_predict (E : Word n → Finset (RowIndex a))
       · simpa [r,hi] using e i
       · simpa [r,b.1,b,hi] using e i
   rw [eq]
-  apply many r hp (by simp [RowIndex])
+  apply many r hp (by simp [Cuts.State])
   intro i
   apply amplify_rank _ (by omega)
   by_cases b : i ∈ S

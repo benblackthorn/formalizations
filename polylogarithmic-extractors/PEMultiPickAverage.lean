@@ -20,20 +20,20 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K]
   {p : X → ℝ} {q : Y → ℝ} {S : Finset R}
 
 @[expose] def outcome (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
-    (s : ℕ) (word : R → I) (row : R → RowIndex (deg j))
+    (s : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ)
     (U : Finset R) :=
   rowScore M.mul M.coeff M.window P M.tag (inside word U) (inside row U) F L p q
     (bins M s row U) (fun _ => True) (hitRate (deg j) s)
 
 @[expose] def blank (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
-    (s : ℕ) (word : R → I) (row : R → RowIndex (deg j))
+    (s : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (S : Finset R) (x : X) (y : Y) :=
   ∀ i ∈ S, (M.readout (fineHit (deg j) s) P.labels P.labels).count
       (F x (word i)) (L y (word i)) (row i) = 0
 
 theorem Regime.retain (r : Regime P M n s)
-    {word : R → I} {row : R → RowIndex (deg j)}
+    {word : R → I} {row : R → Cuts.State (deg j)}
     {F : X → I → Word n} {L : Y → I → Word n} {x : X} {y : Y}
     (small : S.card ≤ n^8) (hg : 2 + (10*scale n)*S.card ≤ lostBits (deg j)*m)
     (miss : blank P M s word row F L S x y)

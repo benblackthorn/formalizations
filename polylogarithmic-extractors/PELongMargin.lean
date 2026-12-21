@@ -1,6 +1,6 @@
 module
 
-public import PEChangeConverseLoss
+public import PEChangeConverseAttack
 
 public section
 noncomputable section

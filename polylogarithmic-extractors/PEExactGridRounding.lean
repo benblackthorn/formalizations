@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Data.Nat.Choose.Bounds
-public import PEExactGridCosts
+public import PEBookCore
 import Mathlib.Algebra.Order.Ring.Abs
 
 public section

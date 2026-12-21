@@ -147,8 +147,6 @@ variable {m l j n k d r a p R t u v b : ℕ}
 
 open Shift Replace
 
-open Boxes
-
 variable {s h c L V : ℕ} {μ ν ω : Word n → ℝ}
   {F : Word n → Word n → ℝ} {σ : Word n → Word s} {f g : Changes n r}
   {C : Word l → Word (deg j+deg j) → Word d} {T : Word n → Event r d}
@@ -191,8 +189,6 @@ variable {m l j n k d r a p R t u v b : ℕ}
 
 open Shift Replace
 
-open Boxes
-
 variable {s h c L V : ℕ} {μ ν ω : Word n → ℝ}
   {F : Word n → Word n → ℝ} {σ : Word n → Word s} {f g : Changes n r}
   {C : Word l → Word (deg j+deg j) → Word d} {T : Word n → Event r d}
@@ -225,8 +221,6 @@ open Finset Tower
 variable {m l j n k d r a p R t u v b : ℕ}
 
 open Shift Replace
-
-open Boxes
 
 variable {s h c L V : ℕ} {μ ν ω : Word n → ℝ}
   {F : Word n → Word n → ℝ} {σ : Word n → Word s} {f g : Changes n r}
@@ -270,8 +264,6 @@ open Finset Tower
 variable {m l j n k d r a p R t u v b : ℕ}
 
 open Shift Replace
-
-open Boxes
 
 variable {s h c L V : ℕ} {μ ν ω : Word n → ℝ}
   {F : Word n → Word n → ℝ} {σ : Word n → Word s} {f g : Changes n r}
@@ -342,8 +334,6 @@ open Finset Tower
 variable {m l j n k d r a p R t u v b : ℕ}
 
 open Shift Replace
-
-open Boxes
 
 variable {s h c L V : ℕ} {μ ν ω : Word n → ℝ}
   {F : Word n → Word n → ℝ} {σ : Word n → Word s} {f g : Changes n r}

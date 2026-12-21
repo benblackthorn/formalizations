@@ -96,7 +96,7 @@ open Classical
 
 namespace PolylogExtractors.Readout
 
-open Finset Boxes
+open Finset
 
 /-- The second seed occupies the window immediately after the first. -/
 theorem window_append_right {e s : ℕ} (i : Word e) (r : Word s) :

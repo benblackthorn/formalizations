@@ -17,7 +17,7 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 theorem Regime.recombine [Fintype K] {C v H : ℕ} (r : Regime P M n s)

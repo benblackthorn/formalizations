@@ -3,6 +3,7 @@ module
 public import PEStoryPrices
 public import WMultiBase
 import ADResults
+import PEResolution
 import PESurplusGeneral
 import WMultiRank
 

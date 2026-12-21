@@ -344,26 +344,26 @@ variable {I : Type} [Fintype I] {a p : ℕ}
 
 /-- All candidate lists of at most p rows, including short lists for a zero answer. -/
 @[expose] def lists (I : Type) [Fintype I] (a p : ℕ) :=
-  Fintype.piFinset fun _ : I => small (RowIndex a) p
+  Fintype.piFinset fun _ : I => small (Cuts.State a) p
 
-theorem lists_mem {S : I → Finset (RowIndex a)} :
+theorem lists_mem {S : I → Finset (Cuts.State a)} :
     S ∈ lists I a p ↔ ∀ i, (S i).card ≤ p := by
   simp only [lists,Fintype.mem_piFinset,small,mem_filter,mem_univ,true_and]
 
 theorem lists_card : (lists I a p).card ≤ 2^((a+1)*p*Fintype.card I) := by
   rw [lists,Fintype.card_piFinset,prod_const,card_univ,pow_mul]
-  refine Nat.pow_le_pow_left ((sparse_count (I := RowIndex a) p).trans ?_) _
+  refine Nat.pow_le_pow_left ((sparse_count (I := Cuts.State a) p).trans ?_) _
   rw [pow_mul]
   refine Nat.pow_le_pow_left ?_ _
-  rw [show Fintype.card (RowIndex a) = 2^a by simp [RowIndex],pow_succ]
+  rw [show Fintype.card (Cuts.State a) = 2^a by simp [Cuts.State],pow_succ]
   have := Nat.one_le_pow a 2 (by decide)
   omega
 
-@[expose] def answers (w : I → Word (p*a)) (E : I → Finset (RowIndex a)) :=
+@[expose] def answers (w : I → Word (p*a)) (E : I → Finset (Cuts.State a)) :=
   ∀ i, packRows p (E i) = w i
 
 /-- Every target tuple has at most one matching case on a given set of empties. -/
-theorem answers_sum (w : I → Word (p*a)) (E : I → Finset (RowIndex a)) :
+theorem answers_sum (w : I → Word (p*a)) (E : I → Finset (Cuts.State a)) :
     (if answers w E then (1:ℂ) else 0) =
       ∑ S ∈ lists I a p,
         if answers w S ∧ board S ⊆ board E ∧ board E ∩ forbidden p S = ∅

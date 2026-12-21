@@ -1,5 +1,6 @@
 module
 
+public import PEConcreteFamily
 public import PEInstMixed
 import PEProofs
 

@@ -13,8 +13,8 @@ section
 namespace PolylogExtractors.Mosaic
 open Classical Finset
 
-private theorem count_numeric {a s : ℕ} (i : RowIndex a)
-    (w : Row (RowIndex a) (3*a)) :
+private theorem count_numeric {a s : ℕ} (i : Cuts.State a)
+    (w : Row (Cuts.State a) (3*a)) :
     (∑ k, if number (w k) < numerator a s then 1 else 0) = rowCount (fineHit a s i) w := by
   rw [rowCount, card_filter]
   refine sum_congr rfl fun k _ => ?_
@@ -23,8 +23,8 @@ private theorem count_numeric {a s : ℕ} (i : RowIndex a)
   rw [ite_eq_right h, ite_eq_right (show ¬fineHit a s i k (w k) from h)]
 
 variable {X : Type} {N a s : X → ℕ} {F : X → ℕ → ℕ}
-  {H : (x : X) → RowIndex (a x) → Row (RowIndex (a x)) (3*a x)}
-  {i : (x : X) → RowIndex (a x)}
+  {H : (x : X) → Cuts.State (a x) → Row (Cuts.State (a x)) (3*a x)}
+  {i : (x : X) → Cuts.State (a x)}
 
 /-- A nonempty row has at least one mixed value below the threshold. -/
 theorem empty_program
@@ -57,14 +57,14 @@ open Tower
 @[expose] def runEmpties {j e f l n : ℕ}
     (ha : 80 ≤ deg j) (he : 6 * deg j ≤ e) (P : FoldLayout j e f l)
     (mul : Word f → Word f → Word f) (c : Word (e/2) → Word e → Word f)
-    (s : ℕ) (z : Word n) : Finset (RowIndex (deg j)) :=
+    (s : ℕ) (z : Word n) : Finset (Cuts.State (deg j)) :=
   empties fun i => rowCount (fineHit (deg j) s i)
     ((kernelMixer ha he l (tripleBits j) mul c).eval (P.labels z) i)
 
 variable {X : Type} {N n j l s p : X → ℕ} {F : X → ℕ → ℕ}
   {e₀ : ℕ} {e : X → TagSizes e₀} {P : (x : X) → LayoutAt (j x) (e x) (l x)}
   {mul : Multiplication e₀} {c : Coefficient e₀}
-  {z : (x : X) → Word (n x)} {i : (x : X) → RowIndex (deg (j x))}
+  {z : (x : X) → Word (n x)} {i : (x : X) → Cuts.State (deg (j x))}
 
 theorem TagRuns.emptyRow (run : TagRuns mul c) (read : ReadsLayout N F P)
     (ha : ∀ x, 80 ≤ deg (j x)) (he : ∀ x, 6 * deg (j x) ≤ (e x).val)

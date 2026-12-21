@@ -2,6 +2,7 @@ module
 
 public import PEHighMeans
 public import PEMarks
+public import PEMixed
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 public section

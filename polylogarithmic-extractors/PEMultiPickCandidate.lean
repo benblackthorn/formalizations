@@ -20,7 +20,7 @@ variable {R I X Y : Type} [LinearOrder R] [Fintype R] [LinearOrder I] [Fintype I
   {mul : Word f → Word f → Word f} {c : Word (e/2) → Word e → Word f}
   {π : Word f →ₗ[𝔽] Word d} {μ : ℝ} {P : FoldLayout j e f l}
   {tag : GridIndex (deg j) ↪ Word (e/2)}
-  {word : R → I} {row : R → RowIndex (deg j)}
+  {word : R → I} {row : R → Cuts.State (deg j)}
 
 theorem row_moment (hc : MaskTagCorrelation l mul c) (onto : Function.Surjective π)
     (he : e ≤ 2*f*l) (room : Fintype.card (GridIndex (deg j)) + 1 ≤ 2^(e/2))
@@ -46,7 +46,7 @@ theorem row_moment (hc : MaskTagCorrelation l mul c) (onto : Function.Surjective
   refine le_trans (moment hc onto he (hroom.trans room) wide hk hd hμ hm rate (hb s t)
     (freeze_source hp u s) (freeze_source hq v t)
     hsize (collision_count P ha tag word row sep F L size) short) ?_
-  simp only [Cell,Fintype.card_lex,Fintype.card_prod,RowIndex,Fintype.card_fin]
+  simp only [Cell,Fintype.card_lex,Fintype.card_prod,Cuts.State,Fintype.card_fin]
   rw [mul_comm (Fintype.card R),pow_mul]
   exact le_of_eq (by ring)
 
@@ -66,7 +66,7 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K]
   [LinearOrder R] [LinearOrder I] [Fintype I] [Fintype X] [Fintype Y]
   {j e f l n s h : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
 
 theorem Regime.moment (r : Regime P M n s)
     (hp : Source p 0) (hq : Source q 0) (F : X → I → Word n) (L : Y → I → Word n)
@@ -166,11 +166,11 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def fallback (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
-    (s m : ℕ) (word : R → I) (row : R → RowIndex (deg j))
+    (s m : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ)
     (S : Finset R) (x : X) (y : Y) :=
   Function.Injective (F x + L y) ∧ blank P M s word row F L S x y ∧
@@ -370,7 +370,7 @@ variable {X A : Type} [Fintype X] {j n l r b h : ℕ} {c : ℝ} {p : X → ℝ}
 /-- For every history set, list the input words with many failures.
 A null history admits no failures. -/
 theorem capCandidates (hp : Source p 0) (S : Finset X) (v : X → Word n)
-    (u : RowIndex (deg j) → X → A)
+    (u : Cuts.State (deg j) → X → A)
     (eq : ∀ i x y, u i x = u i y ↔ Folded.project j l r (indexWord i) (v x) =
       Folded.project j l r (indexWord i) (v y))
     (budget : Folded.Budget n j l r b h) (cap : 1/(2:ℝ)^b ≤ c) :

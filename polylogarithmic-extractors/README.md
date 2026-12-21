@@ -81,13 +81,15 @@ Use Git and [Elan](https://github.com/leanprover/elan) with network access for t
 
 ```sh
 lean --version
-export LEAN_NUM_THREADS=1
+export LEAN_NUM_THREADS=2
 export MATHLIB_NO_CACHE_ON_UPDATE=1
 lake --no-cache --keep-toolchain --wfail build
 lake --no-cache --keep-toolchain build \
   PEApplicationsChallenge PEChangesChallenge PECodesChallenge \
   PEDenseChallenge PELengthChallenge PEMomentsChallenge PESeedChallenge
 ```
+
+The example uses two Lean threads. On machines with limited memory, set `LEAN_NUM_THREADS=1` in both command blocks. Run the comparisons in sequence so they can reuse the same compiled dependencies.
 
 Use Lean 4.37.1 and the revisions in [lake-manifest.json](lake-manifest.json). The Mathlib 4.37.1 release at `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` uses the same Lean version. The commands build all dependencies from source. Allow time and disk space for the first build.
 
@@ -125,7 +127,7 @@ To check all 64 statements with Lean, nanoda and verified con-ron, run the follo
 ```bash
 (
   set -eu
-  export MATHLIB_NO_CACHE_ON_UPDATE=1 LEAN_NUM_THREADS=1
+  export MATHLIB_NO_CACHE_ON_UPDATE=1 LEAN_NUM_THREADS=2
   tmp=$(mktemp -d)
   trap 'rm -rf -- "$tmp"' EXIT
   for config in comparator-*.json; do

@@ -4,6 +4,7 @@ module
 
 public import ADMixLower
 import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Data.SetLike.Fintype
 
 /-! # Using part of the sum as noise (Section 4)
 

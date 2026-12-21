@@ -196,7 +196,7 @@ namespace Boundary
 
 open Finset
 
-variable {n k l m u : ℕ} {X : Type} [Fintype X]
+variable {k m u : ℕ} {X : Type} [Fintype X]
 
 private theorem part (μ : X → ℝ) (s : Source μ k) (F : X → Word m)
     (i : Function.Injective F) (T : Word m → ℝ) (h : ∀ z, 0 ≤ T z ∧ T z ≤ 1)
@@ -248,35 +248,6 @@ theorem view (μ : X → ℝ) (s : Source μ k) (F : X → Word m)
     _ = (2:ℝ)^(m+u) / 2^k / 4 := by rw [pow_add]; ring
     _ ≤ 1/2 := by rw [v,pow_succ]; field_simp; norm_num
 
-variable {μ ν : Word n → ℝ}
-
-theorem pair (p : Source μ k) (q : Source ν l) (A : Word n → Word n → Word u)
-    {F : Word n → Word n → Word m} (i : Function.Injective (Function.uncurry F))
-    (w : m+u = k+l+1) :
-    distance μ ν (fun _ _ => 1) A F ≤ 1/2 := by
-  obtain ⟨T,h,e⟩ := TV.optimal μ ν (fun _ _ => 1) A F
-  rw [← e]
-  let z := fun r : Word n × Word n => μ r.1 * ν r.2
-  have s : Source z (k+l) := by
-    refine ⟨fun r => mul_nonneg (p.1 _) (q.1 _),?_,fun r => ?_⟩
-    · simp only [z,Fintype.sum_prod_type,← mul_sum,q.2.1,mul_one,p.2.1]
-    · exact (mul_le_mul (p.2.2 _) (q.2.2 _) (q.1 _) (by positivity)).trans_eq
-        (by rw [pow_add,div_mul_div_comm,one_mul])
-  simpa only [TV.score,z,Fintype.sum_prod_type,Function.uncurry,mul_one] using
-    view z s _ i (Function.uncurry A) w T h
-
-theorem rows (p : Source μ k) (q : Source ν l) (A : Word n → Word n → Word u)
-    {F : Word n → Word n → Word m} (i : ∀ x, Function.Injective (F x))
-    (w : m+u = l+1) :
-    distance μ ν (fun _ _ => 1) (fun x y => (x,A x y)) F ≤ 1/2 := by
-  obtain ⟨T,h,e⟩ := TV.optimal μ ν (fun _ _ => 1) (fun x y => (x,A x y)) F
-  rw [← e]
-  simp only [TV.score,mul_one,mul_assoc,← mul_sum]
-  apply le_trans (b := ∑ x, μ x * (1/2))
-  · exact sum_le_sum fun x _ => mul_le_mul_of_nonneg_left
-      (view ν q _ (i x) (A x) w (fun a => T (x,a)) (fun a => h _)) (p.1 x)
-  rw [← sum_mul,p.2.1,one_mul]
-
 end Boundary
 end PolylogExtractors
 
@@ -319,19 +290,7 @@ theorem endpoints (μ : X → ℝ) (s : Source μ k) (F : X → Word b)
   rw [ha]
   exact (exact_view s F i (T 0) (fun z => (h 0 z).1)).trans hv
 
-end PolylogExtractors.Maximum.Endpoints
-
-end
-
 /-! ## Revealing either variable at the endpoints -/
-
-section
-
-open Classical Finset
-
-namespace PolylogExtractors.Maximum.Endpoints
-open Highest
-variable {X : Type} [Fintype X] {n k l b u : ℕ} {ε : ℝ}
 
 variable {μ ν : Word n → ℝ}
 
@@ -357,24 +316,12 @@ theorem rows (p : Source μ k) (q : Source ν l) (A : Word n → Word n → Word
   obtain ⟨T,h,e⟩ := TV.optimal μ ν (fun _ _ => 1) (fun x y => (x,A x y)) F
   rw [← e]
   simp only [TV.score,mul_one,mul_assoc,← mul_sum]
-  apply le_trans (b := ∑ x, μ x * (ε))
+  apply le_trans (b := ∑ x, μ x * ε)
   · exact sum_le_sum fun x _ => mul_le_mul_of_nonneg_left
       (endpoints ν q _ (i x) (A x) w (fun a => T (x,a)) (fun a => h _)) (p.1 x)
   rw [← sum_mul,p.2.1,one_mul]
 
-end PolylogExtractors.Maximum.Endpoints
-
-end
-
 /-! ## The uncompressed words and one optional padding bit -/
-
-section
-
-open Classical Finset
-
-namespace PolylogExtractors.Maximum.Endpoints
-open Highest
-variable {X : Type} [Fintype X] {n k l b u : ℕ} {ε : ℝ}
 
 @[expose] def raw (m : Mode) (z : Word n × Word n) : Word (Disclosure.ambient m n) :=
   match m with

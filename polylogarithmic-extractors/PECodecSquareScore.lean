@@ -155,16 +155,9 @@ theorem Labels.event (h : Labels μ a b ε) (hμ : ∀ z, Source (μ z) 0)
 theorem Labels.score (h : Labels μ a b ε) (hμ : ∀ z, Source (μ z) 0)
     (z z' : Word k) (f : Word n → Word a) (g : Word n → Word b)
     (P : Word a × Word b → Prop) :
-    ∑ s, (μ z s - μ z' s) * sign (P (f s.1,g s.2)) ≤ 4*ε := by
-  have e := h.event hμ z z' f g P
-  have key (s : WordPair n) : (μ z s - μ z' s) * sign (P (f s.1,g s.2)) =
-      2*(μ z s*(if P (f s.1,g s.2) then 1 else 0)) -
-      2*(μ z' s*(if P (f s.1,g s.2) then 1 else 0)) - (μ z s - μ z' s) := by
-    by_cases b : P (f s.1,g s.2) <;> simp [sign,b]
-    ring
-  simp only [key,sum_sub_distrib,← mul_sum,(hμ z).2.1,(hμ z').2.1]
-  unfold chance Mosaic.Joint.prob at e
-  linarith only [e]
+    ∑ s, (μ z s - μ z' s) * sign (P (f s.1,g s.2)) ≤ 4*ε :=
+  (event_iff_score (hμ z) (hμ z') (fun s => P (f s.1,g s.2)) ε).mp
+    (h.event hμ z z' f g P)
 
 end Limit
 
@@ -182,58 +175,15 @@ namespace PolylogExtractors.SplitState
 namespace Limit
 variable {n m k ℓ t a b : ℕ} {ε : ℝ} {μ : Word k → WordPair n → ℝ}
 
-/-- Sign of the discrepancy in a label class, with ties counted as positive. -/
-@[expose] def face (r : ℝ) : ℝ := orientation r
-
-theorem face_abs (r : ℝ) : r * face r = |r| := orientation_abs r
-
 theorem Labels.signed (h : Labels μ n (a+1) ε) (hμ : ∀ z, Source (μ z) 0)
     (z z' : Word k)
     (g : Word n → Word a) (σ : Word n → Bool) :
-    ∑ x, ∑ j, |gap μ z z' g σ x j| ≤ 4*ε := by
-  let send := fun y => prepend (if σ y then 1 else 0) (g y)
-  let P := fun (x : Word n) (s : Word (a+1)) =>
-    (s 0 = 1 ↔ 0 ≤ gap μ z z' g σ x (fun i => s i.succ))
-  have key (x y : Word n) : sign (P x (send y)) =
-      (if σ y = true then 1 else -1 : ℝ) * face (gap μ z z' g σ x (g y)) := by
-    have hf : (fun i : Fin a => (send y) i.succ) = g y := by funext i; rfl
-    have hb : send y 0 = if σ y then 1 else 0 := rfl
-    unfold P
-    rw [hf,hb]
-    by_cases hs : σ y = true <;> by_cases ht : 0 ≤ gap μ z z' g σ x (g y) <;>
-      simp [hs,ht,face,orientation,sign]
-  have score := h.score hμ z z' id send (fun s => P s.1 s.2)
-  simp only [id_eq] at score
-  rw [Fintype.sum_prod_type] at score
-  apply le_trans _ score
-  apply le_of_eq
-  refine sum_congr rfl fun x _ => ?_
-  calc
-    _ = ∑ j, gap μ z z' g σ x j * face (gap μ z z' g σ x j) :=
-      sum_congr rfl fun j _ => (face_abs _).symm
-    _ = _ := by
-      unfold gap
-      simp only [sum_mul, ite_mul, zero_mul]
-      rw [sum_comm]
-      refine sum_congr rfl fun y _ => ?_
-      rw [key]
-      simp only [sum_ite_eq, mem_univ, ↓reduceIte, gap, mul_assoc]
+    ∑ x, ∑ j, |gap μ z z' g σ x j| ≤ 4*ε :=
+  signed_of_test z z' (fun send P => h.score hμ z z' id send (fun s => P s.1 s.2)) g σ
 
 theorem Labels.overlap_mass (h : Labels μ n ℓ ε) (hμ : ∀ z, Source (μ z) 0)
-    (z : Word k) : 1 - 2*ε ≤ ∑ x, overlap μ z x := by
-  let u := fun x => @ite ℝ (row μ 0 x ≤ row μ z x) (propDecidable _) 1 0
-  have event := h.event hμ z 0 id (fun _ => 0) (fun s => row μ 0 s.1 ≤ row μ z s.1)
-  unfold chance Mosaic.Joint.prob at event
-  rw [Fintype.sum_prod_type, Fintype.sum_prod_type] at event
-  change (∑ x, ∑ y, μ z (x,y) * u x) ≤ (∑ x, ∑ y, μ 0 (x,y) * u x) + 2*ε at event
-  simp only [← sum_mul] at event
-  change ∑ x, row μ z x * u x ≤ (∑ x, row μ 0 x * u x) + 2*ε at event
-  have eq (x : Word n) : overlap μ z x = row μ z x - row μ z x * u x + row μ 0 x * u x := by
-    by_cases hx : row μ 0 x ≤ row μ z x
-    · simp [overlap, u, hx]
-    · simp [overlap, min_eq_left (le_of_not_ge hx), u, hx]
-  simp only [eq, sum_add_distrib, sum_sub_distrib, row_total hμ]
-  linarith only [event]
+    (z : Word k) : 1 - 2*ε ≤ ∑ x, overlap μ z x :=
+  overlap_of_event hμ z fun P => h.event hμ z 0 id (fun _ => 0) (fun s => P s.1)
 
 end Limit
 
@@ -263,14 +213,14 @@ variable {n m k ℓ t a b : ℕ} {ε : ℝ} {μ : Word k → WordPair n → ℝ}
 theorem pair_sign (f : Word n → Word a) (g : Word n → Word b) (σ τ : Signs n)
     (V : Word a × Word b → ℝ) (s : WordPair n) :
     sign (testPair V (send f σ s.1,send g τ s.2)) =
-      parity τ s.2 * parity σ s.1 * face (V (pair f g s)) := by
+      parity τ s.2 * parity σ s.1 * orientation (V (pair f g s)) := by
   have e : (fun i : Fin a => (send f σ s.1) i.succ) = f s.1 := by funext i; rfl
   have d : (fun i : Fin b => (send g τ s.2) i.succ) = g s.2 := by funext i; rfl
   have x : send f σ s.1 0 = if σ s.1 then 1 else 0 := rfl
   have y : send g τ s.2 0 = if τ s.2 then 1 else 0 := rfl
   simp only [testPair,e,d,x,y,pair,parity]
   by_cases hs : σ s.1 = true <;> by_cases ht : τ s.2 = true <;>
-    by_cases hv : 0 ≤ V (f s.1,g s.2) <;> simp [hs,ht,hv,face,orientation,sign]
+    by_cases hv : 0 ≤ V (f s.1,g s.2) <;> simp [hs,ht,hv,orientation,sign]
 
 @[expose] def bin (e : WordPair n → Word a × Word b) (w : WordPair n → ℝ)
     (j : Word a × Word b) (s : WordPair n) := if e s = j then w s else 0

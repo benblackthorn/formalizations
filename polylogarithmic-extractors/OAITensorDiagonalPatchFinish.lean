@@ -6,7 +6,6 @@ public import OAITensorDiagonalPatchSpec
 
 import OAITensorDiagonalPatchInitial
 import OAITensorDiagonalPatchStraighten
-import Mathlib.Tactic.Ring
 
 /-!
 # Finishing the patch argument

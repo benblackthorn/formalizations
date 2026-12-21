@@ -170,14 +170,14 @@ theorem sufficient (a : p.halfDomain mode) (v : m+p.u = p.available mode + 1)
     (r : Reveals mode F) {μ ν : Word p.n → ℝ} (b : Source μ p.k₁) (c : Source ν p.k₂)
     (A : Word p.n → Word p.n → Word p.u) : error mode μ ν A F ≤ 1/2 := by
   cases mode with
-  | false => exact pair b c A r v
+  | false => exact Maximum.Endpoints.pair b c A r (.inl ⟨v, le_rfl⟩)
   | true =>
     simp only [Reveals] at r
-    refine max_le (rows b c A r.1 ?_) ?_
+    refine max_le (Maximum.Endpoints.rows b c A r.1 (.inl ⟨?_, le_rfl⟩)) ?_
     · rw [← a.2.2.1 rfl]
       exact v
     · rw [TV.flip]
-      exact rows c b (fun y x => A x y) r.2 v
+      exact Maximum.Endpoints.rows c b (fun y x => A x y) r.2 (.inl ⟨v, le_rfl⟩)
 
 theorem necessary (a : p.halfDomain mode) (v : p.available mode < m+p.u)
     (b : ¬ (m+p.u = p.available mode + 1 ∧ Reveals mode F)) :
@@ -363,7 +363,7 @@ theorem enough (h : Range p) (w : l+p.u = p.available m + 1) (r : recover p m F)
     intro μ ν x y A
     simp only [loss,t,ne_eq,not_false_eq_true,and_self,↓reduceIte]
     rw [TV.flip]
-    exact Boundary.rows y x (fun y x => A x y) r w
+    exact Maximum.Endpoints.rows y x (fun y x => A x y) r (.inl ⟨w, le_rfl⟩)
   rw [recover,ite_eq_right e] at r
   have h₀ : p.halfDomain m :=
     ⟨h.1,h.2.1,fun k => Classical.byContradiction fun t => e ⟨k,t⟩,h.2.2⟩

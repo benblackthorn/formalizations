@@ -2,10 +2,7 @@ module
 
 /- Adapted from OpenAI Math (Apache-2.0), d8a83e95f. Changes listed in PROVENANCE.md. -/
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Fintype.Basic
-public import Mathlib.Order.Filter.AtTopBot.Defs
+public import PEBookTools
 
 /-! # The crossing rule
 
@@ -33,7 +30,7 @@ namespace OAI.NumberTheory.Transcendence.Tensor.Diagonal
 namespace Crossing
 
 /-- Colors of a wire of bit width `w`. -/
-abbrev Label (w : ℕ) := Fin (2 ^ w)
+abbrev Label (w : ℕ) := PolylogExtractors.Cuts.State w
 
 /-- A local array at one terminal, meeting internal wires of widths `u` and `v`. -/
 abbrev Table (w u v : ℕ) := Label w → Label u → Label v → ℤ

@@ -1,8 +1,9 @@
 module
 
 public import Mathlib.Algebra.Algebra.ZMod
-public import PECloudMasks
-public import PEFlightScalar
+public import PEMateCost
+
+import Mathlib.FieldTheory.Finite.Basic
 
 public section
 noncomputable section

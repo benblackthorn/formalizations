@@ -1,6 +1,6 @@
 module
 
-public import PEConcreteFamily
+public import PEDenseHashLengths
 
 public section
 noncomputable section

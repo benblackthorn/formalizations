@@ -241,7 +241,7 @@ open Tower Amplify Boxes
 variable {n j e f l h L t u v k r : ℕ} {p : Word n → ℝ}
 
 theorem panel_addr (P : FoldLayout j e f l)
-    (i : RowIndex (deg j)) (x y : Word n) :
+    (i : Cuts.State (deg j)) (x y : Word n) :
     (fun b : Fin r => (P.panel r i x b).1) = (fun b => (P.panel r i y b).1) ↔
     Folded.project j (r * P.addr) P.stride (indexWord i) x =
       Folded.project j (r * P.addr) P.stride (indexWord i) y :=
@@ -250,7 +250,7 @@ theorem panel_addr (P : FoldLayout j e f l)
     exact (blocks_inj (P.widthA r)).eq_iff
 
 theorem panel_data (P : FoldLayout j e f l)
-    (i : RowIndex (deg j)) (x y : Word n) :
+    (i : Cuts.State (deg j)) (x y : Word n) :
     (fun b : Fin r => (P.panel r i x b).2) = (fun b => (P.panel r i y b).2) ↔
     Folded.project j (r * P.data) P.stride (indexWord i) x =
       Folded.project j (r * P.data) P.stride (indexWord i) y := by
@@ -274,15 +274,15 @@ namespace PolylogExtractors.Mosaic.FoldLayout
 open Tower Amplify Boxes
 
 variable {n j e f l h L t u v k : ℕ} {p : Word n → ℝ}
-  {U : Type} [Fintype U] {S : Finset (RowIndex (deg j))}
+  {U : Type} [Fintype U] {S : Finset (Cuts.State (deg j))}
 
-theorem column_copies (o : U ≃ S × RowIndex (deg j)) :
+theorem column_copies (o : U ≃ S × Cuts.State (deg j)) :
     boundedCopies (fun i => indexWord (o i).2) S.card := by
   refine boundedCopies.of_injective (fun i => S.equivFin (o i).1) ?_
   exact fun _ _ h => o.injective (Prod.ext (S.equivFin.injective (congrArg Prod.fst h))
     (indexWord_inj _ (congrArg Prod.snd h)))
 
-theorem cell_mass (P : FoldLayout j e f l) (o : U ≃ S × RowIndex (deg j))
+theorem cell_mass (P : FoldLayout j e f l) (o : U ≃ S × Cuts.State (deg j))
     (ha : Folded.Budget n j P.addr P.stride (markBits 1 e) h)
     (hd : Folded.Budget n j P.data P.stride (markBits 1 (2*f*l)) h)
     (count : S.card * (h+h) ≤ L) (names : 1 + Fintype.card U ≤ 2^u) (ht : 0 < t)

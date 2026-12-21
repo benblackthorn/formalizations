@@ -361,24 +361,10 @@ theorem prefix_bound (h : PairTest μ a b (1/2^l)) (source : ∀ z, Source (μ z
     rw [certain (A := fun s => z ∈ A (f s.1,g s.2)) (source z) (fun s y =>
       v _ _ (ok _ _ y))] at w
     exact sub_le_iff_le_add.mpr w
-  have w := Avg.ge hit
-  unfold chance Mosaic.Joint.prob at w
-  rw [Avg.sum] at w
-  by_contra! small
-  have low : 1 - 2*(1/(2:ℝ)^l) ≤ 1/2 := by
-    refine w.trans (le_trans ?_ (show (∑ s, μ 0 s * (1/2)) = 1/2 by
-      rw [← sum_mul,(source 0).2.1,one_mul]).le)
-    refine sum_le_sum fun s _ => ?_
-    rw [Avg.cmul]
-    refine mul_le_mul_of_nonneg_left ?_ ((source 0).1 _)
-    refine (Avg.cong ?_).le.trans ((avg_hit (A (f s.1,g s.2))).le.trans ?_)
-    · intro j
-      congr 1
-    rw [div_le_div_iff₀ (by positivity) (by norm_num),one_mul]
-    have y := Nat.pow_le_pow_right (n:=2) (by decide) (show n-a+(n-b)+1 ≤ k from small)
-    rw [pow_succ] at y
-    exact_mod_cast (Nat.mul_le_mul_right 2 (c (f s.1,g s.2))).trans y
-  linarith only [low,e]
+  refine length_of_capacity (ε := 2*(1/2^l)) (by linarith only [e]) ?_
+  simpa only [Nat.cast_pow,Nat.cast_ofNat] using
+    hit_capacity (C := 2^(n-a+(n-b))) (source 0) (fun s => A (f s.1,g s.2)) hit
+      (fun s => c (f s.1,g s.2))
 
 theorem pair_bound (h : PairTest μ a b (1/2^l)) (source : ∀ z, Source (μ z) 0)
     (D : Decoder n k) (ok : ∀ z s, 0 < μ z s → D s = some z)

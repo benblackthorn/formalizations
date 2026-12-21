@@ -50,21 +50,21 @@ namespace PolylogExtractors.Mosaic
 open Tower Amplify
 
 variable {j n e f l H k : ℕ} {P : FoldLayout j e f l}
-  {U : Type} [Fintype U] {S : Finset (RowIndex (deg j))}
+  {U : Type} [Fintype U] {S : Finset (Cuts.State (deg j))}
   {p q : Word n → ℝ}
 
-theorem cell_size {a : ℕ} {S : Finset (RowIndex a)} (o : U ≃ S × RowIndex a) :
+theorem cell_size {a : ℕ} {S : Finset (Cuts.State a)} (o : U ≃ S × Cuts.State a) :
     Fintype.card U = S.card * 2^a := by
   rw [Fintype.card_congr o,Fintype.card_prod,Fintype.card_coe,Fintype.card_fin]
 
-theorem cell_range {a : ℕ} {S : Finset (RowIndex a)} (o : U ≃ S × RowIndex a) :
+theorem cell_range {a : ℕ} {S : Finset (Cuts.State a)} (o : U ≃ S × Cuts.State a) :
     Fintype.card U ≤ 2^(2*a) := by
   rw [cell_size o,two_mul,pow_add]
   refine Nat.mul_le_mul_right _ ?_
-  simpa only [RowIndex,Fintype.card_fin] using card_le_univ S
+  simpa only [Cuts.State,Fintype.card_fin] using card_le_univ S
 
 theorem GridPlan.calm (h : GridPlan P n H k)
-    (o : U ≃ S × RowIndex (deg j)) (hs : S.card ≤ emptyCount H)
+    (o : U ≃ S × Cuts.State (deg j)) (hs : S.card ≤ emptyCount H)
     (hp : Source p (k/2/2)) (hq : Source q (k/2/2)) :
     let L := emptyCount H * missed (deg j)
     let t := walkLength (deg j) H
@@ -148,13 +148,13 @@ variable {K : Type} [Field K] [Algebra 𝔽 K] {n j e f l s H k : ℕ}
 
 theorem ten_empty (plan : GridPlan P n H k) (hs : 1 ≤ s) (hh : s ≤ H)
     (good : M.Good (2*cutoff (deg j))) (hp : Source p (k/2)) (hq : Source q (k/2))
-    (S : Finset (RowIndex (deg j))) (sub : S.card ≤ emptyCount H) :
+    (S : Finset (Cuts.State (deg j))) (sub : S.card ≤ emptyCount H) :
     chance p q (fun x y => ∀ i ∈ S,
       (M.readout (fineHit (deg j) s) P.labels P.labels).count x y i = 0) ≤
         10*emptyRate (deg j) s ^ S.card := by
   let a := deg j
-  let U := Fin (Fintype.card (S × RowIndex a))
-  let o : U ≃ S × RowIndex a := (Fintype.equivFin _).symm
+  let U := Fin (Fintype.card (S × Cuts.State a))
+  let o : U ≃ S × Cuts.State a := (Fintype.equivFin _).symm
   have ha : 80 ≤ a := plan.range.width
   have size := plan.range.normalizer (hh.trans plan.high)
   have spec := fine_calibration hs (by omega : 4 ≤ a) size
@@ -221,7 +221,7 @@ local notation "𝔽" => ZMod 2
 /-- The answer depends only on the set of rows having no hits. -/
 @[expose] def emptySet {K : Type} [Field K] [Algebra 𝔽 K] {n j e f l : ℕ}
     (P : FoldLayout j e f l) (M : GridMixer K (deg j) e f l) (s : ℕ)
-    (z : Word n) : Finset (RowIndex (deg j)) :=
+    (z : Word n) : Finset (Cuts.State (deg j)) :=
   empties (fun i => rowCount (fineHit (deg j) s i) (M.eval (P.labels z) i))
 
 theorem emptySet_add {K : Type} [Field K] [Algebra 𝔽 K] {n j e f l : ℕ}
@@ -247,7 +247,7 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def zeros (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
@@ -256,7 +256,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
 omit [LinearOrder I] [Fintype X] [Fintype Y] in
 theorem zeros_test (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s : ℕ) (F : X → I → Word n) (L : Y → I → Word n) (x : X) (y : Y)
-    (i : I × RowIndex (deg j)) :
+    (i : I × Cuts.State (deg j)) :
     i ∈ board (atWords (zeros P M s) F L x y) ↔
       (M.readout (fineHit (deg j) s) P.labels P.labels).count
         (F x i.1) (L y i.1) i.2 = 0 := by
@@ -266,7 +266,7 @@ theorem zeros_test (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
 omit [Fintype X] [Fintype Y] in
 theorem zeros_subset (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s : ℕ) (F : X → I → Word n) (L : Y → I → Word n) (x : X) (y : Y)
-    (U : Finset (I × RowIndex (deg j))) :
+    (U : Finset (I × Cuts.State (deg j))) :
     (∏ i ∈ U, clearOn P M s Prod.snd i (F x i.1) (L y i.1)) =
       if U ⊆ board (atWords (zeros P M s) F L x y) then 1 else 0 := by
   simp only [clearOn,prod_boole]
@@ -279,8 +279,8 @@ theorem zeros_subset (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
 omit [LinearOrder I] in
 theorem Margins.total (g : Margins n (deg j) s (Fintype.card I) h)
     (r : Regime P M n s) :
-    Fintype.card (I × RowIndex (deg j)) ≤ 2^(2*deg j) ∧
-    Fintype.card (I × RowIndex (deg j)) * emptyRate (deg j) s ≤ (400:ℝ)*h := by
+    Fintype.card (I × Cuts.State (deg j)) ≤ 2^(2*deg j) ∧
+    Fintype.card (I × Cuts.State (deg j)) * emptyRate (deg j) s ≤ (400:ℝ)*h := by
   rw [Fintype.card_prod,Fintype.card_fin, two_mul, pow_add]
   constructor
   · exact Nat.mul_le_mul_right _ ((Nat.le_add_left _ 1).trans g.label_bits)
@@ -371,7 +371,7 @@ variable {R I X Y : Type} [LinearOrder R] [Fintype R] [Fintype I] [Fintype X] [F
   {j e f l n Q B m : ℕ} {p : X → ℝ} {q : Y → ℝ} {P : FoldLayout j e f l}
 
 @[expose] def flags (P : FoldLayout j e f l) (p : X → ℝ) (F : X → I → Word n)
-    (word : R → I) (row : R → RowIndex (deg j)) (B m Q : ℕ) (x : X) :=
+    (word : R → I) (row : R → Cuts.State (deg j)) (B m Q : ℕ) (x : X) :=
   ∃ S : Finset R, S.card = Q ∧
     (∀ U ⊆ S, thin B p F x word U) ∧
     ∃ ω, nice S (deg j) ω ∧ tooMany S m
@@ -380,7 +380,7 @@ variable {R I X Y : Type} [LinearOrder R] [Fintype R] [Fintype I] [Fintype X] [F
 theorem flags_bound (hp : Source p 0) (hq : Source q 0)
     (ba : Folded.Budget n j P.addr P.stride (markBits 1 e) (exceptions (deg j)))
     (bd : Folded.Budget n j P.data P.stride (markBits 1 (2*f*l)) (exceptions (deg j)))
-    (word : R → I) (row : R → RowIndex (deg j)) (F : X → I → Word n) :
+    (word : R → I) (row : R → Cuts.State (deg j)) (F : X → I → Word n) :
     chance p q (fun x _ => flags P p F word row B m Q x) ≤
       ((Fintype.card R).choose Q : ℝ) * ((((Q+1)^Q * 2^(ledgerBits (deg j) e f l*Q) : ℕ) : ℝ)
         * ((1+(Fintype.card I:ℝ))/2^(B*(m-Fintype.card I)))) := by

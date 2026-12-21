@@ -15,7 +15,7 @@ open Tower
 variable {X : Type} {N n j l : X → ℕ} {F : X → ℕ → ℕ}
   {e₀ : ℕ} {e : X → TagSizes e₀} {P : (x : X) → LayoutAt (j x) (e x) (l x)}
   {mul : Multiplication e₀} {c : Coefficient e₀}
-  {z : (x : X) → Word (n x)} {i k : (x : X) → RowIndex (deg (j x))}
+  {z : (x : X) → Word (n x)} {i k : (x : X) → Cuts.State (deg (j x))}
   {b : (x : X) → BundleIndex (deg (j x))}
 
 theorem TagRuns.foldCell (run : TagRuns mul c) (read : ReadsLayout N F P)
@@ -67,13 +67,13 @@ private theorem encode_bundle {R D : ℕ} (i : Fin R) (b : Fin D) :
       (R + b.val) + (R+D) * i.val := rfl
 
 theorem column_tag {a e : ℕ} (ha : 80 ≤ a) (he : 6*a ≤ e)
-    (i k : RowIndex a) :
+    (i k : Cuts.State a) :
     number (privateTags ha he ⟨i, .inl k⟩) =
       k.val + (2^a + bundleCount a) * i.val :=
   (privateTags_number ha he ⟨i, .inl k⟩).trans (encode_column (bundleCount a) i k)
 
 theorem panel_tag {a e : ℕ} (ha : 80 ≤ a) (he : 6*a ≤ e)
-    (i : RowIndex a) (b : BundleIndex a) :
+    (i : Cuts.State a) (b : BundleIndex a) :
     number (privateTags ha he ⟨i, .inr b⟩) =
       (2^a + b.val) + (2^a + bundleCount a) * i.val :=
   (privateTags_number ha he ⟨i, .inr b⟩).trans (encode_bundle i b)
@@ -92,7 +92,7 @@ open Tower
 variable {X : Type} {N n j l : X → ℕ} {F : X → ℕ → ℕ}
   {e₀ : ℕ} {e : X → TagSizes e₀} {P : (x : X) → LayoutAt (j x) (e x) (l x)}
   {mul : Multiplication e₀} {c : Coefficient e₀}
-  {z : (x : X) → Word (n x)} {i k : (x : X) → RowIndex (deg (j x))}
+  {z : (x : X) → Word (n x)} {i k : (x : X) → Cuts.State (deg (j x))}
   {b : (x : X) → BundleIndex (deg (j x))}
 
 theorem TagRuns.cell (run : TagRuns mul c) (read : ReadsLayout N F P)
@@ -320,7 +320,7 @@ open Tower
 variable {X : Type} {N n j l : X → ℕ} {F : X → ℕ → ℕ}
   {e₀ : ℕ} {e : X → TagSizes e₀} {P : (x : X) → LayoutAt (j x) (e x) (l x)}
   {mul : Multiplication e₀} {c : Coefficient e₀}
-  {z : (x : X) → Word (n x)} {i k : (x : X) → RowIndex (deg (j x))}
+  {z : (x : X) → Word (n x)} {i k : (x : X) → Cuts.State (deg (j x))}
 
 theorem TagRuns.mixedCell (run : TagRuns mul c) (read : ReadsLayout N F P)
     (ha : ∀ x, 80 ≤ deg (j x)) (he : ∀ x, 6 * deg (j x) ≤ (e x).val)

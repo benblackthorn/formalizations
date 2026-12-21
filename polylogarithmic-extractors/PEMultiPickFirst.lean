@@ -19,7 +19,7 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def shortCost (C a e f l h N : ℕ) :=
@@ -192,10 +192,10 @@ open Finset
 variable {a p : ℕ}
 
 /-- Row indices in increasing order. A short list produces the zero word. -/
-@[expose] def packRows (p : ℕ) (E : Finset (RowIndex a)) : Word (p*a) :=
+@[expose] def packRows (p : ℕ) (E : Finset (Cuts.State a)) : Word (p*a) :=
   if h : p ≤ E.card then Strip.pack (fun i => indexWord (E.orderEmbOfCardLe h i)) else 0
 
-theorem packRows_common {E F : Finset (RowIndex a)}
+theorem packRows_common {E F : Finset (Cuts.State a)}
     (he : p ≤ E.card) (hf : p ≤ F.card) (eq : packRows p E = packRows p F) :
     E.orderEmbOfCardLe he = F.orderEmbOfCardLe hf := by
   rw [packRows, packRows, dite_eq_left he, dite_eq_left hf] at eq
@@ -204,9 +204,9 @@ theorem packRows_common {E F : Finset (RowIndex a)}
 /-- An output shared by any number of sufficiently large sets certifies
     the same p-element subset in all of them. -/
 theorem packRows_subset (hp : p ≤ 2^a) (w : Word (p*a)) :
-    ∃ S : Finset (RowIndex a), S.card = p ∧
-      ∀ E : Finset (RowIndex a), p ≤ E.card → packRows p E = w → S ⊆ E := by
-  by_cases h : ∃ F : Finset (RowIndex a), p ≤ F.card ∧ packRows p F = w
+    ∃ S : Finset (Cuts.State a), S.card = p ∧
+      ∀ E : Finset (Cuts.State a), p ≤ E.card → packRows p E = w → S ⊆ E := by
+  by_cases h : ∃ F : Finset (Cuts.State a), p ≤ F.card ∧ packRows p F = w
   · obtain ⟨F, hf, rfl⟩ := h
     refine ⟨univ.image (F.orderEmbOfCardLe hf), ?_, ?_⟩
     · rw [card_image_of_injective _ (F.orderEmbOfCardLe hf).injective, card_univ,
@@ -215,11 +215,11 @@ theorem packRows_subset (hp : p ≤ 2^a) (w : Word (p*a)) :
     rw [← packRows_common he hf eq]
     exact image_subset_iff.mpr fun i _ => E.orderEmbOfCardLe_mem he i
   obtain ⟨S, _, hs⟩ := exists_subset_card_eq
-    (s := (univ : Finset (RowIndex a))) (n := p) (by simpa [RowIndex] using hp)
+    (s := (univ : Finset (Cuts.State a))) (n := p) (by simpa [Cuts.State] using hp)
   exact ⟨S, hs, fun E he eq => (h ⟨E,he,eq⟩).elim⟩
 
 /-- Positions past the end of the list use row zero. -/
-@[expose] def orderedIndex (E : Finset (RowIndex a)) (j : ℕ) : RowIndex a :=
+@[expose] def orderedIndex (E : Finset (Cuts.State a)) (j : ℕ) : Cuts.State a :=
   ⟨orderedValue E j, by
     by_cases h : j < E.card
     · exact (orderedValue_eq E le_rfl (⟨j,h⟩ : Fin E.card)).trans_lt (Fin.isLt _)
@@ -227,7 +227,7 @@ theorem packRows_subset (hp : p ≤ 2^a) (w : Word (p*a)) :
     exact Nat.pow_pos (by decide)⟩
 
 theorem packRows_program {X : Type} {N a p : X → ℕ} {v : X → ℕ → ℕ}
-    {E : (x : X) → Finset (RowIndex (a x))}
+    {E : (x : X) → Finset (Cuts.State (a x))}
     (ha : Small N v (fun x => 2^a x)) (hp : Small N v p)
     (test : Program (fun z : Steps (fun x => 2^a x) => N z.1)
       (Program.indexed v (fun x => 2^a x)) (fun z => if z.2 ∈ E z.1 then 1 else 0)) :
@@ -332,7 +332,7 @@ theorem first_iff (hs : S.card ≤ p) :
   rw [first_card]
   omega
 
-theorem pack_first {a : ℕ} (p : ℕ) (E : Finset (RowIndex a)) :
+theorem pack_first {a : ℕ} (p : ℕ) (E : Finset (Cuts.State a)) :
     packRows p (firstRows p E) = packRows p E := by
   by_cases h : p ≤ E.card
   · have hc : (firstRows p E).card = p := (first_card p E).trans (min_eq_left h)

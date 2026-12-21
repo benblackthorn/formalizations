@@ -1,6 +1,7 @@
 module
 
 public import PEHash
+public import WalshRank
 import WGeoParseval
 import WWord
 

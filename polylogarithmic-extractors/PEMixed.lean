@@ -1,6 +1,6 @@
 module
 
-public import PEImageMass
+public import PEName
 
 public section
 noncomputable section
@@ -15,7 +15,7 @@ namespace PolylogExtractors
 
 namespace Replace
 
-open Finset Boxes
+open Finset
 
 variable {X Y : Type} {μ : X → ℝ} {ν : Y → ℝ} {s : Finset X} {u : Finset Y}
   {b : Finset X × Finset Y} {t h ℓ k l m j N r : ℕ} {W : X → Y → Word t}
@@ -92,7 +92,7 @@ namespace PolylogExtractors
 
 namespace Replace
 
-open Finset Boxes
+open Finset
 
 variable {X Y : Type} {μ : X → ℝ} {ν : Y → ℝ} {s : Finset X} {u : Finset Y}
   {b : Finset X × Finset Y} {t h ℓ k l m j N r : ℕ} {W : X → Y → Word t}
@@ -125,7 +125,7 @@ namespace PolylogExtractors
 
 namespace Replace
 
-open Finset Boxes
+open Finset
 
 variable {X Y : Type} {μ : X → ℝ} {ν : Y → ℝ} {s : Finset X} {u : Finset Y}
   {b : Finset X × Finset Y} {t h ℓ k l m j N r : ℕ} {W : X → Y → Word t}

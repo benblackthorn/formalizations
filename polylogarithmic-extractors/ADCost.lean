@@ -3,6 +3,7 @@ module
 -- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
 
 public import ADSpread
+import Mathlib.Data.SetLike.Fintype
 
 /-! Taking the cost of the subgroup supplied by the conditional tuple argument. -/
 

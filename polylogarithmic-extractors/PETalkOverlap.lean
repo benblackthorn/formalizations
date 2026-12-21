@@ -254,21 +254,25 @@ variable {n m a b ℓ : ℕ}
 
 variable {μ : Word m → WordPair n → ℝ} {ε : ℝ}
 
+/-- For two probability laws, a signed test has twice the difference of event masses. -/
+theorem event_iff_score {X : Type} [Fintype X] {p q : X → ℝ}
+    (hp : Source p 0) (hq : Source q 0) (P : X → Prop) (ε : ℝ) :
+    (∑ x, p x * (if P x then 1 else 0)) ≤ (∑ x, q x * (if P x then 1 else 0)) + 2*ε ↔
+      ∑ x, (p x - q x) * sign (P x) ≤ 4*ε := by
+  have eq (x : X) : (p x - q x) * sign (P x) =
+      2*(p x*(if P x then 1 else 0)) - 2*(q x*(if P x then 1 else 0)) - (p x - q x) := by
+    by_cases h : P x <;> simp [sign,h]
+    ring
+  simp only [eq, sum_sub_distrib, ← mul_sum, hp.2.1, hq.2.1]
+  constructor <;> intro h <;> linarith only [h]
+
 /-- Compare a common event on a state and a label. -/
 theorem Private.event (h : Private μ ℓ ε) (hl : 1 ≤ ℓ)
     (hμ : ∀ z, Source (μ z) 0) (z z' : Word m)
     (g : Word n → Word ℓ) (P : Word n → Word ℓ → Prop) :
     ∑ s : WordPair n, μ z s * (if P s.1 (g s.2) then 1 else 0) ≤
-      (∑ s : WordPair n, μ z' s * (if P s.1 (g s.2) then 1 else 0)) + 2*ε := by
-  have hx := h.test hl z z' g P
-  have eq (s : WordPair n) :
-      (μ z s - μ z' s) * sign (P s.1 (g s.2)) =
-      2 * (μ z s * (if P s.1 (g s.2) then 1 else 0)) -
-      2 * (μ z' s * (if P s.1 (g s.2) then 1 else 0)) - μ z s + μ z' s := by
-    by_cases hp : P s.1 (g s.2) <;> simp [hp, sign] <;> ring
-  simp only [eq, sum_add_distrib, sum_sub_distrib, ← mul_sum, (hμ z).2.1,
-    (hμ z').2.1] at hx
-  linarith only [hx]
+      (∑ s : WordPair n, μ z' s * (if P s.1 (g s.2) then 1 else 0)) + 2*ε :=
+  (event_iff_score (hμ z) (hμ z') (fun s => P s.1 (g s.2)) ε).mpr (h.test hl z z' g P)
 
 /-- Compare the list of possible messages against one fixed message law. -/
 theorem Private.coarse (h : Private μ ℓ ε) (hμ : ∀ z, Source (μ z) 0)
@@ -346,10 +350,13 @@ theorem overlap_pos (hμ : ∀ z, Source (μ z) 0) (z : Word m) (x : Word n) :
 
 /-- The pointwise smaller of two marginals retains nearly all the mass.
 We compare every message with a single reference message. -/
-theorem Private.overlap_mass (h : Private μ ℓ ε) (hμ : ∀ z, Source (μ z) 0)
-    (hl : 1 ≤ ℓ) (z : Word m) : 1 - 2*ε ≤ ∑ x, overlap μ z x := by
+theorem overlap_of_event (hμ : ∀ z, Source (μ z) 0) (z : Word m)
+    (test : ∀ P : Word n → Prop,
+      ∑ s, μ z s * (if P s.1 then 1 else 0) ≤
+        (∑ s, μ 0 s * (if P s.1 then 1 else 0)) + 2*ε) :
+    1 - 2*ε ≤ ∑ x, overlap μ z x := by
   let u := fun x => @ite ℝ (row μ 0 x ≤ row μ z x) (propDecidable _) 1 0
-  have event := h.event hl hμ z 0 (fun _ => 0) (fun x _ => row μ 0 x ≤ row μ z x)
+  have event := test (fun x => row μ 0 x ≤ row μ z x)
   rw [Fintype.sum_prod_type, Fintype.sum_prod_type] at event
   change (∑ x, ∑ y, μ z (x,y) * u x) ≤ (∑ x, ∑ y, μ 0 (x,y) * u x) + 2*ε at event
   simp only [← sum_mul] at event
@@ -360,6 +367,10 @@ theorem Private.overlap_mass (h : Private μ ℓ ε) (hμ : ∀ z, Source (μ z)
     · simp [overlap, min_eq_left (le_of_not_ge hx), u, hx]
   simp only [eq, sum_add_distrib, sum_sub_distrib, row_total hμ]
   linarith only [event]
+
+theorem Private.overlap_mass (h : Private μ ℓ ε) (hμ : ∀ z, Source (μ z) 0)
+    (hl : 1 ≤ ℓ) (z : Word m) : 1 - 2*ε ≤ ∑ x, overlap μ z x :=
+  overlap_of_event hμ z fun P => h.event hl hμ z 0 (fun _ => 0) (fun x _ => P x)
 
 theorem row_count (D : Decoder n m) (ok : ∀ z s, 0 < μ z s → D s = some z)
     (x : Word n) : ∑ z, occ μ z x ≤ (2:ℝ)^n := by

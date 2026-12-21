@@ -1,6 +1,6 @@
 module
 
-public import PECloud
+public import PEFlightScalar
 
 public section
 noncomputable section

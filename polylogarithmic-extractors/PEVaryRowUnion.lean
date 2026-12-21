@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Nat.Sqrt
 public import PEDirectionRowIndex
+import PEJointCellsSteps
 
 public section
 noncomputable section

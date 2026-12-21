@@ -68,45 +68,11 @@ open Classical Finset
 namespace PolylogExtractors.Question
 variable {n u v : ℕ}
 
-theorem product {s : Finset (Fin u)} (a : Fin u → Word n → Word n → Prop)
-    (h : ∀ j, Low (fun x y => sign (a j x y)) v) :
-    WalshRank.PRank (fun x y => ∏ j ∈ s, sign (a j x y))
-      ((2 * 2^v) ^ (66 * (2*u + (2*u+(u+4))))) ((2:ℝ)^(2*u+(u+4)))⁻¹ := by
-  let f : ↥s → WalshRank.Table n := fun j x y => sign (a j x y)
-  have hs : ∀ j, WalshRank.IsSign (f j) := fun j x y => by
-    unfold f sign
-    split <;> simp
-  have hcard : Fintype.card ↥s ≤ u := by simpa using s.card_le_univ
-  obtain ⟨Ω, inst, p, M, hp, hsum, hM, he⟩ :=
-    WalshRank.Product.product_rank n (2^v) (2*u+(u+4)) ↥s f (Nat.one_le_pow _ _ (by decide))
-      hs (fun j => h j)
-  refine ⟨Ω, inst, p, M, hp, hsum, ?_, ?_⟩
-  · intro w
-    refine (hM w).trans (Nat.pow_le_pow_right (by positivity) ?_)
-    omega
-  intro x y
-  have e : (∏ i : s, f i x y) = ∏ j ∈ s, sign (a j x y) :=
-    s.prod_attach (fun j => sign (a j x y))
-  simpa only [e] using he x y
-
 theorem budget (u v : ℕ) :
     2^(2*u) * (2*2^v)^(66 * (2*u+(2*u+(u+4)))) ≤ 2^((332*(v+1)+1)*(u+4)) := by
   rw [show 2 * 2^v = 2^(v+1) by rw [pow_succ,mul_comm],← pow_mul,← pow_add]
   apply Nat.pow_le_pow_right (by decide)
   nlinarith
-
-end PolylogExtractors.Question
-
-end
-
-/-! ## Every function of the transcript fits the same observation parameter -/
-
-section
-
-open Classical Finset
-
-namespace PolylogExtractors.Question
-variable {n u v : ℕ}
 
 theorem event
     (a : Word u → Fin u → Word n → Word n → Prop) (A : Word n → Word n → Word u)
@@ -116,28 +82,7 @@ theorem event
   refine ⟨?_,?_⟩
   · intro x y
     by_cases h : B (A x y) <;> simp [sign,h]
-  let f := fun (t : Word u × Finset (Fin u)) (x y : Word n) =>
-    ∏ j ∈ t.2, sign (a t.1 j x y)
-  let c := fun (t : Word u × Finset (Fin u)) => sign (B t.1) / (2:ℝ)^u
-  have hcard : Fintype.card (Word u × Finset (Fin u)) = 2^(2*u) := by
-    simp [Word, two_mul, pow_add]
-  have hf : (fun x y => sign (B (A x y))) = fun x y => ∑ t, c t * f t x y :=
-    funext fun x => funext fun y =>
-      (Path.paths (fun i j => a i j x y) (A x y) (fun i => e i x y) B).symm
-  rw [hf]
-  obtain ⟨Ω, inst, p, M, hp, hs, hM, he⟩ := Path.lincomb c f
-    (fun t => product (s := t.2) (a t.1) (h t.1))
-  refine ⟨Ω, inst, p, M, hp, hs, ?_, ?_⟩
-  · intro w
-    refine (hM w).trans ?_
-    rw [hcard]
-    exact budget u v
-  intro x y
-  refine (he x y).trans ?_
-  rw [hcard, pow_add]
-  push_cast
-  field_simp
-  exact le_rfl
+  exact Path.event_rank (u+4) a A h e B (budget u v) le_rfl
 
 theorem adaptive
     (a : Word u → Fin u → Word n → Word n → Prop) (A : Word n → Word n → Word u)

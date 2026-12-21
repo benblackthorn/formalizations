@@ -33,7 +33,7 @@ theorem retained_force (W : Finset R → X → Y → ℝ) (x : X) (y : Y)
   exact mem_filter.mpr ⟨sub,by omega⟩
 
 theorem Regime.force (r : Regime P M n s)
-    {word : R → I} {row : R → RowIndex (deg j)}
+    {word : R → I} {row : R → Cuts.State (deg j)}
     {F : X → I → Word n} {L : Y → I → Word n} {x : X} {y : Y}
     (small : Q ≤ n^8) (hg : 2 + (10*scale n)*Q ≤ lostBits (deg j)*m)
     (hm : 6*m ≤ Q) (miss : blank P M s word row F L S x y)
@@ -65,12 +65,12 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
 
 omit [LinearOrder I] in
 theorem Regime.few_flags (r : Regime P M n s) (g : Margins n (deg j) s (Fintype.card I) h)
     (hp : Source p 0) (hq : Source q 0)
-    (F : X → I → Word n) (word : R → I) (row : R → RowIndex (deg j))
+    (F : X → I → Word n) (word : R → I) (row : R → Cuts.State (deg j))
     (size : Fintype.card R ≤ 2^(2*deg j)) :
     chance p q (fun x _ => flags P p F word row (threshold (deg j) e f l)
       (bigKeep h) (degreeLimit h) x) ≤ 1/(2:ℝ)^(2*degreeLimit h) :=
@@ -110,7 +110,7 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
 
 theorem three_small {Q h : ℕ} (hb : h+1 ≤ Q) :
     1/(2:ℝ)^(2*Q)+(1/(2:ℝ)^(2*Q)+1/(2:ℝ)^(2*Q)) ≤ 1/(2:ℝ)^(2*h) := by
@@ -156,7 +156,7 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 theorem Regime.all_zeros [Fintype K] {C : ℕ} (r : Regime P M n s)
@@ -167,11 +167,11 @@ theorem Regime.all_zeros [Fintype K] {C : ℕ} (r : Regime P M n s)
       chance p q (fun x y => Function.Injective (F x + L y) ∧ ¬ valid x y) ≤ 1/(2:ℝ)^h ∧
       (∀ x y, valid x y → ¬ overflow (threshold (deg j) e f l) (degreeLimit h)
         p q F L x y Prod.fst (board (atWords (zeros P M s) F L x y))) ∧
-      ∀ S : Finset (I × RowIndex (deg j)), S.card ≤ N →
+      ∀ S : Finset (I × Cuts.State (deg j)), S.card ≤ N →
         pricedOn valid (shortCost C (deg j) e f l h N)
           (fun x y => if S ⊆ board (atWords (zeros P M s) F L x y) then 1 else 0) := by
-  let R' := I × RowIndex (deg j)
-  let : LinearOrder (I × RowIndex (deg j)) := LinearOrder.lift' toLex toLex.injective
+  let R' := I × Cuts.State (deg j)
+  let : LinearOrder (I × Cuts.State (deg j)) := LinearOrder.lift' toLex toLex.injective
   have sep (i t : R') : i.1 = t.1 → i.2 = t.2 → i = t := Prod.ext
   obtain ⟨size,cnt⟩ := g.total r
   obtain ⟨good,err,fit⟩ := r.short_products cost g hp hq F L sep size N
@@ -278,7 +278,7 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def packed (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
@@ -340,7 +340,7 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def recombineCost (C a e f l H : ℕ) :=

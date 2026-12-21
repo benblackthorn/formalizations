@@ -1,5 +1,6 @@
 module
 
+public import PEImageMass
 public import PEReadRepeat
 
 public section

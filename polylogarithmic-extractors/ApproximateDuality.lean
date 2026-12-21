@@ -3,7 +3,6 @@ module
 -- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-! Statement vocabulary for approximate duality. All logarithms are in bits. -/
 

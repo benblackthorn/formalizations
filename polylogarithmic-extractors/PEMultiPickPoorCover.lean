@@ -35,8 +35,8 @@ theorem cell_list (hp : Source p 0)
         labelCap p S (fun y => (P.cell i (v y)).1) (bundleBound 1 e) x ∧
         labelCap p S (fun y => (P.cell i (v y)).2) (bundleBound 1 (2*f*l)) x)).card →
       v x ∈ W := by
-  let a (i : RowIndex (deg j)) (y : X) := (P.cell i (v y)).1
-  let d (i : RowIndex (deg j)) (y : X) := (P.cell i (v y)).2
+  let a (i : Cuts.State (deg j)) (y : X) := (P.cell i (v y)).1
+  let d (i : Cuts.State (deg j)) (y : X) := (P.cell i (v y)).2
   obtain ⟨A,ha,key⟩ := capCandidates (l := P.addr) (r := P.stride) hp S v a
     (by intro i x y; dsimp only [a,FoldLayout.cell]; exact (Strip.relabel_inj P.addr_eq).eq_iff) ba
       (markBits_bound 1 e)
@@ -79,7 +79,7 @@ open Amplify Tower
 variable {I R X : Type} {j e f l n : ℕ} {S : Finset R}
 
 abbrev Sample (j e f l : ℕ) :=
-  {g : Finset (RowIndex (deg j) × Site e f l) // g.card ≤ 20*deg j}
+  {g : Finset (Cuts.State (deg j) × Site e f l) // g.card ≤ 20*deg j}
 
 abbrev Transcript (S : Finset R) (j e f l : ℕ) :=
   S → Panel j e f l × Sample j e f l
@@ -101,8 +101,8 @@ theorem graphOf_card {J A : Type} [DecidableEq J] [DecidableEq A] (w : Finset J)
     (graphOf w u).card ≤ w.card := card_image_le
 
 @[expose] def transcript (P : FoldLayout j e f l) (word : R → I)
-    (row : R → RowIndex (deg j)) (F : X → I → Word n)
-    (x : X) (ω : R → Finset (RowIndex (deg j))) (ok : nice S (deg j) ω) :
+    (row : R → Cuts.State (deg j)) (F : X → I → Word n)
+    (x : X) (ω : R → Finset (Cuts.State (deg j))) (ok : nice S (deg j) ω) :
     Transcript S j e f l :=
   fun i => (panelView P word row F x i.val,
     ⟨graphOf (ω i.val) (fun k => P.cell k (F x (word i.val))),
@@ -112,8 +112,8 @@ theorem graphOf_card {J A : Type} [DecidableEq J] [DecidableEq A] (w : Finset J)
   if hi : i ∈ S then (v ⟨i,hi⟩).2.val.image Prod.fst else ∅
 
 theorem keys_transcript (P : FoldLayout j e f l) (word : R → I)
-    (row : R → RowIndex (deg j)) (F : X → I → Word n)
-    (x : X) (ω : R → Finset (RowIndex (deg j))) (ok : nice S (deg j) ω)
+    (row : R → Cuts.State (deg j)) (F : X → I → Word n)
+    (x : X) (ω : R → Finset (Cuts.State (deg j))) (ok : nice S (deg j) ω)
     {i : R} (hi : i ∈ S) :
     keys (transcript P word row F x ω ok) i = ω i := by
   rw [keys,dite_eq_left hi]
@@ -137,25 +137,25 @@ variable {R I X : Type} [LinearOrder R] [Fintype X] {j e f l n : ℕ}
 
 @[expose] def observed (P : FoldLayout j e f l) (word : R → I)
     (F : X → I → Word n) (v : Transcript S j e f l) (sub : C ⊆ S) (i : R)
-    (k : RowIndex (deg j)) :=
+    (k : Cuts.State (deg j)) :=
   univ.filter fun y => ∀ u ∈ frame C i (keys v) (before (keys v i) k),
     ((ofLex u).2,cellView P (inside word C) F y u) ∈
       (v ⟨(ofLex u).1.val,sub (ofLex u).1.property⟩).2.val
 
 omit [Fintype X] in
 theorem frame_keys (P : FoldLayout j e f l) (word : R → I)
-    (row : R → RowIndex (deg j)) (F : X → I → Word n)
-    (x : X) (ω : R → Finset (RowIndex (deg j))) (ok : nice S (deg j) ω)
-    (sub : C ⊆ S) (i : R) (T : Finset (RowIndex (deg j))) :
+    (row : R → Cuts.State (deg j)) (F : X → I → Word n)
+    (x : X) (ω : R → Finset (Cuts.State (deg j))) (ok : nice S (deg j) ω)
+    (sub : C ⊆ S) (i : R) (T : Finset (Cuts.State (deg j))) :
     frame C i (keys (transcript P word row F x ω ok)) T = frame C i ω T := by
   unfold frame
   refine congrArg join (funext fun r => ?_)
   rw [keys_transcript P word row F x ω ok (sub r.property)]
 
 theorem observed_eq (P : FoldLayout j e f l) (word : R → I)
-    (row : R → RowIndex (deg j)) (F : X → I → Word n)
-    (x : X) (ω : R → Finset (RowIndex (deg j))) (ok : nice S (deg j) ω)
-    (sub : C ⊆ S) (hi : i ∈ C) (k : RowIndex (deg j)) :
+    (row : R → Cuts.State (deg j)) (F : X → I → Word n)
+    (x : X) (ω : R → Finset (Cuts.State (deg j))) (ok : nice S (deg j) ω)
+    (sub : C ⊆ S) (hi : i ∈ C) (k : Cuts.State (deg j)) :
     let z := cellView P (inside word C) F
     let hist := history (fun u y => (z y u).1) (fun u y => (z y u).2)
       (frame C i ω (before (ω i) k))
@@ -190,7 +190,7 @@ variable {R I X : Type} [LinearOrder R] [Fintype X] {j e f l n h : ℕ}
 theorem sparse_list (hp : Source p 0)
     (ba : Folded.Budget n j P.addr P.stride (markBits 1 e) h)
     (bd : Folded.Budget n j P.data P.stride (markBits 1 (2*f*l)) h)
-    (word : R → I) (row : R → RowIndex (deg j)) (F : X → I → Word n)
+    (word : R → I) (row : R → Cuts.State (deg j)) (F : X → I → Word n)
     (v : Transcript S j e f l) (sub : C ⊆ S) (hi : i ∈ C) :
     ∃ W : Finset (Word n), W.card ≤ 2^(deg j + (siteBits e f l + 1)) ∧
       ∀ x ω, ∀ ok : nice S (deg j) ω, v = transcript P word row F x ω ok →
@@ -244,7 +244,7 @@ theorem sample_card (j e f l : ℕ) :
   rw [Fintype.card_subtype]
   refine le_trans (short_histories_card _ _) ?_
   rw [Fintype.card_prod,site_card]
-  simp only [RowIndex,Fintype.card_fin]
+  simp only [Cuts.State,Fintype.card_fin]
   rw [← pow_add,pow_mul 2 (deg j + siteBits e f l + 1),pow_succ 2,mul_two]
   exact Nat.pow_le_pow_left (Nat.add_le_add_right (Nat.one_le_pow _ _ (by decide)) _) _
 
@@ -344,7 +344,7 @@ variable {R I X : Type} [LinearOrder R] [Fintype X] {j e f l n h : ℕ}
 theorem ledgers (hp : Source p 0)
     (ba : Folded.Budget n j P.addr P.stride (markBits 1 e) h)
     (bd : Folded.Budget n j P.data P.stride (markBits 1 (2*f*l)) h)
-    (word : R → I) (row : R → RowIndex (deg j)) (F : X → I → Word n)
+    (word : R → I) (row : R → Cuts.State (deg j)) (F : X → I → Word n)
     (S : Finset R) (m : ℕ) :
     ∃ E : Finset (Finset R × (R → Word n)),
       E.card ≤ (S.card+1)^S.card * 2^(ledgerBits (deg j) e f l*S.card) ∧
@@ -387,14 +387,14 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def quoteBits (a e f l Q : ℕ) := (a + ledgerBits a e f l)*Q
 
 omit [LinearOrder I] [Fintype R] in
 theorem Regime.poor_cover (r : Regime P M n s) (g : Margins n (deg j) s (Fintype.card I) h)
-    (hp : Source p 0) (F : X → I → Word n) (word : R → I) (row : R → RowIndex (deg j))
+    (hp : Source p 0) (F : X → I → Word n) (word : R → I) (row : R → Cuts.State (deg j))
     (S : Finset R) (m : ℕ) (hs : S.card ≤ n^8) :
     labelCover (fun x i => F x (word i)) S m (quoteBits (deg j) e f l S.card)
       (poorSample P p F word row S m) := by

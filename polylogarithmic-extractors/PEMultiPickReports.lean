@@ -99,11 +99,11 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def sideError (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
-    (s m : ℕ) (word : R → I) (row : R → RowIndex (deg j)) (F : X → I → Word n)
+    (s m : ℕ) (word : R → I) (row : R → Cuts.State (deg j)) (F : X → I → Word n)
     (L : Y → I → Word n) (left : Finset R → X → ℝ) (right : Finset R → Y → ℝ)
     (bad : R → X → Y → Prop) (x : X) (y : Y) :=
   ∃ S ∈ powersetCard (batch m) (univ : Finset R), (∀ i ∈ S, bad i x y) ∧
@@ -115,7 +115,7 @@ theorem Regime.side_cost (r : Regime P M n s)
     {left : Finset R → X → ℝ} {right : Finset R → Y → ℝ}
     (hl : ∀ S, Source (left S) 0) (hr : ∀ S, Source (right S) 0)
     (F : X → I → Word n) (L : Y → I → Word n)
-    (word : R → I) (row : R → RowIndex (deg j)) (size : batch m ≤ n^8)
+    (word : R → I) (row : R → Cuts.State (deg j)) (size : batch m ≤ n^8)
     (bad : R → X → Y → Prop) {valid : X → Y → Prop}
     (dis : ∀ x y, valid x y → Function.Injective (F x + L y))
     (ok : ∀ x y, valid x y → ¬ sideError P M s m word row F L left right bad x y)
@@ -158,19 +158,19 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def restricted (p : X → ℝ) (bad : R → X → Prop) (S : Finset R) :=
   hold p (failSet bad S)
 
 @[expose] def errorL (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
-    (s m : ℕ) (word : R → I) (row : R → RowIndex (deg j)) (F : X → I → Word n)
+    (s m : ℕ) (word : R → I) (row : R → Cuts.State (deg j)) (F : X → I → Word n)
     (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ) (bad : R → X → Prop) :=
   sideError P M s m word row F L (restricted p bad) (fun _ => q) (fun i x _ => bad i x)
 
 @[expose] def errorR (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
-    (s m : ℕ) (word : R → I) (row : R → RowIndex (deg j)) (F : X → I → Word n)
+    (s m : ℕ) (word : R → I) (row : R → Cuts.State (deg j)) (F : X → I → Word n)
     (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ) (bad : R → Y → Prop) :=
   sideError P M s m word row F L (fun _ => p) (restricted q bad) (fun i _ y => bad i y)
 
@@ -226,7 +226,7 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def rowLimit (n a : ℕ) := n^9 * exceptions a
@@ -252,7 +252,7 @@ theorem Regime.discount (r : Regime P M n s) {T : ℕ} (g : Margins n (deg j) s 
     ((Nat.mul_le_mul_right _ (by decide : 3 ≤ 6)).trans (batch_reserve _)) (g.saving hm)
 
 @[expose] def incorrect (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
-    (s m : ℕ) (word : R → I) (row : R → RowIndex (deg j))
+    (s m : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ)
     (A : R → X → Prop) (B : R → Y → Prop) (x : X) (y : Y) :=
   errorL P M s m word row F L p q A x y ∨ errorR P M s m word row F L p q B x y
@@ -288,17 +288,17 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 open Amplify
 
-@[expose] def trip (P : FoldLayout j e f l) (word : R → I) (row : R → RowIndex (deg j))
+@[expose] def trip (P : FoldLayout j e f l) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (p : X → ℝ) (T : Finset R) (i : R) (x : X) :=
   ¬ ready (pass P word row F p x) T i
 
 omit [Fintype R] [Fintype I] [LinearOrder I] in
-theorem trip_iff (P : FoldLayout j e f l) (word : R → I) (row : R → RowIndex (deg j))
+theorem trip_iff (P : FoldLayout j e f l) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (p : X → ℝ) (T : Finset R) (i : R) (x : X) :
     trip P word row F p T i x ↔ ¬ panelPass p
       (readPanels P word row F T (disclose P word row F T x) (before T i)) P
@@ -357,18 +357,18 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 open Amplify
 
 @[expose] def unlisted (P : FoldLayout j e f l) (word : R → I)
-    (row : R → RowIndex (deg j)) (F : X → I → Word n) (p : X → ℝ) (T : Finset R)
+    (row : R → Cuts.State (deg j)) (F : X → I → Word n) (p : X → ℝ) (T : Finset R)
     (W : Panels T j e f l → R → Finset (Word n)) (i : R) (x : X) :=
   trip P word row F p T i x ∧ F x (word i) ∉ W (disclose P word row F T x) i
 
 structure Report (P : FoldLayout j e f l) (word : R → I)
-    (row : R → RowIndex (deg j)) (F : X → I → Word n) (p : X → ℝ) (T : Finset R) where
+    (row : R → Cuts.State (deg j)) (F : X → I → Word n) (p : X → ℝ) (T : Finset R) where
   names : Panels T j e f l → R → Finset (Word n)
   cost : ∀ z i, (names z i).card ≤ 2^(panelBits (deg j) e f l + 1)
   sparse : ∀ x, (univ.filter fun i => unlisted P word row F p T names i x).card ≤ rowLimit n (deg j)

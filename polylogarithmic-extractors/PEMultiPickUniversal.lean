@@ -66,7 +66,7 @@ open Tower
 
 variable {R I X Y Z : Type} [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n b : ℕ} {P : FoldLayout j e f l}
-  {p : X → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {T : Finset R}
 
 @[expose] def Report.listed (ρ : Report P word row F p T) (i : R) (x : X) :=
@@ -127,7 +127,7 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 variable {T : Finset R} {valid : X → Y → Prop}
@@ -155,7 +155,7 @@ omit [LinearOrder I] in
 theorem Regime.paid_rest (r : Regime P M n s)
     (g : Margins n (deg j) s (Fintype.card I) h) (hp : Source p 0) (hq : Source q 0)
     (F : X → I → Word n) (L : Y → I → Word n)
-    (word : R → I) (row : R → RowIndex (deg j)) (size : batch m ≤ n^8)
+    (word : R → I) (row : R → Cuts.State (deg j)) (size : batch m ≤ n^8)
     (A : R → X → Prop) (B : R → Y → Prop)
     (dis : ∀ x y, valid x y → Function.Injective (F x + L y))
     (ok : ∀ x y, valid x y → ¬ incorrect P M s m word row F L p q A B x y)
@@ -191,12 +191,12 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 variable {T : Finset R} {valid : X → Y → Prop}
 
-@[expose] def eligible (P : FoldLayout j e f l) (word : R → I) (row : R → RowIndex (deg j))
+@[expose] def eligible (P : FoldLayout j e f l) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ)
     (x : X) (y : Y) (T : Finset R) (i : R) :=
   pass P word row F p x T i ∧ pass P word row L q y T i
@@ -248,11 +248,11 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def excess (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
-    (s : ℕ) (word : R → I) (row : R → RowIndex (deg j))
+    (s : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ)
     (T : Finset R) (x : X) (y : Y) :=
   ∀ i ∈ T, ready (eligible P word row F L p q x y) T i ∧
@@ -261,12 +261,12 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
 omit [LinearOrder I] [Fintype I] [Fintype R] in
 theorem Regime.pivot_list [Fintype K] (r : Regime P M n s)
     (hp : Source p 0) (hq : Source q 0) (F : X → I → Word n) (L : Y → I → Word n)
-    (word : R → I) (row : R → RowIndex (deg j))
+    (word : R → I) (row : R → Cuts.State (deg j))
     (T : Finset R) (hu : T.card ≤ 2^deg j) :
     chance p q (excess P M s word row F L p q T) ≤
       (2*(1/2^(50*deg j)))^T.card * 2 := by
   obtain ⟨wide,size,room⟩ := pivot_area r.hk.width r.wide hu
-  have law := fine_law (I := R) (J := RowIndex (deg j))
+  have law := fine_law (I := R) (J := Cuts.State (deg j))
     ((le_trans (by decide) r.hk.width).trans r.low) r.hk.width (r.hk.normalizer r.high)
     (Fintype.card_fin _) wide
   let tag (i : SiteIndex R (deg j)) := M.tag (atRow row i)
@@ -294,7 +294,7 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def priceRest (a e f l h N D : ℕ) :=
@@ -302,7 +302,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   2*patchCost a e f l (smallKeep a h) (N / smallKeep a h + 1) N D
 
 @[expose] def funded (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
-    (s h N D : ℕ) (word : R → I) (row : R → RowIndex (deg j))
+    (s h N D : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ)
     (T : Finset R) (E : X → Y → Prop) :=
   ∀ valid : X → Y → Prop, (∀ x y, valid x y → Function.Injective (F x + L y)) →
@@ -354,7 +354,7 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 theorem pivot_names {n a N h T s : ℕ} (g : Margins n a s T h) (size : N ≤ 2^(2*a)) :

@@ -1,5 +1,6 @@
 module
 
+public import PEChangeConverseLoss
 public import PELongMargin
 
 public section
@@ -181,39 +182,31 @@ private theorem row15 : check 2 (63/64) := by
 /-- The sixteen consecutive intervals cover the whole range. -/
 theorem quarter (ha : 3/4 ≤ a) (ha' : a ≤ 1) (hx : 0 < x) (hu : x ≤ 2/a^5) :
     253/1000 < excess a x := by
-  by_cases h0 : a ≤ 49/64
-  · exact step (u := 48/64) (by norm_num) (by linarith) (by linarith) hx hu 6 row0
-  by_cases h1 : a ≤ 50/64
-  · exact step (u := 49/64) (by norm_num) (by linarith) (by linarith) hx hu 5 row1
-  by_cases h2 : a ≤ 51/64
-  · exact step (u := 50/64) (by norm_num) (by linarith) (by linarith) hx hu 5 row2
-  by_cases h3 : a ≤ 52/64
-  · exact step (u := 51/64) (by norm_num) (by linarith) (by linarith) hx hu 5 row3
-  by_cases h4 : a ≤ 53/64
-  · exact step (u := 52/64) (by norm_num) (by linarith) (by linarith) hx hu 4 row4
-  by_cases h5 : a ≤ 54/64
-  · exact step (u := 53/64) (by norm_num) (by linarith) (by linarith) hx hu 4 row5
-  by_cases h6 : a ≤ 55/64
-  · exact step (u := 54/64) (by norm_num) (by linarith) (by linarith) hx hu 4 row6
-  by_cases h7 : a ≤ 56/64
-  · exact step (u := 55/64) (by norm_num) (by linarith) (by linarith) hx hu 3 row7
-  by_cases h8 : a ≤ 57/64
-  · exact step (u := 56/64) (by norm_num) (by linarith) (by linarith) hx hu 3 row8
-  by_cases h9 : a ≤ 58/64
-  · exact step (u := 57/64) (by norm_num) (by linarith) (by linarith) hx hu 3 row9
-  by_cases h10 : a ≤ 59/64
-  · exact step (u := 58/64) (by norm_num) (by linarith) (by linarith) hx hu 3 row10
-  by_cases h11 : a ≤ 60/64
-  · exact step (u := 59/64) (by norm_num) (by linarith) (by linarith) hx hu 2 row11
-  by_cases h12 : a ≤ 61/64
-  · exact step (u := 60/64) (by norm_num) (by linarith) (by linarith) hx hu 2 row12
-  by_cases h13 : a ≤ 62/64
-  · exact step (u := 61/64) (by norm_num) (by linarith) (by linarith) hx hu 2 row13
-  by_cases h14 : a ≤ 63/64
-  · exact step (u := 62/64) (by norm_num) (by linarith) (by linarith) hx hu 2 row14
-  by_cases h15 : a ≤ 64/64
-  · exact step (u := 63/64) (by norm_num) (by linarith) (by linarith) hx hu 2 row15
-  linarith
+  let covered (v : ℝ) := 3/4 ≤ v ∧ (a ≤ v → 253/1000 < excess a x)
+  have extend {u v : ℝ} {j : ℕ} (cert : check j u) (edge : v = u+1/64)
+      (prev : covered u) : covered v := by
+    subst v
+    refine ⟨prev.1.trans (le_add_of_nonneg_right (by norm_num)), fun hi => ?_⟩
+    exact (le_total a u).elim prev.2 (fun lo => step prev.1 lo hi hx hu j cert)
+  suffices covered 1 from this.2 ha'
+  refine extend row15 (by norm_num) ?_
+  refine extend row14 (by norm_num) ?_
+  refine extend row13 (by norm_num) ?_
+  refine extend row12 (by norm_num) ?_
+  refine extend row11 (by norm_num) ?_
+  refine extend row10 (by norm_num) ?_
+  refine extend row9 (by norm_num) ?_
+  refine extend row8 (by norm_num) ?_
+  refine extend row7 (by norm_num) ?_
+  refine extend row6 (by norm_num) ?_
+  refine extend row5 (by norm_num) ?_
+  refine extend row4 (by norm_num) ?_
+  refine extend row3 (by norm_num) ?_
+  refine extend row2 (by norm_num) ?_
+  refine extend row1 (by norm_num) ?_
+  refine ⟨by norm_num, fun hi => ?_⟩
+  exact step (u := 48/64) (by norm_num) (le_trans (by norm_num) ha)
+    (hi.trans (by norm_num)) hx hu 6 row0
 
 end Tail
 end PolylogExtractors

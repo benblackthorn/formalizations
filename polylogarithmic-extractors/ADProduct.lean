@@ -3,6 +3,7 @@ module
 -- Extract from Approximate Duality, abridged for this project. See PROVENANCE.md.
 
 public import ADMixLower
+import Mathlib.Data.SetLike.Fintype
 
 /-! # Products multiply the minimum `M_s`
 

@@ -1,6 +1,7 @@
 module
 
 public import PEBriefSlope
+public import PEResolution
 public import WGLevels
 
 public section

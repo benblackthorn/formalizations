@@ -347,11 +347,11 @@ open Mosaic Mosaic.Joint
 
 variable {a p : ℕ}
 
-theorem packed_predict (E : Word n → Finset (RowIndex a))
+theorem packed_predict (E : Word n → Finset (Cuts.State a))
     (hp : 1 ≤ a) (w : Word (p*a)) (hw : w ≠ 0)
     (h : ∀ i, Cheap (fun x y => i ∈ E (x+y)) v) :
     Cheap (fun x y => packRows p (E (x+y)) = w) (listCost a v) := by
-  by_cases hit : ∃ B : Finset (RowIndex a), packRows p B = w
+  by_cases hit : ∃ B : Finset (Cuts.State a), packRows p B = w
   · obtain ⟨B,rfl⟩ := hit
     have b : p ≤ B.card := by
       by_contra g
@@ -368,11 +368,11 @@ theorem packed_predict (E : Word n → Finset (RowIndex a))
         rw [← pack_first p (E z),f,pack_first]
     simp only [eq]
     exact first_predict E hp _ (by rw [first_card]; exact min_le_left _ _) h
-  have e (B : Finset (RowIndex a)) : packRows p B ≠ w := fun b => hit ⟨B,b⟩
+  have e (B : Finset (Cuts.State a)) : packRows p B ≠ w := fun b => hit ⟨B,b⟩
   simpa [e] using fixed_predicate (n := n) False (listCost a v)
 
 theorem packed_rank {s : ℕ} (z : p*a = s)
-    (E : Word n → Finset (RowIndex a))
+    (E : Word n → Finset (Cuts.State a))
     (hp : 1 ≤ a) (w : Word s) (hw : w ≠ 0)
     (h : ∀ i, Cheap (fun x y => i ∈ E (x+y)) v) :
     Cheap (fun x y => Strip.relabel z (packRows p (E (x+y))) = w) (listCost a v) := by

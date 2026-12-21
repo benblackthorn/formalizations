@@ -1,6 +1,7 @@
 module
 
 public import PEExactGridBracket
+public import PEStoryCarrier
 
 public section
 noncomputable section

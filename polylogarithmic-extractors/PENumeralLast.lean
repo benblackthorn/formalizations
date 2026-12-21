@@ -390,40 +390,9 @@ theorem last_applied :
       avg (fun z : q.Trial => |Real.sqrt (q.lam*q.v z.1)*q.U z/q.lam +
         q.bias z.2.1 * q.v z.1|) < 1/2 := by
   obtain ⟨q,y⟩ := genuine
-  have h := y.1.good
-  have e := y.2.1
-  have a : q.exponent = 2*q.p.b-2 := by
-    have v := y.2.2.1
-    unfold exactLength at v
-    unfold exponent
-    omega
-  have t : q.p.τ q.extra = 1/2^(10*q.p.B) := ite_eq_left ⟨e,y.2.2.1⟩
-  have w := h.lam_interval e
-  rw [a] at w
   choose Z hz using q.observed_integral
-  have r : avg (fun z : q.Trial => |Real.sqrt (q.lam*q.v z.1)*q.U z/q.lam +
-      q.bias z.2.1 * q.v z.1|) + 200*q.p.δ ≤ 2*(1/2^q.p.b) := by
-    simp only [bias,t]
-    refine Verified.last (Y := q.Row) (S := q.Ω) (C := Word (q.l-q.p.d))
-      q.p.B q.p.b h.scale.accuracy (by have := q.p.basic;omega) q.lam q.v
-      (fun s => mark s.val) q.U Z w.1 w.2 q.v_nn q.normalized
-      (fun s => mark_unit s.val) (h.balanced e) ?_ ?_ ?_
-    · intro Q d
-      simp only [← q.relation]
-      exact (h.first Q d).trans (pow_le_of_le_one q.p.precision.le q.p.tiny
-        (by decide : (3:ℕ) ≠ 0))
-    · intro Q d
-      have f (s : q.Ω) : (Nat.card q.Ω:ℝ)*q.prob s.val =
-          1+1/2^(10*q.p.B)*mark s.val := by
-        rw [h.base_prob e,t,h.name_count,show q.p.slots q.extra = 2^q.p.d by rw [e]; rfl,
-          Nat.cast_pow,Nat.cast_ofNat,mul_div_cancel₀ _ (by positivity)]
-      refine (h.second Q d).trans ?_
-      simp only [f]
-      exact add_le_add le_rfl (mul_le_mul_of_nonneg_right (by norm_num) q.p.precision.le)
-    · have k := h.integral
-      simp only [bias,t] at k
-      simp only [hz]
-      exact k
+  have r := y.1.good.last_bound Verified.last y.2.1 y.2.2.1 Z hz
+  change _ ≤ 2*(1/2^q.p.b) at r
   refine ⟨q,y,⟨Z,hz⟩,?_⟩
   rw [y.2.2.2.2.1] at r
   linarith only [r,q.p.precision]

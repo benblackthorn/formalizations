@@ -18,7 +18,7 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def groupCost (C a e f l h : ℕ) := groupPrice C (panelBits a e f l)
@@ -27,7 +27,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
 omit [LinearOrder I] [Fintype I] in
 theorem PoolCost.rows {C : ℕ} (cost : PoolCost C)
     (P : FoldLayout j e f l) (M : Engine K (deg j) e f l) (s : ℕ)
-    (word : R → I) (row : R → RowIndex (deg j))
+    (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n)
     (size : Fintype.card R ≤ 2^(2*deg j)) (ha : 1 ≤ deg j) (hh : 1 ≤ h)
     (hp : Source p 0) (hq : Source q 0) :
@@ -38,7 +38,7 @@ theorem PoolCost.rows {C : ℕ} (cost : PoolCost C)
         (fun x y => ∏ i ∈ U, clearOn P M s row i (F x (word i)) (L y (word i))) := by
   have names : Fintype.card R + 1 ≤ 2^(3*deg j) :=
     (Nat.succ_le_succ size).trans (Nat.pow_lt_pow_right (by decide) (by omega))
-  have grid : Fintype.card R * Fintype.card (RowIndex (deg j)) ≤ 2^(3*deg j) := by
+  have grid : Fintype.card R * Fintype.card (Cuts.State (deg j)) ≤ 2^(3*deg j) := by
     rw [Fintype.card_fin]
     refine (Nat.mul_le_mul_right _ size).trans_eq ?_
     rw [← pow_add,show 2*deg j+deg j = 3*deg j by omega]
@@ -69,18 +69,18 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def longList (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
-    (s h : ℕ) (word : R → I) (row : R → RowIndex (deg j))
+    (s h : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ) (x : X) (y : Y) :=
   ∃ T : Finset R, T.card = pivotCount (deg j) h ∧ excess P M s word row F L p q T x y
 
 omit [LinearOrder I] in
 theorem Regime.longList_bound [Fintype K] (r : Regime P M n s)
     (g : Margins n (deg j) s (Fintype.card I) h) (hp : Source p 0) (hq : Source q 0)
-    (F : X → I → Word n) (L : Y → I → Word n) (word : R → I) (row : R → RowIndex (deg j))
+    (F : X → I → Word n) (L : Y → I → Word n) (word : R → I) (row : R → Cuts.State (deg j))
     (size : Fintype.card R ≤ 2^(2*deg j)) :
     chance p q (longList P M s h word row F L p q) ≤ 1/(2:ℝ)^(2*h) := by
   let u := pivotCount (deg j) h
@@ -297,13 +297,13 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 variable {T : Finset R}
 
 omit [LinearOrder I] [Fintype I] in
-theorem ready_price (P : FoldLayout j e f l) (word : R → I) (row : R → RowIndex (deg j))
+theorem ready_price (P : FoldLayout j e f l) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ)
     (T : Finset R) (i : R) :
     Price 0 (fun x y => if ready (eligible P word row F L p q x y) T i then 1 else 0) := by
@@ -317,7 +317,7 @@ theorem ready_price (P : FoldLayout j e f l) (word : R → I) (row : R → RowIn
   exact Price.sep _ _
 
 omit [LinearOrder I] [Fintype I] in
-theorem all_price (P : FoldLayout j e f l) (word : R → I) (row : R → RowIndex (deg j))
+theorem all_price (P : FoldLayout j e f l) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ)
     (T : Finset R) :
     Price 0 (fun x y => if ∀ i ∈ T, ready (eligible P word row F L p q x y) T i then 1 else 0) := by
@@ -342,14 +342,14 @@ open Tower
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
   [LinearOrder R] [Fintype X] [Fintype Y]
   {j e f l n s h m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
-  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → RowIndex (deg j)}
+  {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
 @[expose] def singleCost (a e f l h N D : ℕ) := N +
   trailCost (cutPrice a e f l) D (priceRest a e f l h N D) N
 
 @[expose] def markedEmpty (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
-    (s : ℕ) (word : R → I) (row : R → RowIndex (deg j))
+    (s : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (i : R) (x : X) (y : Y) : ℝ :=
   if measured P M s word row F L i x y = 0 then 1 else 0
 

@@ -146,7 +146,7 @@ theorem initialField_onto (enc : K ≃ₗ[𝔽] Word d) (h : d ≤ f) :
 @[expose] def kernelMixer (ha : 80 ≤ a) (he : 6*a ≤ e) (l : ℕ)
     (enc : K ≃ₗ[𝔽] Word (3*a)) (mul : Word f → Word f → Word f)
     (c : Word (e/2) → Word e → Word f) :
-    Mixer (RowIndex a) (RowIndex a) (BundleIndex a) K e f l (3*a) where
+    Mixer (Cuts.State a) (Cuts.State a) (BundleIndex a) K e f l (3*a) where
   mul := mul
   coeff := c
   tag := privateTags ha he
@@ -184,7 +184,7 @@ namespace PolylogExtractors.Mosaic.Joint
 open Tower
 local notation "𝔽" => ZMod 2
 
-private theorem relabel_pack {a s t r : ℕ} {pack : Finset (RowIndex a) → Word t}
+private theorem relabel_pack {a s t r : ℕ} {pack : Finset (Cuts.State a) → Word t}
     (h : PackProperty r pack) (e : t = s) :
     PackProperty r (fun E => Strip.relabel e (pack E)) := by
   subst s
@@ -209,7 +209,7 @@ theorem joint_bounds {C₀ l C : ℕ} (cost : PoolCost C) (hl : 1 ≤ l) (hb : s
   have width : e ≤ 2*f*l := P.addr_eq.symm.trans_le
     ((Nat.mul_le_mul_right _ shape.data).trans_eq P.data_eq)
   have good : M.Good (2*cutoff (deg j)) := kernelMixer_good ha he hf width enc corr
-  let g (E : Finset (RowIndex (deg j))) := Strip.relabel (Nat.div_mul_cancel hs)
+  let g (E : Finset (Cuts.State (deg j))) := Strip.relabel (Nat.div_mul_cancel hs)
     (packRows (s/deg j) E)
   constructor
   · apply packing_dom (pack := g) hb hc shape eq low (Nat.div_mul_cancel hs) good
@@ -399,7 +399,7 @@ theorem bundles (h : ReadsLayout N F P) :
 
 end ReadsLayout
 
-theorem index_program {i : (x : X) → RowIndex (j x)}
+theorem index_program {i : (x : X) → Cuts.State (j x)}
     (pi : Program N F (fun x => (i x).val)) :
     Program N F (fun x => number (indexWord (i x))) :=
   pi.agree fun x => (indexWord_number (i x)).symm

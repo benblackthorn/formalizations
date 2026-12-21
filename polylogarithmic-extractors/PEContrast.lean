@@ -35,9 +35,11 @@ theorem orientation_abs (r : ℝ) : r * orientation r = |r| := by
     · subst r; simp
     · simp [orientation, sign, he.not_ge, abs_of_nonpos h]
 
-/-- The right party transmits a label and one sign. The response
-evaluates the signed test in each row and each label class. -/
-theorem Private.signed (h : Private μ (a+1) ε) (z z' : Word m)
+/-- One label carries the sign as its first bit. A bound for testing that label
+against the left word controls the sum of the absolute bin discrepancies. -/
+theorem signed_of_test (z z' : Word m)
+    (test : ∀ (send : Word n → Word (a+1)) (P : Word n → Word (a+1) → Prop),
+      ∑ s : WordPair n, (μ z s - μ z' s) * sign (P s.1 (send s.2)) ≤ 4*ε)
     (g : Word n → Word a) (σ : Word n → Bool) :
     ∑ x, ∑ j, |gap μ z z' g σ x j| ≤ 4*ε := by
   let send := fun y => prepend (if σ y then 1 else 0) (g y)
@@ -51,7 +53,7 @@ theorem Private.signed (h : Private μ (a+1) ε) (z z' : Word m)
     rw [hf,hb]
     by_cases hs : σ y = true <;> by_cases ht : 0 ≤ gap μ z z' g σ x (g y) <;>
       simp [hs,ht,orientation,sign]
-  have score := h.test (Nat.succ_pos _) z z' send P
+  have score := test send P
   rw [Fintype.sum_prod_type] at score
   apply le_trans _ score
   apply le_of_eq
@@ -66,6 +68,11 @@ theorem Private.signed (h : Private μ (a+1) ε) (z z' : Word m)
       refine sum_congr rfl fun y _ => ?_
       rw [key]
       simp only [sum_ite_eq, mem_univ, ↓reduceIte, gap, mul_assoc]
+
+theorem Private.signed (h : Private μ (a+1) ε) (z z' : Word m)
+    (g : Word n → Word a) (σ : Word n → Bool) :
+    ∑ x, ∑ j, |gap μ z z' g σ x j| ≤ 4*ε :=
+  signed_of_test z z' (h.test (Nat.succ_pos _) z z') g σ
 
 end PolylogExtractors.SplitState
 

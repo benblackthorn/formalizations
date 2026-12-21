@@ -1,5 +1,6 @@
 module
 
+public import PEChangeCurveExponential
 public import PEChangeCurveWinning
 
 public section

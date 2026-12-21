@@ -171,12 +171,12 @@ variable {K : Type} [Field K] [Algebra (ZMod 2) K]
     {j e f l s b c : ℕ} {Q : FoldLayout j e f l}
 
 theorem predict_empty (M : GridMixer K (deg j) e f l)
-    (u : 1 ≤ deg j) (i : RowIndex (deg j)) (s : ℕ) :
+    (u : 1 ≤ deg j) (i : Cuts.State (deg j)) (s : ℕ) :
     Cheap (fun x y : Word n => i ∈ emptySet Q M s (x+y))
       (rowCost (deg j) (panelBits (deg j) e f l) (siteBits e f l)) := by
   simp only [emptySet,empties,mem_filter,mem_univ,true_and,Q.labels_add]
   have a := no_hit M i (fineHit (deg j) s i) (Q.labels (n := n)) u
-    (by simp [RowIndex])
+    (by simp [Cuts.State])
   rw [show Fintype.card (BundleIndex (deg j)) = bundleCount (deg j) by
     simp [BundleIndex]] at a
   exact a

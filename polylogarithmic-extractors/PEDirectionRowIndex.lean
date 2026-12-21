@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import PEThickReach
+public import PEName
 
 public section
 noncomputable section

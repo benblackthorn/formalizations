@@ -20,8 +20,8 @@ variable {R I X : Type} [LinearOrder R] [Fintype X] {j e f l n : ℕ}
 @[expose] def inside {A : Type} (u : R → A) (C : Finset R) := fun r : C => u r.val
 
 @[expose] def checks (P : FoldLayout j e f l) (word : R → I)
-    (row : R → RowIndex (deg j)) (F : X → I → Word n) (p : X → ℝ) :
-    Run R (RowIndex (deg j)) X :=
+    (row : R → Cuts.State (deg j)) (F : X → I → Word n) (p : X → ℝ) :
+    Run R (Cuts.State (deg j)) X :=
   fun C x =>
     let v := panelView P (inside word C) (inside row C) F
     cellChecks (freeze p v (v x)) (cellView P (inside word C) F) x

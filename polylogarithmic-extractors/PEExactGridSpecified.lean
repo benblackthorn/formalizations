@@ -17,13 +17,13 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {A X Y I : Type} [Fintype I] [Fintype X] [Fintype Y] [Fintype A] [Zero A]
   {p : X → ℝ} {q : Y → ℝ} {valid : X → Y → Prop} {k Q a r B : ℕ}
-  {F : X → I → A} {L : Y → I → A} {rows : A → A → Finset (RowIndex a)}
+  {F : X → I → A} {L : Y → I → A} {rows : A → A → Finset (Cuts.State a)}
 
 @[expose] def sumCost (I : Type) [Fintype I] (a r B Q k : ℕ) :=
   (a+1)*r*Fintype.card I + ((2*a+1)*Q + (seriesCost I (a+1) B Q + k))
 
 theorem small_card (hi : Fintype.card I ≤ 2^a) (Q : ℕ) :
-    (small (I × RowIndex a) Q).card ≤ 2^((2*a+1)*Q) := by
+    (small (I × Cuts.State a) Q).card ≤ 2^((2*a+1)*Q) := by
   rw [pow_mul]
   refine (sparse_count Q).trans (Nat.pow_le_pow_left ?_ _)
   rw [Fintype.card_prod,Fintype.card_fin,pow_succ,mul_two]
@@ -36,14 +36,14 @@ theorem selection_price (hp : Source p 0) (hq : Source q 0) (w : I → Word (r*a
     (hi : Fintype.card I ≤ 2^a)
     (no : ∀ x y, valid x y →
       ¬ overflow B Q p q F L x y Prod.fst (board (atWords rows F L x y)))
-    (pool : ∀ U : Finset (I × RowIndex a), U.card ≤ Fintype.card I*r + Q →
+    (pool : ∀ U : Finset (I × Cuts.State a), U.card ≤ Fintype.card I*r + Q →
       pricedOn valid k (fun x y => if U ⊆ board (atWords rows F L x y) then 1 else 0)) :
     pricedOn valid (sumCost I a r B Q k) (fun x y =>
       if answers w (atWords rows F L x y) then 1 else 0) := by
-  let term (S : I → Finset (RowIndex a)) (U : Finset (I × RowIndex a)) (x : X) (y : Y) :=
+  let term (S : I → Finset (Cuts.State a)) (U : Finset (I × Cuts.State a)) (x : X) (y : Y) :=
     weight B Q w p q F L rows S U x y *
       (if board S ∪ U ⊆ board (atWords rows F L x y) then 1 else 0)
-  refine (pricedOn.sum (lists I a r) (fun S x y => ∑ U ∈ small (I × RowIndex a) Q,
+  refine (pricedOn.sum (lists I a r) (fun S x y => ∑ U ∈ small (I × Cuts.State a) Q,
       term S U x y) lists_card ?_).agree ?_
   · intro S hs
     refine pricedOn.sum _ (term S) (small_card hi Q) ?_

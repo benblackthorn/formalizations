@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import PEExactGridCosts
 public import PEGridKernel
 
 public section

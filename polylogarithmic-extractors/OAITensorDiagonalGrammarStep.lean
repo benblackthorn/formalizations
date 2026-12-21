@@ -340,7 +340,6 @@ theorem cap_mono : Monotone (p.cap t s) := by
   intro x y h
   unfold cap
   gcongr
-  omega
 
 theorem dim_mono : Monotone dim := by intro x y h; unfold dim; omega
 

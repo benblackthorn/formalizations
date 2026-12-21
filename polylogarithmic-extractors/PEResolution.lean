@@ -119,17 +119,17 @@ theorem paths (a : Word u → Fin u → Prop) (w : Word u)
   rw [Fintype.sum_ite_eq w]
   exact div_mul_cancel₀ _ (by positivity)
 
-private theorem product {s : Finset (Fin u)} (a : Fin u → Word n → Word n → Prop)
+private theorem product (z : ℕ) {s : Finset (Fin u)} (a : Fin u → Word n → Word n → Prop)
     (h : ∀ j, Low (fun x y => sign (a j x y)) v) :
     WalshRank.PRank (fun x y => ∏ j ∈ s, sign (a j x y))
-      ((2 * 2^v) ^ (66 * (2*u + (2*u+2)))) ((2:ℝ)^(2*u+2))⁻¹ := by
+      ((2 * 2^v) ^ (66 * (2*u + (2*u+z)))) ((2:ℝ)^(2*u+z))⁻¹ := by
   let f : ↥s → WalshRank.Table n := fun j x y => sign (a j x y)
   have hs : ∀ j, WalshRank.IsSign (f j) := fun j x y => by
     unfold f sign
     split <;> simp
   have hcard : Fintype.card ↥s ≤ u := by simpa using s.card_le_univ
   obtain ⟨Ω, inst, p, M, hp, hsum, hM, he⟩ :=
-    WalshRank.Product.product_rank n (2^v) (2*u+2) ↥s f (Nat.one_le_pow _ _ (by decide))
+    WalshRank.Product.product_rank n (2^v) (2*u+z) ↥s f (Nat.one_le_pow _ _ (by decide))
       hs (fun j => h j)
   refine ⟨Ω, inst, p, M, hp, hsum, ?_, ?_⟩
   · intro w
@@ -139,6 +139,38 @@ private theorem product {s : Finset (Fin u)} (a : Fin u → Word n → Word n �
   have e : (∏ i : s, f i x y) = ∏ j ∈ s, sign (a j x y) :=
     s.prod_attach (fun j => sign (a j x y))
   simpa only [e] using he x y
+
+/-- Expanding the path indicator costs a factor of `2^(2*u)` in rank and error.
+Choose precision `2*u+z` in each product to retain `z` bits of accuracy. -/
+theorem event_rank (z : ℕ) {r : ℕ} {ε : ℝ}
+    (a : Word u → Fin u → Word n → Word n → Prop) (A : Word n → Word n → Word u)
+    (h : ∀ i j, Low (fun x y => sign (a i j x y)) v)
+    (e : ∀ i x y, A x y = i ↔ ∀ j, a i j x y) (B : Word u → Prop)
+    (rank : 2^(2*u) * (2 * 2^v)^(66 * (2*u + (2*u+z))) ≤ r)
+    (err : 1 / (2:ℝ)^z ≤ ε) :
+    EntryRank (fun x y => sign (B (A x y))) r ε := by
+  let f := fun (t : Word u × Finset (Fin u)) (x y : Word n) =>
+    ∏ j ∈ t.2, sign (a t.1 j x y)
+  let c := fun (t : Word u × Finset (Fin u)) => sign (B t.1) / (2:ℝ)^u
+  have hcard : Fintype.card (Word u × Finset (Fin u)) = 2^(2*u) := by
+    simp [Word, two_mul, pow_add]
+  have hf : (fun x y => sign (B (A x y))) = fun x y => ∑ t, c t * f t x y :=
+    funext fun x => funext fun y =>
+      (Path.paths (fun i j => a i j x y) (A x y) (fun i => e i x y) B).symm
+  rw [hf]
+  obtain ⟨Ω, inst, p, M, hp, hs, hM, he⟩ := Path.lincomb c f
+    (fun t => Path.product z (s := t.2) (a t.1) (h t.1))
+  refine ⟨Ω, inst, p, M, hp, hs, ?_, ?_⟩
+  · intro w
+    refine (hM w).trans ?_
+    rw [hcard]
+    exact rank
+  intro x y
+  refine (he x y).trans (le_trans ?_ err)
+  rw [hcard, pow_add]
+  push_cast
+  field_simp
+  exact le_rfl
 
 private theorem budget (hu : 1 ≤ u) (v : ℕ) :
     2 ^ (2*u) * (2 * 2^v) ^ (66 * (2*u + (2*u+2))) ≤ 2 ^ (398*u*(v+1)) := by
@@ -157,29 +189,8 @@ theorem Path.transcript (n u v : ℕ) (hu : 1 ≤ u)
     (a : Word u → Fin u → Word n → Word n → Prop) (A : Word n → Word n → Word u)
     (h : ∀ i j, Low (fun x y => sign (a i j x y)) v)
     (e : ∀ i x y, A x y = i ↔ ∀ j, a i j x y) (B : Word u → Prop) :
-    Low (fun x y => sign (B (A x y))) (398*u*(v+1)) := by
-  let f := fun (t : Word u × Finset (Fin u)) (x y : Word n) =>
-    ∏ j ∈ t.2, sign (a t.1 j x y)
-  let c := fun (t : Word u × Finset (Fin u)) => sign (B t.1) / (2:ℝ)^u
-  have hcard : Fintype.card (Word u × Finset (Fin u)) = 2^(2*u) := by
-    simp [Word, two_mul, pow_add]
-  have hf : (fun x y => sign (B (A x y))) = fun x y => ∑ t, c t * f t x y :=
-    funext fun x => funext fun y =>
-      (Path.paths (fun i j => a i j x y) (A x y) (fun i => e i x y) B).symm
-  rw [hf]
-  obtain ⟨Ω, inst, p, M, hp, hs, hM, he⟩ := Path.lincomb c f
-    (fun t => Path.product (s := t.2) (a t.1) (h t.1))
-  refine ⟨Ω, inst, p, M, hp, hs, ?_, ?_⟩
-  · intro w
-    refine (hM w).trans ?_
-    rw [hcard]
-    exact Path.budget hu v
-  intro x y
-  refine (he x y).trans ?_
-  rw [hcard, pow_add]
-  push_cast
-  field_simp
-  norm_num
+    Low (fun x y => sign (B (A x y))) (398*u*(v+1)) :=
+  Path.event_rank 2 a A h e B (Path.budget hu v) (by norm_num)
 
 end PolylogExtractors
 

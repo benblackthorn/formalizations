@@ -1,6 +1,6 @@
 module
 
-public import PEChangeCurveExponential
+public import PEChangeCurveHull
 
 public section
 noncomputable section
@@ -25,6 +25,7 @@ theorem cut_bound {j : ℕ} (p : 0 ≤ θ) (q : θ*a ≤ 1)
     rw [pos,pos,mul_max_of_nonneg _ _ p,mul_zero]
     apply max_le_max _ le_rfl
     linarith only [mul_le_mul_of_nonneg_right q (Nat.cast_nonneg i)]
+  have r : 0 ≤ a := nonneg_of_mul_nonneg_left (h.trans v) (by positivity)
   have d : Mean z (fun i => pos (z-a*i)) (Real.exp (-z)*cut a j z) := by
     rw [Mean,cut,mul_sum]
     rw [show (∑ i ∈ range (j+1), Real.exp (-z)*((z-a*i)*z^i/i.factorial)) =
@@ -33,13 +34,11 @@ theorem cut_bound {j : ℕ} (p : 0 ≤ θ) (q : θ*a ≤ 1)
     · apply sum_congr rfl
       intro i h
       have g : (i:ℝ) ≤ j := by exact_mod_cast Nat.le_of_lt_succ (mem_range.mp h)
-      have r : 0 ≤ a := by linarith
       rw [pos,max_eq_left (sub_nonneg.mpr ((mul_le_mul_of_nonneg_left g r).trans u)),pois]
       ring
     · apply hasSum_sum_of_ne_finset_zero
       intro i hi
       have g : (j:ℝ)+1 ≤ i := by exact_mod_cast (not_lt.mp (mt mem_range.mpr hi))
-      have r : 0 ≤ a := by linarith
       rw [pos,max_eq_right (sub_nonpos.mpr (v.trans (mul_le_mul_of_nonneg_left g r))),zero_mul]
   refine le_trans ((deficit_mean θ h).mono (d.scale θ) h w) (mul_le_mul_of_nonneg_left ?_ p)
   rw [Real.exp_neg,← div_eq_inv_mul]
@@ -246,17 +245,17 @@ theorem on_cut {j : ℕ} (m : cutAt a j b) (h : 0 ≤ z) (p : 0 ≤ θ) (q : θ*
 
 private theorem middle (p : 0 ≤ θ) (q : θ ≤ 5/8)
     (u : 24/5 ≤ z) (h : z ≤ 64/5) : deficit θ z ≤ θ*(4/11) := by
-  have v : 0 ≤ z := by linarith
+  have v : 0 ≤ z := le_trans (by norm_num) u
   have b : θ*(8/5) ≤ 1 := by linarith
   rcases le_total z (32/5) with w|w
-  · apply on_cut middle_3 v p b <;> norm_num <;> linarith
+  · apply on_cut middle_3 v p b <;> norm_num <;> assumption
   rcases le_total z 8 with w'|w'
-  · apply on_cut middle_4 v p b <;> norm_num <;> linarith
+  · apply on_cut middle_4 v p b <;> norm_num <;> assumption
   rcases le_total z (48/5) with r|r
-  · apply on_cut middle_5 v p b <;> norm_num <;> linarith
+  · apply on_cut middle_5 v p b <;> norm_num <;> assumption
   rcases le_total z (56/5) with s|s
-  · apply on_cut middle_6 v p b <;> norm_num <;> linarith
-  apply on_cut middle_7 v p b <;> norm_num <;> linarith
+  · apply on_cut middle_6 v p b <;> norm_num <;> assumption
+  apply on_cut middle_7 v p b <;> norm_num <;> assumption
 
 private theorem exp_range : 4/11 ≤ Real.exp (-1) ∧ Real.exp (-1) ≤ 2/5 := by
   rw [Real.exp_neg,← one_div,le_div_iff₀ (Real.exp_pos _),div_le_iff₀ (Real.exp_pos _)]
@@ -272,24 +271,24 @@ theorem deficit_small (p : 0 ≤ θ) (q : θ ≤ 4/7)
     (h : 0 ≤ z) : deficit θ z ≤ θ*Real.exp (-1) := by
   have b : θ*(7/4) ≤ 1 := by linarith
   rcases le_total z (7/4) with r|r
-  · apply on_cut (cut_base (7/4)) h p b <;> norm_num <;> linarith
+  · apply on_cut (cut_base (7/4)) h p b <;> norm_num <;> assumption
   rcases le_total z (24/5) with u|u
   · apply le_trans _ (mul_le_mul_of_nonneg_left exp_range.1 p)
     rcases le_total z (7/2) with d|d
-    · apply on_cut long_one h p b <;> norm_num <;> linarith
-    · apply on_cut long_two h p b <;> norm_num <;> linarith
-  exact deficit_large_half p (by linarith) u
+    · apply on_cut long_one h p b <;> norm_num <;> assumption
+    · exact on_cut long_two h p b (le_trans (by norm_num) d) (u.trans (by norm_num))
+  exact deficit_large_half p (q.trans (by norm_num)) u
 
 theorem deficit_five (p : 0 ≤ θ) (q : θ ≤ 5/8)
     (h : 0 ≤ z) : deficit θ z ≤ θ*(2/5) := by
   have b : θ*(8/5) ≤ 1 := by linarith
   rcases le_total z (8/5) with r|r
   · apply le_trans _ (mul_le_mul_of_nonneg_left exp_range.2 p)
-    apply on_cut (cut_base (8/5)) h p b <;> norm_num <;> linarith
+    apply on_cut (cut_base (8/5)) h p b <;> norm_num <;> assumption
   rcases le_total z (16/5) with d|d
-  · apply on_cut short_one h p b <;> norm_num <;> linarith
+  · apply on_cut short_one h p b <;> norm_num <;> assumption
   rcases le_total z (24/5) with u|u
-  · apply on_cut short_two h p b <;> norm_num <;> linarith
+  · apply on_cut short_two h p b <;> norm_num <;> assumption
   exact (deficit_large_half p q u).trans (mul_le_mul_of_nonneg_left exp_range.2 p)
 
 end PolylogExtractors.ChangeCurve

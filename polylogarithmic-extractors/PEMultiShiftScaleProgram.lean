@@ -44,9 +44,8 @@ theorem Good.density (h : Permit p m) (hd : Good d) (A : Obs p) (r : p.Row m) :
     rw [pow_add,volume,Nat.cast_pow,Nat.cast_ofNat]
     rfl
   rw [avg,e,hx,hc,mean,scale_obs h.retained]
-  have hv : (volume p m:ℝ) ≠ 0 := by exact_mod_cast (volume_pos p m).ne'
   have hM : M p ≠ 0 := by unfold M; positivity
-  field_simp
+  rw [mul_div_mul_left _ _ hM,div_div,mul_comm (volume p m:ℝ)]
 
 theorem Hits.le (d : Draw p m) (A : Obs p) (h : Permit p m) (z : p.Trial m) :
     Hits d A h z ≤ volume p m := by
@@ -144,7 +143,7 @@ theorem Good.distance_le {d : Draw p m} (hd : Good d) (A : Obs p) (h : Permit p 
   intro x
   have hp := b x.1 x.2
   change f x * g x.1 x.2 ≤ _ + f x
-  rw [show CellTable.target p m A x - (Hits d A h x:ℝ) = -f x by unfold f;ring]
+  rw [show CellTable.target p m A x - (Hits d A h x:ℝ) = -f x from (neg_sub _ _).symm]
   rcases le_total 0 (f x) with t|t
   · exact (mul_le_of_le_one_right t hp.2).trans (le_add_of_nonneg_left (le_max_right _ _))
   exact (mul_nonpos_of_nonpos_of_nonneg t hp.1).trans (by
@@ -219,7 +218,7 @@ theorem class_cuts (X : Word p.k₁ ↪ Word p.n) (Y : Word p.k₂ ↪ Word p.n)
   have e : Function.LeftInverse f X := Function.leftInverse_invFun X.injective
   have d : Function.LeftInverse g Y := Function.leftInverse_invFun Y.injective
   refine ⟨fun x => bit (X (f x) = x),fun y => bit (Y (g y) = y),_,i,
-    (fun x => by simp only [bit];split <;> simp),(fun y => by simp only [bit];split <;> simp),
+    Thick.ind_weight (fun x => X (f x) = x),Thick.ind_weight (fun y => Y (g y) = y),
     Highest.retained h f g,?_⟩
   intro x y
   have hc : classOfPair X Y A i x y ↔ X (f x) = x ∧ Y (g y) = y ∧ A (f x) (g y) = i := by
