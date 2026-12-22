@@ -125,7 +125,7 @@ end PolylogExtractors.Mosaic
 
 end
 
-/-! ## Programs for geometric masks and weighted sums of rows -/
+/-! ## Programs for geometric masks and weighted sums of row words -/
 
 section
 
@@ -146,7 +146,7 @@ theorem kernel_program {u v : (x : X) → K (j x)}
   exact total.agree fun x =>
     congrArg encoded (Fin.sum_univ_eq_sum_range (fun i => (u x * v x) ^ i) (m x))
 
-/-- At each row index, reuse the common input and read the weight and the second factor. -/
+/-- At each bundle index, reuse the common input and read the weight and the second factor. -/
 theorem mix_program {b : X → ℕ} {u : (x : X) → K (j x)}
     {w v : (x : X) → Fin (b x) → K (j x)}
     (hj : Small N F (fun x => q (j x))) (hm : Small N F m) (hb : Small N F b)
@@ -187,6 +187,7 @@ theorem triple_degree (j : ℕ) : deg (j+1) = 3 * deg j := by
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+/-- Binary coordinates at the next tower level, with triple the current degree. -/
 @[expose] def tripleBits (j : ℕ) : K (j+1) ≃ₗ[𝔽] Word (3 * deg j) :=
   (bits (j+1)).trans (wordCast (triple_degree j))
 
@@ -273,6 +274,7 @@ section
 namespace PolylogExtractors.Mosaic
 open Tower
 
+/-- Mixer weighting panel entries by geometric sums of `m` terms over the next field. -/
 @[expose] def geomMixer {r b e f l : ℕ} (j m : ℕ)
     (tags : Slot (Fin r) (Fin r) (Fin b) ↪ Word (e/2))
     (mul : Word f → Word f → Word f) (c : Word (e/2) → Word e → Word f) :
@@ -344,7 +346,7 @@ end PolylogExtractors.Mosaic
 
 end
 
-/-! ## Computing the largest admissible numerator by exact integer comparison -/
+/-! ## Finding the last admissible numerator by integer comparison, defaulting to zero -/
 
 section
 

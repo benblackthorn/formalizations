@@ -625,14 +625,14 @@ namespace PolylogExtractors.Expanded
 open Classical Finset
 open JointChanges (Plan)
 
-/-- The data for the two signed moments. The two supports are indexed without
-    repetitions, and the changes can send an input outside its own support. -/
+/-- The data for the two signed moments. Under `Basic` the two lists enumerate
+    their supports without repetition. Changes may take a word outside its support. -/
 structure Experiment where
   /-- Numerical inputs. -/
   p : Plan
   /-- True for the construction omitting some answers. -/
   extra : Bool
-  /-- First support of size 2^k₀. -/
+  /-- First input, indexed by words of length `p.k`. -/
   X : Word p.k → Word p.n
   /-- The disclosed support can have a different entropy. -/
   ky : ℕ

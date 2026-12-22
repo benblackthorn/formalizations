@@ -229,6 +229,7 @@ theorem generator_window (A : ℕ) (hc : 1 ≤ C) (hn : 2 ≤ n) (hK : K ≤ n)
   unfold delay cost at hk
   omega
 
+/-- Entropy cost per bit of accuracy when n ≤ 2qk. -/
 abbrev divisor (A C q : ℕ) := 8*C*(2*q)^A
 
 theorem rate_charge (A : ℕ) (hc : 1 ≤ C) {q b : ℕ}

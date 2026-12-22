@@ -87,6 +87,7 @@ namespace PolylogExtractors.Vary
 local notation "𝔽" => ZMod 2
 variable {X : Type} {n s m : ℕ}
 
+/-- Binary trilinear forms on words of lengths n, s and m. -/
 abbrev Forms (n s m : ℕ) :=
   Word n →ₗ[𝔽] Word s →ₗ[𝔽] Word m →ₗ[𝔽] 𝔽
 
@@ -197,10 +198,14 @@ variable {X Y : Type} [Fintype X] [Fintype Y] {m p : ℕ} {D s : ℝ}
     (F : X → Y → ℝ) : ℝ :=
   |∑ x, ∑ y, μ x * ν y * F x y * phase (a x) (b y)|
 
+/-- Product weight of a tuple of p independent draws from μ. -/
 @[expose] def many (p : ℕ) (μ : X → ℝ) (x : Fin p → X) := ∏ i, μ (x i)
+/-- Binary sum of the labels of all p draws. -/
 @[expose] def label (p : ℕ) (a : X → Word m) (x : Fin p → X) := ∑ i, a (x i)
+/-- Restrict F to rows passing G, setting other entries to zero. -/
 @[expose] def kept (G : X → Bool) (F : X → Y → ℝ) (x : X) (y : Y) :=
   if G x then F x y else 0
+/-- Product of p column evaluations on rows passing G, zero on other rows. -/
 @[expose] def table (p : ℕ) (G : X → Bool) (F : X → Y → ℝ) (x : X) (y : Fin p → Y) :=
   if G x then ∏ i, F x (y i) else 0
 
@@ -234,7 +239,7 @@ end PolylogExtractors.Lift.Two
 
 end
 
-/-! ## Entropy deficits averaged over a transcript -/
+/-! ## The mass of a transcript -/
 
 section
 
@@ -253,7 +258,7 @@ end PolylogExtractors.History
 
 end
 
-/-! ## Conditional laws and tests of the averaged deficit -/
+/-! ## Sums and tests of marginal laws -/
 
 section
 
@@ -280,13 +285,11 @@ theorem mass_test [Fintype T] (w : Ω → ℝ) (H : Ω → T) (f : T → ℝ) :
     ∑ t, mass w H t * f t = ∑ i, w i * f (H i) :=
   (Compression.moved w H f).symm
 
-variable [Fintype T] [Fintype X]
-
 end PolylogExtractors.History
 
 end
 
-/-! ## Capping a law without changing its total mass -/
+/-! ## The entropy bound at zero for a marginal law -/
 
 section
 

@@ -117,7 +117,7 @@ end PolylogExtractors.Lift
 
 end
 
-/-! ## Large rank with an explicit, variable slope -/
+/-! ## From a rank profile to a Walsh approximation -/
 
 section
 

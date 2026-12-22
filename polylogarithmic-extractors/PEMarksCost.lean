@@ -17,6 +17,7 @@ namespace PolylogExtractors.Shortfall
 open Real Poisson
 variable {j m : ℕ} {x : ℝ}
 
+/-- Poisson shortfall at mean j+½ normalized by the square root of that mean. -/
 @[expose] def peakValue (j : ℕ) := loss (j+1/2:ℝ) / √(j+1/2:ℝ)
 
 theorem peak_pos (j : ℕ) : 0 < peakValue j :=
@@ -279,7 +280,7 @@ variable {X : Type} [Fintype X] {s t i n R B j : ℕ} {μ : ℝ}
 /-- All draws of a prescribed size. -/
 abbrev draws (X : Type) [Fintype X] (s : ℕ) := powersetCard s (univ : Finset X)
 
-/-- Average over the draws. -/
+/-- Average over the draws, or zero if no draw has size `s`. -/
 @[expose] def trial (s : ℕ) (f : Finset X → ℝ) :=
   (∑ A ∈ draws X s, f A) / (Fintype.card X).choose s
 
@@ -330,7 +331,7 @@ end PolylogExtractors
 
 end
 
-/-! ## Counting draws with a given number of marked points -/
+/-! ## Marked points and the deficit in one sample -/
 
 section
 
@@ -355,7 +356,7 @@ theorem mark_sum (A T : Finset X) : ∑ x ∈ A, mark T x = (A ∩ T).card := by
   rw [sum_ite_mem A T (fun _ => (1:ℕ))]
   simp
 
-/-- Expected deficit at the fixed threshold μ of a nonnegative integer row count. -/
+/-- Expected deficit at threshold `μ` for the sampled row count, zero for no draws. -/
 @[expose] def bill (s : ℕ) (μ : ℝ) (a : X → ℕ) :=
   trial s (fun A => pos (μ - ((∑ x ∈ A, a x : ℕ) : ℝ)))
 
@@ -364,7 +365,7 @@ end PolylogExtractors
 
 end
 
-/-! ## A supporting line in the number of marked rows -/
+/-! ## Convexity and averaging of the positive part -/
 
 section
 

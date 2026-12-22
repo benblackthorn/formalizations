@@ -771,8 +771,8 @@ end PolylogExtractors.ChangeCurve
 namespace PolylogExtractors.ChangeCurve
 open Classical Finset
 
-/-- The candidate length is attainable. No map, even unrestricted, attains
-error one half at a larger length. -/
+/-- The construction attains length `n` at error one half. Any map meeting this target
+at length `p.l` must have `p.l ≤ n`. The statement `Paper.extraBit` lets `p.l` vary. -/
 @[expose] def Exact (D : Mode → Case → Prop) (G : (b : Mode) → (p : Case) → p.Map)
     (p : Case) (n : ℕ) (b : Mode) :=
   let q := {p with l := n}

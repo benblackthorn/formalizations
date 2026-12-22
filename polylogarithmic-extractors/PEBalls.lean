@@ -20,8 +20,8 @@ open Finset
 
 open Tail Poisson
 
-/-- Expected positive excess over a. The cutoff j suffices for all
-    lower thresholds too, so its value can stay fixed during differentiation. -/
+/-- For `z ≥ 0` and `a ≤ j+1`, the expected positive excess of a Poisson count of
+    mean `z` over `a`. The same cutoff works at every lower threshold. -/
 @[expose] def call (j : ℕ) (a z : ℝ) :=
   z - a + ∑ i ∈ range (j+1), pos (a-i) * pois z i
 

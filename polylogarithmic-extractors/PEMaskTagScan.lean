@@ -175,7 +175,9 @@ theorem params {X : Type} (s : X → Size) (a b : X → ℕ) :
   have := shape (s x)
   exact Nat.pow_le_pow_right (by decide) (by omega)
 
+/-- Admissible address width paired with two corresponding field words for multiplication. -/
 abbrev MulInput := (e : Size) × Word (3*e.val/2) × Word (3*e.val/2)
+/-- Admissible width, site tag and address for computing a field coefficient. -/
 abbrev CoeffInput := (e : Size) × Word (e.val/2) × Word e.val
 
 theorem mul_program :
@@ -606,6 +608,7 @@ open Classical Tower WordTag
 
 variable {j e : ℕ}
 
+/-- Candidate `n` violates nonvanishing or a bound on ratio fibers or overlaps. -/
 @[expose] def failsPair (j e : ℕ) (n : Fin ((2 ^ deg j) ^ 64)) : Prop :=
   ¬ Clear (deg j) (candidate j e n.val)
 
@@ -634,7 +637,8 @@ theorem selectedPair_success (he : 1000 ≤ e) (hs : 3 * e = 2 * deg j) :
   rw [selectedPair, eq]
   exact not_not.mp hi
 
-/-- The first successful table in binary coefficient order. -/
+/-- The first successful table in binary coefficient order, or the table at index zero
+if none succeeds. -/
 @[expose] def sites (j e : ℕ) : Fin (2 ^ (e / 2)) → Word e → K j :=
   candidate j e (selectedPair j e)
 

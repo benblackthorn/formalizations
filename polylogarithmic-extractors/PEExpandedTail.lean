@@ -14,10 +14,15 @@ open Classical Finset JointCells PolylogExtractors.Dense
 
 open JointChanges (Plan Scheme)
 
+/-- Number of evaluation points reserved against poles from `t` changes and the original
+argument. -/
 abbrev count (D t : ℕ) := 2*(t+1)*Poles.limit D + 1
 
+/-- Use the common plan for joint changes with parameter `C`. -/
 abbrev spec (v : ListCase) (C : ℕ) : Plan := JointChanges.basis v C
 
+/-- Conditions fitting the reader, rational seed tests and partition costs within the available
+entropy. -/
 structure Layout (γ : ℝ) (R G D H : ℕ) (p : Plan) : Prop where
   setup : p.Setup
   rank : p.ρ ≤ p.n
@@ -36,6 +41,7 @@ theorem dim (b : Layout γ R G D H p) : 1 ≤ p.n ∧ p.k ≤ p.n :=
   let lo := (ambient_bounds p.mode p.v.n).1
   ⟨b.setup.dim.trans lo, b.setup.cap.trans lo⟩
 
+/-- Request a linear reader at entropy `m − 3u` with error exponent `u + 3`. -/
 @[expose] def long : LongRequest :=
   ⟨⟨p.n,p.m-3*p.u,p.u+3,b.dim.1,by have := b.dim; have := b.setup.valid_m; omega,by omega⟩,
     by change scale p.n ≤ p.u+3; unfold Plan.u Plan.B; omega,
@@ -46,6 +52,7 @@ theorem dim (b : Layout γ R G D H p) : 1 ≤ p.n ∧ p.k ≤ p.n :=
       have := b.setup.sizes
       omega⟩
 
+/-- Trim the padded reader to the bits remaining after the seed, before repair. -/
 @[expose] def initial (a : Bool) (s : Word p.d) (x : Word p.n) : Word (p.m+a.toNat-p.d) :=
   window _ 0 (h.padded b.long p.d s x)
 
@@ -61,6 +68,7 @@ theorem initial_ok (a : Bool) :
   unfold Plan.u at *
   omega
 
+/-- Combine the rational seed map with a reader repaired for surjectivity. -/
 @[expose] def make (a : Bool) : Scheme p a :=
   ⟨Dense.Seed.many R p.e D (count D p.t),
     Repair.replace id id (fallback .sum p.n (p.m+a.toNat-p.d)) (b.initial h a)⟩
@@ -218,6 +226,7 @@ section
 namespace PolylogExtractors.Expanded.Experiment
 open Classical Finset PolylogExtractors.Dense Dense.Binary Tables
 
+/-- Entropy and observation bounds on partition parts where each right substitution is rational. -/
 structure Access (q : Experiment) (R G D m k : ℕ) {t : ℕ}
     (c : Word q.ky → Word t) : Prop extends Basic q where
   size : Budget q.p R G D m k
@@ -268,6 +277,7 @@ variable {q : Experiment} {R G D m k t : ℕ} {c : Word q.ky → Word t}
   (u : ι) (z : ∀ j, P u j) (l : Fintype.card ι ≤ 2)
   (F : Word q.ky → (Others u → Word q.p.e) → ℝ) (v : ∀ y, Weight (F y))
 
+/-- Use the identity for unchanged right inputs and the indexed substitution for rivals. -/
 @[expose] def rivalFn (j : q.Raw a u) : Word q.p.n → Word q.p.n :=
   Sum.elim (fun _ => id) (fun j => q.g j.2.val) j
 
@@ -363,10 +373,12 @@ variable {q : Experiment} {R G D m k t : ℕ} {c : Word q.ky → Word t}
   (U : q.Mask) (i : Word q.p.obs) (T : Word q.p.k → q.Label → q.Ω → ℝ)
   (b : ∀ x a, Weight (T x a))
 
+/-- Restrict the test contrast to observation `i` and exact change set `U`. -/
 @[expose] def marked (x : Word q.p.k) (y : Word q.ky) :=
   if q.A x y = i then if q.changedAt x y = U then q.contrast T x y else 0 else 0
 
-@[expose] def masked_test (x : Word q.p.k) (z : ↥U → Word q.p.e) (w : Word q.p.e) :=
+/-- Evaluate the test after reconstructing the label and parsing the original seed. -/
+@[expose] def maskedTest (x : Word q.p.k) (z : ↥U → Word q.p.e) (w : Word q.p.e) :=
   T x (q.recover U i (q.X x) z) (q.pull w)
 
 theorem view_value (x : Word q.p.k) (y : Word q.ky) (u v : ℝ) :
@@ -374,7 +386,7 @@ theorem view_value (x : Word q.p.k) (y : Word q.ky) (u v : ℝ) :
     if q.rightMark U (q.X x) = q.leftMark U (q.Y y) then
       (if ∀ _ : Unit, q.A x y = i then
         if ∀ j : ↥U, q.rival j.val x y ≠ q.main x y then v*u else 0 else 0) *
-      let test := masked_test U i T x (fun j => q.G (q.rival j.val x y))
+      let test := maskedTest U i T x (fun j => q.G (q.rival j.val x y))
       test (q.G (q.main x y)) - avg test
     else 0 := by
   by_cases h : q.A x y = i
@@ -382,7 +394,7 @@ theorem view_value (x : Word q.p.k) (y : Word q.ky) (u v : ℝ) :
     rw [ite_eq_left (show ∀ _ : Unit, q.A x y = q.A x y from fun _ => rfl)]
     by_cases g : q.changedAt x y = U
     · obtain ⟨a,d⟩ := (q.match_mark U x y).mp g
-      unfold masked_test
+      unfold maskedTest
       simp only [marked,g,ite_true,q.recover_eq g,contrast,seedAt,a.symm,
         ite_eq_left d,mul_comm u v]
     simp only [marked,ite_true,ite_eq_right g,mul_zero]
@@ -434,7 +446,7 @@ theorem Access.mask (h : Access q R G D m k c) :
     h.injX (Dense.full bound) hy he (fun _ => h.levels a i)
     (fun j : ↥U => fun x => q.f j.val (q.X x)) (fun j => q.g j.val)
     (fun j => Or.inr ⟨j.val,rfl⟩) j (by simp)
-  have K := Dense.Seed.left H (by positivity) (T:=masked_test U i T) (fun _ _ _ => b _ _ _)
+  have K := Dense.Seed.left H (by positivity) (T:=maskedTest U i T) (fun _ _ _ => b _ _ _)
   have L := (K.eq (q.rightMark U ∘ q.X) (q.leftMark U ∘ q.Y)).plain
   rw [one_mul]
   refine le_trans (le_of_eq ?_) (L.trans (History.Schedule.scaled_fee (le_refl _)))
@@ -517,6 +529,7 @@ open Classical Finset JointCells PolylogExtractors.Dense
 variable {γ : ℝ} {R G D H C : ℕ} {v : ListCase} {a : Bool}
     (b : Layout γ R G D H (spec v C)) (h : LongRead H)
 
+/-- Read the first argument as the sum, with an optional extra output bit. -/
 @[expose] def output (a : Bool) (w : Word v.n × Word v.n) : Word (v.m+a.toNat) :=
   (b.make h a).eval w.1
 
@@ -643,11 +656,15 @@ open JointChanges (Plan)
 open JointChanges.Account (reserve depth pos floor_ok absorb read_price)
 variable {γ : ℝ} {G D R H C n₀ : ℕ} {p : Plan} {v : ListCase}
 
+/-- Twice the pole bound plus one, before scaling by the list size. -/
 abbrev poles (D : ℕ) := 2*Poles.limit D+1
+/-- Fixed coefficient of the quadratic list-size cost for the rational tests. -/
 abbrev fixed (R D G n₀ : ℕ) :=
   2^R * Poles.cost D * poles D ^ 2 + D + poles D + 4*G + n₀ + 1
 
+/-- Coefficient `2²⁰ G C` used in the entropy reserve for the seed length. -/
 abbrev bank (G C : ℕ) := 2^20*G*C
+/-- Total entropy coefficient covering the reader reserve, rational tests and fixed costs. -/
 abbrev price (R D G C n₀ : ℕ) :=
   16*reserve (bank G C) + 2^22*G + fixed R D G n₀ + 8
 
@@ -708,6 +725,7 @@ open JointChanges (Plan)
 open JointChanges.Account (reserve depth pos floor_ok absorb read_price)
 variable {γ : ℝ} {G D R H C n₀ : ℕ} {p : Plan} {v : ListCase}
 
+/-- Bounds ensuring the plan can afford rational tests when `2k ≤ n`. -/
 structure Capacity (p : Plan) (R D G n₀ : ℕ) : Prop where
   ready : p.Setup
   fixedCost : fixed R D G n₀*(p.t+1)^2 ≤ p.k

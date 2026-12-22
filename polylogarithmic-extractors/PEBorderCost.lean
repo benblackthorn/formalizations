@@ -15,6 +15,7 @@ namespace PolylogExtractors.Bin
 open Real Poisson Sampling
 variable {R J i j : ℕ} {x y : ℝ}
 
+/-- Poisson probability at the integer part of the mean. -/
 @[expose] def peak (x : ℝ) := pois x ⌊x⌋₊
 
 theorem peak_eq (hl : ↑j ≤ x) (hu : x ≤ ↑j+1) : peak x = pois x j := by

@@ -286,7 +286,7 @@ end PolylogExtractors.Lift
 
 end
 
-/-! ## Observation products fit every input law -/
+/-! ## Observation products fit every product law -/
 
 section
 

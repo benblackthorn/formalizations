@@ -120,18 +120,27 @@ namespace PolylogExtractors.Readout.Stream
 
 open Tower
 
+/-- Long read parameters with `scale n ≤ u` and `8 * u ≤ k ≤ n`. -/
 abbrev Data := JointCells.LongRequest
 
 variable (z : Data)
 
+/-- Depth at precision `2 * u` with least `d` satisfying `k ≤ 2^d * u`. -/
 @[expose] def plan := sized z.val.n (2*z.val.u) z.val.u z.val.k
   (by have := z.property.1; omega)
+/-- Number of separately seeded blocks, including those that emit no bits. -/
 @[expose] def count := 64 * readRatio z.val.u z.val.k
+/-- Total output bits of the repeated blocks before the final evaluation. -/
 @[expose] def spent := got z.val.u z.val.k (count z)
+/-- Entropy budget left after subtracting all repeated block outputs. -/
 @[expose] def rest := z.val.k - spent z
+/-- Final read length after reserving `8 * u` bits from the remaining budget. -/
 @[expose] def width := rest z - 8*z.val.u
+/-- Remaining entropy budget plus `10 * u`, used to choose the final field. -/
 @[expose] def arg := rest z + 10*z.val.u
+/-- Seed length for the final evaluation point and field multiplier. -/
 @[expose] def right := deg (level (arg z)) + deg (level (arg z))
+/-- Final polynomial evaluation producing the remaining output after the entropy reserve. -/
 @[expose] def finish : Word (right z) → Word z.val.n → Word (width z) :=
   leaf (level (arg z)) (width z)
 theorem extra : spent z + 8*z.val.u ≤ z.val.k :=
@@ -347,14 +356,18 @@ open Readout Readout.Stream
 /-- Each active call uses the doubled error exponent. -/
 @[expose] def blockSeed (z : Data) := seed (2*z.val.u)
 
+/-- Combined length of the independent seeds for all repeated blocks. -/
 @[expose] def prefixSeed (z : Data) := count z * blockSeed z
 
+/-- Total seed length for the repeated blocks and a separately seeded final evaluation. -/
 @[expose] def totalSeed (z : Data) := prefixSeed z + right z
 
+/-- Concatenate independently seeded block reads using twice the requested error exponent. -/
 @[expose] def repeatRead (A : Kernel) (z : Data) :
     Word (prefixSeed z) → Word z.val.n → Word (spent z) :=
   gather z.val.u z.val.k (fun t => A z.val.n (2*z.val.u) (t/10)) (count z)
 
+/-- Append the separately seeded final read to obtain `k - 8 * u` output bits. -/
 @[expose] def remaining (A : Kernel) (z : Data)
     (r : Word (totalSeed z)) (x : Word z.val.n) :=
   window (z.val.k-8*z.val.u) 0 (extend (repeatRead A z) (finish z) r x)
@@ -506,6 +519,8 @@ open Tower
 
 variable {X : Type} {m : X → ℕ} {f : X → ℕ → ℕ} {z : X → Data}
 
+/-- Register programs using `f` compute the input length, entropy and precision, each
+polynomially bounded in `m`. -/
 structure Input (m : X → ℕ) (f : X → ℕ → ℕ) (z : X → Data) : Prop where
   dim : Small m f (fun x => (z x).val.n)
   cap : Small m f (fun x => (z x).val.k)
@@ -623,6 +638,7 @@ section
 
 namespace PolylogExtractors.Readout
 
+/-- First read requests with `scale n ≤ u` and `max (10*j) (j+4*u) ≤ k ≤ n`. -/
 abbrev FirstCase := Comparison.Request
 
 end PolylogExtractors.Readout
@@ -702,11 +718,17 @@ open Tower
 and the whole column count on the long branch. -/
 @[expose] def offsetBits (v j : ℕ) := Nat.clog 2 (columns v j)-13
 
+/-- Total bit length of the staggered table including padding for offsets. -/
 @[expose] def cells (v j : ℕ) := volume (rowCount v) (offsetBits v j) (columns v j)
+/-- Table min-entropy threshold allowing at most `⌊cells v j / 2^64⌋` bits of deficit. -/
 @[expose] def threshold (v j : ℕ) := cells v j - cells v j / 2^64
+/-- Tower level chosen for folding at scale `2^71 * v`. -/
 @[expose] def fieldIndex (v : ℕ) := level (2^71*v)
+/-- Binary length of a folding field element and of the projection seed. -/
 @[expose] def fieldBits (v : ℕ) := deg (fieldIndex v)
+/-- Step between folded row indices, reserving `16 * v` bits from the field width. -/
 @[expose] def foldStride (v : ℕ) := fieldBits v - 16*v
+/-- Minimum field block count whose combined width exceeds the table's bit length. -/
 @[expose] def foldCount (v j : ℕ) := cells v j / fieldBits v + 1
 
 variable {n v j k : ℕ}

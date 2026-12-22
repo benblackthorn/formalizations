@@ -22,6 +22,7 @@ variable {p : Params} {d : Bool} {t : ℕ} {μ : Word p.m → WordPair p.n → �
 @[expose] def chance {X : Type} [Fintype X] (u : X → ℝ) (A : X → Prop) :=
   Mosaic.Joint.prob u A
 
+/-- Converse assumptions of correctness and list privacy for m, b and t ≥ 2. -/
 structure Safe (p : Params) (d : Bool) (t : ℕ)
     (μ : Word p.m → WordPair p.n → ℝ) (D : Decoder p.n p.m) : Prop where
   message : 2 ≤ p.m
@@ -31,6 +32,7 @@ structure Safe (p : Params) (d : Bool) (t : ℕ)
   correct : ∀ z s, 0 < μ z s → D s = some z
   secure : PrivateList p d t μ D
 
+/-- An allowed transcript and t reports determine the event on every state pair. -/
 @[expose] def Visible (p : Params) (d : Bool) (t : ℕ) (D : Decoder p.n p.m)
     (A : WordPair p.n → Prop) :=
   ∃ (L : WordPair p.n → WordPair p.ℓ), Protocol p.ℓ p.ℓ L ∧
@@ -90,6 +92,7 @@ theorem Safe.positive (a : Safe p d t μ D) : 0 < p.n := by
   exact e (Option.some.inj ((a.correct 0 x x').symm.trans
     ((congrArg D u).trans (a.correct z y y'))))
 
+/-- Fix words satisfying the predicate and complement every bit of all other words. -/
 @[expose] def flip {n : ℕ} (A : Word n → Prop) (x : Word n) :=
   if A x then x else x + fun _ => 1
 
@@ -134,6 +137,7 @@ namespace Limit
 variable {p : Params} {d : Bool} {t : ℕ} {μ : Word p.m → WordPair p.n → ℝ}
     {D : Decoder p.n p.m}
 
+/-- Messages reachable by changing the left share alone and also by changing the right alone. -/
 @[expose] def reachable {n m : ℕ} (D : Decoder n m) (s : WordPair n) :=
   univ.filter fun z => (∃ x, D (x,s.2) = some z) ∧ ∃ y, D (s.1,y) = some z
 
@@ -160,8 +164,8 @@ theorem Safe.quarter (a : Safe p d t μ D) : 1/(2:ℝ)^p.b ≤ 1/4 := by
   exact one_div_le_one_div_of_le (by norm_num)
     ((show (4:ℝ) = 2^2 by norm_num).le.trans (pow_le_pow_right₀ (by norm_num) a.accuracy))
 
-/-- If each message occurs with probability at least L, the lists
-must hold at least an L fraction of the message space. -/
+/-- If every message occurs with probability at least `L`, a common bound on
+the list sizes is at least `L` times the size of the message space. -/
 theorem hit_capacity {X : Type} [Fintype X] {ω : X → ℝ} {m C : ℕ} {L : ℝ}
     (source : Source ω 0) (S : X → Finset (Word m))
     (hit : ∀ z, L ≤ chance ω (fun x => z ∈ S x)) (cap : ∀ x, (S x).card ≤ C) :
@@ -212,13 +216,21 @@ namespace Limit
 variable {p : Params} {d : Bool} {t : ℕ} {μ : Word p.m → WordPair p.n → ℝ}
     {D : Decoder p.n p.m}
 
+/-- Disjoint target and signal alphabets. Each side can send all signals against one fixed
+partner. -/
 structure Alphabet (p : Params) (D : Decoder p.n p.m) where
+  /-- Injective labeling of the messages reserved for the restricted encoding experiment. -/
   target : Word (p.m-1) ↪ Word p.m
+  /-- Distinct signaling messages disjoint from the target messages. -/
   symbol : Word (p.m-1) ↪ Word p.m
   distinct : ∀ i j, target i ≠ symbol j
+  /-- Fixed left state enabling every signal through variation of the right state. -/
   sx : Word p.n
+  /-- Fixed right state enabling every signal through variation of the left state. -/
   sy : Word p.n
+  /-- Left states realizing each signal when paired with `sy`. -/
   X : Word (p.m-1) → Word p.n
+  /-- Right states realizing each signal when paired with `sx`. -/
   Y : Word (p.m-1) → Word p.n
   left : ∀ i, D (X i,sy) = some (symbol i)
   right : ∀ i, D (sx,Y i) = some (symbol i)
@@ -268,6 +280,7 @@ variable {p : Params} {d : Bool} {t : ℕ} {μ : Word p.m → WordPair p.n → �
 namespace Alphabet
 variable (A : Alphabet p D)
 
+/-- Recover the signal index from its report, with arbitrary output for other reports. -/
 @[expose] def read (r : Report p.m) : Word (p.m-1) :=
   Function.invFun (fun i => some (some (A.symbol i))) r
 
@@ -275,7 +288,9 @@ theorem decode (j : Word (p.m-1)) : A.read (some (some (A.symbol j))) = j :=
   Function.leftInverse_invFun (f := fun i => some (some (A.symbol i)))
     (fun _ _ h => A.symbol.injective (Option.some.inj (Option.some.inj h))) j
 
+/-- Transmit a label of the left state by fixing the right state to `sy`. -/
 @[expose] def sendX (f : Word p.n → Word (p.m-1)) : LocalMaps p.n := (A.X ∘ f,fun _ => A.sy)
+/-- Transmit a label of the right state by fixing the left state to `sx`. -/
 @[expose] def sendY (f : Word p.n → Word (p.m-1)) : LocalMaps p.n := (fun _ => A.sx,A.Y ∘ f)
 
 theorem getX (f : Word p.n → Word (p.m-1)) {i s} (v : D s = some (A.target i)) :
@@ -292,6 +307,8 @@ theorem getY (f : Word p.n → Word (p.m-1)) {i s} (v : D s = some (A.target i))
     A.distinct i _ (Option.some.inj (v.symm.trans ((congrArg D e.symm).trans q)))
   simp only [report,sendY,Function.comp_apply,ite_eq_right b,q,decode]
 
+/-- Decode target messages to their indices, preserving rejection and mapping other messages
+arbitrarily. -/
 @[expose] def restrictD : Decoder p.n (p.m-1) := fun s =>
   (D s).map (Function.invFun A.target)
 
@@ -317,6 +334,7 @@ namespace PolylogExtractors.SplitState
 namespace Limit
 variable {n m k ℓ t a b : ℕ} {ε : ℝ} {μ : Word k → WordPair n → ℝ}
 
+/-- Replace the call at index `t`, leaving every other request unchanged. -/
 @[expose] def appendCall (F : Request n m ℓ)
     (C : WordPair ℓ → (Fin t → Report m) → LocalMaps n) : Request n m ℓ :=
   fun w j h => if e : j = t then C w (e ▸ h) else F w j h
@@ -374,13 +392,14 @@ namespace PolylogExtractors.SplitState
 namespace Limit
 variable {n m k ℓ t a b : ℕ} {ε : ℝ} {μ : Word k → WordPair n → ℝ}
 
-/-- On every message support the two labels are sent correctly.
-Off the supports, the same reading rule supplies a common reference law. -/
+/-- For each pair of labels, one reference law bounds the probability of every
+label event for every message up to additive error `ε`. -/
 @[expose] def Labels (μ : Word k → WordPair n → ℝ) (a b : ℕ) (ε : ℝ) :=
   ∀ (f : Word n → Word a) (g : Word n → Word b),
   ∃ R : WordPair n → Word a × Word b, ∀ z (P : Word a × Word b → Prop),
     chance (μ z) (fun s => P (f s.1,g s.2)) ≤ chance (independent n) (P ∘ R) + ε
 
+/-- A bijection to an ℓ-bit word and r additional k-bit words. -/
 @[expose] def pack (ℓ r k : ℕ) :
     Word (ℓ+r*k) ≃ Word ℓ × (Fin r → Word k) :=
   Fintype.equivOfCardEq (by

@@ -65,6 +65,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
 
 open Compression
 
+/-- Logarithmic rank budget per bit of precision for the joint selector. -/
 @[expose] def slope (C b a : ℕ) := finalRate C b*(a*a)
 
 theorem RateCard.charged {a b C H : ℕ} (card : RateCard b a e f l) (hh : a ≤ H) :
@@ -119,8 +120,8 @@ theorem hit_all (good : M.Good (2*t)) (spec : RowLaw hit a t (Fintype.card B) e 
     (hs : 1 ≤ s) (hmean : π * Fintype.card I ≤ s)
     (hcost : (10*s:ℝ) * ((L+R:ℕ):ℝ) * π ≤ 1/4) (hsize : 6*(2*γ)*Fintype.card I ≤ 1)
     (tail : chance p q (fun u v =>
-      ¬ (history_regular (rowChecks p x) L (10*s) u ∧
-         history_regular (rowChecks q y) R (10*s) v)) ≤ τ) :
+      ¬ (historyRegular (rowChecks p x) L (10*s) u ∧
+         historyRegular (rowChecks q y) R (10*s) v)) ≤ τ) :
     chance p q (fun u v => ∀ i, 0 < rowCount (hit i) (M.eval (x u + y v) i)) ≤
       8*(1-π)^Fintype.card I + τ := by
   let F (i : I) := scoreRow (hit i) t π
@@ -158,6 +159,7 @@ local notation "𝔽" => ZMod 2
 
 variable {I A J B K : Type} {n e f l d j m s k : ℕ}
 
+/-- Embed selected rows while preserving column and bundle indices. -/
 @[expose] def rowEmbedding (v : I ↪ A) : Slot I J B ↪ Slot A J B where
   toFun i := ⟨v i.1,i.2⟩
   inj' := by
@@ -168,6 +170,7 @@ variable {I A J B K : Type} {n e f l d j m s k : ℕ}
 
 variable [Field K] [Algebra 𝔽 K]
 
+/-- Restrict a mixer to the rows selected by `v`, retaining their tags. -/
 @[expose] def Mixer.subrows (M : Mixer A J B K e f l d) (v : I ↪ A) :
     Mixer I J B K e f l d :=
   ⟨M.mul,M.coeff,(rowEmbedding v).trans M.tag,M.A,M.enc,M.π⟩
@@ -181,13 +184,14 @@ theorem Mixer.Good.subrows [Fintype I] [Fintype A] [Fintype J] [Fintype B]
 
 variable [Fintype I] {P : FoldLayout j e f l}
 
+/-- Folded labels of `z` indexed by the selected rows. -/
 @[expose] def sublabels (P : FoldLayout j e f l) (v : I ↪ Cuts.State (deg j))
     (z : Word n) (i : Slot I (Cuts.State (deg j)) (BundleIndex (deg j))) :=
   P.labels z (rowEmbedding v i)
 
 theorem GridPlan.subrow_mass (h : GridPlan P n s k) (v : I ↪ Cuts.State (deg j))
     {p : Word n → ℝ} (hp : Source p k) :
-    wt p (univ.filter fun x => ¬ history_regular
+    wt p (univ.filter fun x => ¬ historyRegular
       (rowChecks p (sublabels P v)) (missed (deg j)) (10*(400*s)) x) ≤ 1/(2:ℝ)^(10*s+1) := by
   have copies : boundedCopies (fun i => indexWord (v i)) 1 :=
     boundedCopies.of_injective (fun _ => 0) fun _ _ eq =>
@@ -511,7 +515,9 @@ section
 
 namespace PolylogExtractors.Mosaic
 
+/-- Common multiplier covering the site, panel and exceptional row costs. -/
 @[expose] def gridFactor (b : ℕ) : ℕ := 100000000*(1+b+b^2+slackDen)
+/-- Entropy budget proportional to precision times the square of the row index width. -/
 @[expose] def gridEntropy (b a H : ℕ) : ℕ := gridFactor b * H * a^2
 
 variable {b a H e f l : ℕ}
@@ -580,6 +586,7 @@ open Tower
 
 variable {n j e f l H b : ℕ} {P : FoldLayout j e f l}
 
+/-- Stride and block constraints controlling site widths and panel sizes via `b`. -/
 structure GridShape (P : FoldLayout j e f l) (b : ℕ) : Prop where
   stride : P.stride = gridStride (deg j)
   addr : P.addr = 2*3^41
@@ -632,6 +639,7 @@ section
 namespace PolylogExtractors.Mosaic
 open Tower
 
+/-- Bound combining the panel allowance and both block counts for `l` data pairs. -/
 @[expose] def shapePrice (l : ℕ) := 25800*3^36 + (2*3^41+2*3^42*l)
 
 theorem run_shape {j e f l : ℕ} {P : FoldLayout j e f l}
@@ -645,6 +653,7 @@ theorem run_shape {j e f l : ℕ} {P : FoldLayout j e f l}
 
 variable {C₀ n a b : ℕ}
 
+/-- Multiplier bounding the rounded selector width in units of `scale n`. -/
 @[expose] def scalePrice (C₀ : ℕ) := 6*(C₀+1)
 
 theorem width_bounds (eq : a = selectorWidth C₀ n) :
@@ -692,6 +701,7 @@ variable {K : Type} [Field K] [Algebra 𝔽 K] [Fintype K]
     {j e f l n s b C₀ k r : ℕ} {P : FoldLayout j e f l} {M : GridMixer K (deg j) e f l}
     {pack : Finset (Cuts.State (deg j)) → Word s}
 
+/-- Entropy multiplier for `s * (scale n)^2`, covering grid costs and `3 * s` extra bits. -/
 @[expose] def selectEntropy (b C₀ : ℕ) := gridFactor b*scalePrice C₀^2+3
 
 private theorem entropy_range {p : Word n → ℝ} (hp : Source p k) : k ≤ n := by

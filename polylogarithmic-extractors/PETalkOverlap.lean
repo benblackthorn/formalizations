@@ -24,6 +24,7 @@ theorem tickets : Fintype.card Ticket = 4 := by
 
 variable {μ : Word m → WordPair n → ℝ} {ε : ℝ}
 
+/-- Probability of guessing ticket i from the transcript when encoding its assigned message. -/
 def wins (L : WordPair n → WordPair ℓ) (v : WordPair ℓ → Ticket)
     (w : Ticket → Word m) (μ : Word m → WordPair n → ℝ) (i : Ticket) : ℝ :=
   ∑ s, μ (w i) s * (if v (L s) = i then 1 else 0)
@@ -69,8 +70,8 @@ theorem rival (A : WordPair n → Finset (Word m)) {c : ℝ}
       exact mul_le_mul_of_nonneg_left (hA s) ((hμ z).1 s)
     _ = c := by rw [← sum_mul, (hμ z).2.1, one_mul]
 
-/-- If four candidates can be distinguished whenever no rival is
-possible, then privacy forces the lists to be large on average. -/
+/-- If the protocol identifies a ticket whenever no rival is listed, privacy bounds
+    the uniform cap on the list fractions from below. -/
 theorem Private.list_size (h : Private μ ℓ ε) (hμ : ∀ z, Source (μ z) 0)
     (A : WordPair n → Finset (Word m)) {c : ℝ}
     (hA : ∀ s, ((A s).card : ℝ) / 2^m ≤ c)
@@ -142,8 +143,8 @@ namespace PolylogExtractors.SplitState
 
 variable {n m a b ℓ : ℕ}
 
-/-- Values of the decoder on at most t states. Replacing rejections by a fixed word
-can only decrease the size of the list. -/
+/-- List decoder outputs on states indexed by `I`, using zero for rejections.
+    The list has at most `|I|` distinct entries. -/
 def options (D : Decoder n m) {I : Type} [Fintype I] (s : I → WordPair n) :
     Finset (Word m) := univ.image fun i => (D (s i)).getD 0
 
@@ -155,8 +156,7 @@ theorem size_options (D : Decoder n m) {I : Type} [Fintype I] (s : I → WordPai
     (options D s).card ≤ Fintype.card I :=
   card_image_le.trans (le_of_eq card_univ)
 
-/-- Splitting the word gives a list of exactly 2^(n-ℓ) possible
-completions, regardless of the prefix. -/
+/-- For each prefix the `2^(n-ℓ)` completions yield at most that many distinct outputs. -/
 theorem split_lists (D : Decoder n m) (hl : ℓ ≤ n) :
     ∃ (g : Word n → Word ℓ) (A : Word n → Word ℓ → Finset (Word m)),
       (∀ x b, (A x b).card ≤ 2^(n-ℓ)) ∧
@@ -172,6 +172,7 @@ theorem split_lists (D : Decoder n m) (hl : ℓ ≤ n) :
     exact (show D (s.1, e ((e.symm s.2).1, (e.symm s.2).2)) = some z by
       simpa only [Prod.mk.eta, Equiv.apply_symm_apply] using h)
 
+/-- Pick a ticket for a message in A, defaulting to zero if necessary. -/
 def pick (w : Ticket → Word m) (A : Finset (Word m)) : Ticket :=
   if h : ∃ i, w i ∈ A then Classical.choose h else 0
 
@@ -184,8 +185,7 @@ theorem pick_only {w : Ticket → Word m} {A : Finset (Word m)} {i : Ticket}
 
 variable {μ : Word m → WordPair n → ℝ} {ε : ℝ}
 
-/-- The reciprocal of the effective number of messages per
-right-hand prefix, on the scale of a uniform index. -/
+/-- For `ℓ ≤ n`, the number of completions per prefix divided by the message space size. -/
 @[expose] def beta (n m ℓ : ℕ) : ℝ := 2^n / (2^m * 2^ℓ)
 
 theorem beta_eq (hl : ℓ ≤ n) :
@@ -329,12 +329,15 @@ variable {n m a b ℓ : ℕ}
 
 variable {μ : Word m → WordPair n → ℝ} {ε : ℝ}
 
+/-- Marginal mass of first share x when encoding message z. -/
 @[expose] def row (μ : Word m → WordPair n → ℝ) (z : Word m) (x : Word n) : ℝ :=
   ∑ y, μ z (x,y)
 
+/-- Number of second shares occurring with positive probability alongside x for message z. -/
 @[expose] def occ (μ : Word m → WordPair n → ℝ) (z : Word m) (x : Word n) : ℝ :=
   ((univ.filter fun y => 0 < μ z (x,y)).card : ℝ)
 
+/-- Common mass of row x under the encodings of z and the zero message. -/
 @[expose] def overlap (μ : Word m → WordPair n → ℝ) (z : Word m) (x : Word n) : ℝ :=
   min (row μ z x) (row μ 0 x)
 
@@ -348,8 +351,7 @@ theorem row_total (hμ : ∀ z, Source (μ z) 0) (z : Word m) :
 theorem overlap_pos (hμ : ∀ z, Source (μ z) 0) (z : Word m) (x : Word n) :
     0 ≤ overlap μ z x := le_min (row_pos hμ _ _) (row_pos hμ _ _)
 
-/-- The pointwise smaller of two marginals retains nearly all the mass.
-We compare every message with a single reference message. -/
+/-- Each first marginal shares mass at least `1−2ε` with the reference marginal. -/
 theorem overlap_of_event (hμ : ∀ z, Source (μ z) 0) (z : Word m)
     (test : ∀ P : Word n → Prop,
       ∑ s, μ z s * (if P s.1 then 1 else 0) ≤

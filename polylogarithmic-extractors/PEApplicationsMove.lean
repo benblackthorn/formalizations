@@ -222,6 +222,7 @@ theorem dyadic (hb : 1 ≤ b) :
   rw [show 2*b-2+2 = b*2 by omega,pow_mul,div_pow,one_pow]
   exact mul_one_div_cancel (by positivity)
 
+/-- Convert a cut view into a sum extraction request at error 2^(-(b+2)). -/
 @[expose] def liftView (i : ViewCases A (3*C)) : Cases A C .sum := by
   refine ⟨⟨i.val.toContext,2*(i.val.b+2)-2⟩,i.property.1,
     (Nat.le_add_right _ _).trans i.property.2.2.2.2.1,
@@ -257,6 +258,8 @@ namespace PolylogExtractors.Cuts
 
 variable {n k₁ k₂ m : ℕ} {ε : ℝ} {f : V n → Word m}
 
+/-- For independent `(k₁,k₂)`-sources, independent uniform `U` and every `[0,1]`-valued test `T`,
+the expected gain `T(y,f(x+y)) − T(y,U)` is at most `ε`. -/
 @[expose] def Strong (k₁ k₂ : ℕ) (ε : ℝ) (f : V n → Word m) : Prop :=
   ∀ p q, Source p k₁ → Source q k₂ →
     ∀ T : V n → Word m → ℝ, BoundedTest T →
@@ -372,10 +375,13 @@ namespace PolylogExtractors.Cuts.Machine
 
 variable {n s h t : ℕ} (M : Machine n s)
 
+/-- Active path weights indexed by current state and emitted prefix. -/
 abbrev Active (n s : ℕ) := State s → V n → ℝ
 
+/-- Total weight of active paths across all states and prefixes. -/
 @[expose] def mass (A : Active n s) : ℝ := ∑ v, ∑ x, A v x
 
+/-- Propagate paths past the stopping test, updating the state and emitted prefix. -/
 @[expose] def forward (h t : ℕ) (A : Active n s) (w : State s) (y : V n) : ℝ :=
   ∑ v, ∑ x, ∑ a : Move s, (if M.stop h (t+1) v then 0 else A v x) * M.prob t v a *
     (if (w,y) = (a.1,x + emit t a.2) then 1 else 0)

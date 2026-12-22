@@ -16,6 +16,7 @@ namespace PolylogExtractors.Mosaic.Joint
 variable {R X Y : Type} [Fintype X] [Fintype Y] {L : ℕ}
   {M : R → X → Y → ℂ} {valid : X → Y → Prop} {bad : R → X → Y → Prop}
 
+/-- A matrix of complex rank at most 2^L agrees with `M` on valid pairs. -/
 @[expose] def pricedOn (valid : X → Y → Prop) (L : ℕ) (M : X → Y → ℂ) :=
   ∃ G : X → Y → ℂ, Price L G ∧ ∀ x y, valid x y → G x y = M x y
 
@@ -102,7 +103,7 @@ theorem product_cost (S : Finset I) (P : I → X → Y → ℂ) (h : ∀ i, Pric
     Price (S.card * L) (fun x y => ∏ i ∈ S, P i x y) :=
   Price.prod S P (fun i _ => h i)
 
-/-- Each local test costs one bit of rank for its complement. -/
+/-- Setting `F` to one where the test fails costs at most two extra bits of rank. -/
 theorem mask_cost (pass : X → Y → Prop) (hp : Price 0 (fun x y => if pass x y then 1 else 0))
     (h : Price L F) : Price (L+2) (fun x y => if pass x y then F x y else 1) := by
   have p := hp.mul (h.sub ((Price.const 1).mono (Nat.zero_le _)))
@@ -221,19 +222,26 @@ namespace PolylogExtractors.Mosaic
 per requested column. Only the bundle labels need to be shared across
 all columns on a transcript. -/
 structure Readout (I J X Y A D : Type) where
+  /-- Left input's bundle label shared by all columns of a row. -/
   left : I → X → A
+  /-- Right input's bundle label shared by all columns of a row. -/
   right : I → Y → A
+  /-- Label disclosed by the left input at the requested cell. -/
   cell : I → J → X → D
+  /-- Label disclosed by the right input at the requested cell. -/
   other : I → J → Y → D
+  /-- Cell acceptance rule given both bundle labels and both cell labels. -/
   test : I → J → A → A → D → D → Prop
 
 variable {I J X Y A D : Type} {r b a t : ℕ}
 
+/-- The labels supplied by `x` and `y` pass the test at `(i,j)`. -/
 @[expose] def Readout.hit (V : Readout I J X Y A D) (i : I) (j : J) (x : X) (y : Y) :=
   V.test i j (V.left i x) (V.right i y) (V.cell i j x) (V.other i j y)
 
 variable [Fintype J]
 
+/-- Number of columns in row `i` whose tests accept the input pair. -/
 @[expose] def Readout.count (V : Readout I J X Y A D) (x : X) (y : Y) (i : I) :=
   (univ.filter fun j => V.hit i j x y).card
 
@@ -291,13 +299,14 @@ theorem pivot_prefix (e : Finset I → I → Prop) (P : I → Prop) (S : Finset 
 
 variable [Fintype I]
 
+/-- Rows with zero hits according to the count function `c`. -/
 @[expose] def empties (c : I → ℕ) : Finset I := univ.filter fun i => c i = 0
 
 end PolylogExtractors.Mosaic
 
 end
 
-/-! ## Rank of a conjunction of rows of transcript tests -/
+/-! ## Hits, literals and rows of transcript tests -/
 
 section
 

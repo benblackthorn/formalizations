@@ -19,6 +19,7 @@ variable {j n : ℕ}
 
 open Polynomial
 
+/-- Polynomial encoding the two pads as lowest coefficients, followed by both data words. -/
 @[expose] def coeffs (L R : Piece n j) : Polynomial (K j) :=
   C L.2 + C R.2 * X^1 + data j (Fin.append L.1 R.1) * X^2
 
@@ -79,9 +80,11 @@ namespace Salt
 open Tower
 variable {j n : ℕ}
 
+/-- Left pad and left data contribution to the polynomial evaluated at c. -/
 @[expose] def lhs (L : Piece n j) (c : K j) :=
   L.2 + point (Fin.append L.1 (0 : Word n)) c * c^2
 
+/-- Right pad times c and right data contribution to the evaluation. -/
 @[expose] def rhs (R : Piece n j) (c : K j) :=
   R.2 * c + point (Fin.append (0 : Word n) R.1) c * c^2
 
@@ -113,9 +116,11 @@ namespace Solve
 open Echelon
 variable {n m j : ℕ} {A : Word n → Word m}
 
+/-- Add the current pivot column when coordinate i of the target is set. -/
 @[expose] def update (hn : 0 < n) (A : Word n → Word m) (i : Fin m) (y : Word m) :=
   y + y i • pivot hn (stage hn A i.val) i
 
+/-- Apply successive column elimination steps to the target, stopping after m coordinates. -/
 @[expose] def run (hn : 0 < n) (A : Word n → Word m) (y : Word m) : ℕ → Word m
   | 0 => y
   | i+1 => if h : i < m then update hn A ⟨i,h⟩ (run hn A y i) else run hn A y i
@@ -228,6 +233,7 @@ namespace Solve
 open Echelon
 variable {n m : ℕ} {A : Word n → Word m}
 
+/-- Append x to its image so elimination tracks the input coefficients. -/
 @[expose] def graph (A : Word n → Word m) (x : Word n) := Fin.append (A x) x
 
 theorem leading (s : Function.Surjective A) : Leading (graph A) m := by
@@ -243,6 +249,7 @@ theorem leading (s : Function.Surjective A) : Leading (graph A) m := by
   change Fin.append (A x) x (t.castAdd n) = 1
   rw [Fin.append_left,e,axis,Pi.single_eq_same]
 
+/-- Graph elimination produces a preimage of y when A is additive and onto. -/
 @[expose] def preimage (hn : 0 < n) (A : Word n → Word m) (y : Word m) :=
   window n m (run hn (graph A) (Fin.append y (0 : Word n)) m)
 
@@ -316,7 +323,7 @@ end PolylogExtractors.SplitState
 
 end
 
-/-! ## Uniform computation of a preimage on every surjective binary map -/
+/-! ## Computing preimages under surjective binary linear maps -/
 
 section
 
@@ -350,7 +357,7 @@ end PolylogExtractors.SplitState
 
 end
 
-/-! ## Extending a surjective binary map by one coordinate -/
+/-! ## Extending a surjective binary linear map by one coordinate -/
 
 section
 
@@ -361,6 +368,7 @@ namespace PolylogExtractors.SplitState
 namespace Solve
 variable {n m : ℕ} {A : Word n → Word m}
 
+/-- Append input coordinate i to the output, using zero beyond the input length. -/
 @[expose] def row (A : Word n → Word m) (i : ℕ) (x : Word n) : Word (m+1) :=
   Fin.append (A x) (fun _ => digit x i : Word 1)
 
@@ -420,9 +428,11 @@ namespace PolylogExtractors.SplitState
 namespace Solve
 variable {n m : ℕ} {A : Word n → Word m}
 
+/-- Return zero precisely when appending coordinate i gives a surjection. -/
 @[expose] def test (A : Word n → Word m) (i : ℕ) :=
   if Function.Surjective (row A i) then 0 else 1
 
+/-- Repeatedly append the last coordinate preserving surjectivity, defaulting to coordinate zero. -/
 @[expose] def grow (A : Word n → Word m) : (j : ℕ) → Word n → Word (m+j)
   | 0 => A
   | j+1 => row (grow A j) (Place.pick (test (grow A j)) n)
@@ -610,12 +620,19 @@ namespace PolylogExtractors.SplitState
 
 /-- Dimensions for the code before the extra message bits are removed. -/
 structure Format where
+  /-- Size of the core block used to prescribe a response. -/
   x : ℕ
+  /-- Width of the block supplying an index for reading the opposite state. -/
   q : ℕ
+  /-- Bit length shared by each pad and the full key. -/
   e : ℕ
+  /-- Number of initial key bits used to choose the two indices. -/
   d : ℕ
+  /-- Length of the index selecting a linear response map. -/
   r : ℕ
+  /-- Internal message length, including any auxiliary message bits. -/
   m : ℕ
+  /-- Width of the check tag appended to each response body. -/
   a : ℕ
   head : 0 < x
   fits : m+a ≤ x
@@ -623,11 +640,17 @@ structure Format where
 
 namespace Format
 
+/-- Total bits in one state, including its two core blocks and pad. -/
 @[expose] def n (p : Format) := p.x+p.q+p.e
+/-- Width of one full response, comprising body and tag. -/
 @[expose] def M (p : Format) := p.m+p.a
+/-- The x-bit data block and q-bit index block before padding. -/
 abbrev Core (p : Format) := Word p.x × Word p.q
+/-- Local core together with its e-bit pad. -/
 abbrev State (p : Format) := p.Core × Word p.e
+/-- A local answer with m body bits followed by a tag of length a. -/
 abbrev Response (p : Format) := Word p.M
+/-- Encoding randomness specifying the left state, right block, full key and free coordinates. -/
 abbrev Tape (p : Format) := p.State × Word p.q × Word p.e × Word (p.x-p.M)
 
 end Format
@@ -635,36 +658,49 @@ end Format
 /-- The crossed reads and a seed whose full word can be prescribed
 by changing only the second pad. -/
 structure Machine (p : Format) where
+  /-- Full key computed jointly from both padded states. -/
   whole : p.State → p.State → Word p.e
+  /-- Reconstruct the right pad for a prescribed full key and fixed right core. -/
   peel : p.State → p.Core → Word p.e → Word p.e
   right : ∀ X y t, whole X (y,peel X y t) = t
   left : ∀ X y B, peel X y (whole X (y,B)) = B
+  /-- Use the short key and local block to select the opposite read index. -/
   T : Word p.d → Word p.q → Word p.r
+  /-- Indexed linear core measurements, surjective on the first block alone. -/
   H : Word p.r → p.Core → p.Response
   add : ∀ i x y, H i (x+y) = H i x + H i y
   onto : ∀ i, Function.Surjective (fun x => H i (x,0))
+  /-- Required sum of the two response tags for a given pair of bodies. -/
   check : Word p.m → Word p.m → Word p.a
 
 namespace Machine
 variable {p : Format}
 
+/-- First m bits of a response, used in the message sum. -/
 @[expose] def body (P : p.Response) := window p.m 0 P
+/-- The trailing tag of length a, checked jointly against the two bodies. -/
 @[expose] def tag (P : p.Response) := window p.a p.m P
 
+/-- First d bits of the jointly computed full key. -/
 @[expose] def key (B : Machine p) (X Y : p.State) := window p.d 0 (B.whole X Y)
 
+/-- Measure the first core at the index derived from the second state and s. -/
 @[expose] def answerAt (B : Machine p) (s : Word p.d) (X Y : p.State) :=
   B.H (B.T s Y.1.2) X.1
 
+/-- Return the sum of the bodies if the tags pass, otherwise reject. -/
 @[expose] def test (B : Machine p) (P Q : p.Response) : Option (Word p.m) :=
   if tag P + tag Q = B.check (body P) (body Q) then
     some (body P + body Q) else none
 
+/-- Check the two crossed responses obtained with a prescribed key. -/
 @[expose] def decodeAt (B : Machine p) (s : Word p.d) (X Y : p.State) :=
   B.test (B.answerAt s X Y) (B.answerAt s Y X)
 
+/-- Decode using the short key computed from the supplied states. -/
 @[expose] def decode (B : Machine p) (X Y : p.State) := B.decodeAt (B.key X Y) X Y
 
+/-- Unique right response paired with P to decode message z. -/
 @[expose] def mate (B : Machine p) (z : Word p.m) (P : p.Response) : p.Response :=
   Fin.append (body P + z) (tag P + B.check (body P) (body P+z))
 
@@ -739,6 +775,7 @@ namespace PolylogExtractors.SplitState
 namespace Machine
 variable {p : Format}
 
+/-- Restrict the response map to the first block by zeroing the second. -/
 @[expose] def onLeft (B : Machine p) (i : Word p.r) (x : Word p.x) := B.H i (x,0)
 
 theorem plain (B : Machine p) (i : Word p.r) (x y : Word p.x) :
@@ -751,6 +788,7 @@ theorem sum (B : Machine p) (i : Word p.r) (x : Word p.x) (U : Word p.q) :
   rw [onLeft,← B.add]
   simp
 
+/-- Construct a first block realizing response Q given V and free bits r. -/
 @[expose] def prescribe (B : Machine p) (i : Word p.r) (V : Word p.q)
     (Q : p.Response) (r : Word (p.x-p.M)) :=
   Solve.fill p.head (B.onLeft i) (Q + B.H i (0,V)) r
@@ -769,6 +807,7 @@ theorem complete (B : Machine p) (i : Word p.r) (V : Word p.q) :
   exact (Solve.bijective p.head (show p.M ≤ p.x from p.fits) (B.plain i)
     (B.onto i)).comp e.bijective
 
+/-- Recover the free coordinates remaining after prescribing the response and second block. -/
 @[expose] def free (B : Machine p) (i : Word p.r) (Y : p.Core) :=
   (Equiv.ofBijective _ (B.complete i Y.2)).symm Y.1 |>.2
 
@@ -800,6 +839,7 @@ namespace PolylogExtractors.SplitState
 namespace Machine
 variable {p : Format}
 
+/-- Complete the right state to realize message z and full key t. -/
 @[expose] def place (B : Machine p) (z : Word p.m) (X : p.State) (V : Word p.q)
     (t : Word p.e) (r : Word (p.x-p.M)) : p.State :=
   let s := window p.d 0 t
@@ -807,9 +847,11 @@ variable {p : Format}
   let y := B.prescribe (B.T s X.1.2) V (B.mate z P) r
   ((y,V),B.peel X (y,V) t)
 
+/-- Transform a sampling tape into two states decoding to the given internal message. -/
 @[expose] def make (B : Machine p) (z : Word p.m) (w : p.Tape) : p.State × p.State :=
   (w.1,B.place z w.1 w.2.1 w.2.2.1 w.2.2.2)
 
+/-- Extract the original sampling tape from any state pair produced by `make`. -/
 @[expose] def unpack (B : Machine p) (X Y : p.State) : p.Tape :=
   (X,Y.1.2,B.whole X Y,B.free (B.T (B.key X Y) X.1.2) Y.1)
 
@@ -851,10 +893,14 @@ open Classical Finset
 
 namespace PolylogExtractors.SplitState
 
-/-- The layouts only group consecutive bits and transport the sizes. -/
+/-- Equivalences for states, messages and random tapes.
+`Format.layout` groups consecutive bits and transports the sizes. -/
 structure Layout (p : Format) (n m f t : ℕ) where
+  /-- Bijection interpreting each external n-bit share as a structured state. -/
   state : Word n ≃ p.State
+  /-- Combine the external message and f auxiliary bits into the internal message. -/
   message : Word m × Word f ≃ Word p.m
+  /-- Split external random bits bijectively into auxiliary message bits and the machine tape. -/
   tape : Word t ≃ Word f × p.Tape
 
 variable {p : Format} {n m f t : ℕ}
@@ -867,13 +913,16 @@ namespace Layout
 
 variable (L : Layout p n m f t) (B : Machine p)
 
+/-- Discard the auxiliary bits of an internal message. -/
 @[expose] def recover (h : Word p.m) : Word m := (L.message.symm h).1
 
+/-- Encode the message with random auxiliary bits and serialize both sampled states. -/
 @[expose] def encode (z : Word m) (w : Word t) : WordPair n :=
   let u := L.tape w
   let v := B.make (L.message (z,u.1)) u.2
   (L.state.symm v.1,L.state.symm v.2)
 
+/-- Parse the two shares, decode and drop auxiliary bits, preserving rejection. -/
 @[expose] def decode (s : WordPair n) :=
   (B.decode (L.state s.1) (L.state s.2)).map L.recover
 
@@ -974,13 +1023,17 @@ namespace PolylogExtractors.SplitState
 
 namespace Format
 
+/-- Number of random bits in a machine tape before auxiliary message bits. -/
 @[expose] def length (p : Format) := p.n+(p.q+(p.e+(p.x-p.M)))
 
+/-- Concatenate the data and index blocks into one core word. -/
 @[expose] def coreBits (p : Format) : p.Core ≃ Word (p.x+p.q) := Fin.appendEquiv _ _
 
+/-- Serialize a local core followed by its pad. -/
 @[expose] def stateBits (p : Format) : p.State ≃ Word p.n :=
   (Equiv.prodCongr p.coreBits (Equiv.refl (Word p.e))).trans (Fin.appendEquiv _ _)
 
+/-- Serialize the state, second block, full key and remaining free bits. -/
 @[expose] def tapeBits (p : Format) : p.Tape ≃ Word p.length :=
   (Equiv.prodCongr p.stateBits
     ((Equiv.prodCongr (Equiv.refl _) (Fin.appendEquiv p.e (p.x-p.M))).trans
@@ -991,10 +1044,12 @@ theorem length_eq (p : Format) : p.length + p.M = 2*p.n := by
   unfold length n M
   omega
 
+/-- Transport binary words between provably equal lengths without changing any bits. -/
 @[expose] def warp {a b : ℕ} (e : a = b) : Word a ≃ Word b :=
   ⟨Strip.relabel e,Strip.relabel e.symm,by cases e; exact fun _ => rfl,
     by cases e; exact fun _ => rfl⟩
 
+/-- Canonical serialization of shares, extended messages and tapes with f auxiliary bits. -/
 @[expose] def layout (p : Format) {n m f : ℕ} (u : n = p.n) (v : m+f = p.m) :
     Layout p n m f (f+p.length) where
   state := (warp u).trans p.stateBits.symm
@@ -1020,26 +1075,34 @@ namespace Salt
 open Tower
 variable {j : ℕ} {p : Format}
 
+/-- Derive three field words from the two local index blocks. -/
 abbrev Kit (p : Format) := Word p.q → Word p.q → Word (p.e+(p.e+p.e))
+/-- Compute the required a-bit tag sum from two m-bit bodies. -/
 abbrev Check (p : Format) := Word p.m → Word p.m → Word p.a
 
 variable (c : p.e = deg j) (G : Kit p)
 
+/-- Identify e-bit words with field elements when e equals the extension degree. -/
 @[expose] def word {e : ℕ} (u : e = deg j) : Word e ≃ K j :=
   (Format.warp u).trans (bits j).symm.toEquiv
 
+/-- Split 3e bits into a field evaluation point, offset and multiplier. -/
 @[expose] def triple {e : ℕ} (u : e = deg j) : Word (e+(e+e)) ≃ Draw j :=
   (Fin.appendEquiv _ _).symm.trans (Equiv.prodCongr (word u)
     ((Fin.appendEquiv _ _).symm.trans (Equiv.prodCongr (word u) (word u))))
 
+/-- Pair the first core block with the pad interpreted as a field element. -/
 @[expose] def line (X : p.State) : Piece p.x j := (X.1.1,word c X.2)
 
+/-- Evaluate the two padded pieces at a prescribed draw and return binary coordinates. -/
 @[expose] def atDraw (X Y : p.State) (w : Draw j) :=
   (word c).symm (read (line (p := p) c X) (line (p := p) c Y) w)
 
+/-- Full key using the field draw derived from both index blocks. -/
 @[expose] def whole (X Y : p.State) :=
   atDraw (p := p) c X Y (triple c (G X.1.2 Y.1.2))
 
+/-- Invert the field evaluation to find the right pad realizing target t. -/
 @[expose] def peel (X : p.State) (y : p.Core) (t : Word p.e) :=
   (word c).symm (undo (line (p := p) c X) y.1 (triple c (G X.1.2 y.2)) (word c t))
 
@@ -1069,6 +1132,8 @@ theorem append_zero (x : Word l) (q : ℕ) : window (l+q) 0 x = Fin.append x (0 
     · omega
     rfl
 
+/-- Keep a seed’s map if it is onto after resizing `l` bits to `n`. Otherwise take the first `m`
+bits, padding with zeros as needed. -/
 @[expose] def fix (l : ℕ) (E : Word s → Word n → Word m) :=
   Repair.replace (window (n := l) n 0) (window (n := l) n 0) (window m 0) E
 
@@ -1160,6 +1225,7 @@ open Readout
 variable {n j m s k l u h : ℕ} {A : Word s → Word n → Word j}
     {E : Word s → Word n → Word (m-j)}
 
+/-- Combine two hash outputs using separate seed halves and retain the first m bits. -/
 @[expose] def both (m : ℕ) (A : Word s → Word n → Word j)
     (E : Word s → Word n → Word (m-j)) (z : Word (s+s)) (x : Word n) :=
   window m 0 (extend A E z x)

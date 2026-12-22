@@ -334,9 +334,9 @@ theorem trace_both [LinearOrder ι] (z : X × Y) (S : Finset ι) :
     fun h i hi => ⟨h.1 i hi, h.2 i hi⟩⟩
 
 /-- At each prefix a candidate can fail on either input. -/
-theorem history_regular.both [Fintype ι] (hx : history_regular left a t x)
-    (hy : history_regular right b t y) :
-    history_regular (bothChecks left right) (a+b) t (x,y) := by
+theorem historyRegular.both [Fintype ι] (hx : historyRegular left a t x)
+    (hy : historyRegular right b t y) :
+    historyRegular (bothChecks left right) (a+b) t (x,y) := by
   intro S hS
   refine le_trans ?_ (Nat.add_le_add (hx S hS) (hy S hS))
   unfold failures

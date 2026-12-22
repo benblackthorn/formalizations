@@ -73,6 +73,7 @@ section
 namespace PolylogExtractors.Harvest.Parity
 open Classical Finset
 
+/-- Probability of equally many heads and tails in `2*n` fair tosses. -/
 @[expose] def middle (n : ℕ) : ℝ := n.centralBinom / 4^n
 
 theorem recurrence (n : ℕ) :
@@ -204,8 +205,11 @@ namespace PolylogExtractors.ChangeCurve.Predict
 open WalshRank hiding Word
 variable {n h k v d : ℕ} {P : Word n → Word n → Prop}
 
+/-- Sign table equal to one where the predicate holds and minus one elsewhere. -/
 abbrev Test (P : Word n → Word n → Prop) : Table n := fun x y => sign (P x y)
+/-- Complex probabilistic rank of the sign table is at most `2^v` at error ⅓. -/
 abbrev Cheap (P : Word n → Word n → Prop) (v : ℕ) := Low (Test P) v
+/-- The complex sign matrix has ordinary rank at most `2^v`. -/
 abbrev Exact (P : Word n → Word n → Prop) (v : ℕ) := (liftTable (Test P)).rank ≤ 2^v
 
 theorem test_sign (P : Word n → Word n → Prop) : IsSign (Test P) := by
@@ -252,7 +256,7 @@ end PolylogExtractors.ChangeCurve.Predict
 
 end
 
-/-! ## A nonzero packed value is a conjunction of row literals -/
+/-! ## Specifying the first rows by a conjunction of literals -/
 
 section
 
@@ -264,6 +268,7 @@ variable {n h k v d : ℕ} {P : Word n → Word n → Prop}
 
 open Mosaic Mosaic.Joint
 
+/-- Log rank allowance for testing a packed nonzero value via row conditions. -/
 @[expose] def listCost (a r : ℕ) := 128*a*(a+(r+1)*(32*(a+4))+1)
 
 theorem fixed_predicate (b : Prop) (v : ℕ) : Cheap (fun _ _ : Word n => b) v :=
@@ -326,6 +331,7 @@ variable {X Y I U W : Type} {k n m d r t s j : ℕ} {p : Seed}
 open Predict
 variable {C D : X → Y → Prop} {v u : ℕ}
 
+/-- All separate substitutions of `n`-bit inputs yield tests satisfying `Cheap` at exponent `v`. -/
 @[expose] def Easy (n : ℕ) (C : X → Y → Prop) (v : ℕ) :=
   ∀ (σ : Word n → X) (τ : Word n → Y), Cheap (fun x y => C (σ x) (τ y)) v
 
@@ -380,6 +386,7 @@ variable {X Y I U W : Type} {k n m d r t s j : ℕ} {p : Seed}
 open Predict
 variable {C D : X → Y → Prop} {v u : ℕ}
 
+/-- Log rank bound for a conjunction of at most `r` tests of exponent `v`. -/
 @[expose] def price (r v : ℕ) := 398*r*(v+1)
 
 theorem Easy.all [Fintype I] (P : I → X → Y → Prop) (s : Fintype.card I ≤ r)
@@ -409,6 +416,7 @@ theorem Easy.andSame (a : Easy n C v) (b : Easy n D v) :
   · exact b
   · exact a
 
+/-- Log rank budget for conjoining two tests with exponents `u` and `v`. -/
 @[expose] def both (u v : ℕ) := price 2 (u+v)
 
 theorem Easy.and (a : Easy n C v) (b : Easy n D u) :

@@ -78,16 +78,20 @@ variable {Ω β γ : Type} [Fintype Ω] {r l M d : ℕ} (a : Draw Ω r l M d)
 /-- The logarithmic deficit of one coarse interval. -/
 @[expose] def deficit (i : Fin r) := 12 - givenH p (a.digit i) (a.hidden s i)
 
+/-- Penalty for hiding the row's coarse offset when walk coins are unknown. -/
 @[expose] def noWalk (i : Fin r) :=
   rowCharge p (a.row i) (a.coarseView s t i) (a.partialView s t i)
 
+/-- Penalty for hiding the row's coarse offset with walk coins known. -/
 @[expose] def withWalk (i : Fin r) :=
   rowCharge p (a.row i) (a.fullView s t i) (a.walkView s t i)
 
+/-- Beyond the revealed prefix, penalty for hiding the walk coins. -/
 @[expose] def walkCost (i : Fin r) (j : Slot l M) (x : Ω) :=
   flag (¬ a.mask s t x i j) *
     rowCharge p (a.row i) (a.fullView s t i) (a.coarseView s t i) j x
 
+/-- Beyond the revealed prefix, penalty for using a uniform 512-bit letter distribution. -/
 @[expose] def letterCost (i : Fin r) (j : Slot l M) (x : Ω) :=
   flag (¬ a.mask s t x i j) *
     flatCharge p (fun y => a.array y i j) (prior (a.row i) (a.fullView s t i) j) 512 x
@@ -151,9 +155,11 @@ theorem letterCost_nonneg (i : Fin r) (j : Slot l M) (x : Ω) :
     0 ≤ a.letterCost p s t i j x :=
   mul_nonneg (flag_nonneg _) (penalty_nonneg _)
 
+/-- Combined penalties for hiding the coarse offset and walk coins. -/
 @[expose] def risk (i : Fin r) (j : Slot l M) (x : Ω) :=
   a.noWalk p s t i j x + a.withWalk p s t i j x + a.walkCost p s t i j x
 
+/-- Total local penalty including the comparison with a uniform letter. -/
 @[expose] def debt (i : Fin r) (j : Slot l M) (x : Ω) :=
   a.risk p s t i j x + a.letterCost p s t i j x
 
@@ -179,7 +185,9 @@ open ApproximateDuality Finset Info
 variable {Ω : Type} [Fintype Ω] {r l M d : ℕ} (a : Draw Ω r l M d)
   (p : Law Ω) (s : Finset (Fin r)) (t : Fin M)
 
+/-- Sum over one row of the penalties for hiding offset information. -/
 @[expose] def rowRisk (i : Fin r) (x : Ω) := ∑ j, a.risk p s t i j x
+/-- Sum of all seed and letter penalties over one row. -/
 @[expose] def rowDebt (i : Fin r) (x : Ω) := ∑ j, a.debt p s t i j x
 
 theorem risk_le (i : Fin r) (j : Slot l M) (x : Ω) :
@@ -233,7 +241,7 @@ end PolylogExtractors.Stagger.Draw
 
 end
 
-/-! ## A large prediction jump and a weak letter each force a charge -/
+/-! ## Jump and weak-letter charges at hidden positions on outcomes of positive mass -/
 
 section
 
@@ -245,9 +253,12 @@ open Classical
 variable {Ω : Type} [Fintype Ω] {r l M d : ℕ} (a : Draw Ω r l M d)
   (p : Law Ω) (s : Finset (Fin r)) (t : Fin M)
 
+/-- The letter’s surprise given the partial view and earlier letters in its row is below 384
+bits. -/
 @[expose] def weak (i : Fin r) (j : Slot l M) (x : Ω) :=
   info p (a.row i) (a.partialView s t i) j x < 384
 
+/-- Revealing the walk coins reduces the letter's conditional surprise by over 12 bits. -/
 @[expose] def jump (i : Fin r) (j : Slot l M) (x : Ω) :=
   info p (a.row i) (a.walkView s t i) j x + 12 <
     info p (a.row i) (a.partialView s t i) j x
@@ -337,16 +348,19 @@ open Classical
 variable {Ω β : Type} [Fintype Ω] {r l M d : ℕ} (a : Draw Ω r l M d)
   (p : Law Ω) (s : Finset (Fin r)) (t : Fin M)
 
+/-- At the walk's fine offset in interval `c`, surprise drops by over 12 bits. -/
 @[expose] def jumped (i : Fin r) (x : Ω) (c : High) :=
   a.jump p s t i (location t c (a.pick (a.coins x) i)) x
 
+/-- Fine offsets selecting letters of conditional surprise below 384 bits in interval `c`. -/
 @[expose] def bins (i : Fin r) (x : Ω) (c : High) :=
   univ.filter fun z : LowPart l => a.weak p s t i (location t c z) x
 
-/-- A bin occupying more than the threshold cannot be tested by the sampler. -/
+/-- A bin too dense for the sparse-hit estimate. -/
 @[expose] def rich (i : Fin r) (x : Ω) (c : High) :=
   2^l < 2^36 * (a.bins p s t i x c).card
 
+/-- Weak offsets in the chosen interval, discarded if their density exceeds 2⁻³⁶. -/
 @[expose] def rare (i : Fin r) (x : Ω) :=
   if a.rich p s t i x (a.digit i x) then ∅ else a.bins p s t i x (a.digit i x)
 

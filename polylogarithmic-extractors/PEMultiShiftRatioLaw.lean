@@ -148,6 +148,7 @@ namespace Plan
 
 variable {p : Plan}
 
+/-- Contribution of the initial interpolation block to the line scalar's binary coordinates. -/
 @[expose] def firstShift (p : Plan) (z : Word (p.aSize 0)) (i : Word p.b) :=
   shift (p.sIndex 0) p.L (p.keys 0 i z)
 
@@ -166,6 +167,7 @@ theorem first_corr (hp : p.Valid) {i k : Word p.b} (hik : i ≠ k)
   refine (p.shift_at hp.L_le 0 a ha).trans ?_
   simpa only [pow_zero, pow_one] using p.eta_power 0
 
+/-- Combined scalar contribution from all interpolation blocks after the first. -/
 @[expose] def later (p : Plan) (x : Word p.addr) (i : Word p.b) :=
   ∑ j : Fin (p.t-1), shift (p.sIndex (j.val+1)) p.L
     (p.keys (j.val+1) i (window (p.aSize (j.val+1)) (p.aStart (j.val+1)) x))
@@ -250,6 +252,7 @@ variable {q n m l j : ℕ}
 open MultiShift Fresh
 variable {p : Plan} {I : Finset (Suffix p)} {a : Word p.addr}
 
+/-- At every scale, the quadratic offsets give distinct denominator coordinates on `I`. -/
 @[expose] def clear (q : ℕ) (I : Finset (Suffix p)) (a : Word p.addr) (c : Word m) :=
   ∀ j, j < p.t → Set.InjOn (p.zCoord j ∘ shift p q m a (drift p q a c)) I
 
@@ -486,9 +489,11 @@ open Tower Finset
 
 variable {j m : ℕ}
 
+/-- Decode the first half of the seed as the denominator offset. -/
 @[expose] def base (j : ℕ) (z : Word (deg j+deg j)) :=
   (bits j).symm (window (deg j) 0 z)
 
+/-- Decode the second half of the seed as the numerator offset. -/
 @[expose] def top (j : ℕ) (z : Word (deg j+deg j)) :=
   (bits j).symm (window (deg j) (deg j) z)
 
@@ -522,6 +527,7 @@ open Polynomial Finset
 open Classical
 variable {F ι : Type} [Field F] {S : Finset ι} {b c : ι → F}
 
+/-- Common numerator of the sum of fractions cᵢ/(X + bᵢ) over S. -/
 @[expose] def numerator (S : Finset ι) (b c : ι → F) : F[X] :=
   ∑ i ∈ S, C (c i) * ∏ j ∈ S.erase i, (X + C (b j))
 
@@ -562,7 +568,7 @@ end PolylogExtractors.MultiShift
 
 end
 
-/-! ## Few exceptions to cancellation of a sum of reciprocals -/
+/-! ## Few zeros of a sum of reciprocals -/
 
 section
 
@@ -607,6 +613,7 @@ open Classical
 
 variable {j : ℕ} {ι : Type}
 
+/-- Additive character equal to one exactly when the constant coefficient vanishes. -/
 @[expose] def chi (x : K j) : ℝ := Bit.phase (Bit.scalar x)
 
 theorem chi_add (x y : K j) : chi (x+y) = chi x * chi y := by

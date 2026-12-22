@@ -2,6 +2,8 @@ module
 
 public import PEBook
 
+/-! # Reports and simulators for split-state codes -/
+
 public section
 noncomputable section
 
@@ -13,10 +15,13 @@ open Classical Finset
 
 namespace PolylogExtractors.SplitState
 
+/-- A report distinguishes unchanged states, decoder rejection and a decoded message. -/
 abbrev Report (m : ℕ) := Option (Option (Word m))
 
+/-- Separate transformations of the two original n-bit states. -/
 abbrev LocalMaps (n : ℕ) := (Word n → Word n) × (Word n → Word n)
 
+/-- Chooses both changes from the transcript, request index and earlier reports. -/
 abbrev Request (n m ℓ : ℕ) := WordPair ℓ → (i : ℕ) → (Fin i → Report m) → LocalMaps n
 
 variable {n m ℓ : ℕ}
@@ -73,6 +78,7 @@ namespace PolylogExtractors.SplitState
   1 ≤ p.m ∧ 1 ≤ p.b ∧ 1 ≤ t ∧ 0 < g ∧
     (cost * scale p.n ^ 4 ≤ g ∨ cost * (t*p.n)^A ≤ g*g^A)
 
+/-- Code parameters and request counts satisfying the slack bound for this feedback model. -/
 abbrev ManyCases (A C : ℕ) (feedback : Bool) :=
   {i : Params × ℕ // ManyRoom A C feedback i.1 i.2}
 

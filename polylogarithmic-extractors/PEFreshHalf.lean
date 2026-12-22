@@ -27,9 +27,11 @@ namespace Plan
 
 variable (p : Plan)
 
+/-- Denominator coordinate of the scale `j` quotient in the common field encoding. -/
 @[expose] def zCoord (j : ℕ) (T : K p.J) : K (p.eIndex j) :=
   (bits (p.eIndex j)).symm (window (p.e j) (p.zStart j) (p.encode T))
 
+/-- Low 2s bits of the quotient of the second coordinate by the first. -/
 @[expose] def prefixKey (j : ℕ) (x : Word p.L) : Word (p.s j+p.s j) :=
   quotient (p.eIndex j) (p.s j+p.s j) (window (p.eSize j) (p.zStart j) x)
 
@@ -55,23 +57,29 @@ namespace Plan
 
 variable (p : Plan)
 
+/-- Evaluate two address polynomials at the suffix bits selected for scale `j`. -/
 @[expose] def keys (j : ℕ) (i : Word p.b) (z : Word (p.aSize j)) : Word (p.s j+p.s j) :=
   Interp.family (p.sIndex j) (arity j - 1) (p.s j+p.s j) (p.s j+p.s j)
     (window (p.s j) 0 i) z
 
+/-- Scalar along the common line obtained by summing all suffix-dependent shifts. -/
 @[expose] def alpha (a : Word p.addr) (i : Word p.b) : K p.J :=
   p.decode (∑ j : Fin p.t, shift (p.sIndex j.val) p.L
     (p.keys j.val i (window (p.aSize j.val) (p.aStart j.val) a)))
 
+/-- Padded line direction generated from the first two field elements of the address. -/
 @[expose] def direction (m : ℕ) (a : Word p.addr) : Word (p.padded m) :=
   shift p.vIndex (p.padded m) (window (p.v+p.v) 0 a)
 
+/-- Multiply each complete block of the padded word by the same field scalar. -/
 @[expose] def scaled (m : ℕ) (u : K p.J) (x : Word (p.padded m)) : Word (p.padded m) :=
   Strip.pack fun j : Fin (p.chunks m) => p.encode (u * p.decode (Strip.unpack x j))
 
+/-- Keep the first `m` bits after scaling all field blocks. -/
 @[expose] def proj (m : ℕ) (u : K p.J) (x : Word (p.padded m)) : Word m :=
   window m 0 (p.scaled m u x)
 
+/-- Tail displacement along the address direction at the suffix's scalar. -/
 @[expose] def W (m : ℕ) (a : Word p.addr) (i : Word p.b) : Word m :=
   p.proj m (p.alpha a i) (p.direction m a)
 
@@ -179,12 +187,15 @@ open Tower
 variable {q n m l j : ℕ}
 variable (p : MultiShift.Plan)
 
+/-- Field dot product of the first `q` blocks with the next `q`. -/
 @[expose] def base (q : ℕ) (c : Word m) :=
   blocks p.encode q c
 
+/-- Polar form of the tail and the direction selected by the address. -/
 @[expose] def drift (q : ℕ) (a : Word p.addr) (c : Word m) :=
   against p.encode q c (p.direction m a)
 
+/-- Quadratic increment along the indexed line with prescribed polar term `B`. -/
 @[expose] def shift (q m : ℕ) (a : Word p.addr) (B : K p.J) (i : Word p.b) :=
   p.alpha a i * B + p.alpha a i ^ 2 * base p q (p.direction m a)
 
@@ -254,12 +265,17 @@ open Tower
 variable {q n m l j : ℕ}
 variable (p : MultiShift.Plan)
 
+/-- Prefix of length `d` paired with the original m-bit tail. -/
 abbrev Input (m : ℕ) := Word p.d × Word m
+/-- Address and translated tail retained after separating the suffix. -/
 abbrev Kept (m : ℕ) := Word p.addr × Word m
+/-- The b-bit index selecting a preimage of the retained pair. -/
 abbrev Suffix := Word p.b
 
+/-- Pack the suffix first and the address second into the prefix. -/
 @[expose] def code (i : Suffix p) (a : Word p.addr) : Word p.d := Fin.append i a
 
+/-- Read the first b bits as the suffix index and the rest as address. -/
 @[expose] def parse (x : Word p.d) : Suffix p × Word p.addr :=
   (Fin.appendEquiv p.b p.addr).symm x
 
@@ -271,10 +287,12 @@ theorem repack (x : Word p.d) : code p (parse p x).1 (parse p x).2 = x :=
 
 theorem cancel (x y : Word n) : x+y+y = x := by rw [add_assoc,word_twice,add_zero]
 
+/-- Mask the prefix, separate the suffix index and translate the tail. -/
 @[expose] def push (q : ℕ) (x : Input p m) : Kept p m × Suffix p :=
   let t := parse p (x.1+p.P (base p q x.2))
   ((t.2,x.2+p.W m t.2 t.1),t.1)
 
+/-- Recover the input by undoing the tail translation before removing the prefix mask. -/
 @[expose] def pull (q : ℕ) (y : Kept p m) (i : Suffix p) : Input p m :=
   let z := y.2+p.W m y.1 i
   (code p i y.1 + p.P (base p q z),z)
@@ -286,6 +304,7 @@ theorem backward (q : ℕ) (y : Kept p m) (i : Suffix p) :
     push p q (pull p q y i) = (y,i) := by
   simp only [push,pull,cancel,unpack]
 
+/-- Bijection separating each input into its retained pair and preimage index. -/
 @[expose] def permute (q m : ℕ) : Input p m ≃ Kept p m × Suffix p where
   toFun := push p q
   invFun z := pull p q z.1 z.2
@@ -308,9 +327,11 @@ open Tower
 variable {q n m l j : ℕ}
 variable (p : MultiShift.Plan)
 
+/-- Mask the packed prefix using the prescribed base value and quadratic increment. -/
 @[expose] def tag (q m : ℕ) (a : Word p.addr) (v b : K p.J) (i : Suffix p) :=
   code p i a + p.P (v + shift p q m a b i)
 
+/-- Candidate preimage with a translated tail and prefix determined by two field values. -/
 @[expose] def sample (q : ℕ) (a : Word p.addr) (v b : K p.J) (c : Word m)
     (i : Suffix p) : Input p m :=
   (tag p q m a v b i,c+p.W m a i)
@@ -319,6 +340,7 @@ theorem realize (h : q*p.L+q*p.L ≤ m) (a : Word p.addr) (c : Word m) (i : Suff
     sample p q a (base p q c) (drift p q a c) c i = pull p q (a,c) i := by
   simp only [sample,tag,pull,translated p h]
 
+/-- Product of `F` over selected suffixes sharing the same base and polar values. -/
 @[expose] def drawn (q : ℕ) (I : Finset (Suffix p)) (a : Word p.addr)
     (F : Input p m → ℝ) (c : Word m) (v b : Word p.L) : ℝ :=
   ∏ i ∈ I, F (sample p q a (p.decode v) (p.decode b) c i)
@@ -330,6 +352,7 @@ theorem draw (h : q*p.L+q*p.L ≤ m) (I : Finset (Suffix p)) (a : Word p.addr)
   simp only [drawn,MultiShift.Plan.decode,MultiShift.Plan.encode,
     LinearEquiv.symm_apply_apply,realize p h]
 
+/-- Average the product over a fresh base value while retaining the actual polar term. -/
 @[expose] def redraw (q : ℕ) (I : Finset (Suffix p)) (a : Word p.addr)
     (F : Input p m → ℝ) (c : Word m) : ℝ :=
   avg fun v => drawn p q I a F c v (p.encode (drift p q a c))

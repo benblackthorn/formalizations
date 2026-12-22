@@ -20,6 +20,8 @@ open Trap
 variable {T : Type} [Fintype T] {c n : ℕ}
   (w : B.Split) (H : p.State → p.State → T) (f g : T → Change p) (h : ℕ)
 
+/-- Preserve the unchanged marker, reject blocked changes and otherwise publish the decoder
+result. -/
 @[expose] def publish (t : IndexPair T p) (v : Option (Word p.m)) : Report p.m :=
   if same t.1.1.1 then none else if blocked t then some none else some v
 
@@ -79,14 +81,18 @@ open Trap
 variable {T : Type} [Fintype T] {c n : ℕ}
   (w : B.Split) (H : p.State → p.State → T) (f g : T → Change p) (h : ℕ)
 
+/-- Successful decoding of the transformed pair when both transformed blocks are conditionally
+light. -/
 @[expose] def firstLoss (B : Machine p) (H : p.State → p.State → T)
     (f g : T → Change p) (h : ℕ) :=
   Trap.error (mark H f g) (label f) (label g) (fun t x y => B.success (f t.1 x) (g t.1 y)) (9*h)
 
+/-- Acceptance indicator restricted to pairs with two conditionally light crossed responses. -/
 @[expose] def lastLoss :=
   Trap.error (recorded w H f g h) (left B f) (right B g)
     (fun t x y => B.pass (left B f t x) (right B g t y)) (2*h)
 
+/-- Indicator that forced rejection changes the report the decoder would have returned. -/
 @[expose] def missed (x y : p.State) : ℝ :=
   if force (final w H f g h x y) ∧ trueReport B H f g x y ≠ some none then 1 else 0
 
@@ -180,7 +186,7 @@ end PolylogExtractors.SplitState
 
 end
 
-/-! ## The ideal law and the independent law agree on changed transcript views -/
+/-! ## Comparing the ideal and independent laws on changed transcript views -/
 
 section
 
@@ -197,6 +203,7 @@ variable {T : Type} [Fintype T] {c n : ℕ}
 
 variable {H h}
 
+/-- Evaluate the transcript test with the simulated report after forced rejections. -/
 @[expose] def after (w : B.Split) (H : p.State → p.State → T) (f g : T → Change p) (h : ℕ)
     (U : T → Report p.m → ℝ) (x y : p.State) := U (H x y) (fast w H f g h x y)
 
@@ -297,17 +304,23 @@ namespace Code
 variable {n m t c h : ℕ} {δ : ℝ} {D : Decoder n m} {E : Encoder n m t}
     {T : Type} [Fintype T] {H : Word n → Word n → T}
 
+/-- A function of the two n-bit shares with values in Y. -/
 abbrev Table (n : ℕ) (Y : Type) := Word n → Word n → Y
 
+/-- Obtain the marked decoder report using local changes selected by the transcript. -/
 @[expose] def read (D : Decoder n m) (H : Table n T) (f : T → LocalMaps n)
     (x y : Word n) := report D (f (H x y)) (x,y)
 
+/-- Expected table value under independent uniform shares. -/
 @[expose] def ambient (F : Table n ℝ) := avg fun x => avg (F x)
+/-- Expected table value on an encoding of z with a uniform random tape. -/
 @[expose] def sample (E : Encoder n m t) (z : Word m) (F : Table n ℝ) :=
   avg fun u => F (E z u).1 (E z u).2
 
+/-- Indicator that rejection is forced and the supplied report would change. -/
 @[expose] def protest (force : Prop) (u : Report m) : ℝ :=
   if force ∧ u ≠ some none then 1 else 0
+/-- Replace the supplied report by rejection when the specified condition holds. -/
 @[expose] def rewrite (force : Prop) (u : Report m) : Report m :=
   if force then some none else u
 
@@ -346,9 +359,13 @@ open Code
 variable {p : Format} {n m f t c h v : ℕ} {B : Machine p}
     (l : Layout p n m f t) {T : Type} [Fintype T] (H : Table n T) (a : T → LocalMaps n)
 
+/-- Evaluate the external transcript on the serialized internal states. -/
 @[expose] def translated (x y : p.State) := H (l.state.symm x) (l.state.symm y)
+/-- Transport the transcript-selected left change into the internal state representation. -/
 @[expose] def first (i : T) (x : p.State) := l.state ((a i).1 (l.state.symm x))
+/-- Transport the transcript-selected right change into the internal state representation. -/
 @[expose] def second (i : T) (y : p.State) := l.state ((a i).2 (l.state.symm y))
+/-- Remove auxiliary message bits while preserving rejection and the unchanged marker. -/
 @[expose] def lower (u : Report p.m) : Report m := u.map (Option.map l.recover)
 
 omit [Fintype T] in
@@ -440,6 +457,7 @@ namespace Code
 variable {n m t c h : ℕ} {δ : ℝ} {D : Decoder n m} {E : Encoder n m t}
     {T : Type} [Fintype T] {H : Word n → Word n → T}
 
+/-- Every test value is either zero or one. -/
 @[expose] def Binary (U : T → ℝ) := ∀ t, U t = 0 ∨ U t = 1
 
 omit [Fintype T] in
@@ -512,9 +530,11 @@ namespace Salt
 open Tower
 variable {I : Type} {j N x : I → ℕ} {V : I → ℕ → ℕ}
 
+/-- A uniform register program computes the binary encoding of the field element. -/
 abbrev FieldProg (N : I → ℕ) (V : I → ℕ → ℕ) (f : (i : I) → K (j i)) :=
   Program N V (fun i => encoded (f i))
 
+/-- Uniform programs for the evaluation point, offset and multiplier of a field draw. -/
 structure DrawProg (N : I → ℕ) (V : I → ℕ → ℕ) (w : (i : I) → Draw (j i)) : Prop where
   c : FieldProg N V (fun i => (w i).1)
   r : FieldProg N V (fun i => (w i).2.1)
@@ -580,15 +600,18 @@ namespace PolylogExtractors.SplitState
 variable {I : Type} {n : I → ℕ} {v : I → ℕ → ℕ} {p : I → Format}
   {B : (i : I) → Machine (p i)}
 
+/-- A uniform register program computes the integer encoding of the word. -/
 abbrev Has {d : I → ℕ} (n : I → ℕ) (v : I → ℕ → ℕ) (x : (i : I) → Word (d i)) :=
   Program n v (fun i => number (x i))
 
+/-- Uniform computations of a state's data block, index block and pad. -/
 structure HasState (n : I → ℕ) (v : I → ℕ → ℕ) {p : I → Format}
     (X : (i : I) → (p i).State) : Prop where
   front : Has n v (fun i => (X i).1.1)
   block : Has n v (fun i => (X i).1.2)
   pad : Has n v (fun i => (X i).2)
 
+/-- Uniformly computable, polynomially bounded block, pad, key, message and tag lengths. -/
 structure Sizes (n : I → ℕ) (v : I → ℕ → ℕ) (p : I → Format) : Prop where
   x : Small n v (fun i => (p i).x)
   q : Small n v (fun i => (p i).q)
@@ -602,6 +625,8 @@ theorem Sizes.N (s : Sizes n v p) : Small n v (fun i => (p i).n) := (s.x.add s.q
 theorem Sizes.L (s : Sizes n v p) : Small n v (fun i => (p i).length) :=
   s.N.add (s.q.add (s.e.add (s.x.sub s.M)))
 
+/-- Uniform computations for indices, responses, first-block columns, tag checks, the short key
+and right-pad inversion. -/
 structure Gates (n : I → ℕ) (v : I → ℕ → ℕ) {p : I → Format}
     (B : (i : I) → Machine (p i)) : Prop extends Sizes n v p where
   short : ∀ {s : (i : I) → Word (p i).d} {u : (i : I) → Word (p i).q},
@@ -833,6 +858,7 @@ open Tower
 variable {I : Type} {N j h v : I → ℕ} {V : I → ℕ → ℕ} {p : I → Format}
     {G : (i : I) → Kit (p i)} {Φ : (i : I) → Check (p i)} {A : ℕ} {a : JointCells.Kit A}
 
+/-- Polynomial size bounds and uniform computations for the field draw and tag check. -/
 structure Circuit (N : I → ℕ) (V : I → ℕ → ℕ) {p : I → Format} (j : I → ℕ)
     (G : (i : I) → Kit (p i)) (Φ : (i : I) → Check (p i)) : Prop extends Sizes N V p where
   field : Small N V (fun i => Tower.q (j i))
@@ -925,6 +951,7 @@ open JointCells Readout
 variable {A : ℕ} {a : Kit A} {I : Type} {p : I → Format} {N h v : I → ℕ}
   {V : I → ℕ → ℕ}
 
+/-- Computable polynomial bounds including index width, entropy scale and precision. -/
 structure Widths (N : I → ℕ) (V : I → ℕ → ℕ) (p : I → Format) (h v : I → ℕ) : Prop
     extends Sizes N V p where
   r : Small N V (fun i => (p i).r)
@@ -1194,6 +1221,7 @@ open JointCells
 variable {I : Type} {N : I → ℕ} {V : I → ℕ → ℕ} {p : I → Params}
     {A : ℕ} {kit : Kit A}
 
+/-- Computable, polynomially bounded share, payload, communication and error parameters. -/
 structure File (N : I → ℕ) (V : I → ℕ → ℕ) (p : I → Params) : Prop where
   n : Small N V (fun i => (p i).n)
   payload : Small N V (fun i => (p i).m)

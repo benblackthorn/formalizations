@@ -14,9 +14,13 @@ namespace PolylogExtractors.ChangeCurve.Case
 
 variable {p : Case} {mode : Mode} {F : p.Map} {r R w ε Λ : ℝ} {H : ℕ}
 
+/-- Size of a flat source at the entropy threshold, viewed as a real. -/
 @[expose] def K (p : Case) : ℝ := 2^p.k
+/-- Number of labels combining the observation with `t` letters from a maximal image. -/
 @[expose] def J (p : Case) (mode : Mode) (F : p.Map) : ℕ := 2^p.obs * (letters mode F)^p.t
+/-- Fraction of available words attained on the sums or a largest column. -/
 @[expose] def share (p : Case) (mode : Mode) (F : p.Map) : ℝ := letters mode F / (2:ℝ)^p.l
+/-- Mean count per label and output letter in the converse construction. -/
 @[expose] def mean (p : Case) (mode : Mode) (F : p.Map) : ℝ :=
   p.ratio / (p.share mode F)^(p.t+1)
 
@@ -245,6 +249,7 @@ namespace PolylogExtractors.ChangeCurve
 namespace Case
 variable {p : Case} {m : Mode} {F : p.Map} {s r : ℝ} {B C : ℕ}
 
+/-- Entropy threshold in `P`, `Q` and log₂ `P` for the prescribed tolerance. -/
 @[expose] def enough (p : Case) (B : ℕ) :=
   B*p.P^5*p.Q^4*(Nat.clog 2 p.P)^5 ≤ p.k
 

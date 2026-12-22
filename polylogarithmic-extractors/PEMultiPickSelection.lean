@@ -25,9 +25,11 @@ variable {I X Y A : Type} [Fintype X] [Fintype Y] [Zero A]
     (good : I → A → Y → Prop) (W S : Finset I) (x : X) (y : Y) : ℂ :=
   if light p f d (f x) (W ∪ reply good S (f x) y) then 1 else 0
 
+/-- The sender's labels on the known positions `W` agree with record `r`. -/
 @[expose] def known (f : X → I → A) (W : Finset I) (r : I → A) (x : X) : Prop :=
   ∀ i ∈ W, f x i = r i
 
+/-- Lightness indicator for known and newly accepted positions, zero for inconsistent records. -/
 @[expose] def state (p : X → ℝ) (f : X → I → A) (d : I → ℕ)
     (good : I → A → Y → Prop) (W S : Finset I) (r : I → A) (x : X) (y : Y) : ℂ :=
   if known f W r x then result p f d good W S x y else 0
@@ -97,6 +99,7 @@ variable {I X Y A : Type} [Fintype I] [Fintype X] [Fintype Y] [Fintype A] [Zero 
   {p : X → ℝ} {a : ℕ} {f : X → I → A} {d : I → ℕ}
   {good : I → A → Y → Prop} {W S V : Finset I} {r : I → A}
 
+/-- The known labels agree with `r` and the gain on `V` exceeds `2^(-(a * |V|))`. -/
 @[expose] def sending (p : X → ℝ) (f : X → I → A) (d : I → ℕ)
     (r : I → A) (W : Finset I) (a : ℕ) (V : Finset I) (x : X) :=
   known f W r x ∧ excerpt (f x) V ∈ options p f d r W V a
@@ -126,7 +129,7 @@ end PolylogExtractors.Mosaic.Joint
 
 end
 
-/-! ## Exact rank of the test that no subset of live positions is heavy -/
+/-! ## Rank bound for testing that no live subset is heavy -/
 
 section
 
@@ -200,7 +203,7 @@ end PolylogExtractors.Mosaic.Joint
 
 end
 
-/-! ## Exact low rank of the two simultaneous liveness tests -/
+/-! ## Rank bound for testing lightness on both sides -/
 
 section
 
@@ -211,6 +214,7 @@ namespace PolylogExtractors.Mosaic.Joint
 variable {I J A X Y : Type} [Fintype I] [Fintype A] [Zero A]
   [Fintype X] [Fintype Y] {p : X → ℝ} {q : Y → ℝ} {a B Q : ℕ}
 
+/-- Logarithmic rank allowance for one side's lightness test at total degree `Q`. -/
 @[expose] def budget (I : Type) [Fintype I] (a B Q : ℕ) :=
   B*Q + (3*a+2)*Fintype.card I
 
@@ -258,6 +262,7 @@ namespace PolylogExtractors.Mosaic.Joint
 variable {I J A X Y : Type} [Fintype I] [Fintype A] [Zero A]
   [Fintype X] [Fintype Y] {p : X → ℝ} {q : Y → ℝ} {a B Q R : ℕ}
 
+/-- Cost of summing mixed differences over count vectors and testing both sides. -/
 @[expose] def seriesCost (I : Type) [Fintype I] (a B Q : ℕ) :=
   a*Fintype.card I + (Fintype.card I + (budget I a B Q + budget I a B Q))
 
@@ -308,6 +313,8 @@ variable {I A X Y : Type} [Fintype I] [Fintype X] [Fintype Y]
 @[expose] def atWords (rows : A → A → Finset (Cuts.State a)) (f : X → I → A) (g : Y → I → A)
     (x : X) (y : Y) (i : I) := rows (f x i) (g y i)
 
+/-- Series coefficient for `U`, zero unless the lists give the requested answers and forbid every
+position in `U`. -/
 @[expose] def weight (B Q : ℕ) (w : I → Word (r*a)) (p : X → ℝ) (q : Y → ℝ)
     (f : X → I → A) (g : Y → I → A) (rows : A → A → Finset (Cuts.State a))
     (S : I → Finset (Cuts.State a)) (U : Finset (I × Cuts.State a)) (x : X) (y : Y) : ℂ :=

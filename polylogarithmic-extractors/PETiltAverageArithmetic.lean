@@ -20,6 +20,7 @@ variable {I : Type} {r : I → ℕ} {o : I → ℕ → ℕ} {p : I → Plan}
   {A : ℕ} {kit : Kit A}
 open Disclosure
 
+/-- Extend each list case by fixing the mode and seed multiplier. -/
 abbrev decorate (z : I → ListCase) (b : Mode) (c : ℕ) : I → Plan :=
   fun i => ⟨z i,b,c⟩
 
@@ -206,8 +207,10 @@ variable {I : Type} {r : I → ℕ} {o : I → ℕ → ℕ} {p : I → Plan}
 
 variable {z : I → ListCase} {b : Mode} {c : ℕ}
 
+/-- Bit length of each input word in the indexed call. -/
 abbrev size (z : I → ListCase) (x : Calls (fun i => (z i).n)) := (z x.1).n
 
+/-- Initial registers holding the case parameters and integer encodings of both inputs. -/
 abbrev inputs (z : I → ListCase) (x : Calls (fun i => (z i).n)) :=
   registers ((z x.1).args ++ [number x.2.1,number x.2.2])
 
@@ -378,18 +381,28 @@ namespace PolylogExtractors.Tilt
 open Real
 variable {L v a σ U r τ ξ b : ℝ}
 
+/-- Coefficient of `z−a` in the quadratic with roots `⌊a±σ+1/4⌋`. -/
 @[expose] def linear (a σ : ℝ) := offset (a+σ) + offset (a-σ)
+/-- Value at `a` of the quadratic with roots `⌊a±σ+1/4⌋`. -/
 @[expose] def free (a σ : ℝ) := (offset (a+σ)-σ)*(offset (a-σ)+σ)
 
+/-- Weight on v in the square bound, raised to 4/3 when v<½. -/
 @[expose] def low (v : ℝ) : ℝ := if v < 1/2 then 4/3 else 1
+/-- Weight on r² in the square bound, lowered to ¾ when v<½. -/
 @[expose] def high (v : ℝ) : ℝ := if v < 1/2 then 3/4 else 1
+/-- Activate the perturbation ξ only for relative masses between ½ and 2 inclusive. -/
 @[expose] def tilt (ξ v : ℝ) : ℝ := if 1/2 ≤ v ∧ v ≤ 2 then ξ else 0
 
+/-- Sign-dependent coefficient of the centered second moment in the quadratic estimate. -/
 @[expose] def test (ξ v b : ℝ) := high v - tilt ξ v*b
+/-- Linear coefficient of the rounded quadratic scaled by the active tilt divided by a. -/
 @[expose] def correction (ξ v a σ : ℝ) := tilt ξ v * linear a σ / a
+/-- Coefficient of √a·U after correcting for the linear term of the rounded quadratic. -/
 @[expose] def slope (ξ τ v a σ b : ℝ) := 2*τ*b*test ξ v b - correction ξ v a σ*b
+/-- Coefficient of the sign b that cancels when averaging over balanced signs. -/
 @[expose] def signed (ξ τ v a σ : ℝ) :=
   τ*high v - tilt ξ v*(1 + free a σ/a)
+/-- Sign-independent affine bound in v averaging to 2−ξτ/4 when v has mean one. -/
 @[expose] def baseline (ξ τ v : ℝ) := 1+v-ξ*τ/2*(1-v/2)
 
 theorem tilt_limits (hx : 0 ≤ ξ) (hu : ξ ≤ 1/64) :

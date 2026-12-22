@@ -18,13 +18,21 @@ open Tower
 
 /-- The fields used for selecting a projection and for the short names. -/
 @[expose] def field (B : ℕ) (p : Seed) := level (B * precision p)
+/-- Tower level for polynomial names chosen from ten times the selector field degree. -/
 @[expose] def key (B : ℕ) (p : Seed) := level (10*deg (field B p))
 
+/-- Seed parameters and compression dimensions satisfying the comparison budget in either
+construction. -/
 structure Plan (u : Adviser) (B : ℕ) where
+  /-- Requested lengths, source entropy, error exponent, change limit and test log rank. -/
   p : Seed
+  /-- Tower level for the field product that compresses a projection. -/
   i : ℕ
+  /-- Maximum number of blocks compared together, including the distinguished block. -/
   t : ℕ
+  /-- Positive factor scaling the reciprocal spread parameter in the comparison. -/
   D : ℕ
+  /-- Multiplier bounding log rank per bit of approximation precision. -/
   L : ℕ
   base : 2^19 ≤ B
   input : 1 ≤ p.n
@@ -40,12 +48,19 @@ namespace Plan
 
 variable {u : Adviser} {B : ℕ} (w : Plan u B)
 
+/-- Input length scale 20+⌈log₂(2n)⌉ shared by both constructions. -/
 abbrev Λ := scale w.p.n
+/-- Sum of the logarithmic input scale, error exponent and output length. -/
 abbrev P := precision w.p
+/-- Projected bit length spanning two elements of the compression field. -/
 abbrev m := deg w.i + deg w.i
+/-- Tower level obtained by scaling the common precision by B. -/
 abbrev index := field B w.p
+/-- Degree of the field used for projection indices. -/
 abbrev s := deg w.index
+/-- Tower level for evaluating input polynomials at compressed prefixes. -/
 abbrev j := key B w.p
+/-- Bits in each half of a name, between 20s and 128s. -/
 abbrev b := deg w.j
 
 theorem log_pos : 20 ≤ w.Λ := by unfold Λ scale; omega
@@ -93,14 +108,18 @@ theorem fits : w.P ≤ w.p.n := by
   have c := w.key_lower
   omega
 
+/-- Request advice for up to t blocks with b-bit prefixes and d-bit replies. -/
 @[expose] def request : Comparison.Cases := by
   have a := w.params
   have b := w.key_lower
   exact ⟨⟨w.p.n,w.t,w.b,w.p.d,w.input,w.count,a.1.trans (b.1.trans b.2.1),
     w.output,a.2.2.trans (b.1.trans b.2.1)⟩,w.limit⟩
 
+/-- Compressed product length selected by the adviser for this plan. -/
 abbrev l := u.l w.request
+/-- Fourier error exponent prescribed for comparisons in this plan. -/
 abbrev h := u.h w.request
+/-- Length of exceptional frequency lists covered by the adviser's separation condition. -/
 abbrev J := u.J w.request
 
 theorem bounds : Bounds u.c w.t w.b w.l w.h w.J := u.sizes w.request
@@ -141,11 +160,17 @@ namespace PolylogExtractors.Vary
 
 open Tower
 
+/-- Uniform projection selector with domination and simultaneous rank guarantees, together with
+their constants. -/
 structure Picker where
+  /-- Factor setting the basic row width that must divide the selector output length. -/
   c : ℕ
+  /-- Entropy multiplier for domination when either summand is disclosed. -/
   C : ℕ
   pos : 1 ≤ C
+  /-- Coefficient in the logarithmic rank bound for testing several selector answers jointly. -/
   W : ℝ
+  /-- Map each admissible input to the bits specifying its projection. -/
   σ : (p : SelectorCases c) → Word p.val.n → Word p.val.s
   law : ∀ p, SelectorDomination C (σ p) ∧ MultiSelectorRank W (σ p)
   run : Program (fun z : (p : SelectorCases c) × Word p.val.n => z.1.val.n+z.1.val.s)
@@ -158,12 +183,15 @@ theorem picker (a : JointProjectionSelector) : Nonempty Picker := by
 namespace Picker
 variable (v : Picker)
 
+/-- Precision multiplier large enough for both the selector width and the 2¹⁹ minimum. -/
 @[expose] def B := max (2^19) v.c
+/-- Positive integer upper bound on the simultaneous rank coefficient W. -/
 @[expose] def H := max 1 ⌈v.W⌉₊
 
 theorem base : 2^19 ≤ v.B := le_max_left _ _
 theorem scale_pos : 1 ≤ v.H := le_max_left _ _
 
+/-- Admissible selector dimensions with output length equal to the projection index field degree. -/
 @[expose] def shape (p : Seed) (hn : 1 ≤ p.n) : SelectorCases v.c := by
   have a : v.c * scale p.n ≤ v.B * precision p :=
     Nat.mul_le_mul (le_max_right _ _) (by unfold precision; omega)
@@ -207,6 +235,7 @@ namespace PolylogExtractors.Vary
 
 open Tower
 
+/-- Entropy multiplier covering both the weighted comparison and selector domination. -/
 @[expose] def logFee (u : Adviser) (v : Picker) :=
   5*overhead u.c (2^10*v.B)*(4096*v.H)^2 + v.C*8*v.B
 
@@ -218,7 +247,9 @@ theorem logFee_pos (u : Adviser) (v : Picker) : 1 ≤ logFee u v := by
   unfold logFee
   omega
 
+/-- Seed request whose entropy meets the bound for selecting a single folded projection. -/
 structure LogCase (u : Adviser) (v : Picker) where
+  /-- Seed parameters subject to the logarithmic construction's entropy bound. -/
   p : Seed
   input : 1 ≤ p.n
   output : 1 ≤ p.d
@@ -228,8 +259,11 @@ structure LogCase (u : Adviser) (v : Picker) where
 namespace LogCase
 variable {u : Adviser} {v : Picker} (w : LogCase u v)
 
+/-- Maximum evaluation count, including the original and R changed inputs. -/
 abbrev t := w.p.R+1
+/-- Tower level for compression determined by the integer quotient ⌊k/16⌋. -/
 abbrev i := level (w.p.k/16)
+/-- Rank allowance combining the test's log rank with the cost of selector constraints. -/
 abbrev L := 4096*(v.H*(w.p.ρ+scale w.p.n^2))
 
 theorem logRank : 1 ≤ w.L := by
@@ -265,6 +299,7 @@ theorem range : w.p.k ≤ 5*(deg w.i+deg w.i) ∧ 5*(deg w.i+deg w.i) ≤ 4*w.p.
   unfold i
   omega
 
+/-- Comparison plan with one selected projection per evaluation and D = 1. -/
 @[expose] def job : Plan u v.B :=
   ⟨w.p,w.i,w.t,1,w.L,v.base,w.input,w.output,w.size,Nat.succ_pos _,le_rfl,w.logRank,
     Nat.le_of_mul_le_mul_left (w.paid.trans w.range.1) (by decide),by have := w.paid; omega⟩
@@ -329,6 +364,7 @@ section
 
 namespace PolylogExtractors.Vary
 
+/-- Integer strictly above (2n/k)ᴮ for positive k, bounding the cost of multiple directions. -/
 @[expose] def inflate (B n k : ℕ) := (2*n)^B/k^B+1
 
 variable {B n k m T L : ℕ}
@@ -382,25 +418,33 @@ namespace PolylogExtractors.Vary
 
 open Tower
 
+/-- Seed requests meeting the entropy requirement with penalty (n/k)ᴬ. -/
 abbrev RateCases (A C : ℕ) :=
   {p : Seed // 1 ≤ p.n ∧ 1 ≤ p.a ∧ 1 ≤ p.d ∧ p.k ≤ p.n ∧ 1 ≤ p.k ∧
     C * p.price * (p.ρ + 1)^2 * p.n^A ≤ p.k * p.k^A}
 
+/-- One program supplies seeds satisfying the joint guarantee throughout the entropy rate regime. -/
 @[expose] def WithRows (A C : ℕ) : Prop :=
   ∃ G : (p : RateCases A C) → Word p.val.n → Word p.val.d,
     (∀ p : RateCases A C, p.val.joint (G p)) ∧
     Program (fun z : (p : RateCases A C) × Word p.val.n => z.1.val.n)
       (fun z => registers (z.1.val.args ++ [number z.2])) (fun z => number (G z.1 z.2))
 
+/-- Seed parameters and projection dimensions with sufficient entropy to compare every row and
+change. -/
 structure Wide (u : Adviser) where
+  /-- Seed request to be realized by summing replies from all projection rows. -/
   p : Seed
   input : 1 ≤ p.n
   output : 1 ≤ p.d
   size : p.k ≤ p.n
   pos : 1 ≤ p.k
+  /-- Tower level determining the two field blocks of each projected word. -/
   i : ℕ
+  /-- Number of projection rows summed in the seed. -/
   L : ℕ
   rows : 1 ≤ L
+  /-- Positive multiplier ensuring both entropy and projection width are at least n/D. -/
   D : ℕ
   slope : 1 ≤ D
   width : p.n ≤ D * (deg i+deg i)
@@ -411,10 +455,13 @@ structure Wide (u : Adviser) where
 namespace Wide
 variable {u : Adviser} (w : Wide u)
 
+/-- Maximum number of comparisons counting each row for every original or changed evaluation. -/
 abbrev t := w.L*(w.p.R+1)
+/-- Bits in one row's projection, twice the compression field degree. -/
 abbrev m := deg w.i+deg w.i
 theorem count : 1 ≤ w.t := Nat.mul_pos w.rows (Nat.succ_pos _)
 
+/-- Comparison plan for all rows using rank coefficient 4096(ρ+1). -/
 @[expose] def job : Plan u (2^19) :=
   ⟨w.p,w.i,w.t,w.D,4096*(w.p.ρ+1),le_rfl,w.input,w.output,w.size,w.count,w.slope,
     Nat.mul_pos (by decide) (Nat.succ_pos _),w.paid.trans (min_le_right _ _),
@@ -508,8 +555,11 @@ namespace PolylogExtractors.Vary.LogCase
 open Thick Tower
 variable {u : Adviser} {v : Picker} (w : LogCase u v)
 
+/-- Exponent ⌊0.79m⌋ defining the mass cutoff for marking heavy projection fibers. -/
 abbrev mark := 79*w.job.m/100
+/-- Minimum rank ⌊0.70m⌋ retained by the original right projection after decomposition. -/
 abbrev kept := 70*w.job.m/100
+/-- Minimum entropy ⌊0.76m⌋ retained by the left projection after conditioning. -/
 abbrev first := 76*w.job.m/100
 
 theorem many : 1000*w.job.s ≤ w.job.m := by
@@ -596,8 +646,8 @@ theorem Budget.marked_bits (a : Budget n j l u b (2^t)) (hc : c+t ≤ deg j) (k 
     exact pow_le_pow_right₀ (by norm_num) hc
   exact div_le_div_of_nonneg_right (pow_le_pow_right₀ (by norm_num) a.output) (by positivity)
 
-/-- Mark at 79 percent of the output length. Keep 80 percent of the
-Frobenius positions and allow 2^floor(81e/100) marked indices. -/
+/-- For `e = deg j`, use mark threshold `⌊79·l·e/100⌋` and Frobenius stride `⌊80e/100⌋`.
+Allow `2^⌊81e/100⌋` marked indices. -/
 theorem standard (he : 4000*Nat.clog 2 (2*n) ≤ deg j)
     (hl : 1000 ≤ l) (hm : l*deg j ≤ n) :
     Budget n j l (80*deg j/100) (79*(l*deg j)/100) (2^(81*deg j/100)) := by
@@ -637,7 +687,7 @@ end PolylogExtractors.Folded
 
 end
 
-/-! ## The two projection lengths and the mark budget at an edge -/
+/-! ## Relabeling a folded projection preserves additivity -/
 
 section
 
@@ -673,7 +723,9 @@ open Tower Folded
 
 variable {u : Adviser} {v : Picker} (w : LogCase u v)
 
+/-- Number of complete s-bit rows in the m-bit folded projection. -/
 abbrev rows := w.job.m / w.job.s
+/-- Upper bound on the average mass of marked fibers under a uniform projection index. -/
 abbrev ε : ℝ := 1/2^(19*w.job.s/100) + 2^w.job.m/2^w.p.k
 
 theorem divides : w.rows*w.job.s = w.job.m := by
@@ -730,8 +782,10 @@ namespace PolylogExtractors.Vary.LogCase
 
 variable {u : Adviser} {v : Picker} (w : LogCase u v)
 
+/-- Choose the s-bit index of a folded projection from the input itself. -/
 @[expose] def σ : Word w.p.n → Word w.job.s := v.σ (v.shape w.p w.input)
 
+/-- Feed the compressed projection and resulting polynomial name to the adviser. -/
 @[expose] def eval : Word w.p.n → Word w.p.d :=
   Compression.output (l := w.job.l) w.i w.job.j w.σ w.E (u.G w.job.request)
 

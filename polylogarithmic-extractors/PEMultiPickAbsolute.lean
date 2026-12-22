@@ -17,8 +17,10 @@ namespace PolylogExtractors.Mosaic.Joint
 open Amplify Tower
 variable {R I X : Type} [LinearOrder R] [Fintype X] {j e f l n : ℕ}
 
+/-- Restrict a row assignment to indices in the active set `C`. -/
 @[expose] def inside {A : Type} (u : R → A) (C : Finset R) := fun r : C => u r.val
 
+/-- Test cell marginals after fixing the panel labels of the active rows. -/
 @[expose] def checks (P : FoldLayout j e f l) (word : R → I)
     (row : R → Cuts.State (deg j)) (F : X → I → Word n) (p : X → ℝ) :
     Run R (Cuts.State (deg j)) X :=
@@ -54,6 +56,7 @@ theorem leader_congr {z : I → A} {i j : I} (h : z i = z j) :
     leader z i = leader z j :=
   le_antisymm (leader_le ((leader_eq z j).trans h.symm)) (leader_le ((leader_eq z i).trans h))
 
+/-- First index of each distinct value taken by `z`. -/
 @[expose] def leaders (z : I → A) := univ.filter fun i => leader z i = i
 
 theorem leader_mem (z : I → A) (i : I) : leader z i ∈ leaders z :=
@@ -80,10 +83,12 @@ with its prescribed answer. -/
 @[expose] def predecessors (z : I → A) (w : I → W) (S : Finset I) (i : I) :=
   univ.filter fun j => j ∈ S ∧ j < i ∧ (i ∈ S ∨ w j = w i) ∧ z j = z i
 
+/-- Count admissible predecessors, subtracting the count from one for proposed representatives. -/
 @[expose] def factor (z : I → A) (w : I → W) (S : Finset I) (i : I) : ℂ :=
   if i ∈ S then 1 - ((predecessors z w S i).card : ℂ)
   else ((predecessors z w S i).card : ℂ)
 
+/-- Indicator that `S` lists first occurrences and `w` is constant on fibers of `z`. -/
 @[expose] def partitionTest (z : I → A) (w : I → W) (S : Finset I) :=
   ∏ i, factor z w S i
 
@@ -214,6 +219,7 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {I A W : Type} [LinearOrder I]
 
+/-- Signed coefficient of the equality `z j = z i` in the local factor. -/
 @[expose] def multiplier (w : I → W) (S : Finset I) (i j : I) : ℂ :=
   if i ∈ S then (if j = i then 1 else 0) - (if j ∈ S ∧ j < i then 1 else 0)
   else (if j ∈ S ∧ j < i ∧ w j = w i then 1 else 0)
@@ -245,6 +251,7 @@ theorem factor_eq (z : I → A) (w : I → W) (S : Finset I) (i : I) :
   by_cases hj : j ∈ S <;> by_cases hlt : j < i <;> by_cases he : w j = w i <;>
     simp [hi,hj,hlt,he]
 
+/-- Coefficient for the simultaneous comparisons prescribed by `t` in the partition expansion. -/
 @[expose] def patternSign (w : I → W) (S : Finset I) (t : I → I) :=
   ∏ i, multiplier w S i (t i)
 
@@ -277,6 +284,7 @@ namespace PolylogExtractors.Mosaic.Joint
 variable {X Y A : Type} [Fintype X] [Fintype Y] [Fintype A]
   {p : X → ℝ} {q : Y → ℝ} {h : ℕ}
 
+/-- Values of `f` having marginal mass at least 2⁻ʰ under `p`. -/
 @[expose] def atoms (p : X → ℝ) (f : X → A) (h : ℕ) :=
   univ.filter fun i => 1 / (2:ℝ)^h ≤ marginalLaw p f i
 
@@ -355,9 +363,11 @@ variable {X Y I A W : Type} [LinearOrder I] [Fintype I]
   [Fintype X] [Fintype Y] [Fintype A] [AddCommGroup A]
   {p : X → ℝ} {q : Y → ℝ} {a h : ℕ}
 
+/-- Left label at `t i` minus that at `i`, for comparing sums. -/
 @[expose] def leftDiff (f : X → I → A) (t : I → I) (x : X) (i : I) :=
   f x (t i) - f x i
 
+/-- Right label at `i` minus that at `t i`, reversing the left subtraction. -/
 @[expose] def rightDiff (g : Y → I → A) (t : I → I) (y : Y) (i : I) :=
   g y i - g y (t i)
 
@@ -369,6 +379,7 @@ theorem diff_eq (f : X → I → A) (g : Y → I → A) (x : X) (y : Y) (t : I �
   simp only [leftDiff,rightDiff,Pi.add_apply,sub_eq_sub_iff_add_eq_add]
   rw [add_comm (g y i) (f x i)]
 
+/-- Some equality of difference vectors is missed by restricting to heavy left atoms. -/
 @[expose] def mismatch (p : X → ℝ) (f : X → I → A) (g : Y → I → A)
     (h : ℕ) (x : X) (y : Y) :=
   ∃ t : I → I, ¬ (sameAt p (leftDiff f t) (rightDiff g t) h x y ↔
@@ -386,6 +397,7 @@ theorem mismatch_bound (hp : Source p 0) (hq : Source q 0) (f : X → I → A) (
     ⟨t,mem_univ _,e⟩)).trans (u.trans
       (mul_le_mul_of_nonneg_right (by exact_mod_cast hi) (by positivity)))
 
+/-- Signed approximation to the partition test using only heavy left difference vectors. -/
 @[expose] def compareTest (p : X → ℝ) (f : X → I → A) (g : Y → I → A)
     (h : ℕ) (w : I → W) (S : Finset I) (x : X) (y : Y) :=
   ∑ t : I → I, patternSign w S t * (if sameAt p (leftDiff f t) (rightDiff g t) h x y then 1 else 0)
@@ -481,6 +493,7 @@ variable {X Y I A L : Type} [Fintype X] [Fintype Y] [Fintype I]
   {p : X → ℝ} {q : Y → ℝ} {S : Finset X} {T : Finset Y}
   {f : X → I → A} {g : Y → I → A}
 
+/-- Product weight restricted to the rectangle and pairs with distinct summed labels. -/
 @[expose] def sectionWeight (p : X → ℝ) (q : Y → ℝ) (S : Finset X) (T : Finset Y)
     (f : X → I → A) (g : Y → I → A) (z : X × Y) : ℝ :=
   if z.1 ∈ S ∧ z.2 ∈ T ∧ Function.Injective (f z.1 + g z.2) then p z.1 * q z.2 else 0
@@ -577,6 +590,7 @@ variable {κ X Y : Type} [LinearOrder κ] [Fintype X] [Fintype Y] {e f l d : ℕ
   {mul : Word f → Word f → Word f} {c : Word (e/2) → Word e → Word f}
   {π : Word f →ₗ[𝔽] Word d}
 
+/-- Projected tagged product of the two site labels added at position `i`. -/
 @[expose] def read (mul : Word f → Word f → Word f) (c : Word (e/2) → Word e → Word f)
     (π : Word f →ₗ[𝔽] Word d) (tag : κ → Word (e/2))
     (a : X → κ → Site e f l) (b : Y → κ → Site e f l)
@@ -707,10 +721,12 @@ variable {I X Y : Type} [DecidableEq I] {G H P Q V : Finset I} {e f l : ℕ}
     (a : X → I → Site e f l) (b : Y → I → Site e f l) (z : X × Y) :=
   singleEnough tag H G a b z.1 z.2
 
+/-- A subset `V` covering ≥99% of `G`, with alternative tag matches in `H`. -/
 @[expose] def candidates (tag : I → Word (e/2)) (G H V : Finset I) :=
   V ⊆ G ∧ 99*G.card ≤ 100*V.card ∧
   ∀ i ∈ V, partner tag H i ∈ H ∧ partner tag H i ≠ i ∧ tag (partner tag H i) = tag i
 
+/-- At every site in `V`, the summed address matches its partner's. -/
 @[expose] def meets (tag : I → Word (e/2)) (H V : Finset I)
     (a b : I → Site e f l) :=
   ∀ i ∈ V, (a (partner tag H i)).1 + (b (partner tag H i)).1 = (a i).1 + (b i).1
@@ -754,10 +770,12 @@ namespace PolylogExtractors.Mosaic.Joint
 variable {I X Y : Type} [DecidableEq I] {G H P Q V : Finset I} {e f l : ℕ}
   {tag : I → Word (e/2)} {a : X → I → Site e f l} {b : Y → I → Site e f l}
 
+/-- Left address at the partner minus the original address, restricted to `V`. -/
 @[expose] def difLeft (tag : I → Word (e/2)) (H V : Finset I)
     (a : X → I → Site e f l) (x : X) (i : V) :=
   (a x (partner tag H i.val)).1 - (a x i.val).1
 
+/-- Original right address minus the partner's address, restricted to `V`. -/
 @[expose] def difRight (tag : I → Word (e/2)) (H V : Finset I)
     (b : Y → I → Site e f l) (y : Y) (i : V) :=
   (b y i.val).1 - (b y (partner tag H i.val)).1
@@ -767,6 +785,7 @@ theorem meets_eq {x : X} {y : Y} :
   simp only [funext_iff,difLeft,difRight,sub_eq_sub_iff_add_eq_add,Subtype.forall,meets]
   exact forall_congr' fun i => forall_congr' fun _ => by rw [add_comm (b y i).1 (a x i).1]
 
+/-- Weight of a pair when `V` witnesses the required same-tag address matches. -/
 @[expose] def witnessMass (tag : I → Word (e/2)) (G H : Finset I)
     (a : X → I → Site e f l) (b : Y → I → Site e f l)
     (p : X × Y → ℝ) (V : Finset I) (z : X × Y) :=
@@ -822,6 +841,7 @@ section
 
 namespace PolylogExtractors.Mosaic.Joint
 
+/-- Common base 2^⌊a/10⌋ for the decay factors in cell estimates. -/
 @[expose] def radix (a : ℕ) := (2:ℝ)^(a/10)
 
 variable {n a d e g u : ℕ} {μ : ℝ}
@@ -910,6 +930,7 @@ variable {κ I X Y A : Type} [LinearOrder κ] [Fintype κ] [Fintype X] [Fintype 
   {tag : κ → Word (e/2)} {a : X → κ → Site e f l} {b : Y → κ → Site e f l}
   {F : X → I → A} {L : Y → I → A}
 
+/-- Product weight on distinct sums passing both paths on each side. -/
 @[expose] def paired (p : X → ℝ) (q : Y → ℝ) (a : X → κ → Site e f l)
     (b : Y → κ → Site e f l) (F : X → I → A) (L : Y → I → A) (P Q : Finset κ) :=
   sectionWeight p q (crossing (cellChecks p a) P Q) (crossing (cellChecks q b) P Q) F L
@@ -996,7 +1017,7 @@ theorem local_product (w : I → X → Word d) (S : Finset I)
 
 variable {g u : ℕ} {A P N t : ℝ}
 
-/-- A is a power of two with ten times as many bits in the row alphabet.
+/-- For an `a`-bit row alphabet the application takes `A = 2^⌊a/10⌋`.
 For small supports only the event mass is used. -/
 theorem interpolate (ha : 1 ≤ A) (hn : 0 ≤ N) (hp : 0 ≤ P)
     (h₁ : t ≤ P) (h₂ : t ≤ N * (A⁻¹)^(790*u)) :

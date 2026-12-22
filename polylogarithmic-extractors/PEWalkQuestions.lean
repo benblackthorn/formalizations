@@ -9,7 +9,7 @@ import PEProofs
 public section
 noncomputable section
 
-/-! # Two observation classes at the sharp trimming cutoff -/
+/-! # Two observation classes at unit load and cutoff 16 -/
 
 section
 
@@ -18,6 +18,8 @@ namespace PolylogExtractors.Numeral
 
 open Bin Real
 
+/-- For two nonnegative cells averaging one, the unique pair satisfying `Touch f 1 (1/2)` attains
+the maximum `v`. -/
 @[expose] def Sites (f : ℝ → ℝ) (v : ℝ) :=
   (∃ (z : Fin 2 → ℝ) (x y : ℝ), Feasible 1 z ∧ (∑ i, f (z i))/2 = v ∧
     Set.range z = {x,y} ∧
@@ -49,7 +51,7 @@ end PolylogExtractors.Numeral
 
 end
 
-/-! ## An unequal pair of entropy bounds and both observation orders -/
+/-! ## Unequal thresholds with either input observed for pairs and the first for sums -/
 
 section
 
@@ -58,11 +60,15 @@ namespace PolylogExtractors.Numeral
 
 open Shortfall
 
+/-- Two 26-bit inputs with entropies 20 and 21 and one observed bit. -/
 @[expose] def sampleContext : Context := ⟨26,20,21,1,1⟩
+/-- Concatenate the first twenty bits of each input in order. -/
 @[expose] def pairHead (x y : Word 26) : Word 40 :=
   Fin.append (window 20 0 x) (window 20 0 y)
+/-- Retain the first nineteen bits of the binary sum. -/
 @[expose] def sumHead (x y : Word 26) : Word 19 := window 19 0 (x+y)
 
+/-- Some admissible sources and one bit from the selected input force error above 39%. -/
 @[expose] def Forced {l : ℕ} (m : Mode) (right : Bool) (F : Word 26 → Word 26 → Word l) :=
   ∃ μ ν, ∃ f : Word 26 → Word 1, Source μ 20 ∧ Source ν 21 ∧
     let A := fun x y => if right then f y else f x
@@ -85,7 +91,7 @@ end PolylogExtractors.Numeral
 
 end
 
-/-! ## Inputs for the two frames without importing the permutation machinery -/
+/-! ## Admissible parameters for the two eighth-order frames -/
 
 section
 
@@ -94,6 +100,8 @@ namespace PolylogExtractors.Numeral
 
 open JointCells Sample
 
+/-- Half-entropy inputs with one observed bit, two further bits of loss and eight factorial
+moments. -/
 @[expose] def eighth (j : ℕ) : CellCase := ⟨⟨N j,K j,K j,1,1⟩,2,8⟩
 
 theorem eighth_input (A C : ℕ) :
@@ -118,6 +126,8 @@ section
 
 variable {p : CellCase} {m : Mode}
 
+/-- A fresh frame witnesses the signed highest factorial moment bound and normalized deficit
+estimate. -/
 @[expose] def SignedAt (p : CellCase) (m : Mode) (A : Obs p) :=
   ∃ q : Frame p m, q.Ready ∧ 2*p.precision ≤ q.key.d ∧ q.Fresh ∧
     Observed A p.ρ ∧ Law p m A (q.hits A) q.keep ∧
@@ -164,7 +174,7 @@ end PolylogExtractors.Numeral
 
 end
 
-/-! ## Seven matching moments with a positive exact discrepancy -/
+/-! ## The seventh moment and exact discrepancy for `H = 4` -/
 
 section
 
@@ -198,6 +208,8 @@ namespace PolylogExtractors.Numeral
 
 open Sample
 
+/-- Five-change instance gaining three entropy bits over the blocked case, meeting the extra-bit
+criterion. -/
 @[expose] def plusThree (j : ℕ) := listCase j (6*j+6) 1 5
 
 private theorem larger (j : ℕ) :
@@ -239,7 +251,8 @@ theorem rounding_applied :
   exact ⟨l,r,(congrArg (Sample.ExactLength (blocked j) m) i).mp (l.base (.inr (.inl a))),
     (congrArg (Sample.ExactLength (plusThree j) m) (congrArg Nat.succ k)).mp (r.extra f)⟩
 
-/-- At one change the same first-bit error always gives the base length. -/
+/-- With one change and error one half, arbitrarily large examples attain exactly
+    the base length in both modes. -/
 theorem one_change : ∀ M : ℕ, ∃ j : ℕ, M ≤ j ∧
     (let v := listCase j (K j) 1 1
     ∀ m : Mode, ExactLength v m v.m) := by
@@ -266,6 +279,7 @@ namespace PolylogExtractors.Numeral
 
 open JointChanges.Plan
 
+/-- Weight even-numbered seeds by two and odd-numbered seeds by zero. -/
 @[expose] def halves (q : Expanded.Experiment) (s : q.Ω) := 1 + mark s.val
 
 theorem signed_applied :
@@ -335,9 +349,11 @@ namespace PolylogExtractors.Walk
 /-- One coordinate from the first word chooses a coordinate of the second. -/
 @[expose] def side (a : ZMod 2) : Fin 2 := if a = 0 then 0 else 1
 
+/-- Record the first bit of `x` and the bit of `y` it selects. -/
 @[expose] def path (x y : Word 2) : Word 2 :=
   fun i => if i = 0 then x 0 else y (side (x 0))
 
+/-- Test transcript position `j` using the proposed first answer to choose the second query. -/
 @[expose] def ask (a : Word 2) (j : Fin 2) (x y : Word 2) :=
   if j = 0 then x 0 = a 0 else y (side (a 0)) = a j
 
@@ -521,7 +537,7 @@ theorem affine_applied :
   simpa [diagonal, LinearMap.mem_ker, sub_eq_zero] using
     Question.affine (diagonal n) (0 : Word n × Word n)
 
-/-- The circuit parameter for depth two and size four. -/
+/-- The circuit parameter for depth at most two and fan-in at most four. -/
 @[expose] def charge (K n : ℕ) := K*2^3*(2+Nat.clog 2 (n+1))
 
 private theorem circuit_room (K M : ℕ) : ∃ n, Active M n ((charge K n+1)*6) := by
@@ -553,7 +569,7 @@ theorem circuits_applied :
   obtain ⟨n,g⟩ := circuit_room K M
   exact ⟨n,g,h n 2 2 (by decide) (query n) (transcript n) (tree n) (transcript_spec n) parity⟩
 
-/-- Test one level of the parity, the full path and its second answer. -/
+/-- Test the level where the transcript parity is one. -/
 theorem parity_level : ∀ i : ℕ,
     let M := ((32*(2+1)+1)*6)+2
     Active M (M+i) ((32*(2+1)+1)*6) ∧

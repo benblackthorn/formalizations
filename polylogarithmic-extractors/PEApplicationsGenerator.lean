@@ -121,6 +121,7 @@ namespace PolylogExtractors.Cuts.Machine
 
 variable {n s k₁ k₂ b d : ℕ} (M : Machine n s)
 
+/-- Unit mass at the root with zero accumulated output. -/
 @[expose] def start (v : State s) (x : V n) : ℝ := if v = M.root ∧ x = 0 then 1 else 0
 
 theorem start_nn (v : State s) (x : V n) : 0 ≤ M.start v x := by
@@ -289,6 +290,7 @@ namespace PolylogExtractors.Cuts.Machine
 variable {n m s k₁ k₂ d t : ℕ} {M : Machine n s} {A : Active n s}
     {T : View s → Word m → ℝ} {f : V n → Word m} {ε : ℝ}
 
+/-- Expected stopped test gain weighted by the current active masses. -/
 @[expose] def reward (M : Machine n s) (h : ℕ) (T : View s → Word m → ℝ)
     (f : V n → Word m) (t : ℕ) (A : Active n s) : ℝ :=
   ∑ v, ∑ x, A v x * M.stopped h (fun y z => gain T y (f z)) t v x
@@ -336,7 +338,7 @@ end PolylogExtractors.Cuts.Machine
 
 end
 
-/-! ## The stochastic cut with sharp dyadic bookkeeping -/
+/-! ## The stochastic cut with explicit dyadic bounds -/
 
 section
 

@@ -6,14 +6,14 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 public section
 noncomputable section
 
-/-! # Integer calibration of the selector with a-bit columns -/
+/-! # Calibrating the selector for `a`-bit row indices -/
 
 section
 
 namespace PolylogExtractors.Mosaic
 
-/-- Largest candidate whose expected number of surviving columns reaches
-the target. The comparison uses only natural numbers. -/
+/-- The largest `z ≤ a` giving at least `200s` expected empty rows on the coarse grid,
+or zero if none qualifies. -/
 @[expose] def count (a s : ℕ) : ℕ :=
   ((Finset.range (a + 1)).filter fun z =>
     200 * s * (2^a)^(2^a) ≤ 2^a * (2^a - z)^(2^a)).sup id

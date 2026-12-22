@@ -16,6 +16,7 @@ namespace PolylogExtractors.SplitState
 namespace Index
 open JointCells
 
+/-- Width and entropy conditions supporting the index hash and both response hashes. -/
 structure Valid {A : ℕ} (a : Kit A) (p : Format) (h v : ℕ) : Prop where
   scale_core : scale (p.x+p.q) ≤ v+7
   wide : 16*(v+7) ≤ h
@@ -35,29 +36,37 @@ theorem scale_q : scale p.q ≤ v+7 := by
   exact Nat.add_le_add_left (Nat.clog_mono_right 2 (Nat.mul_le_mul_left 2
     (Nat.le_add_left p.q p.x))) 20
 
+/-- Request r index bits from a q-bit block with min-entropy 3h. -/
 @[expose] def shortRequest : Comparison.Request :=
   ⟨(⟨p.q,3*h,v+7,by have := b.wide; have := b.entropy; omega,b.entropy,by omega⟩,
     p.r),b.scale_q,by dsimp; have := b.wide; have := b.spare; omega⟩
 
+/-- Hash parameters for j response bits with 8(v+7) bits of entropy slack. -/
 @[expose] def longRequest (j : ℕ) (l : j ≤ p.M) : LongRequest :=
   ⟨⟨p.x+p.q,j+8*(v+7),v+7,by have := p.head; omega,
     by have := b.slack; have := b.wide; omega,by omega⟩,
     b.scale_core,by dsimp; omega⟩
 
+/-- Extract an r-bit index from the local block using the d-bit seed. -/
 @[expose] def early (z : Word p.d) (x : Word p.q) : Word p.r :=
   a.early.padded b.shortRequest p.d z x
 
+/-- Read j response bits from the core using half the index as seed. -/
 @[expose] def late (j : ℕ) (l : j ≤ p.M) (z : Word (p.r/2)) (x : Word (p.x+p.q)) : Word j :=
   window j 0 (a.late.padded (b.longRequest j l) (p.r/2) z x)
 
+/-- Repair the block hash so every seed yields a surjective index map. -/
 @[expose] def T : Word p.d → Word p.q → Word p.r := fix p.q b.early
 
+/-- Read a 3h-bit prefix and the remaining response bits using separate index halves. -/
 @[expose] def raw (r : Word p.r) :=
   both p.M (b.late (3*h) b.first) (b.late (p.M-3*h) (Nat.sub_le _ _))
     (window (p.r/2 + p.r/2) 0 r)
 
+/-- Repair the combined hash to be onto when only the first block varies. -/
 @[expose] def longRead : Word p.r → Word (p.x+p.q) → Word p.M := fix p.x b.raw
 
+/-- Apply the repaired response map to the concatenated core blocks. -/
 @[expose] def H (r : Word p.r) (x : p.Core) := b.longRead r (Fin.append x.1 x.2)
 
 end Valid
@@ -210,6 +219,7 @@ theorem left (X : p.State) (y : p.Core) (B : Word p.e) :
   exact (congrArg (word c).symm (solved (line (p := p) c X) (line (p := p) c (y,B))
     (triple c (G X.1.2 y.2)))).trans ((word c).symm_apply_apply B)
 
+/-- Combine an invertible field pad calculation with crossed hashes and a prescribed tag check. -/
 @[expose] def build {A h v : ℕ} {a : JointCells.Kit A} (b : Index.Valid a p h v)
     (Φ : Check p) : Machine p where
   whole := whole (p := p) c G
@@ -239,6 +249,7 @@ namespace PolylogExtractors.SplitState
 variable {X Y Z : Type} [Fintype X] [Fintype Y]
     {μ : X → ℝ} {ν : Y → ℝ} {k l : ℕ}
 
+/-- Sum a function against product weights μ(x)ν(y). -/
 @[expose] def mean (μ : X → ℝ) (ν : Y → ℝ) (f : X → Y → ℝ) :=
   ∑ x, ∑ y, μ x * ν y * f x y
 
@@ -313,12 +324,14 @@ namespace PolylogExtractors.SplitState
 variable {X Y T U : Type} [Fintype X] [Fintype Y]
   {a b c d : ℕ} {H : X → Y → T}
 
+/-- Finite set of distinct values attained by f. -/
 @[expose] def names (f : X → T) := univ.image f
 
 omit [Fintype Y] in
 theorem named {f : X → T} {z : T} : z ∈ names f ↔ ∃ x, f x = z := by
   simp [names]
 
+/-- Rectangular transcript fibers with at most 2^a labels per column and 2^b per row. -/
 structure Budget (H : X → Y → T) (a b : ℕ) : Prop where
   cross : ∀ x y u v, H x y = H u v → H x v = H x y
   first : ∀ y, (names fun x => H x y).card ≤ 2^a
@@ -440,7 +453,9 @@ namespace Budget
 variable {X Y T : Type} [Fintype X] [Fintype Y] [Fintype T]
   {a b k l : ℕ} {μ : X → ℝ} {ν : Y → ℝ} {H : X → Y → T}
 
+/-- First inputs compatible with transcript t for some second input. -/
 @[expose] def fibre (H : X → Y → T) (t : T) := univ.filter fun x => ∃ y, H x y = t
+/-- Both coordinate projections of the fiber over transcript t. -/
 @[expose] def row (H : X → Y → T) (t : T) := (fibre H t,fibre (fun y x => H x y) t)
 
 omit [Fintype T] in
@@ -731,6 +746,7 @@ theorem transported
     Mean.swap]
   exact h
 
+/-- Report H on the transformed blocks, marking pairs fixed by both transformations. -/
 @[expose] def mark {m : ℕ} (H : Word q → Word q → Word m)
     (f g : Word q → Word q) (x y : Word q) :=
   if f x = x ∧ g y = y then none else some (H (f x) (g y))
@@ -848,6 +864,8 @@ variable {p : Seed} {G : Word p.n → Word p.d} {q d h a : ℕ}
     mean μ ν (fun x y => T y (mark F f g x y) (F x y) - avg (T y (mark F f g x y))) ≤
       2 * (1/(2:ℝ)^a)
 
+/-- For independent blocks of min-entropy at least `h`, test advantage is at most `2·2⁻ᵃ` given
+either block and the marked changed output. -/
 structure Pair (F : Word q → Word q → Word d) (h a : ℕ) : Prop where
   right : Holds F h a
   left : Holds (fun y x => F x y) h a
@@ -907,6 +925,7 @@ namespace Exposed
 variable {q d h a : ℕ} {F : Word q → Word q → Word d}
   {U : X → Word q} {V : Y → Word q}
 
+/-- Mark identical block pairs and otherwise return F on the supplied second pair. -/
 @[expose] def tag (F : Word q → Word q → Word d) (x y x' y' : Word q) :=
   if x' = x ∧ y' = y then none else some (F x' y')
 
@@ -1030,29 +1049,38 @@ namespace Forecast
 open Tower Salt
 variable {X Y : Type} {j d : ℕ}
 
+/-- Guessed field points for the original and changed evaluations. -/
 abbrev Pair (j : ℕ) := K j × K j
+/-- Local contributions before and after transformation, with a bit marking unchanged input. -/
 abbrev Sent (j : ℕ) := K j × K j × Bool
+/-- The two local reports for a common pair of guessed points. -/
 abbrev Both (j : ℕ) := Sent j × Sent j
 
+/-- Extract both field points, reusing the original draw for an absent report. -/
 @[expose] def project (e : Word d ≃ Draw j) (m : Option (Word d)) (z : Word d) : Pair j :=
   ((e z).1, (e (m.getD z)).1)
 
+/-- Evaluate both local contributions at nonzero points and mark unchanged inputs. -/
 @[expose] def sent (f : X → X) (u : X → K j → K j) (i : Pair j) (x : X) : Sent j :=
   (u x (nz i.1),u (f x) (nz i.2),decide (f x = x))
 
+/-- Collect both sides' evaluations and equality bits at the same guessed points. -/
 @[expose] def board (f : X → X) (g : Y → Y)
     (u : X → K j → K j) (v : Y → K j → K j) (i : Pair j) (x : X) (y : Y) : Both j :=
   (sent f u i x,sent g v i y)
 
+/-- Apply the encoded offset and nonzero multiplier to the sum of two contributions. -/
 @[expose] def value (e : Word d ≃ Draw j) (z : Word d) (a b : K j) :=
   (e z).2.1 + nz (e z).2.2 * (a+b)
 
+/-- Test the reconstructed original value given the right input and marked changed value. -/
 @[expose] def observed (e : Word d ≃ Draw j) (T : Y → Option (K j) → K j → ℝ)
     (b : Both j) (y : Y) (m : Option (Word d)) (z : Word d) :=
   let state := if b.1.2.2 && b.2.2.2 then none
     else some (value e (m.getD z) b.1.2.1 b.2.2.1)
   T y state (value e z b.1.1 b.2.1)
 
+/-- Restrict the reconstructed test to draws matching the guessed pair of field points. -/
 @[expose] def sectionTest (e : Word d ≃ Draw j) (T : Y → Option (K j) → K j → ℝ)
     (i : Pair j) (b : Both j) (y : Y) (m : Option (Word d)) (z : Word d) :=
   if project e m z = i then observed e T b y m z else 0

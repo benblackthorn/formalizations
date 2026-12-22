@@ -218,8 +218,8 @@ private theorem peak_le (j : ℕ) : peak j ≤ peak 0 := by
     rw [show (j:ℝ) + 1/2 + 1/2 = j + 1 by ring] at h
     linarith
 
-/-- At every nonnegative mean the single-atom deficit is at most its
-    square root times the normalized height of the first peak. -/
+/-- The deficit at a single atom is at most the square root of the mean times the
+    normalized height of the first peak. -/
 theorem single_bound {x : ℝ} (hx : 0 ≤ x) :
     loss x ≤ √x / √(2 * exp 1) := by
   rcases hx.eq_or_lt with h | h
@@ -268,7 +268,7 @@ end PolylogExtractors
 
 end
 
-/-! ## Invariance of the optimum under a tail replacement -/
+/-! ## The range of coordinates in a maximizing allocation -/
 
 section
 

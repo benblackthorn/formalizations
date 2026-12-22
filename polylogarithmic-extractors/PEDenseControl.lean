@@ -251,12 +251,15 @@ open Finset Classical Binary RatTest Spectrum
 variable {n h m k d j R G w : ℕ} {a : Word h → Word n} {b : Word m → Word n}
   {u : Word m → ℝ} {mode : Mode} {f : Changes h j} {δ : Fin j → Word n}
 
+/-- Generate 2d raw bits from paired reciprocals or the reciprocal of the sum. -/
 @[expose] def raw (R d : ℕ) : Mode → Word n → Word n → Word (d+d)
   | .pair, x,y => Seed.pairs R (d+d) x y
   | .sum, x,y => Seed.one R (d+d) (x+y)
 
+/-- Required bias exponent for key width `d` and rank parameter `w`. -/
 abbrev fee (d w : ℕ) := 44*d + 2*w
 
+/-- Field size, entropy and pole bounds for both reciprocal seed tests. -/
 structure Tests (n h k d R G w : ℕ) : Prop where
   one : Budget n (menu n R).len h k (fee d w) G
   pair : Budget n (menu (n+1) R).len h k (fee d w) G
@@ -264,6 +267,7 @@ structure Tests (n h k d R G w : ℕ) : Prop where
   room : Poles.Room (menu (n+1) R) 1 Seed.pairCount
   size : 2*Seed.pairCount*Seed.pairCount ≤ n^8
 
+/-- Each change moves the embedded first input or translates the second nontrivially. -/
 @[expose] def neq (a : Word h → Word n) (f : Changes h j) (δ : Fin j → Word n)
     (x : Word h) := ∀ i, a x ≠ a (f i x) ∨ δ i ≠ 0
 
@@ -328,8 +332,11 @@ theorem price (hσ : 0 ≤ σ) (hξ : 0 ≤ ξ) (hp : ξ*(64*(1+2*σ)) ≤ 1) (h
   rw [pos,max_eq_right (sub_nonpos.mpr e)]
   linarith only [h]
 
+/-- Coefficient of the first moment deviation z − q in the signed quadratic bound. -/
 @[expose] def weight₁ (a σ ξ b : ℝ) := 1-2*a-2*σ - ξ*b*(1-2*a+linear a σ)
+/-- Coefficient of the factorial deviation z(z − 1) − q². -/
 @[expose] def weight₂ (ξ b : ℝ) := 1-ξ*b
+/-- Coefficient of the sign after substituting the tilted mean into the quadratic bound. -/
 @[expose] def signedPart (a σ τ ξ : ℝ) :=
   τ*a - 2*σ*(τ*a) - ξ*(a+(τ*a)^2+free a σ)
 
@@ -411,6 +418,7 @@ theorem weights (hσ : 0 ≤ σ) (hσ' : σ ≤ M) (hξ : 0 ≤ ξ) (hξ' : ξ �
 variable {I J S : Type} [Fintype I] [Fintype J] {key : J → S}
     {f : I × J → ℝ} {e : ℝ}
 
+/-- Absolute correlation at most `e` against bounded tests of the row and key. -/
 @[expose] def Cost (key : J → S) (f : I × J → ℝ) (e : ℝ) : Prop :=
   ∀ Q : I → S → ℝ, (∀ i s, |Q i s| ≤ 1) →
     |avg (fun z : I × J => Q z.1 (key z.2) * f z)| ≤ e
@@ -439,6 +447,7 @@ variable {I J S : Type} [Fintype I] [Fintype J] [Nonempty I] [Nonempty J]
     {key : J → S} {a : I → ℝ} {mark : S → ℝ} {z : I × J → ℕ}
     {e σ τ ξ M : ℝ}
 
+/-- Bounds ensuring the tilt saving covers its quadratic cost and both test errors. -/
 structure Parameters (σ τ ξ M e : ℝ) : Prop where
   large : 1 ≤ σ
   upper : σ ≤ M
@@ -448,6 +457,7 @@ structure Parameters (σ τ ξ M e : ℝ) : Prop where
   tilt : 0 ≤ τ
   margin : (τ*M)^2 + 32*M*e ≤ ξ*τ/2
 
+/-- Target row mean scaled by one plus the signed key tilt. -/
 @[expose] def goal (τ : ℝ) (mark : S → ℝ) (key : J → S) (a : I → ℝ) (x : I × J) :=
   (1+τ*mark (key x.2))*a x.1
 
@@ -485,8 +495,11 @@ section
 namespace PolylogExtractors.Dense.Last
 open Tilt Classical Real
 
+/-- Tilt magnitude 2^(-10B) supplied by the rare bit reset. -/
 abbrev tau (B : ℕ) : ℝ := 1/2^(10*B)
+/-- Weight 2^(-4B) of the signed quadratic correction. -/
 abbrev xi (B : ℕ) : ℝ := 1/2^(4*B)
+/-- Error allowance for each factorial moment test at scale `B`. -/
 abbrev err (B : ℕ) : ℝ := 16*(1/2^(512*B))
 
 theorem parameters {B r m : ℕ} (hB : 20 ≤ B) (hr : r ≤ m) (hm : m ≤ B) :
@@ -529,11 +542,14 @@ open Finset Classical JointCells JointChanges.Plan Compression
 
 variable {B d : ℕ}
 
+/-- Clear the low bit of the first half when 2^(10B) divides the second. -/
 @[expose] def draw (B : ℕ) (z : Word (d+d)) : Word d :=
   let p := Stagger.pieces d d z
   if number p.2 % 2^(10*B) = 0 then reset p.1 else p.1
 
+/-- Relative weight 1 + 2^(-10B) for even keys and 1 − 2^(-10B) for odd keys. -/
 abbrev rate (B : ℕ) (s : Word d) := 1 + Last.tau B * mark s
+/-- Target mass of key `s` under the one-bit tilt. -/
 abbrev prob (B : ℕ) (s : Word d) := rate B s / (2:ℝ)^d
 
 theorem draw_append (B : ℕ) (x y : Word d) :
@@ -673,6 +689,7 @@ variable {n h m k d j R G w B t u : ℕ} {a : Word h → Word n} {b : Word m →
   {A : Word m → Word h → Word u} {c : Word m → Word t}
   {L : Word m → ℝ} {V : Word h → ℝ}
 
+/-- Event that the original or specified changed pair has observation `o`. -/
 @[expose] def labels (A : Word m → Word h → Word u) (o : Word u) (f : Changes h j)
     (g : Changes m j) : Option (Fin j) → Word h → Word m → Prop
   | none, x,y => A y x = o
@@ -720,6 +737,8 @@ variable {n h m k d j R G w B t u : ℕ} {a : Word h → Word n} {b : Word m →
   {A : Word m → Word h → Word u} {c : Word m → Word t}
   {L : Word m → ℝ} {V : Word h → ℝ}
 
+/-- Weighted replacement when all observations equal `o` and every change moves the original
+pair. -/
 @[expose] def address (B : ℕ) (F : Word m → Word h → Word d) (A : Word m → Word h → Word u)
     (f : Changes h j) (g : Changes m j) (s : Word d) (o : Word u) (l : Fin (j+1))
     (L : Word m → ℝ) (V : Word h → ℝ) (x : Word h) (y : Word m) : ℝ :=
@@ -832,6 +851,8 @@ variable {p : CellCase} {m : Mode} (q : Frame p m) {j : ℕ}
       delta (prob B s) s k (q.β ∘ q.entry s z t) (q.β z)
   else 0
 
+/-- Weighted replacement for distinct live addresses sharing the observation and avoiding the
+original point. -/
 @[expose] def totalAt (B : ℕ) (A : Obs p) (w : p.Row m → ℝ) (s : q.Key) (o : Word p.u)
     (k : Fin (j+1)) (t : q.ListAt j) (z : Point p) : ℝ :=
   if Function.Injective t ∧
@@ -869,6 +890,8 @@ open Finset Classical JointCells JointCells.Frame Ordered
 
 variable {p : CellCase} {m : Mode} (q : Frame p m) (B : ℕ) {j : ℕ}
 
+/-- Sum replacement contributions with `z` distinguished among distinct points of a retained
+cell. -/
 @[expose] def changeAt (A : Obs p) (w : q.Key → p.Row m → ℝ) (k : Fin (j+1))
     (u : p.Trial m) (z : Point p) : ℝ :=
   if q.keep u then total (q.deck A u) fun v : Fin j → Point p =>
@@ -923,6 +946,8 @@ open Finset Classical JointCells JointCells.Frame Ordered
 
 variable {p : CellCase} {m : Mode} (q : Frame p m) (B : ℕ) {j : ℕ}
 
+/-- Weighted factorial count on retained trials using actual hits before index `t` and tilted
+means thereafter. -/
 @[expose] def phaseAt (A : Obs p) (w : q.Key → p.Row m → ℝ)
     (n t : ℕ) (z : p.Trial m) : ℝ :=
   if q.keep z then w (q.index z.2) z.1 * mix (prob B (q.index z.2))
@@ -962,10 +987,12 @@ section
 namespace PolylogExtractors.Dense.Hashing
 open Finset Classical JointCells JointCells.Frame Ordered
 
+/-- Input scale plus observation length and loss, setting the tilt precision. -/
 abbrev base (p : CellCase) := JointCells.height p
 
 variable {p : CellCase} {m : Mode} {q : Frame p m} {j : ℕ}
 
+/-- Four-moment frame with sufficient key length and precision, uniform indices and fresh output. -/
 structure Basis (q : Frame p m) : Prop where
   four : p.H = 4
   small : p.u+p.r ≤ p.small
@@ -1002,6 +1029,7 @@ open Finset Classical JointCells JointCells.Frame Ordered
 variable {p : CellCase} {m : Mode} {q : Frame p m} {j : ℕ} {A : Obs p}
   {ok : q.Key → Prop} {w : q.Key → p.Row m → ℝ}
 
+/-- Bounds on exceptional keys and weighted tests with at most one changed argument. -/
 structure Control (q : Frame p m) (ok : q.Key → Prop) (A : Obs p) : Prop
     extends Basis q where
   bad : (avg fun s => if ok s then (0:ℝ) else 1) ≤ 2*δ p

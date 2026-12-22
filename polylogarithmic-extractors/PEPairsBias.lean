@@ -127,7 +127,7 @@ end PolylogExtractors.Moore
 
 end
 
-/-! ## Assigning two restricted directions to each competing label -/
+/-! ## Reserving direction pairs and restricting them for rivals of degree at least `D` -/
 
 section
 

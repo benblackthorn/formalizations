@@ -109,11 +109,13 @@ namespace PolylogExtractors.Border
 open Real Polynomial
 variable {m H B i j R : ℕ} {x z a b t p : ℝ} {w f g : ℕ → ℝ}
 
+/-- Upper endpoint `H * 2^B` for controlling the polynomial on integer nodes. -/
 @[expose] def extent (H B : ℕ) := (H:ℝ)*2^B
+/-- Base size bound `2^(B*H)` for interpolation values and coefficients. -/
 @[expose] def budget (H B : ℕ) := (2:ℝ)^(B*H)
 
-/-- A single polynomial serves on the whole support. Its size must be
-controlled on interpolation nodes, also after reflection. -/
+/-- One polynomial bounds the deficit from above on `D`. Its size bound up to
+`extent H B` is used after reflection. -/
 @[expose] def Test (w : ℕ → ℝ) (z a : ℝ) (H B : ℕ) (D : ℕ → Prop) : Prop :=
   ∃ P : ℝ[X], P.natDegree ≤ H ∧
     (∀ i : ℕ, D i → pos (z-i) ≤ P.eval (i:ℝ)) ∧
@@ -168,6 +170,7 @@ namespace PolylogExtractors.Border
 open Real Polynomial
 variable {m H B i j R : ℕ} {x z a b t p : ℝ} {w f g : ℕ → ℝ}
 
+/-- Falling factorial divided by `i!`, giving the binomial polynomial of order `i`. -/
 @[expose] def comb (i : ℕ) : ℝ[X] :=
   C (i.factorial : ℝ)⁻¹ * descPochhammer ℝ i
 
@@ -178,6 +181,7 @@ theorem comb_eval (i m : ℕ) : (comb i).eval (m : ℝ) = m.choose i := by
   rw [comb,eval_mul,eval_C,descPochhammer_eval_eq_descFactorial,
     Nat.descFactorial_eq_factorial_mul_choose,Nat.cast_mul,inv_mul_cancel_left₀ (by positivity)]
 
+/-- Lagrange basis polynomial at `i < H` on nodes zero through `H−1`. -/
 @[expose] def node (H i : ℕ) : ℝ[X] :=
   let r := H-1-i
   comb i * (C ((-1:ℝ)^r) * (comb r).comp (X - C ((i:ℝ)+1)))
@@ -250,6 +254,7 @@ namespace PolylogExtractors.Border
 open Real Polynomial
 variable {m H B i j R : ℕ} {x z a b t p : ℝ} {w f g : ℕ → ℝ}
 
+/-- For `j < H`, interpolate deficits through `j` and zeros at subsequent nodes below `H`. -/
 @[expose] def linePoly (H j : ℕ) (z : ℝ) : ℝ[X] :=
   ∑ i ∈ range (j+1), C (pos (z-i)) * node H i
 
@@ -271,6 +276,7 @@ theorem line_exact (hm : m < H) (hj : z ≤ (j:ℝ)+1) :
   have hh : (j:ℝ)+1 ≤ m := by exact_mod_cast h
   rw [eval_mul,eval_C,pos,max_eq_right (by linarith : z-(m:ℝ) ≤ 0),zero_mul]
 
+/-- Partial binomial sum controlling interpolation growth beyond the last node. -/
 @[expose] def toll (H j : ℕ) : ℝ := ∑ i ∈ range (j+1), (H.choose i : ℝ)
 
 theorem toll_pos (H j : ℕ) : 0 ≤ toll H j := by unfold toll; positivity
@@ -289,7 +295,7 @@ end PolylogExtractors.Border
 
 end
 
-/-! ## A sharp binomial tail payment -/
+/-! ## A bound on the binomial tail -/
 
 section
 

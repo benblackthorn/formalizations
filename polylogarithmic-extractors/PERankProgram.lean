@@ -168,7 +168,7 @@ theorem additive (hn : 0 < n) (h : ∀ x y, A (x+y) = A x+A y)
       abel
     exact ih
 
-/-- All columns through step j have zero entries in the first j positions. -/
+/-- The first `j` positions of `y` vanish. -/
 @[expose] def blank (j : ℕ) (y : Word m) := ∀ i : Fin m, i.val < j → y i = 0
 
 theorem triangular (hn : 0 < n) (p : passes hn A) (j : ℕ) (x : Word n) :

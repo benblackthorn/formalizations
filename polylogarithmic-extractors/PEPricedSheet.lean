@@ -20,6 +20,8 @@ variable {q n m l j : ℕ}
 open Fresh MultiShift
 variable {p : Plan} {Y : Type} [Fintype Y]
 
+/-- Weighted binomial moments of suffix counts through order 2ᵗ approximate independent sampling
+within 2^(−35A). -/
 @[expose] def Profile (p : Plan) (q : ℕ) (D : Y → Input p m → Prop) :=
   ∀ j : ℕ, j ≤ 2^p.t → ∀ g : Y → ℝ, Weight g →
     |avg (fun y => g y * avg (fun z => ((count q (D y) z).choose j:ℝ))) -
@@ -104,6 +106,7 @@ namespace PolylogExtractors.JointCells
 open Real Border
 variable {J R L H B : ℕ} {p : CellCase} {m : Mode} {A : Obs p} {a : ℝ}
 
+/-- Dimension and entropy requirements with moment order H a positive multiple of four. -/
 structure Permit (p : CellCase) (m : Mode) : Prop where
   n : 1 ≤ p.n
   one : p.k₁ ≤ p.n
@@ -162,11 +165,15 @@ namespace PolylogExtractors.JointCells
 open Real Border
 variable {J R L H B : ℕ} {p : CellCase} {m : Mode} {A : Obs p} {a : ℝ}
 
+/-- Number of first-word bits left after removing the `d`-bit header, zero if `d ≥ n`. -/
 @[expose] def left (p : CellCase) (m : Mode) := p.n - (plan p m).d
+/-- Bits after the header, including all n further bits for pairs. -/
 @[expose] def bulk (p : CellCase) (m : Mode) :=
   left p m + (match m with | .pair => p.n | .sum => 0)
+/-- First-word bits consumed per block pair, L for pairs and 2L for sums. -/
 @[expose] def unitBits (p : CellCase) (m : Mode) :=
   (plan p m).L * (match m with | .pair => 1 | .sum => 2)
+/-- Number of complete block pairs fitting after the header. -/
 @[expose] def blocks (p : CellCase) (m : Mode) :=
   left p m / unitBits p m
 
@@ -239,6 +246,7 @@ theorem see (p : CellCase) (m : Mode) : p.u ≤ (plan p m).b :=
   (Nat.le_add_left _ _ : p.u ≤ p.toContext.lack m).trans (Nat.le_add_right _ _)
 end Permit
 
+/-- Length in bits of each of the two matched block sequences. -/
 abbrev half (p : CellCase) (m : Mode) := blocks p m * (plan p m).L
 
 theorem whole_pair (p : CellCase) :
@@ -376,25 +384,35 @@ namespace PolylogExtractors.JointCells.Sheet
 open Matched Fresh
 variable {p : CellCase} {m : Mode} {A : Obs p}
 
+/-- Permutation inputs consisting of a header and the remaining data. -/
 abbrev U (p : CellCase) (m : Mode) := Input (plan p m) (bulk p m)
+/-- Address and bulk retained after discarding the permutation suffix. -/
 abbrev V (p : CellCase) (m : Mode) := Kept (plan p m) (bulk p m)
+/-- Disclosure words encoding the second support index for sums and nothing for pairs. -/
 abbrev T (p : CellCase) (m : Mode) := Word (p.disclosed m)
+/-- Assignment of a permutation input to each pair of support indices. -/
 abbrev Draw (p : CellCase) (m : Mode) := Point p → U p m
 
+/-- Permutation inputs arising from points with observation i and disclosure tag t. -/
 @[expose] def cell (d : Draw p m) (A : Obs p) (i : Word p.u) (t : T p m)
     (x : U p m) : Prop :=
   ∃ w : Point p, row m A w = (t,i) ∧ d w = x
 
+/-- Identify each output word with its retained address and bulk. -/
 @[expose] def names (h : Permit p m) : Answer p m ≃ V p m :=
   layout h.output_eq
 
+/-- Apply the matched permutation, drop the suffix and pack the retained coordinates into one
+output word. -/
 @[expose] def out (h : Permit p m) (v : U p m) : Answer p m :=
   (names h).symm (Matched.push (plan p m) (blocks p m) v).1
 
+/-- Count suffixes whose inverse images belong to the trial's observation and disclosure class. -/
 @[expose] def Hits (d : Draw p m) (A : Obs p) (h : Permit p m)
     (z : p.Trial m) : ℕ :=
   count (blocks p m) (cell d A z.1.2 z.1.1) (names h z.2)
 
+/-- The disclosed tag and permutation input jointly determine the support indices. -/
 @[expose] def Good (d : Draw p m) : Prop :=
   Function.Injective fun w => (p.tag m w.2,d w)
 

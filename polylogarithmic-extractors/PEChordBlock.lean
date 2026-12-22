@@ -54,6 +54,7 @@ section
 namespace PolylogExtractors.Mosaic
 open Tower
 
+/-- Rows where no mixed cell falls below the integer threshold. -/
 @[expose] def runEmpties {j e f l n : ℕ}
     (ha : 80 ≤ deg j) (he : 6 * deg j ≤ e) (P : FoldLayout j e f l)
     (mul : Word f → Word f → Word f) (c : Word (e/2) → Word e → Word f)
@@ -104,6 +105,7 @@ section
 namespace PolylogExtractors.Mosaic
 open Tower
 
+/-- Address width giving field degree `3^42 * a` for the data. -/
 @[expose] def runWidth (a : ℕ) := 2 * 3^41 * a
 
 theorem runWidth_ge (a : ℕ) : 6*a ≤ runWidth a :=
@@ -122,9 +124,11 @@ theorem run_admissible (j : ℕ) :
     exact even_two_mul _
   rw [fieldWidth_eq, deg, q, pow_add, mul_left_comm]
 
+/-- Admissible address width at level `j`, certified to meet the minimum `e₀`. -/
 @[expose] def runSize {e₀ : ℕ} (j : ℕ) (h : e₀ ≤ runWidth (deg j)) : TagSizes e₀ :=
   ⟨runWidth (deg j),h,run_admissible j⟩
 
+/-- Folded grid with the prescribed stride and blocks for `l` field pairs. -/
 @[expose] def runLayout (j l : ℕ) :
     FoldLayout j (runWidth (deg j)) (3 * runWidth (deg j) / 2) l where
   stride := gridStride (deg j)
@@ -155,6 +159,7 @@ theorem gridStride_exact (a : ℕ) : gridStride a = (3^36*64 - 1)*a/(3^36*64) :=
   rw [gridStride, tagSlack, div_div, ← rational_stride a (3^36*64) (by decide)]
   norm_num
 
+/-- Least tower level `j` with `C₀ * scale n ≤ 3^j`. -/
 abbrev runLevel (C₀ n : ℕ) := level (C₀ * scale n)
 
 theorem runLevel_ge (C₀ n : ℕ) : C₀ ≤ deg (runLevel C₀ n) := by
@@ -200,6 +205,7 @@ section
 namespace PolylogExtractors.Mosaic
 open Tower
 
+/-- Pack the first empty row indices, returning zero for insufficient input or rows. -/
 @[expose] def selectAt {j e f l n s : ℕ} (C : ℕ)
     (ha : 80 ≤ deg j) (he : 6 * deg j ≤ e) (hs : deg j ∣ s)
     (P : FoldLayout j e f l) (mul : Word f → Word f → Word f)
@@ -357,8 +363,10 @@ abbrev V (ι K : Type) (l : ℕ) := ι → E K l
 
 variable {K : Type} [Field K] {l : ℕ}
 
+/-- Dot product of the two halves of a site's data. -/
 @[expose] def prod (x : E K l) : K := ∑ j, x.1 j * x.2 j
 
+/-- Symmetric bilinear cross term in the expansion of `prod (x + y)`. -/
 @[expose] def polar (x y : E K l) : K :=
   ∑ j, (x.1 j * y.2 j + x.2 j * y.1 j)
 

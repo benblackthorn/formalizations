@@ -12,9 +12,12 @@ section
 
 namespace PolylogExtractors.Mosaic
 
+/-- Probability that a uniform `3 * a`-bit cell passes the threshold. -/
 @[expose] def hitRate (a s : ℕ) := (numerator a s:ℝ) / 2^(3*a)
+/-- Probability of no hits among `2^a` independent cells with hit probability `hitRate a s`. -/
 @[expose] def emptyRate (a s : ℕ) := (1-hitRate a s)^(2^a)
 
+/-- Rate bounds ensuring 200s to 400s expected empty rows in the independent grid. -/
 structure Calibration (a s : ℕ) (μ π : ℝ) : Prop where
   pos : 0 < μ
   small : μ ≤ 1/2
@@ -120,6 +123,7 @@ variable {J : Type} [Fintype J] {d t : ℕ}
 /-- Only columns with nonzero frequency contribute. -/
 @[expose] def active (r : Row J d) := univ.filter fun j => r j ≠ 0
 
+/-- Walsh character of the entire row at frequency `r`. -/
 @[expose] def character (r w : Row J d) : ℝ := ∏ j, phase (r j) (w j)
 
 theorem character_zero (w : Row J d) : character 0 w = 1 := by

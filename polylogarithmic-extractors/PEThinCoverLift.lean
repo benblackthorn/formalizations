@@ -156,8 +156,8 @@ local notation "𝔽" => ZMod 2
 variable {n m d h r l w v p J q H : ℕ} {X Y : Type}
 variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
 
-/-- Uniform comparison as long as the two names differ. The second
-projection and the character may have arbitrary rank. -/
+/-- Assume the first affine map is onto. For distinct names the comparison holds
+    against every binary character, with no rank restriction on the second affine map. -/
 @[expose] def Starts (K : Word v → Word (p+p) → Word d) :=
   ∀ {m : ℕ} (V W : Word m → Word v), AffineWord V → AffineWord W →
     Function.Surjective V → ∀ a b, b ≠ a →
@@ -326,8 +326,8 @@ namespace PolylogExtractors.Thick.Thin
 
 local notation "𝔽" => ZMod 2
 
-/-- An independent second tuple can be replaced by one fixed, supported
-tuple, since all we need is injectivity after applying D. -/
+/-- A fixed supported tuple cancels the translate. The resulting `D`-images are
+    distinct when `E` is injective. -/
 theorem lifts {N m b r p q : ℕ} {g : Word N → ℕ}
     {D : Word N →ₗ[𝔽] Word m} {E : Word b →ₗ[𝔽] Word m}
     {s : Finset (Word N)} {z : Word m} {a : Word m → Word b} {μ : Word m → ℝ}

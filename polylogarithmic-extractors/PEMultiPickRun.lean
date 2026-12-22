@@ -69,6 +69,7 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {X I : Type} [Fintype X] {p : X → ℝ} {D E : X → Prop}
 
+/-- Mass of event `D` obtained by summing its indicator against `p`. -/
 @[expose] def prob (p : X → ℝ) (D : X → Prop) :=
   ∑ x, p x * (if D x then 1 else 0)
 
@@ -129,6 +130,7 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {I A : Type} [Fintype I] [Fintype A] {p : A → ℝ}
 
+/-- Product weight of a tuple of independent samples from `p`. -/
 @[expose] def tensor (p : A → ℝ) (ω : I → A) := ∏ i, p (ω i)
 
 theorem tensor_source (I : Type) [Fintype I] [DecidableEq I] (hp : Source p 0) :
@@ -314,9 +316,11 @@ theorem coin_source (J : Type) [Fintype J] (hμ : 0 ≤ μ) (hm : μ ≤ 1) :
   rw [pow_zero,div_one,← coin_mass J μ]
   exact single_le_sum (fun s _ => coin_nonneg hμ hm s) (mem_univ S)
 
+/-- Combine row samples into one lexicographically ordered set of cells. -/
 @[expose] def join (ω : I → Finset J) : Finset (Lex (I × J)) :=
   univ.filter fun v => (ofLex v).2 ∈ ω (ofLex v).1
 
+/-- Extract the selected columns in row `i` from a set of cells. -/
 @[expose] def strip (S : Finset (Lex (I × J))) (i : I) : Finset J :=
   univ.filter fun j => toLex (i,j) ∈ S
 
@@ -328,6 +332,7 @@ theorem join_strip (S : Finset (Lex (I × J))) : join (strip S) = S := by
   ext v
   simp [strip,join]
 
+/-- Identify a family of row samples with its set of selected cells. -/
 @[expose] def joinEquiv (I J : Type) [Fintype I] [Fintype J]
     [DecidableEq I] [DecidableEq J] :
     (I → Finset J) ≃ Finset (Lex (I × J)) where
@@ -493,6 +498,7 @@ open Amplify
 variable {I J : Type} [Fintype I] [Fintype J] [LinearOrder I] [LinearOrder J]
   {μ : ℝ} {n a : ℕ}
 
+/-- Selected rows sample disjoint column sets of size at most `20 * a` each. -/
 @[expose] def nice (S : Finset I) (a : ℕ) (ω : I → Finset J) :=
   (∀ i ∈ S, (ω i).card ≤ 20*a) ∧ ∀ i ∈ S, ∀ k ∈ S, ∀ j ∈ ω i, j ∈ ω k → i = k
 
@@ -708,12 +714,15 @@ open Amplify
 
 variable {J : Type} [LinearOrder J] [Fintype J] {μ : ℝ}
 
+/-- Some sampled column fails its test given the earlier sampled columns. -/
 @[expose] def failed (P : Finset J → J → Prop) (U : Finset J) :=
   ∃ j ∈ U, ¬ P (before U j) j
 
+/-- For some sampled column, its prefix makes more than `B` columns in the full row fail. -/
 @[expose] def poor (B : ℕ) (P : Finset J → J → Prop) (U : Finset J) :=
   ∃ j ∈ U, B < (univ.filter fun k => ¬ P (before U j) k).card
 
+/-- A sample of size ≤t fails with ≤B possible failures per tested prefix. -/
 @[expose] def normalFail (B t : ℕ) (P : Finset J → J → Prop) (U : Finset J) :=
   U.card ≤ t ∧ failed P U ∧ ¬ poor B P U
 
@@ -767,6 +776,7 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {I : Type} [DecidableEq I]
 
+/-- Positions of `S` whose deletion labels do not exceed that of `i`. -/
 @[expose] def active (S : Finset I) (t : I → ℕ) (i : I) :=
   S.filter fun j => t j ≤ t i
 
@@ -836,14 +846,18 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {I : Type} [DecidableEq I]
 
+/-- Deletion labels from zero to `S.card`, with zero marking retained positions. -/
 abbrev Schedule (S : Finset I) := S → Fin (S.card+1)
 
+/-- Extend a deletion schedule by assigning zero to positions outside `S`. -/
 @[expose] def time (S : Finset I) (t : Schedule S) (i : I) :=
   if h : i ∈ S then (t ⟨i,h⟩).val else 0
 
+/-- Rows still present when the schedule calls for testing `i`. -/
 @[expose] def checkAt (S : Finset I) (t : Schedule S) (i : I) :=
   active S (time S t) i
 
+/-- Positions assigned zero and hence retained by the deletion schedule. -/
 @[expose] def survivors (S : Finset I) (t : Schedule S) := S.filter fun i => time S t i = 0
 
 theorem schedule_card (S : Finset I) : Fintype.card (Schedule S) = (S.card+1)^S.card := by
@@ -886,6 +900,7 @@ namespace PolylogExtractors.Mosaic.Joint
 variable {I A : Type} [LinearOrder I] [Fintype I] [Fintype A] {p : A → ℝ}
   {δ : ℝ} {m : ℕ}
 
+/-- Some deletion schedule makes `E` hold for at least `m` positions of `S`. -/
 @[expose] def tooMany (S : Finset I) (m : ℕ) (E : Finset I → I → (I → A) → Prop)
     (ω : I → A) :=
   ∃ t : Schedule S, m ≤ (S.filter fun i => E (checkAt S t i) i ω).card
@@ -945,6 +960,7 @@ variable {I A : Type} [LinearOrder I]
     (C : Finset I) (i : I) (ω : I → A) :=
   bad C i ω ∧ ¬ poorLeft C i ω ∧ ¬ poorRight C i ω
 
+/-- Subsets obtained by deleting at most `3 * m` positions from `S`. -/
 @[expose] def largeParts (S : Finset I) (m : ℕ) :=
   S.powerset.filter fun U => S.card ≤ U.card + 3*m
 
@@ -1067,18 +1083,24 @@ open Amplify
 variable {I J : Type} [LinearOrder I] [Fintype I] [LinearOrder J] [Fintype J]
   {μ δ : ℝ} {B t m : ℕ}
 
+/-- Column test parametrized by active rows, current row, samples and local history. -/
 abbrev Scan (I J : Type) := Finset I → I → (I → Finset J) → Finset J → J → Prop
 
+/-- Changing samples in the current or later rows leaves the test unchanged. -/
 @[expose] def readsPast (P : Scan I J) :=
   ∀ C i k, i ≤ k → ∀ ω U, P C i (update ω k U) = P C i ω
 
+/-- At some sampled column in row `i`, the prefix yields more than `B` failures across all
+columns. -/
 @[expose] def sparse (P : Scan I J) (B : ℕ) (C : Finset I) (i : I) (ω : I → Finset J) :=
   poor B (P C i ω) (ω i)
 
+/-- A row of sample size at most `t` fails either scan. -/
 @[expose] def dropRow (P Q : Scan I J) (t : ℕ) (C : Finset I) (i : I)
     (ω : I → Finset J) :=
   (ω i).card ≤ t ∧ (failed (P C i ω) (ω i) ∨ failed (Q C i ω) (ω i))
 
+/-- Either scan rejects the short sample but neither encounters too many failing columns. -/
 @[expose] def regularDrop (P Q : Scan I J) (B t : ℕ) :=
   missed (dropRow P Q t) (sparse P B) (sparse Q B)
 
@@ -1127,6 +1149,7 @@ open Amplify
 
 variable {I J : Type} [LinearOrder I] [LinearOrder J] [Fintype J]
 
+/-- Samples from earlier active rows together with `T` in the current active row. -/
 @[expose] def frame (C : Finset I) (i : I) (ω : I → Finset J) (T : Finset J) :=
   join (fun r : C => if r.val < i then ω r.val else if r.val = i then T else ∅)
 
@@ -1178,8 +1201,10 @@ open Amplify
 
 variable {I J X : Type} [LinearOrder I] [LinearOrder J] [Fintype J]
 
+/-- Cell test on active rows given the input and previously sampled cells. -/
 abbrev Run (I J X : Type) := (C : Finset I) → X → Finset (Lex (C × J)) → Lex (C × J) → Prop
 
+/-- Apply the cell test to the preceding sample history, accepting inactive rows automatically. -/
 @[expose] def scan (t : Run I J X) (x : X) : Scan I J :=
   fun C i ω T j => if hi : i ∈ C then t C x (frame C i ω T) (toLex (⟨i,hi⟩,j)) else True
 

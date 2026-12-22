@@ -15,6 +15,8 @@ namespace PolylogExtractors.ChangeCurve
 open Majorant
 variable {θ z a b μ ν Λ H : ℝ} {t : ℕ}
 
+/-- For `a > 0` and `a*j ≤ z ≤ a*(j+1)`, multiplying by `exp (-z)` gives the mean of `pos
+(z-a*K)` for `K ∼ Poisson(z)`. -/
 @[expose] def cut (a : ℝ) (j : ℕ) (z : ℝ) :=
   ∑ i ∈ range (j+1), (z-a*i)*z^i/i.factorial
 
@@ -44,6 +46,7 @@ theorem cut_bound {j : ℕ} (p : 0 ≤ θ) (q : θ*a ≤ 1)
   rw [Real.exp_neg,← div_eq_inv_mul]
   exact (div_le_iff₀ (Real.exp_pos _)).mpr m
 
+/-- For `z ≥ a*j`, the polynomial times `exp (-z)` is at most `c`. -/
 @[expose] def cutAt (a : ℝ) (j : ℕ) (c : ℝ) :=
   ∀ z, a*j ≤ z → cut a j z ≤ c * Real.exp z
 
@@ -295,7 +298,7 @@ end PolylogExtractors.ChangeCurve
 
 end
 
-/-! ## A winning fraction for every power-of-two residue above the threshold -/
+/-! ## A sufficient test and a winning fraction for large residues -/
 
 section
 

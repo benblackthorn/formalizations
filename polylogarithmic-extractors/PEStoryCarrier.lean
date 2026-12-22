@@ -12,6 +12,7 @@ section
 namespace PolylogExtractors.Comparison
 open Finset
 
+/-- Rival capacity starts at one, doubles while below b and then grows by b per round. -/
 @[expose] def capacity (b : ℕ) : ℕ → ℕ
   | 0 => 1
   | i+1 => capacity b i + min (capacity b i) b
@@ -30,6 +31,7 @@ theorem enough (b i : ℕ) (hb : 1 ≤ b) : i*b ≤ capacity b (b+i) := by
     rw [Nat.succ_mul,← Nat.add_assoc,capacity,min_eq_right (by have := grows hb (b+i); omega)]
     exact Nat.add_le_add_right ih _
 
+/-- First round with capacity at least T for block size max(1, ⌈√T⌉). -/
 @[expose] def rounds (T : ℕ) :=
   let b := blockSize T
   ((range (2*b)).filter fun i => capacity b i < T).card
@@ -202,6 +204,7 @@ local notation "𝔽" => ZMod 2
 variable {n m d h : ℕ} {X Y : Type}
 variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
 
+/-- Row space of the linear query, realized as the image of its transpose. -/
 @[expose] def rows (Q : Word n →ₗ[𝔽] Word d) := LinearMap.range (Flat.transpose Q)
 
 theorem rows_size (Q : Word n →ₗ[𝔽] Word d) : Module.finrank 𝔽 (rows Q) ≤ d := by
@@ -213,6 +216,7 @@ theorem rows_comp (Q : Word n →ₗ[𝔽] Word m) (R : Word m →ₗ[𝔽] Word
   rw [transpose_comp]
   exact LinearMap.range_comp_le_range _ _
 
+/-- Stack two linear queries by concatenating their answers on the same input. -/
 @[expose] def join (Q : Word n →ₗ[𝔽] Word m) (R : Word n →ₗ[𝔽] Word d) :
     Word n →ₗ[𝔽] Word (m+d) where
   toFun z := Fin.append (Q z) (R z)
@@ -326,7 +330,7 @@ end PolylogExtractors.Six
 
 end
 
-/-! ## Multiplication operators and binary exponentiation -/
+/-! ## Field multiplication, dimension and nonvanishing -/
 
 section
 
@@ -355,7 +359,7 @@ end PolylogExtractors.Six
 
 end
 
-/-! ## Testing an arbitrary rival on the two honest coordinates -/
+/-! ## Rank under restriction and the label `x + Ty` -/
 
 section
 
@@ -376,8 +380,6 @@ theorem restrict (f g : V →ₗ[𝔽] W) (T : U →ₗ[𝔽] V) :
 
 /-- The label x + Ty. -/
 @[expose] def row (T : V →ₗ[𝔽] V) := fst 𝔽 V V + T.comp (snd 𝔽 V V)
-
-variable {x y : V × V →ₗ[𝔽] V}
 
 end PolylogExtractors.Six
 

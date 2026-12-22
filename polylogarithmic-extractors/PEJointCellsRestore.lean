@@ -9,7 +9,7 @@ noncomputable section
 
 open PolylogExtractors.Cuts renaming State → LowPart
 
-/-! # Strong hashing for unnormalized subprobabilities on a support -/
+/-! # Strong hashing for bounded weights on a support -/
 
 section
 
@@ -88,7 +88,7 @@ end PolylogExtractors
 
 end
 
-/-! ## Passing a read through a projection with few marked values -/
+/-! ## Reading the second part of a concatenation -/
 
 section
 
@@ -129,6 +129,7 @@ namespace PolylogExtractors.Stagger
     dsimp only
     rw [Lengths.appended, Readout.window_append_right]
 
+/-- Identify a 12-bit word with its numerical coarse offset. -/
 @[expose] def oneHigh : Word 12 ≃ High where
   toFun w := ⟨number w,Place.number_bound w⟩
   invFun i := Place.word 12 i.val
@@ -138,11 +139,14 @@ namespace PolylogExtractors.Stagger
     apply Fin.ext
     exact (Place.number_word _ _).trans (Nat.mod_eq_of_lt i.isLt)
 
+/-- Decode one 12-bit coarse offset for each of the `r` rows. -/
 @[expose] def highParts (r : ℕ) : Word (r*12) ≃ (Fin r → High) :=
   (Walk.splitWords r 12).trans (Equiv.arrowCongr (Equiv.refl _) oneHigh)
 
+/-- Total seed length for coarse offsets, walk coins and the shared hash. -/
 @[expose] def tableBits (r d : ℕ) := (r*12+d)+hashBits r
 
+/-- Split the seed into row offsets, walk coins and a common hash seed. -/
 @[expose] def layout (r d : ℕ) :
     Word (tableBits r d) ≃ Deck r d × Word (hashBits r) :=
   (pieces _ _).trans (Equiv.prodCongr
@@ -178,15 +182,19 @@ namespace PolylogExtractors.JointCells
 
 variable {p : CellCase}
 
+/-- Reindex words along an equality of lengths without changing any bits. -/
 @[expose] def sameBits {d l : ℕ} (e : d = l) : Word d ≃ Word l where
   toFun := Strip.relabel e
   invFun := Strip.relabel e.symm
   left_inv := by subst l; exact fun _ => rfl
   right_inv := by subst l; exact fun _ => rfl
 
+/-- Key followed by both short reads and both long reads, right input first. -/
 abbrev PairFields (d g a b : ℕ) := Word d × Word g × Word g × Word b × Word a
+/-- Key and the short and long reads of the summed input. -/
 abbrev SumFields (d g a : ℕ) := Word d × Word g × Word a
 
+/-- Group each input's short and long reads together, placing the left input first. -/
 @[expose] def reorder (d g a b : ℕ) :
     PairFields d g a b ≃ Word d × Word g × Word a × Word g × Word b where
   toFun := fun i => (i.1,i.2.2.1,i.2.2.2.2,i.2.1,i.2.2.2.1)
@@ -194,6 +202,7 @@ abbrev SumFields (d g a : ℕ) := Word d × Word g × Word a
   left_inv := fun _ => rfl
   right_inv := fun _ => rfl
 
+/-- Concatenate the key and both inputs' grouped reads into the prescribed pair output. -/
 @[expose] def packPair {d g a b : ℕ} (h : d+(g+(a+(g+b))) = p.length .pair p.r) :
     PairFields d g a b ≃ Answer p .pair :=
   (reorder d g a b).trans <|
@@ -202,6 +211,7 @@ abbrev SumFields (d g a : ℕ) := Word d × Word g × Word a
       (Fin.appendEquiv g (a+(g+b)))).trans
         ((Fin.appendEquiv d _).trans (sameBits h))
 
+/-- Concatenate the key and both reads into the prescribed sum output. -/
 @[expose] def packSum {d g a : ℕ} (h : d+(g+a) = p.length .sum p.r) :
     SumFields d g a ≃ Answer p .sum :=
   ((Equiv.refl _).prodCongr (Fin.appendEquiv g a)).trans
@@ -230,7 +240,7 @@ end PolylogExtractors.JointCells
 
 end
 
-/-! ## Sharp one-sided tests for the short and the long seeded reads -/
+/-! ## One-sided tests for the short and long seeded reads -/
 
 section
 

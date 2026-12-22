@@ -122,6 +122,8 @@ open Grid
 /-- An update on a cube, with b bits of randomness. -/
 abbrev Update (b : ℕ) := (a : ℕ) → Word b → Cube a → Cube a
 
+/-- For positive `Small` side lengths, programs for the coins and position yield one for the next
+position. -/
 @[expose] def Executes {b : ℕ} (A : Update b) : Prop :=
   ∀ {X : Type} {n a : X → ℕ} {v : X → ℕ → ℕ}
     {c : X → Word b} {p : (x : X) → Cube (a x)},
@@ -174,7 +176,7 @@ end PolylogExtractors.Stagger.Walk
 
 end
 
-/-! ## Register program for a sampled offset at a computed row -/
+/-! ## Iterating a cube update and computing a stride -/
 
 section
 
@@ -261,6 +263,7 @@ section
 
 namespace PolylogExtractors.Stagger
 
+/-- Fine offsets from the walk's first coordinate sampled every 2^60 steps. -/
 def offsets : Picker travel := fun l r => Walk.sample l (2^60) r
 
 theorem offsets_good : GoodOffsets offsets := by
@@ -336,7 +339,7 @@ open Finset
 @[expose] def hat {n : ℕ} (f : Word n → ℝ) (ξ : Word n) :=
   avg fun z => f z * phase ξ z
 
-/-- A nonnegative cost on the binary group. -/
+/-- A subadditive cost on the binary group that vanishes at zero. -/
 @[expose] def Triangle {n : ℕ} (g : Word n → ℕ) : Prop :=
   g 0 = 0 ∧ ∀ x y, g (x+y) ≤ g x + g y
 

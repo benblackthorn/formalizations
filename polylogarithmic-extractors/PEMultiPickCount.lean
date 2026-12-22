@@ -41,6 +41,7 @@ its value. Expanding the product gives the weighted sum over subtuples. -/
 @[expose] def factors (d : I → ℕ) (x y : I → A) (S : Finset I) : ℝ :=
   ∏ i ∈ S, ((if y i = x i then (2 : ℝ) ^ d i else 0) + 1)
 
+/-- Total mass of subtuple matches weighted by two raised to their disclosure costs. -/
 @[expose] def potential (p : X → ℝ) (f : X → I → A) (d : I → ℕ) (x : I → A)
     (S : Finset I) : ℝ :=
   ∑ t, p t * factors d x (f t) S
@@ -139,6 +140,7 @@ theorem toggle_zero {S : Finset I} {i : I} (hi : i ∈ S) (f : Finset I → ℂ)
   have hn : i ∉ U := notMem_mono hs (notMem_erase _ _)
   rw [h U hs,card_insert_of_notMem hn,pow_succ,mul_neg_one,neg_mul,add_neg_cancel]
 
+/-- Lower coordinates in `U` by one, leaving zeros unchanged. -/
 @[expose] def corner (z : I → ℕ) (U : Finset I) : I → ℕ :=
   fun i => if i ∈ U then z i - 1 else z i
 
@@ -152,8 +154,10 @@ theorem corner_ge (z : I → ℕ) (U : Finset I) (i : I) : z i - 1 ≤ corner z 
 
 variable [Fintype I]
 
+/-- Coordinates of the count vector where a backward step is possible. -/
 @[expose] def positiveSet (z : I → ℕ) := univ.filter fun i => 0 < z i
 
+/-- Nonnegative integer vectors with every coordinate at most `R`. -/
 @[expose] def box (I : Type) [Fintype I] (R : ℕ) : Finset (I → ℕ) :=
   Fintype.piFinset fun _ => range (R+1)
 
@@ -164,6 +168,7 @@ theorem box_mem {R : ℕ} {z : I → ℕ} :
 theorem box_card (R : ℕ) : (box I R).card = (R+1)^Fintype.card I := by
   simp [box,Fintype.card_piFinset]
 
+/-- Mixed backward difference of `A` over the positive coordinates of `z`. -/
 @[expose] def mixed (A : (I → ℕ) → ℂ) (z : I → ℕ) :=
   ∑ U ∈ (positiveSet z).powerset, (-1:ℂ)^U.card * A (corner z U)
 

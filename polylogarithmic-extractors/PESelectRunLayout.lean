@@ -19,6 +19,7 @@ open Compression Tower
 variable {K : Type} [Field K] [Algebra (ZMod 2) K] [Fintype K]
   {n j e f l s b C₀ C : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
 
+/-- Multiplier bounding the logarithmic rank slope plus one in units of (scale n)². -/
 @[expose] def rankFactor (C b C₀ : ℕ) := finalRate C b*scalePrice C₀^2+1
 
 theorem factor_ok (eq : deg j = selectorWidth C₀ n) :
@@ -143,6 +144,7 @@ theorem initialField_onto (enc : K ≃ₗ[𝔽] Word d) (h : d ≤ f) :
   have hcut : Six.cut f d 0 x = enc y := congrArg Prod.fst hx
   exact ⟨x, (congrArg enc.symm hcut).trans (enc.symm_apply_apply _)⟩
 
+/-- Mixer with distinct slot tags and geometric sums of length `2 * cutoff a`. -/
 @[expose] def kernelMixer (ha : 80 ≤ a) (he : 6*a ≤ e) (l : ℕ)
     (enc : K ≃ₗ[𝔽] Word (3*a)) (mul : Word f → Word f → Word f)
     (c : Word (e/2) → Word e → Word f) :
@@ -230,15 +232,18 @@ namespace PolylogExtractors.Mosaic
 
 variable {e₀ : ℕ}
 
+/-- Field word length, three halves of the admissible address width. -/
 abbrev FieldWidth (e : TagSizes e₀) := 3 * e.val / 2
 
+/-- Binary word multiplication operations indexed by admissible address widths. -/
 abbrev Multiplication (e₀ : ℕ) :=
   (e : TagSizes e₀) → Word (FieldWidth e) → Word (FieldWidth e) → Word (FieldWidth e)
 
+/-- Field coefficient lookup by slot tag and address at each admissible width. -/
 abbrev Coefficient (e₀ : ℕ) :=
   (e : TagSizes e₀) → Word (e.val/2) → Word e.val → Word (FieldWidth e)
 
-/-- Precisely the two computational clauses of TaggedProducts. -/
+/-- The two computational clauses of `MaskTaggedProducts`. -/
 structure TagRuns (mul : Multiplication e₀) (c : Coefficient e₀) : Prop where
   product :
     Program (fun z : (e : TagSizes e₀) × Word (FieldWidth e) × Word (FieldWidth e) =>
@@ -355,6 +360,7 @@ section
 namespace PolylogExtractors.Mosaic
 open Tower
 
+/-- Folded layout with field width fixed by the chosen address width. -/
 abbrev LayoutAt {e₀ : ℕ} (j : ℕ) (e : TagSizes e₀) (l : ℕ) :=
   FoldLayout j e.val (FieldWidth e) l
 

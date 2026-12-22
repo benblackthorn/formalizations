@@ -95,8 +95,8 @@ variable {X Y : Type} [Fintype X] [Fintype Y] {p k a : ℕ} {D : ℝ}
     (p k : ℕ) : Matrix X (Fin p → Y) ℂ :=
   Matrix.diagonal (fun x => if G x then (1 : ℂ) else 0) * cutoff A p k
 
-/-- There are at most 2^(k+p) terms with exponents bounded by
-6D(pa+k)+p. The row mask does not increase the rank. -/
+/-- At most `2^(k+p)` terms occur, each with rank at most `2^(D(6(pa+k)+p))`.
+    The row mask does not increase the rank. -/
 theorem restricted_rank (G : X → Bool) (A : ℕ → Matrix X Y ℂ) (hd : 1 ≤ D)
     (hpk : p ≤ k) (hpa : p*a ≤ k)
     (hr : ∀ j, ((A j).rank : ℝ) ≤ (2 : ℝ) ^ (D * ↑(6*(a+j)))) :

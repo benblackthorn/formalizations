@@ -238,6 +238,7 @@ theorem step_caps (a : I → X → A) (z : I → X → D) (u : X → κ → Site
   intro y hy
   exact mem_filter.mpr ⟨mem_univ _,hs _ (mem_filter.mp hy).1,data x y (mem_filter.mp hy).2⟩
 
+/-- Test the address and data marginals given the same cell history. -/
 @[expose] def cellChecks (p : X → ℝ) (u : X → I → Site e f l) :=
   steps p (fun i x => (u x i).1) (fun i x => (u x i).2) 1 e (2*f*l)
 
@@ -263,6 +264,7 @@ open Amplify
 variable {I J B X : Type} [LinearOrder I] [Fintype B]
   {e f l : ℕ} {P Q R : Finset I} {p : X → ℝ}
 
+/-- Test the two panel marginals given the previously disclosed rows' panels. -/
 @[expose] def rowChecks [Fintype X] (p : X → ℝ) (z : X → Slot I J B → Site e f l) :=
   steps p (fun i x b => (z x ⟨i,.inr b⟩).1) (fun i x b => (z x ⟨i,.inr b⟩).2)
     (Fintype.card B) e (2*f*l)
@@ -281,6 +283,7 @@ theorem path_caps (z : X → Slot I J B → Site e f l) (hp : Source p 0)
   · exact fun _ _ h i hi => funext fun b => h _ (mem i hi b)
   exact fun _ _ h i hi => funext fun b => h _ (mem i hi b)
 
+/-- Inputs that pass the sequential tests along both paths. -/
 @[expose] def crossing (test : X → Finset I → I → Prop) (P Q : Finset I) :=
   univ.filter fun x => traceOK test x P ∧ traceOK test x Q
 

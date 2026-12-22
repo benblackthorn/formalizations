@@ -61,8 +61,11 @@ variable {n m ℓ t : ℕ}
 
 attribute [local instance] sheets
 
+/-- Scale n·2^(n+ℓ) for the bit cost of specifying a local table. -/
 @[expose] def rows (n ℓ : ℕ) := n*2^(n+ℓ)
+/-- Number of two-stream transcripts paired with t messages before counting markers. -/
 @[expose] def sets (m ℓ t : ℕ) := 2^(ℓ+ℓ+t*m)
+/-- Batch-dependent multiplier 2^t+4t+7 in the logarithmic union bound. -/
 @[expose] def cost (t : ℕ) := 3+2*(1+t)+1+colours t + 2^t
 
 theorem book_size (hn : 1 ≤ n) (hm : m ≤ n) (hl : ℓ ≤ n) :
@@ -117,6 +120,7 @@ namespace PolylogExtractors.SplitState
 namespace Lottery
 variable {n m ℓ t b : ℕ}
 
+/-- Extra bits covering the test count and color classes for t reports. -/
 @[expose] def slack (t : ℕ) := batchSlack t
 
 theorem rectangles (h : (t+1)*m+2*ℓ+2*b+slack t ≤ 2*n)

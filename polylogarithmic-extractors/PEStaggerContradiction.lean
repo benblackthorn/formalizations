@@ -23,6 +23,7 @@ variable {Ω : Type} [Fintype Ω] {r l M d : ℕ} (a : Draw Ω r l M d)
 /-- The reciprocal density cutoff, divided by the bin length. -/
 @[expose] def price (l : ℕ) : ℝ := 2^36 / 2^l
 
+/-- Indicator that the walk selects a retained weak offset in this row. -/
 @[expose] def hit (i : Fin r) (x : Ω) :=
   flag (a.pick (a.coins x) i ∈ a.rare p s t i x)
 
@@ -73,6 +74,7 @@ theorem weak_rate {i : Fin r} (hi : i ∈ s) :
       rfl
     rw [hit, e, show flag (a.rich p s t i x (a.digit i x)) = 0 from ite_eq_right h, zero_add]
 
+/-- Conditional surprise of the sampled letter given the full view and row prefix. -/
 @[expose] def target (i : Fin r) (x : Ω) :=
   info p (a.row i) (a.fullView s t i) (a.index t i x) x
 
@@ -102,13 +104,16 @@ open Classical
 variable {Ω : Type} {r l M d : ℕ} (a : Draw Ω r l M d)
   (s : Finset (Fin r)) (t : Fin M)
 
-/-- All starts, and all columns strictly before the target. -/
+/-- The coins and high offsets that specify all starts. -/
 @[expose] def allStarts := join a.coins a.high
+/-- All previous sampled columns together with the walk coins and coarse offsets. -/
 @[expose] def history := join (a.previous t) a.allStarts
 
-/-- The rows not retained and the previous columns on the retained rows. -/
+/-- The array restricted to the rows outside `s`. -/
 @[expose] def outside := select sᶜ a.array
+/-- Previously sampled letters restricted to the retained rows. -/
 @[expose] def old := select s (fun x i u => a.previous t x u i)
+/-- Discarded rows, earlier retained letters and the retained rows' offset information. -/
 @[expose] def initial := join (a.outside s) (join (a.old s t) (a.starts s))
 
 /-- For the target letter of row i the predictor has its own prefix as well. -/

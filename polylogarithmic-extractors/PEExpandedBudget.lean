@@ -213,6 +213,7 @@ variable {γ : ℝ} {C : ℕ}
 theorem half {p : HashJob} (h : rates γ p) : (1/2+γ)*p.n ≤ p.k₂ := by
   rcases h with h|h <;> linarith only [h,Nat.cast_nonneg (α:=ℝ) p.n]
 
+/-- Regard either rate hypothesis at cost `2C` as a dense hash instance at cost `C`. -/
 @[expose] def extend (i : HashCases γ (2*C)) : hashDomain γ C :=
   ⟨i.val,i.property.1,i.property.2.1,i.property.2.2.1,
     half (p:=i.val) i.property.2.2.2.1,
@@ -323,9 +324,11 @@ namespace PolylogExtractors.Expanded
 open Classical Finset PolylogExtractors.Dense Dense.Binary
 open JointChanges (Plan)
 
-/-- Output expansion, two observation levels and one bit for the exceptional pairs. -/
+/-- Output expansion and two observation levels at precision `a₀`.
+The budget adds one bit for exceptional pairs. -/
 abbrev tested (p : Plan) := (p.need.R+1)*p.e + 2*p.ρ + p.a₀
 
+/-- Space, degree and error bounds for testing every rational change on one dense part. -/
 structure Budget (p : Plan) (R G D m k : ℕ) : Prop where
   power : RatTest.Budget p.n (menu p.n R).len (p.m/4) k (tested p+1) G
   width : p.e ≤ p.n

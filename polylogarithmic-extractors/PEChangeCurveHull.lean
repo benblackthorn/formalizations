@@ -99,7 +99,9 @@ namespace PolylogExtractors.ChangeCurve.Mesh
 open Majorant
 variable {E i j m r k : ℕ} {θ z a b : ℝ}
 
+/-- Raise the least successful grid intercept by one mesh step to cover intermediate means. -/
 @[expose] def intercept (E i j : ℕ) : ℝ := (height E i j+1:ℝ)/E
+/-- Increase the grid slope by `1/E` to cover means beyond the grid. -/
 @[expose] def gradient (E j : ℕ) : ℝ := (j+1:ℝ)/E
 
 theorem ordinate (p : 1 ≤ E) (q : i ≤ E) (h : r ≤ E^3) (j : ℕ) :
@@ -159,6 +161,7 @@ namespace PolylogExtractors.ChangeCurve.Mesh
 open Majorant
 variable {E i j m r k : ℕ} {θ z a b : ℝ}
 
+/-- Largest index minimizing `f` from zero through the supplied bound. -/
 @[expose] def scan (f : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
   | n+1 => let j := scan f n
@@ -186,8 +189,11 @@ theorem best (f : ℕ → ℕ) (n : ℕ) (h : i ≤ n) : f (scan f n) ≤ f i :=
         exact le_of_not_ge u
       exact ih (by omega)
 
+/-- Last zero-based index of the grid of alphabet fractions and slopes. -/
 @[expose] def columns (E : ℕ) := E*(E+1)-1
+/-- Decode the numerator of the alphabet fraction, with values from one through `E`. -/
 @[expose] def index (E r : ℕ) := r%E+1
+/-- Decode the zero-based slope index from a grid position. -/
 @[expose] def tilt (E r : ℕ) := r/E
 
 theorem limits (p : 1 ≤ E) (h : r ≤ columns E) :
@@ -232,17 +238,26 @@ variable {E i j m r k : ℕ} {θ z a b : ℝ}
 
 variable (p : Case)
 
+/-- Integer numerator of the affine objective after clearing a common denominator. -/
 @[expose] def score (E i j : ℕ) :=
   (E-i+(j+1))*2^p.k*E^(p.t+1) +
     (height E i j+1)*2^p.obs*(2^p.l)^(p.t+1)*i^(p.t+1)
 
+/-- Missing alphabet fraction plus the affine deficit bound normalized by the effective mean. -/
 @[expose] def value (θ a b : ℝ) := 1-θ+b + a*θ^(p.t+1)/p.ratio
+/-- Score the fraction and slope encoded by one grid position. -/
 @[expose] def scoreAt (E r : ℕ) := score p E (index E r) (tilt E r)
+/-- Last grid position attaining the minimum integer score. -/
 @[expose] def chosen (E : ℕ) := scan (scoreAt p E) (columns E)
+/-- Numerator of the selected fraction of the output alphabet. -/
 @[expose] def num (E : ℕ) := index E (chosen p E)
+/-- Selected integer slope index before the extra mesh step. -/
 @[expose] def slope (E : ℕ) := tilt E (chosen p E)
+/-- Fraction of the output alphabet retained by the minimizing grid choice. -/
 @[expose] def theta (E : ℕ) : ℝ := num p E/(E:ℝ)
+/-- Intercept of the selected affine upper bound on the Poisson deficit. -/
 @[expose] def fee (E : ℕ) := intercept E (num p E) (slope p E)
+/-- Slope of the selected affine upper bound after extending beyond the grid. -/
 @[expose] def rate (E : ℕ) := gradient E (slope p E)
 
 theorem scales (u : 1 ≤ E) (r : i ≤ E) (j : ℕ) :

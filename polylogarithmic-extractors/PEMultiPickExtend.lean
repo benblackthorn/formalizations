@@ -17,6 +17,7 @@ open Amplify
 
 variable {I J X Y V : Type} [LinearOrder I] {S T : Finset I} {π γ : ℝ}
 
+/-- Square the local test precisely on the overlap `G` of two paths. -/
 @[expose] def joined (F : I → V → ℝ) (G : Finset I) (i : I) : V → ℝ :=
   if i ∈ G then fun w => (F i w)^2 else F i
 
@@ -347,16 +348,20 @@ theorem extend_mask (a : X → A) (b : Y → D) (F : X → Y → ℂ)
 
 variable {κ : Type} {e f l : ℕ} {H J : Finset κ}
 
+/-- No other site in `H` shares both the tag and summed address of `j`. -/
 @[expose] def singleAt (tag : κ → Word (e/2)) (H : Finset κ)
     (a b : κ → Site e f l) (j : κ) :=
   ∀ k ∈ H, tag k = tag j → (a k).1 + (b k).1 = (a j).1 + (b j).1 → k = j
 
+/-- Enumerate the labels on `H` by consecutive indices for the tag test. -/
 @[expose] def renumber (H : Finset κ) (a : κ → Site e f l) : TagInput e f l H.card :=
   fun j => a (H.equivFin.symm j).val
 
+/-- Address coordinates of the labels in the enumeration of `H`. -/
 @[expose] def address (H : Finset κ) (a : κ → Site e f l) :=
   fun j => (renumber H a j).1
 
+/-- Site tags in the same order as the renumbered labels of `H`. -/
 @[expose] def restrictTag (H : Finset κ) (tag : κ → Word (e/2)) :=
   fun j => tag (H.equivFin.symm j).val
 

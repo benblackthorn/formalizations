@@ -138,7 +138,7 @@ end PolylogExtractors.JointCells
 
 end
 
-/-! ## Selecting the less expensive theorem by numerical registers -/
+/-! ## Testing whether the permutation fits the entropy budget -/
 
 section
 
@@ -148,13 +148,14 @@ namespace PolylogExtractors.JointCells
 open Real Highest
 variable {A C B n k ρ t s : ℕ} {m : Mode} {p : CellCase}
 
+/-- Entropy threshold 2⁷² times the cost of the matched permutation. -/
 @[expose] def pickCost (p : CellCase) (m : Mode) := 2^72 * permCost p m
 
 namespace Screen
 variable (h : Screen A C p m)
 include h
 
-theorem pixel (he : pickCost p m ≤ p.small) : Permit p m :=
+theorem permit_of_cost (he : pickCost p m ≤ p.small) : Permit p m :=
   ⟨h.len,h.one,h.two,h.four,h.dvd,he⟩
 
 theorem upper : p.small ≤ p.n := (min_le_left _ _).trans h.one
@@ -175,7 +176,7 @@ theorem far (hc : 2^72 ≤ C) (he : ¬ pickCost p m ≤ p.small) :
 theorem bounds (hc : 2^72 ≤ C) :
     p.u ≤ p.n ∧ p.ρ ≤ p.n ∧ p.r ≤ p.n ∧ p.H ≤ p.n := by
   by_cases he : pickCost p m ≤ p.small
-  · exact (h.pixel he).bounds
+  · exact (h.permit_of_cost he).bounds
   have hv : 1 ≤ C := le_trans (by decide) hc
   have hs := (Nat.le_mul_of_pos_left (generalCost p) hv)
   have hp := (room_powers h.four).trans hs
@@ -246,19 +247,23 @@ namespace PolylogExtractors.JointCells
 open Real Highest
 variable {A C B n k ρ t s : ℕ} {m : Mode} {p : CellCase}
 
+/-- Cell cases meeting the common restrictions and either construction's entropy requirement. -/
 abbrev Allowed (A C : ℕ) (m : Mode) := {p : CellCase // Screen A C p m}
+/-- Family of output maps on the domain of the general construction. -/
 abbrev Renderer (A B : ℕ) (m : Mode) := (i : Domain A B) → Output i.val m
 
 variable (hc : 2^72 ≤ C) (hr : B ≤ C)
 
+/-- Recover eligibility for the general construction when the permutation costs too much. -/
 @[expose] def fallback (hc : 2^72 ≤ C) (hr : B ≤ C) (i : Allowed A C m)
     (e : ¬ pickCost i.val m ≤ i.val.small) : Domain A B :=
   ⟨i.val,i.property.len,i.property.one,i.property.two,i.property.four,i.property.dvd,
     cheaper (i.property.main hc e) (Nat.mul_le_mul_right _ hr)⟩
 
+/-- Use the matched permutation when affordable and the general construction otherwise. -/
 @[expose] def route (hc : 2^72 ≤ C) (hr : B ≤ C)
     (F : Renderer A B m) (i : Allowed A C m) : Output i.val m :=
-  if h : pickCost i.val m ≤ i.val.small then Sheet.formula m (i.property.pixel h)
+  if h : pickCost i.val m ≤ i.val.small then Sheet.formula m (i.property.permit_of_cost h)
   else F (fallback hc hr i h)
 
 theorem route_good (F : Renderer A B m)
@@ -271,7 +276,7 @@ theorem route_good (F : Renderer A B m)
   unfold route
   by_cases h : pickCost i.val m ≤ i.val.small
   · simp only [h,↓reduceDIte]
-    exact ⟨(i.property.pixel h).retained,Sheet.estimate (i.property.pixel h)⟩
+    exact ⟨(i.property.permit_of_cost h).retained,Sheet.estimate (i.property.permit_of_cost h)⟩
   · simp only [h,↓reduceDIte]
     obtain ⟨ht,hg⟩ := hg (fallback hc hr i h)
     refine ⟨ht,?_⟩
@@ -308,7 +313,7 @@ theorem curve_of (h : Construction A) : Curve A := by
   apply Program.promisedLE (file.estimate_cost m).p file.sm.p
   · let Y := {z : X // pickCost z.1.val m ≤ z.1.val.small}
     refine Program.agree (run (X:=Y) (m:=m) (fun z => z.val.1.val)
-      (fun z => z.val.1.property.pixel z.property)
+      (fun z => z.val.1.property.permit_of_cost z.property)
       (fun z => z.val.2.1) (fun z => z.val.2.2)) ?_
     intro z
     simp only [route,z.property,↓reduceDIte]
@@ -324,7 +329,7 @@ end PolylogExtractors.JointCells
 
 end
 
-/-! ## Symmetric logarithmic estimate around a half-integer -/
+/-! ## A logarithmic estimate at the midpoint of a unit interval -/
 
 section
 
@@ -334,7 +339,7 @@ namespace PolylogExtractors.Shortfall
 
 open Real
 
-/-- The product on the two sides of the midpoint is at most its square. -/
+/-- The mean of the logarithm on `[x, x+1]` is at most its value at the midpoint. -/
 theorem symmetric_log {x : ℝ} (h : 0 < x) :
     (x+1)*log (x+1)-x*log x ≤ 1+log (x+1/2) := by
   let m := x+1/2

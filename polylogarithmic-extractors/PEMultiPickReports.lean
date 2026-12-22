@@ -78,12 +78,15 @@ open Amplify Tower
 
 variable {I R X : Type} {j e f l n : ℕ} {S : Finset R}
 
+/-- At most `20 * deg j` pairs of column indices and observed site labels. -/
 abbrev Sample (j e f l : ℕ) :=
   {g : Finset (Cuts.State (deg j) × Site e f l) // g.card ≤ 20*deg j}
 
+/-- One panel and one bounded cell sample for every selected row. -/
 abbrev Transcript (S : Finset R) (j e f l : ℕ) :=
   S → Panel j e f l × Sample j e f l
 
+/-- Graph of the label map restricted to the sampled indices. -/
 @[expose] def graphOf {J A : Type} [DecidableEq J] [DecidableEq A] (w : Finset J) (u : J → A) :=
   w.image fun i => (i,u i)
 
@@ -100,6 +103,7 @@ theorem graphOf_keys {J A : Type} [DecidableEq J] [DecidableEq A] (w : Finset J)
 theorem graphOf_card {J A : Type} [DecidableEq J] [DecidableEq A] (w : Finset J) (u : J → A) :
     (graphOf w u).card ≤ w.card := card_image_le
 
+/-- Record the panels and sampled cell labels of `x` on the selected rows. -/
 @[expose] def transcript (P : FoldLayout j e f l) (word : R → I)
     (row : R → Cuts.State (deg j)) (F : X → I → Word n)
     (x : X) (ω : R → Finset (Cuts.State (deg j))) (ok : nice S (deg j) ω) :
@@ -108,6 +112,7 @@ theorem graphOf_card {J A : Type} [DecidableEq J] [DecidableEq A] (w : Finset J)
     ⟨graphOf (ω i.val) (fun k => P.cell k (F x (word i.val))),
       (graphOf_card _ _).trans (ok.1 _ i.property)⟩)
 
+/-- Sampled column indices for row `i`, empty outside the transcript's row set. -/
 @[expose] def keys (v : Transcript S j e f l) (i : R) :=
   if hi : i ∈ S then (v ⟨i,hi⟩).2.val.image Prod.fst else ∅
 
@@ -135,6 +140,7 @@ open Amplify Tower
 variable {R I X : Type} [LinearOrder R] [Fintype X] {j e f l n : ℕ}
   {S C : Finset R} {i : R}
 
+/-- Inputs consistent with the recorded samples on active cells preceding `(i,k)`. -/
 @[expose] def observed (P : FoldLayout j e f l) (word : R → I)
     (F : X → I → Word n) (v : Transcript S j e f l) (sub : C ⊆ S) (i : R)
     (k : Cuts.State (deg j)) :=
@@ -235,6 +241,7 @@ open Classical Finset
 namespace PolylogExtractors.Mosaic.Joint
 open Amplify Tower
 
+/-- Bits for one panel and up to `20 * a` indexed cell labels. -/
 @[expose] def storage (a e f l : ℕ) :=
   bundleCount a * siteBits e f l + (a + siteBits e f l + 1)*(20*a)
 
@@ -259,6 +266,7 @@ theorem ticket_card (j e f l : ℕ) :
   rw [Fintype.card_prod,panel_size,storage,pow_add]
   exact Nat.mul_le_mul_left _ (sample_card j e f l)
 
+/-- Finite enumeration of the possible panel and sample records for one row. -/
 scoped instance ticketFinite (j e f l : ℕ) : Fintype (Panel j e f l × Sample j e f l) :=
   inferInstance
 
@@ -281,9 +289,12 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {R A : Type} [DecidableEq R] [Zero A] {S : Finset R} {k m : ℕ}
 
+/-- Extend labels on `S` by zero at all other indices. -/
 @[expose] def padValue (S : Finset R) (z : S → A) (i : R) :=
   if hi : i ∈ S then z ⟨i,hi⟩ else 0
 
+/-- Subsets of `S` of size at least `m`, paired with a list choice or zero at each index of `S`
+and zero elsewhere. -/
 @[expose] def catalog (W : S → Finset A) (m : ℕ) :=
   ((S.powerset.filter fun U => m ≤ U.card) ×ˢ
     Fintype.piFinset (fun i : S => insert 0 (W i))).image
@@ -339,6 +350,7 @@ open Amplify Tower
 variable {R I X : Type} [LinearOrder R] [Fintype X] {j e f l n h : ℕ}
   {p : X → ℝ} {P : FoldLayout j e f l}
 
+/-- Bits per row for the transcript, subset membership and candidate word choice. -/
 @[expose] def ledgerBits (a e f l : ℕ) := storage a e f l + (a + (siteBits e f l + 1) + 2)
 
 theorem ledgers (hp : Source p 0)
@@ -390,6 +402,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- Bits for `Q` row records and their deletion schedule when `Q + 1 ≤ 2^a`. -/
 @[expose] def quoteBits (a e f l Q : ℕ) := (a + ledgerBits a e f l)*Q
 
 omit [LinearOrder I] [Fintype R] in
@@ -429,6 +442,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- Complex indicator of no hits at the assigned row for these two words. -/
 @[expose] def clearOn (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s : ℕ) (row : R → Cuts.State (deg j)) (i : R) (a b : Word n) : ℂ :=
   if (M.readout (fineHit (deg j) s) P.labels P.labels).count a b (row i) = 0 then 1 else 0
@@ -472,6 +486,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- Joint readout using each row's assigned word pair and grid index. -/
 @[expose] def measureRows (P : FoldLayout j e f l) (M : Engine K (deg j) e f l) (s : ℕ)
     (word : R → I) (row : R → Cuts.State (deg j)) (F : X → I → Word n) (L : Y → I → Word n) :
     Readout R (Cuts.State (deg j)) X Y (Panel j e f l) (Site e f l) :=
@@ -482,11 +497,13 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
     other := fun i k y => V.other (row i) k (L y (word i))
     test := fun i => V.test (row i) }
 
+/-- Number of threshold hits in the assigned row and word pair. -/
 @[expose] def measured (P : FoldLayout j e f l) (M : Engine K (deg j) e f l) (s : ℕ)
     (word : R → I) (row : R → Cuts.State (deg j)) (F : X → I → Word n) (L : Y → I → Word n)
     (i : R) (x : X) (y : Y) :=
   (M.readout (fineHit (deg j) s) P.labels P.labels).count (F x (word i)) (L y (word i)) (row i)
 
+/-- Logarithmic rank allowance for a panel and the truncated inclusion-exclusion test. -/
 @[expose] def cutPrice (a e f l : ℕ) :=
   panelBits a e f l + cutoff a * (a+1+siteBits e f l)
 
@@ -521,6 +538,7 @@ variable {X K : Type} [Fintype X] [Field K] [Algebra (ZMod 2) K]
   {n j e f l s : ℕ} {P : FoldLayout j e f l} {p : X → ℝ}
   {M : Engine K (deg j) e f l}
 
+/-- The observed panel address and data each meet their mass cap relative to the weight of `S`. -/
 @[expose] def panelPass (p : X → ℝ) (S : Finset X) (P : FoldLayout j e f l)
     (v : X → Word n) (x : X) (i : Cuts.State (deg j)) :=
   let d := bundleCount (deg j)
@@ -640,25 +658,32 @@ open Amplify Tower
 
 variable {R I X : Type} [LinearOrder R] [Fintype X] {n j e f l : ℕ}
 
+/-- A row of `R` paired with a column or panel position. -/
 abbrev SiteIndex (R : Type) (a : ℕ) := Slot R (Cuts.State a) (BundleIndex a)
+/-- One complete panel of site labels per row in `T`. -/
 abbrev Panels (T : Finset R) (j e f l : ℕ) := T → Panel j e f l
 
+/-- Replace the abstract row by its assigned grid row, preserving the slot. -/
 @[expose] def atRow (row : R → Cuts.State (deg j)) (i : SiteIndex R (deg j)) :
     GridIndex (deg j) := ⟨row i.1,i.2⟩
 
+/-- Site label projected from the assigned word at its corresponding grid slot. -/
 @[expose] def unfoldRows (P : FoldLayout j e f l) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (x : X) (i : SiteIndex R (deg j)) :=
   P.labels (F x (word i.1)) (atRow row i)
 
+/-- Test both panel marginals given the panels on the supplied set of rows. -/
 @[expose] def pass (P : FoldLayout j e f l) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (p : X → ℝ) (x : X) :=
   rowChecks p (unfoldRows P word row F) x
 
+/-- All panel labels revealed at the selected pivot rows. -/
 @[expose] def disclose (P : FoldLayout j e f l) (word : R → I)
     (row : R → Cuts.State (deg j)) (F : X → I → Word n) (T : Finset R)
     (x : X) : Panels T j e f l :=
   panelView P (inside word T) (inside row T) F x
 
+/-- Inputs agreeing with the prescribed panels on the intersection of `T` and `U`. -/
 @[expose] def readPanels (P : FoldLayout j e f l) (word : R → I)
     (row : R → Cuts.State (deg j)) (F : X → I → Word n) (T : Finset R)
     (z : Panels T j e f l) (U : Finset R) :=
@@ -771,6 +796,7 @@ theorem chance_three (hp : Source p 0) (hq : Source q 0) {D : X → Y → Prop}
   · exact Or.inr (Or.inl f)
   exact Or.inr (Or.inr (cover x y hd e f))
 
+/-- Condition on `S` if its mass is positive, otherwise retain `p`. -/
 @[expose] def hold (p : X → ℝ) (S : Finset X) := freeze p (fun x => x ∈ S) True
 
 theorem hold_source (hp : Source p 0) (S : Finset X) : Source (hold p S) 0 :=
@@ -817,6 +843,7 @@ theorem chance_hold (hp : Source p 0) (q : Y → ℝ) (S : Finset X) (E : X → 
   rw [← mul_assoc,← hold_point hp S x]
   by_cases hx : x ∈ S <;> simp [hx]
 
+/-- Inputs failing the designated test in every row of `S`. -/
 @[expose] def failSet (bad : R → X → Prop) (S : Finset R) :=
   univ.filter fun x => ∀ i ∈ S, bad i x
 
@@ -894,6 +921,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- Every row of some batch fails and `fallback` holds under the batch's laws. -/
 @[expose] def sideError (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s m : ℕ) (word : R → I) (row : R → Cuts.State (deg j)) (F : X → I → Word n)
     (L : Y → I → Word n) (left : Finset R → X → ℝ) (right : Finset R → Y → ℝ)
@@ -953,14 +981,17 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- Condition the source on simultaneous row failures, retaining it for a null event. -/
 @[expose] def restricted (p : X → ℝ) (bad : R → X → Prop) (S : Finset R) :=
   hold p (failSet bad S)
 
+/-- A batch fails on the left and satisfies `fallback` after conditioning the left source. -/
 @[expose] def errorL (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s m : ℕ) (word : R → I) (row : R → Cuts.State (deg j)) (F : X → I → Word n)
     (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ) (bad : R → X → Prop) :=
   sideError P M s m word row F L (restricted p bad) (fun _ => q) (fun i x _ => bad i x)
 
+/-- A batch fails on the right and satisfies `fallback` after conditioning the right source. -/
 @[expose] def errorR (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s m : ℕ) (word : R → I) (row : R → Cuts.State (deg j)) (F : X → I → Word n)
     (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ) (bad : R → Y → Prop) :=
@@ -1021,6 +1052,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- Allowance for failing rows whose assigned words escape the reported lists. -/
 @[expose] def rowLimit (n a : ℕ) := n^9 * exceptions a
 
 theorem Regime.discount (r : Regime P M n s) {T : ℕ} (g : Margins n (deg j) s T h)
@@ -1043,6 +1075,8 @@ theorem Regime.discount (r : Regime P M n s) {T : ℕ} (g : Margins n (deg j) s 
   exact Joint.discount (Nat.cast_nonneg _) r.spec.positive.le le (by exact_mod_cast cap)
     ((Nat.mul_le_mul_right _ (by decide : 3 ≤ 6)).trans (batch_reserve _)) (g.saving hm)
 
+/-- Some batch fails entirely on one side and satisfies `fallback` after conditioning that side’s
+source. -/
 @[expose] def incorrect (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s m : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ)
@@ -1085,6 +1119,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
 
 open Amplify
 
+/-- The panel test fails given the earlier pivot panels in `T`. -/
 @[expose] def trip (P : FoldLayout j e f l) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (p : X → ℝ) (T : Finset R) (i : R) (x : X) :=
   ¬ ready (pass P word row F p x) T i
@@ -1154,13 +1189,16 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
 
 open Amplify
 
+/-- The panel test fails and the assigned word is absent from its list. -/
 @[expose] def unlisted (P : FoldLayout j e f l) (word : R → I)
     (row : R → Cuts.State (deg j)) (F : X → I → Word n) (p : X → ℝ) (T : Finset R)
     (W : Panels T j e f l → R → Finset (Word n)) (i : R) (x : X) :=
   trip P word row F p T i x ∧ F x (word i) ∉ W (disclose P word row F T x) i
 
+/-- Bounded lists indexed by pivot panels leave at most `rowLimit` failing rows uncovered. -/
 structure Report (P : FoldLayout j e f l) (word : R → I)
     (row : R → Cuts.State (deg j)) (F : X → I → Word n) (p : X → ℝ) (T : Finset R) where
+  /-- Candidate words for each row given the disclosed pivot panels. -/
   names : Panels T j e f l → R → Finset (Word n)
   cost : ∀ z i, (names z i).card ≤ 2^(panelBits (deg j) e f l + 1)
   sparse : ∀ x, (univ.filter fun i => unlisted P word row F p T names i x).card ≤ rowLimit n (deg j)

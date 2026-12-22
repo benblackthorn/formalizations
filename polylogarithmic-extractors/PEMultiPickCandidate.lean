@@ -45,9 +45,9 @@ theorem boundedCopies.failures_le (hc : boundedCopies site p) (P : J → Prop) :
 variable [Fintype X] {a : J → X → A} {d : J → X → D} {ca cd τ : ℝ} {h k B : ℕ}
 
 /-- The exceptional mass concerns a sample, so it is charged just once across all blocks. -/
-theorem marginal_exception.reindex (tail : marginal_exception a d ca cd h k τ)
+theorem marginalException.reindex (tail : marginalException a d ca cd h k τ)
     (hc : boundedCopies site p) (room : p * h ≤ B) :
-    marginal_exception (fun i => a (site i)) (fun i => d (site i)) ca cd B k τ := by
+    marginalException (fun i => a (site i)) (fun i => d (site i)) ca cd B k τ := by
   intro μ hμ
   refine (up hμ.1 ?_).trans (tail μ hμ)
   intro x hx
@@ -114,7 +114,7 @@ private theorem pair_tail {X I A D : Type} [Fintype X] [Fintype I]
 /-- Add the two list-recovery errors before repeating the numerical sites. -/
 theorem wide_pair_exception (ba : Folded.Budget n j la ra ca ha)
     (bd : Folded.Budget n j ld rd cd hd) (k : ℕ) :
-    marginal_exception (Folded.project (n := n) j la ra) (Folded.project j ld rd)
+    marginalException (Folded.project (n := n) j la ra) (Folded.project j ld rd)
       (1 / (2 : ℝ)^ca) (1 / (2 : ℝ)^cd) (ha+hd) k
       ((2 : ℝ)^(ra*la)/2^k + (2 : ℝ)^(rd*ld)/2^k) := by
   intro μ hp
@@ -125,7 +125,7 @@ theorem wide_pair_exception (ba : Folded.Budget n j la ra ca ha)
 theorem wide_marginal_exception {ι : Type} [Fintype ι] {site : ι → Word (deg j)}
     (copies : boundedCopies site p) (ba : Folded.Budget n j la ra ca ha)
     (bd : Folded.Budget n j ld rd cd hd) (room : p * (ha+hd) ≤ B) (k : ℕ) :
-    marginal_exception (fun i => Folded.project (n := n) j la ra (site i))
+    marginalException (fun i => Folded.project (n := n) j la ra (site i))
       (fun i => Folded.project j ld rd (site i))
       (1 / (2 : ℝ)^ca) (1 / (2 : ℝ)^cd) B k
       ((2 : ℝ)^(ra*la)/2^k + (2 : ℝ)^(rd*ld)/2^k) :=
@@ -172,7 +172,7 @@ theorem wide_history_mass {ι : Type} [Fintype ι] {site : ι → Word (deg j)}
     (sites : 1 + Fintype.card ι ≤ 2^u) (ht : 0 < t)
     (room : u*t + (la*deg j + ld*deg j)*t + v + 2 ≤ k/2)
     {μ : Word n → ℝ} (hp : Source μ k) :
-    wt μ (univ.filter fun x => ¬ history_regular
+    wt μ (univ.filter fun x => ¬ historyRegular
       (markTest μ (fun i => Folded.project j la ra (site i))
         (fun i => Folded.project j ld rd (site i))
         (1 / (2 : ℝ)^ca) (1 / (2 : ℝ)^cd)) B t x) ≤ 1 / (2 : ℝ)^v := by
@@ -197,6 +197,7 @@ open Amplify Boxes Tower
 
 variable {I A D : Type} [Fintype I] {n j r k e w d t u v L h m : ℕ}
 
+/-- Marginal min-entropy threshold for `d` labels of width `e`, rounded up. -/
 @[expose] def markBits (d e : ℕ) : ℕ :=
   ⌈(1-tagSlack/16)*d*e⌉₊
 
@@ -220,7 +221,7 @@ theorem folded_steps {site : I → Word (deg j)} {p : Word n → ℝ}
     (names : 1 + Fintype.card I ≤ 2^u) (ht : 0 < t)
     (room : u*t + (la*deg j + ld*deg j)*t + v + 2 ≤ k/2)
     (hp : Source p k) :
-    wt p (univ.filter fun x => ¬ history_regular (steps p a z d e w) L t x) ≤
+    wt p (univ.filter fun x => ¬ historyRegular (steps p a z d e w) L t x) ≤
       1/(2:ℝ)^v :=
   (regular_weaker hp.1 addr data (markBits_bound d e) (markBits_bound d w) L t).trans
     (wide_history_mass copies ba bd count names ht room hp)
@@ -288,7 +289,7 @@ theorem cell_mass (P : FoldLayout j e f l) (o : U ≃ S × Cuts.State (deg j))
     (count : S.card * (h+h) ≤ L) (names : 1 + Fintype.card U ≤ 2^u) (ht : 0 < t)
     (room : u*t + (e + 2*f*l)*t + v + 2 ≤ k/2)
     (hp : Source p k) :
-    wt p (univ.filter fun x => ¬ history_regular (cellChecks p (cells o P.labels)) L t x) ≤
+    wt p (univ.filter fun x => ¬ historyRegular (cellChecks p (cells o P.labels)) L t x) ≤
       1/(2:ℝ)^v := by
   refine folded_steps (column_copies o) ?_ ?_ ha hd count names ht ?_ hp
   · intro i x y
@@ -311,10 +312,13 @@ open Tower
 
 variable {n j e f l H k : ℕ}
 
+/-- Total bit length of all sites in one row's panel. -/
 @[expose] def panelBits (a e f l : ℕ) := bundleCount a * siteBits e f l
 
+/-- Cell path length budget for testing up to `emptyCount H` specified rows. -/
 @[expose] def walkLength (a H : ℕ) := 10 * (a * emptyCount H)
 
+/-- Entropy allowance for recording exceptional rows and conditioning on their rectangle. -/
 @[expose] def thinLength (a H : ℕ) := (a+1)*failCount a H + 20*H
 
 /-- Cell tests are applied after disclosing a panel. The safety proof may
@@ -355,6 +359,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K]
   {j e f l n s h a : ℕ} {P : FoldLayout j e f l}
   {M : Engine K (deg j) e f l}
 
+/-- Grid sizes, mixer guarantees and folded marginal bounds for both batch estimates. -/
 structure Regime (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (n s : ℕ) : Prop where
   hk : IndexRange n (deg j)
@@ -406,6 +411,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K]
   {j e f l n s m : ℕ} {P : FoldLayout j e f l} {M : Engine K (deg j) e f l}
   {p : X → ℝ} {q : Y → ℝ} {S : Finset R}
 
+/-- Centered expansion over admissible cell samples from rows `U` with panels fixed. -/
 @[expose] def outcome (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ)
@@ -413,6 +419,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K]
   rowScore M.mul M.coeff M.window P M.tag (inside word U) (inside row U) F L p q
     (bins M s row U) (fun _ => True) (hitRate (deg j) s)
 
+/-- No specified row has a hit on its assigned word pair. -/
 @[expose] def blank (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (S : Finset R) (x : X) (y : Y) :=
@@ -443,6 +450,7 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {I X : Type} [Fintype I] {k n : ℕ}
 
+/-- Inverse radix for rare cells and its thirtieth power for ordinary cells. -/
 @[expose] def penalty (k : ℕ) (rare : I → X → Prop) (i : I) (x : X) : ℝ :=
   if rare i x then (radix k)⁻¹ else ((radix k)⁻¹)^30
 
@@ -606,9 +614,11 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {X Y J : Type} [Fintype X] [Fintype Y] [Fintype J]
 
+/-- Subsets of `J` whose sizes range from `⌈Q/2⌉` through `Q`. -/
 @[expose] def retained (J : Type) [Fintype J] (Q : ℕ) :=
   (univ : Finset (Finset J)).filter fun U => Q ≤ 2*U.card ∧ U.card ≤ Q
 
+/-- The sum of squared scores over retained subsets is at least 2^(−Q−2). -/
 @[expose] def rescue (W : Finset J → X → Y → ℝ) (Q : ℕ) (x : X) (y : Y) :=
   1/4 ≤ (2:ℝ)^Q * ∑ U ∈ retained J Q, W U x y ^ 2
 
@@ -625,6 +635,7 @@ theorem rescue_subset (W : Finset J → X → Y → ℝ) (x : X) (y : Y)
 
 variable {p : X → ℝ} {q : Y → ℝ} {Δ : X → Y → Prop} {π : ℝ} {Q h : ℕ}
 
+/-- Sum of `W²` on `Δ` weighted by `p x * q y`, without renormalizing. -/
 @[expose] def energy (p : X → ℝ) (q : Y → ℝ) (Δ : X → Y → Prop) (W : X → Y → ℝ) :=
   ∑ x, p x * ∑ y, q y * (if Δ x y then W x y ^ 2 else 0)
 
@@ -873,6 +884,7 @@ variable {X Y R : Type} [Fintype X] [Fintype Y] [LinearOrder R]
   {p : X → ℝ} {q : Y → ℝ} {D E : X → Y → Prop}
   {m h Q : ℕ} {π : ℝ}
 
+/-- Probability bound from summing second moments after losing at most `3 * m` rows. -/
 @[expose] def batchPenalty (π : ℝ) (h Q m : ℕ) :=
   4 * (2:ℝ)^h * 4^Q * π^(Q-3*m)
 
@@ -921,6 +933,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- All word sums are distinct, the rows in `S` are empty and neither side has a poor sample. -/
 @[expose] def fallback (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s m : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ)
@@ -967,9 +980,11 @@ namespace PolylogExtractors.Mosaic.Joint
 variable {A R X Y : Type} [DecidableEq R] [Fintype Y]
   {M : R → X → Y → ℂ} {valid : X → Y → Prop} {m b : ℕ} {B : Finset R}
 
+/-- Some record in `W` satisfies the matching condition for `x`. -/
 @[expose] def matchExists (W : Finset A) (D : A → X → Prop) (x : X) :=
   ∃ a ∈ W, D a x
 
+/-- Record `a` is the chosen witness among records matching `x`. -/
 @[expose] def selected (W : Finset A) (D : A → X → Prop) (a : A) (x : X) :=
   ∃ h : matchExists W D x, h.choose = a
 
@@ -1082,6 +1097,7 @@ namespace PolylogExtractors.Mosaic.Joint
 variable {R Z X Y : Type} [DecidableEq R] [Fintype Y] {B : Finset R}
   {m b : ℕ} {valid : X → Y → Prop}
 
+/-- At most 2^b patterns cover the event, each prescribing ≥m labels in `B`. -/
 @[expose] def labelCover (F : X → R → Z) (B : Finset R) (m b : ℕ) (event : X → Prop) :=
   ∃ W : Finset (Finset R × (R → Z)), W.card ≤ 2^b ∧
     (∀ z ∈ W, z.1 ⊆ B ∧ m ≤ z.1.card) ∧

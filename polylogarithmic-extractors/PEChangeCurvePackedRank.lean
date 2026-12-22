@@ -86,6 +86,7 @@ theorem swap_images {j : I} (u : i ∈ A) (v : j ∈ A) (π : Equiv.Perm I) :
   · simp [b,u,v]
   simp [Equiv.swap_apply_of_ne_of_ne a b]
 
+/-- Probability that `i` lies among the first `w` active positions under a uniform permutation. -/
 @[expose] def chance (w : ℕ) (A : Finset I) (i : I) : ℝ :=
   avg (fun π : Equiv.Perm I => if i ∈ sample w π A then 1 else 0)
 
@@ -126,6 +127,7 @@ namespace PolylogExtractors.ChangeCurve.Groups
 open Mosaic.Joint
 variable {I : Type} [Fintype I] [LinearOrder I] {w : ℕ} {A E : Finset I} {i : I}
 
+/-- Inverse inclusion probability for active positions when the sample width is positive. -/
 @[expose] def coeff (w : ℕ) (A : Finset I) : ℝ :=
   if A.card ≤ w then 1 else (A.card:ℝ)/w
 
@@ -182,15 +184,20 @@ namespace PolylogExtractors.ChangeCurve.Groups
 open Mosaic.Joint
 variable {I : Type} [Fintype I] [LinearOrder I] {w : ℕ} {A E : Finset I} {i : I}
 
+/-- Candidate group of at most `w` positions. -/
 abbrev Piece (I : Type) (w : ℕ) := {e : Finset I // e.card ≤ w}
+/-- Proposed sample with an optional witness to activity outside it. -/
 abbrev Test (I : Type) (w : ℕ) := Piece I w × Option I
 
+/-- The first active positions in permuted order, with the width bound attached. -/
 @[expose] def chosen (w : ℕ) (π : Equiv.Perm I) (A : Finset I) : Piece I w :=
   ⟨sample w π A, by rw [sample_card]; exact min_le_left _ _⟩
 
+/-- The proposed sample is exact and any named outside witness is active. -/
 @[expose] def runs (π : Equiv.Perm I) (g : Test I w) (A : Finset I) : Prop :=
   chosen w π A = g.1 ∧ ∀ i, g.2 = some i → i ∈ A ∧ i ∉ g.1.val
 
+/-- Local activity conditions at `i` for the proposed sample and its optional witness. -/
 @[expose] def status (π : Equiv.Perm I) (g : Test I w) (i : I) (P : Prop) :=
   ((i ∈ g.1.val → P) ∧ (P → ¬banned w (g.1.val.map π.toEmbedding) (π i))) ∧
   (g.2 = some i → P ∧ i ∉ g.1.val)
@@ -209,6 +216,7 @@ theorem runs.sub {π : Equiv.Perm I} {g : Test I w} (v : runs π g A) :
   rw [← v.1]
   exact sample_sub w π A
 
+/-- Unit weight for a sample alone and `1/w` with an outside witness. -/
 @[expose] def wt (g : Test I w) : ℝ := if g.2 = none then 1 else 1/(w:ℝ)
 
 omit [Fintype I] [LinearOrder I] in
@@ -278,6 +286,7 @@ namespace PolylogExtractors.ChangeCurve.Groups
 open Mosaic.Joint
 variable {I : Type} [Fintype I] [LinearOrder I] {w : ℕ} {A E : Finset I} {i : I}
 
+/-- Positive part of the group sum minus the intercept and individual allowances. -/
 @[expose] def debt (a : ℝ) (f r : I → ℝ) (E : Finset I) :=
   pos (∑ i ∈ E, f i) - (a + ∑ i ∈ E, r i)
 
@@ -312,6 +321,7 @@ variable {X Y I U W : Type} {k n m d r t s j : ℕ} {p : Seed}
 open Majorant Labels
 variable {a z u : ℝ}
 
+/-- Expected positive shortfall below `a` for a Poisson count of mean `z`. -/
 @[expose] def gap (a z : ℝ) :=
   ∑ i ∈ range (⌊a⌋₊+1), pos (a-i) * pois z i
 
@@ -379,6 +389,7 @@ namespace PolylogExtractors.ChangeCurve.Color
 open Hybrid
 variable {I : Type} [Fintype I] {E U : Finset I} {i : I} {d : ℕ}
 
+/-- Probability of a particular color under the uniform law on `d` bits. -/
 @[expose] def atom (d : ℕ) : ℝ := 1/2^d
 
 theorem atom_pos (d : ℕ) : 0 < atom d := by unfold atom; positivity
@@ -388,6 +399,7 @@ theorem avg_color (r : ℝ) (z : Word d) :
   rw [Avg.mulc]
   simp [avg,atom,Word]
 
+/-- Real count of positions in `E` satisfying the report condition `R`. -/
 @[expose] def number (E : Finset I) (R : I → Prop) : ℝ :=
   ∑ i ∈ E, hit R i
 
@@ -405,10 +417,12 @@ theorem number_add [DecidableEq I] (R : I → Prop) (v : i ∉ U) :
     (c : I → Word d) :=
   θ*(number univ R * atom d) - number U (fun i => R i ∧ c i = z)
 
+/-- Expected color shortfall keeping colors on `U` and replacing other hits by a Poisson count. -/
 @[expose] def stage (θ : ℝ) (z : Word d) (U : Finset I) (R : I → Prop)
     (c : I → Word d) :=
   gap (threshold θ z U R c) ((number univ R-number U R)*atom d)
 
+/-- For `i ∉ U`, change in Poisson shortfall from a color hit at `i`, zero if the report fails. -/
 @[expose] def slope (θ : ℝ) (z : Word d) (U : Finset I) (i : I)
     (R : I → Prop) (c : I → Word d) :=
   let a := threshold θ z U R c
@@ -494,20 +508,31 @@ namespace PolylogExtractors.ChangeCurve.Color
 open Hybrid
 variable {X Y I J : Type} {n d : ℕ} {T : Wheel n d}
 
+/-- Original and substituted addresses, an activation event and report tests for one candidate
+group. -/
 structure Scene (T : Wheel n d) (I J X Y : Type) where
+  /-- Left summand of the original address at each candidate position. -/
   addr : I → X → Word n
+  /-- Common right summand added to every original left address. -/
   right : Y → Word n
+  /-- Left summand at each reported site. -/
   f : J → X → Word n
+  /-- Right summand at each reported site. -/
   g : J → Y → Word n
+  /-- Event on the input pair where this group is tested. -/
   live : X → Y → Prop
+  /-- Rule selecting candidate positions from the full list of reported colors. -/
   matchR : (J → Word d) → I → Prop
 
 namespace Scene
 variable (q : Scene T I J X Y)
 
+/-- Colors of the original sums at every candidate position. -/
 @[expose] def labels (x : X) (y : Y) (i : I) := T.G (q.addr i x + q.right y)
+/-- Positions selected by applying the report rule to the substituted colors. -/
 @[expose] def points (x : X) (y : Y) := q.matchR (fun j => T.G (q.f j x + q.g j y))
 
+/-- Entropy and test bounds with distinct originals disjoint from reported sites on live pairs. -/
 structure Valid [Fintype I] [Fintype J] (A : Finset X) (B : Finset Y) : Prop where
   left : ∀ i, cap A (q.addr i) T.k
   right : cap B q.right T.k
@@ -518,11 +543,13 @@ structure Valid [Fintype I] [Fintype J] (A : Finset X) (B : Finset Y) : Prop whe
 
 variable [Fintype I] [Fintype J]
 
+/-- Centered hit indicator times the Poisson increment, restricted to live pairs. -/
 @[expose] def step (θ : ℝ) (z : Word d) (U : Finset I) (i : I) (x : X) (y : Y) :=
   if q.live x y then
     ((if q.labels x y i = z then 1 else 0)-atom d) * slope θ z U i (q.points x y) (q.labels x y)
   else 0
 
+/-- Color shortfall at stage `U` on live pairs and zero elsewhere. -/
 @[expose] def cost (θ : ℝ) (z : Word d) (U : Finset I) (x : X) (y : Y) :=
   if q.live x y then stage θ z U (q.points x y) (q.labels x y) else 0
 
@@ -630,6 +657,8 @@ theorem Valid.partialCost (h : q.Valid A B) (θ : ℝ) (z : Word d) (U : Finset 
     rw [card_insert_of_notMem v,Nat.cast_add,Nat.cast_one,add_mul,one_mul,← add_assoc]
     exact r.trans (add_le_add ih p)
 
+/-- A matching report contributes the scaled uniform probability minus its actual color
+indicator. -/
 @[expose] def point (θ : ℝ) (z : Word d) (P : Prop) (a : Word d) :=
   θ * ((if P then 1 else 0) * atom d) - (if P ∧ a = z then 1 else 0)
 

@@ -277,6 +277,7 @@ variable {κ X Y : Type} [Fintype X] [Fintype Y] {e f l D u a : ℕ}
   {B : Y → κ → Site e f l} {mul : Word f → Word f → Word f}
   {c : Word (e/2) → Word e → Word f} {β : κ → Word f →ₗ[𝔽] 𝔽}
 
+/-- At least 1% of `G` avoid simultaneous tag and summed address collisions in `H`. -/
 @[expose] def singleEnough (tag : κ → Word (e/2)) (H G : Finset κ)
     (A : X → κ → Site e f l) (B : Y → κ → Site e f l) (x : X) (y : Y) :=
   G.card ≤ 100 * (G.filter (singleAt tag H (A x) (B y))).card
@@ -385,6 +386,7 @@ variable {I J B K X Y : Type} [Field K] [Algebra 𝔽 K] [Fintype K]
   {c : Word (e/2) → Word e → Word f} {A : J → B → K}
   {π : Word f →ₗ[𝔽] K} {tag : Slot I J B → Word (e/2)}
 
+/-- Mix projected tagged site products using the panel matrix and binary field coordinates. -/
 @[expose] def readGrid (mul : Word f → Word f → Word f)
     (c : Word (e/2) → Word e → Word f) (A : J → B → K) (enc : K ≃ₗ[𝔽] Word d)
     (π : Word f →ₗ[𝔽] K) (tag : Slot I J B → Word (e/2))

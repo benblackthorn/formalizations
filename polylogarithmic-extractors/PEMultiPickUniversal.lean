@@ -69,12 +69,15 @@ variable {R I X Y Z : Type} [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {p : X → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {T : Finset R}
 
+/-- The row fails and its assigned word appears on the reported list. -/
 @[expose] def Report.listed (ρ : Report P word row F p T) (i : R) (x : X) :=
   trip P word row F p T i x ∧ F x (word i) ∈ ρ.names (disclose P word row F T x) i
 
+/-- The row fails and its word lies outside the reported list. -/
 @[expose] def Report.leftover (ρ : Report P word row F p T) :=
   unlisted P word row F p T ρ.names
 
+/-- Bits for pivot panels and optional list indices at up to `N` rows. -/
 @[expose] def indices (a e f l u N : ℕ) :=
   panelBits a e f l*u + N*(panelBits a e f l+1+1)
 
@@ -148,6 +151,7 @@ theorem paid_lists (M : Engine K (deg j) e f l) (s : ℕ)
   intro x y _
   rw [eq,eq',prod_mul_distrib]
 
+/-- Cost of identifying exceptional rows, exchanging `k` records and testing the remaining group. -/
 @[expose] def patchCost (a e f l m k N D : ℕ) :=
   N + (k * (quoteBits a e f l (batch m) + 1) + D)
 
@@ -179,7 +183,7 @@ end PolylogExtractors.Mosaic.Joint
 
 end
 
-/-! ## Idempotence pays for overlapping failures only once -/
+/-! ## Repeated tests of a failed position give the same indicator -/
 
 section
 
@@ -196,6 +200,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
 
 variable {T : Finset R} {valid : X → Y → Prop}
 
+/-- Both sides pass the row's panel tests given the panels in `T`. -/
 @[expose] def eligible (P : FoldLayout j e f l) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ)
     (x : X) (y : Y) (T : Finset R) (i : R) :=
@@ -251,6 +256,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- Every row in `T` passes given earlier pivots and exceeds the hit cutoff. -/
 @[expose] def excess (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ)
@@ -297,10 +303,13 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- Combined cost of list indices and corrections for both sides' ineligible rows. -/
 @[expose] def priceRest (a e f l h N D : ℕ) :=
   2*indices a e f l (pivotCount a h) N +
   2*patchCost a e f l (smallKeep a h) (N / smallKeep a h + 1) N D
 
+/-- For distinct sums outside `E`, small batch bounds give `priceRest` on ineligible rows in sets
+of size at most `N`. -/
 @[expose] def funded (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s h N D : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ)
@@ -342,7 +351,7 @@ end PolylogExtractors.Mosaic.Joint
 
 end
 
-/-! ## One exceptional set for all pivot lists and all short products -/
+/-! ## One exceptional set for all retained pivot lists and short products -/
 
 section
 

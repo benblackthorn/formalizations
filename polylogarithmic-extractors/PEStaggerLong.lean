@@ -54,7 +54,7 @@ theorem Budget.lists (a : Budget n j l u b h)
   rw [TV.card, ← pow_add]
   exact Nat.pow_lt_pow_right (by decide) a.room
 
-/-- Unconditional marginal mass at one site, before any selection or restriction. -/
+/-- The marginal mass at this site before selection exceeds `2^(-b)`. -/
 @[expose] def mark {m e : ℕ} (μ : Word n → ℝ) (P : Word e → Word n → Word m)
     (b : ℕ) (x : Word n) (s : Word e) : Prop :=
   1/(2:ℝ)^b < marginalLaw μ (P s) (P s x)
@@ -114,6 +114,7 @@ theorem completions_size (h : m ≤ d) (D : Finset (Word m)) :
   simp only [e, sum_const, card_univ, TV.card, smul_eq_mul, ← mul_sum]
   simp [mul_comm]
 
+/-- First `m` bits of the folded projection at `s`, padded with zeros if needed. -/
 @[expose] def condense (j l u m : ℕ) (s : Word (deg j)) (x : Word n) :=
   window m 0 (Folded.project j l u s x)
 
@@ -157,6 +158,7 @@ section
 
 namespace PolylogExtractors.Stagger
 
+/-- Seeded choices of one `l`-bit fine offset per row. -/
 abbrev Picker (bits : ℕ → ℕ → ℕ) :=
   ∀ l r, Word (bits l r) → Fin r → LowPart l
 
@@ -168,15 +170,17 @@ abbrev Picker (bits : ℕ → ℕ → ℕ) :=
     Small n v (fun x => (i x).val) → Program n v (fun x => number (z x)) →
     Program n v (fun x => (pick (l x) (r x) (z x) (i x)).val)
 
+/-- Walk seed length for a cube start and 2^60 five-bit moves per row. -/
 @[expose] def travel (l r : ℕ) := l*3+r*(2^60*5)
 
-/-- The exceptional probability remains small when the law is changed by
-a bounded density ratio. -/
+/-- For a uniform seed, the probability of at least `r/16` sparse hits is at most
+    `2^(-b-6)`, allowing a later change of density by a factor of `2^b`. -/
 @[expose] def SparseSampler {r l d : ℕ} (pick : Word d → Fin r → LowPart l) (b : ℕ) : Prop :=
   ∀ U : Fin r → Finset (LowPart l), (∀ i, 2^36 * (U i).card ≤ 2^l) →
     avg (fun z => if r ≤ 16 * ∑ i, (if pick z i ∈ U i then 1 else 0 : ℕ)
       then (1 : ℝ) else 0) ≤ 1 / 2^(b+6)
 
+/-- For `l ≥ 36` and `v > 0`, the `SparseSampler` failure bound is `2^(-(256 * v + 6))`. -/
 @[expose] def GoodOffsets (pick : Picker travel) : Prop :=
   ∀ l v, 36 ≤ l → 0 < v → SparseSampler (pick l (rowCount v)) (256*v)
 
@@ -190,6 +194,7 @@ section
 
 namespace PolylogExtractors.Stagger
 
+/-- Split the input into rows, then split each row into 512-bit letters. -/
 @[expose] def unpackTable (r l M : ℕ) (x : Word (volume r l M)) : Table r l M :=
   fun i => Strip.unpack (Strip.unpack x i)
 
@@ -367,21 +372,27 @@ section
 
 namespace PolylogExtractors.Stagger
 
+/-- Walk seed length at the prescribed row count and fine offset width. -/
 @[expose] def walkBits (v j : ℕ) := travel (offsetBits v j) (rowCount v)
 
+/-- Seed length for the staggered read after folding, including the shared column hash. -/
 @[expose] def nextBits (v j : ℕ) := tableBits (rowCount v) (walkBits v j)
 
+/-- Combined seed length of the folded projection and staggered table read. -/
 @[expose] def longBits (v j : ℕ) := fieldBits v + nextBits v j
 
+/-- Project at the seeded field point and retain enough bits for the table. -/
 @[expose] def folded (n v j : ℕ) : Word (fieldBits v) → Word n → Word (cells v j) :=
   condense (fieldIndex v) (foldCount v j) (foldStride v) (cells v j)
 
 variable (pick : Picker travel)
 
+/-- Unpack the table, read shifted columns and concatenate their hashes. -/
 @[expose] def stagger (v j : ℕ) (r : Word (nextBits v j)) (x : Word (cells v j)) :=
   tableRead (columns v j) (pick (offsetBits v j) (rowCount v)) r
     (unpackTable (rowCount v) (offsetBits v j) (columns v j) x)
 
+/-- Fold, sample and hash the table, then retain the first `j` output bits. -/
 @[expose] def longRead : Kernel := fun n v j r x =>
   window j 0 (composed (folded n v j) (stagger pick v j) (window (longBits v j) 0 r) x)
 

@@ -312,8 +312,8 @@ namespace PolylogExtractors
 
 open Tower Arc
 
-/-- The generator already identifies the smaller field inside L. No restriction
-    on the degree of the remaining extension or on the kernel of T is needed. -/
+/-- The generator identifies the smaller field in `L`. Apart from `32*r ≤ w`,
+    no further degree bound is needed. The kernel of `T` is unrestricted. -/
 theorem Arc.graph_bound {i w r : ℕ} {L : Type} [Field L] [Fintype L]
     (hw : Fintype.card L = 2 ^ w) (hr : 1 ≤ r) (hw' : 32 * r ≤ w)
     {θ z z' : L} (h : slopePair (q i) θ z z') (T : (L × L) →+ (L × L)) :

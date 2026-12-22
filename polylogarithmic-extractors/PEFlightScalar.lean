@@ -34,8 +34,8 @@ private theorem charge {c : ℝ} {D : ℕ} (hc : 0 < c)
   rw [ht'] at ht ⊢
   linarith
 
-/-- For probabilistic rank 2^ℓ only log(2(ℓ+1)) repetitions are needed
-    at fixed slope. In particular ℓ = 0 costs a constant. -/
+/-- At fixed slope, `O(log(2(ℓ+1)))` repetitions suffice for probabilistic rank `2^ℓ`.
+    In particular `ℓ = 0` costs a constant. -/
 theorem soft_power :
     ∃ (c A : ℝ) (D : ℕ), 0 < c ∧ 0 < A ∧ 1 ≤ D ∧
     ∀ (X Y : Type) (_ : Fintype X) (_ : Fintype Y)

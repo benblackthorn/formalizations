@@ -16,9 +16,11 @@ namespace PolylogExtractors.Bin
 open Real Poisson Sampling
 variable {R J i j : ℕ} {x y : ℝ}
 
+/-- Normalized product of Poisson pieces giving binomial loss on `[j,j+1]` for `j < R`. -/
 @[expose] def branch (R j : ℕ) (x : ℝ) :=
   pieceFn j x * pieceFn (R-j-1) (R-x) / loss R
 
+/-- Derivative of the binomial deficit inside the `j`th unit interval for `j < R`. -/
 @[expose] def grad (R j : ℕ) (x : ℝ) :=
   (Poisson.slope j x * loss (R-x) - loss x * Poisson.slope (R-j-1) (R-x)) / loss R
 

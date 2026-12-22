@@ -70,12 +70,17 @@ namespace PolylogExtractors.JointCells
 
 variable {n m N g e d s u k h H r : ℕ}
 
+/-- A seeded label and a second read indexed by a label and fresh seed. -/
 structure Side (n s e g d : ℕ) where
+  /-- First seeded read producing a g-bit label from the local input. -/
   label : Word s → Word n → Word g
+  /-- Extract d further bits using the second seed and the supplied label. -/
   tail : Word e → Word g → Word n → Word d
 
 namespace Side
 
+/-- Label extraction and approximate tail uniformity given seeds, local label, observation and
+opposite input. -/
 @[expose] def Good (X : Side n s e g d) (u r : ℕ) : Prop :=
   (∃ k, k ≤ n-u-r ∧ uniformError X.label k r) ∧
   ∀ {m k : ℕ} {Y : Word s → Word m → Word g},
@@ -122,6 +127,7 @@ namespace PolylogExtractors.JointCells
 
 variable {p : CellCase}
 
+/-- Request d seed bits tolerating H changes with error exponent 10Hd. -/
 @[expose] def request (p : CellCase) (n d : ℕ) : Seed :=
   ⟨n, p.small/4, 10*p.H*d, d, p.H, p.ρ⟩
 
@@ -134,21 +140,32 @@ structure ReadPermit (p : CellCase) (n d g : ℕ) (G : Word n → Word d) : Prop
   cap : p.u+p.r ≤ p.small
   four : 4 ≤ p.H
 
+/-- Pull the ambient label and tail maps back along a support embedding. -/
 @[expose] def restrict {s g e d k n : ℕ}
     (L : Word s → Word n → Word g) (R : Word e → Word g → Word n → Word d)
     (X : Word k ↪ Word n) : Side k s e g d where
   label a x := L a (X x)
   tail b c x := R b c (X x)
 
+/-- Pair extractor data with exact length, joint seed bounds and separate read guarantees. -/
 structure PairBox (p : CellCase) where
+  /-- Seed bits used to compute both initial labels. -/
   s : ℕ
+  /-- Remaining seed bits used by both tail maps. -/
   e : ℕ
+  /-- Bit width of each label supplied to the opposite tail map. -/
   g : ℕ
+  /-- Number of tail bits extracted from the first input. -/
   a : ℕ
+  /-- Number of tail bits extracted from the second input. -/
   b : ℕ
+  /-- Joint seed computed from the concatenation of both n-bit inputs. -/
   G : Word (p.n+p.n) → Word (s+e)
+  /-- Common seeded label map applied separately to the two inputs. -/
   L : Word s → Word p.n → Word g
+  /-- Read the first input's tail using the second input's label. -/
   R : Word e → Word g → Word p.n → Word a
+  /-- Read the second input's tail using the first input's label. -/
   S : Word e → Word g → Word p.n → Word b
   len : s+e+(g+(a+(g+b))) = p.length .pair p.r
   pay : ReadPermit p (p.n+p.n) (s+e) g G
@@ -157,12 +174,19 @@ structure PairBox (p : CellCase) where
 
 /-- The sum map and its read guarantees, independent of the seed budget. -/
 structure SumRead (p : CellCase) where
+  /-- Seed bits selecting the additive label map for the sum. -/
   s : ℕ
+  /-- Seed bits reserved for the final read of the sum. -/
   e : ℕ
+  /-- Number of label bits retained alongside the seed and tail. -/
   g : ℕ
+  /-- Number of output bits supplied by the additive tail map. -/
   a : ℕ
+  /-- Derive both seed blocks from the n-bit sum alone. -/
   G : Word p.n → Word (s+e)
+  /-- Seeded additive label whose value on the sum selects the tail map. -/
   L : Word s → Word p.n → Word g
+  /-- Tail map additive in the sum for each fixed seed and label. -/
   R : Word e → Word g → Word p.n → Word a
   len : s+e+(g+a) = p.length .sum p.r
   first : ∀ X : Word p.k₁ ↪ Word p.n, (restrict L R X).Good p.u (20*p.precision)
@@ -171,6 +195,7 @@ structure SumRead (p : CellCase) where
   addL : ∀ σ x y, L σ (x+y) = L σ x + L σ y
   addR : ∀ τ c x y, R τ c (x+y) = R τ c x + R τ c y
 
+/-- Sum read data together with the joint seed guarantee and required numerical margins. -/
 structure SumBox (p : CellCase) extends SumRead p where
   pay : ReadPermit p p.n (s+e) g G
 
@@ -178,6 +203,7 @@ namespace PairBox
 
 variable (q : PairBox p)
 
+/-- Pack the prescribed seed, both labels and the two tails using opposite labels. -/
 @[expose] def atKey (z : Word (q.s+q.e)) (x y : Word p.n) : Answer p .pair :=
   let σ := (Stagger.pieces q.s q.e z).1
   let τ := (Stagger.pieces q.s q.e z).2
@@ -185,6 +211,7 @@ variable (q : PairBox p)
   let v := q.L σ y
   packPair q.len (z,v,c,q.S τ c y,q.R τ v x)
 
+/-- Evaluate the pair construction at the seed derived from concatenated inputs. -/
 @[expose] def run : Output p .pair :=
   fun w => q.atKey (q.G (Fin.append w.1 w.2)) w.1 w.2
 
@@ -194,12 +221,14 @@ namespace SumRead
 
 variable (q : SumRead p)
 
+/-- Pack the supplied seed, the sum's label and its corresponding tail. -/
 @[expose] def atKey (z : Word (q.s+q.e)) (x : Word p.n) : Answer p .sum :=
   let σ := (Stagger.pieces q.s q.e z).1
   let τ := (Stagger.pieces q.s q.e z).2
   let c := q.L σ x
   packSum q.len (z,c,q.R τ c x)
 
+/-- Evaluate the sum stored in the first coordinate, deriving the seed from that sum. -/
 @[expose] def run : Output p .sum :=
   fun w => q.atKey (q.G w.1) w.1
 
@@ -283,6 +312,7 @@ open Tower Finset
 
 variable {p r e : ℕ}
 
+/-- Binary coordinates of the field sum ∑ᵢ aᵢτ^(i+1) in the pulled-back character. -/
 @[expose] def mask (j : ℕ) (τ : Word (deg j)) (a : Word p) : Word (deg j) :=
   ∑ i, a i • power j τ i.val
 
@@ -356,6 +386,7 @@ open Finset
 
 variable {n k : ℕ}
 
+/-- Unnormalized Walsh coefficient of f at the binary frequency a. -/
 @[expose] def bias (f : Word n → ℝ) (a : Word n) : ℝ :=
   ∑ x, f x * phase a x
 

@@ -14,6 +14,7 @@ open Finset
 
 variable {n p k : ℕ} {μ : Word n → ℝ}
 
+/-- Signed difference between output mass at z and the uniform mass 2^−p. -/
 @[expose] def errorAt (μ : Word n → ℝ) (f : Word n → Word p) (z : Word p) : ℝ :=
   marginalLaw μ f z - 1/2^p
 
@@ -228,7 +229,7 @@ end PolylogExtractors.Shear
 
 end
 
-/-! ## The high-entropy linear shear with an explicit seed and evaluation program -/
+/-! ## Strong extraction by the linear shear at high entropy -/
 
 section
 
@@ -266,6 +267,7 @@ theorem permit (t : ℕ) (l : p.n ≤ t) (r : t ≤ p.n+p.n) :
   have b : 2*L p ≤ d p := by omega
   exact ⟨a.law (h.seed t l r),h.space.reserve,b,by omega,h.space.available,h.space.four⟩
 
+/-- Apply the final polynomial shear to the intermediate read selected by label c. -/
 @[expose] def readTail (k l : ℕ) (x : p.small ≤ k) (y : k ≤ p.n)
     (τ : Word (last p)) (c : Word (g p a.C)) (w : Word p.n) : Word (tail p a.C k l) :=
   Shear.R (L p) (N p a.C k) (tail p a.C k l) τ (h.middle k x y c w)
@@ -302,6 +304,7 @@ open Layout
 
 variable {A : ℕ} {a : Kit A} {p : CellCase} (h : Admit a p)
 
+/-- A `PairBox` with a joint seed, two labels and a tail from each input. -/
 @[expose] def pair : PairBox p where
   s := early p
   e := last p
@@ -317,6 +320,8 @@ variable {A : ℕ} {a : Kit A} {p : CellCase} (h : Admit a p)
   first := h.side _ _ (min_le_left _ _) h.space.x (halves p h.space.four).1
   second := h.side _ _ (min_le_right _ _) h.space.y (halves p h.space.four).2.1
 
+/-- A `SumBox` with labels additive at each fixed seed and a tail additive at each fixed seed and
+label. -/
 @[expose] def sum : SumBox p where
   s := early p
   e := last p
@@ -333,6 +338,7 @@ variable {A : ℕ} {a : Kit A} {p : CellCase} (h : Admit a p)
   addL := h.short_ok.1
   addR := h.tail_add p.k₁ (Layout.loss p) (min_le_left _ _) h.space.x
 
+/-- Select the constructed pair or sum extractor according to the input mode. -/
 @[expose] def output : (m : Mode) → Output p m
   | .pair => h.pair.run
   | .sum => h.sum.run
@@ -341,7 +347,7 @@ end PolylogExtractors.JointCells.Admit
 
 end
 
-/-! ## Edge labels retain an endpoint of small mass -/
+/-! ## Equality and addition for concatenated words -/
 
 section
 

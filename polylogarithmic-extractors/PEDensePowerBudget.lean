@@ -156,8 +156,10 @@ open Polynomial Finset
 
 variable {F : Type*} [Field F] {Q a b : ℕ} {p q : F[X]}
 
+/-- Grid of coefficients indexed by a × b exponent pairs. -/
 abbrev Array (F : Type*) (a b : ℕ) := Fin a × Fin b → F
 
+/-- Polynomial exponent i + Qj assigned to the index pair (i,j). -/
 @[expose] def place (Q : ℕ) (ij : Fin a × Fin b) : ℕ := ij.1.val + Q*ij.2.val
 
 theorem place_inj (ha : a ≤ Q) :
@@ -172,9 +174,11 @@ theorem place_inj (ha : a ≤ Q) :
   exact Prod.ext rfl (Fin.ext (Nat.eq_of_mul_eq_mul_left (by omega : 0 < Q)
     (Nat.add_left_cancel h)))
 
+/-- Form a polynomial from the array using exponents i + Qj. -/
 @[expose] def writeBox (Q : ℕ) (u : Array F a b) : F[X] :=
   ∑ ij, monomial (place Q ij) (u ij)
 
+/-- Read the coefficients at exponents i + Qj back into a rectangle. -/
 @[expose] def readBox (Q a b : ℕ) (p : F[X]) : Array F a b :=
   fun ij => p.coeff (place Q ij)
 
@@ -330,9 +334,11 @@ open Finset
 
 variable {R : Type*} [CommRing R]
 
+/-- Trace summand cleared by W^k, omitted when 2^i exceeds k. -/
 @[expose] def term (k i : ℕ) (P W : R) :=
   if 2^i ≤ k then P^(2^i) * W^(k-2^i) else 0
 
+/-- Sum the first ν trace terms with denominators cleared and powers truncated at k. -/
 @[expose] def blend (ν k : ℕ) (P W : R) := ∑ i ∈ range ν, term k i P W
 
 theorem blend_truncate {ν m H : ℕ} (P W Z : R) (hm : m ≤ H) (hZ : Z ∣ P) :
@@ -432,7 +438,7 @@ end PolylogExtractors.Dense.Weil
 
 end
 
-/-! ## The trace numerator and its values at nonpoles -/
+/-! ## The trace numerator where the denominator is nonzero -/
 
 section
 
@@ -441,7 +447,7 @@ open Polynomial Finset
 
 variable {F : Type*} [Field F] {Q H ν j : ℕ}
 
-/-- The polynomial whose nonpole roots specify the requested trace value. -/
+/-- For `2*H = 2^ν`, roots where `W` is nonzero specify the requested trace value. -/
 @[expose] def value (ν H : ℕ) (P W : F[X]) (c : F) :=
   blend ν H P W - C c * W^H
 
@@ -808,7 +814,7 @@ private theorem side (hQ : Fintype.card F = 2^ν) (hj : 1 ≤ j)
   exact_mod_cast (by rw [Nat.mul_assoc 86]; omega :
     2*((univ.filter S).card+(univ.filter E).card) ≤ 86*root ν*j + 2^ν)
 
-/-- The value of the test at a pole may be any real number of magnitude at most one. -/
+/-- At each zero of `W`, the test may take any real value of magnitude at most one. -/
 theorem character_sum (hQ : Fintype.card F = 2^ν) (hj : 1 ≤ j)
     (hP : P.natDegree ≤ j) (hW : W.natDegree ≤ j)
     (hx : rootMultiplicity x W = 1) (hne : eval x P ≠ 0)
@@ -838,11 +844,13 @@ namespace Term
 
 variable {F I : Type} [Field F] {x : F} {a : Term F} {d : ℕ}
 
+/-- The denominator has a simple root at x and the numerator is nonzero there. -/
 @[expose] def Simple (a : Term F) (x : F) :=
   rootMultiplicity x a.den = 1 ∧ eval x a.num ≠ 0
 theorem Simple.zero (h : a.Simple x) : eval x a.den = 0 :=
   (rootMultiplicity_pos'.mp (by rw [h.1]; decide)).2
 
+/-- Add rational terms over the product of their denominators. -/
 @[expose] def bulk [Fintype I] [DecidableEq I] (f : I → Term F) : Term F where
   num := ∑ i, (f i).num * (∏ j ∈ univ.erase i, (f j).den)
   den := ∏ i, (f i).den
@@ -910,6 +918,7 @@ theorem Term.simple (hs : (f i).Simple x) (hr : ∀ j, j ≠ i → (f j).Regular
 
 variable [Fintype F] [CharP F 2] {ν : ℕ}
 
+/-- One if the ν-term trace vanishes and minus one otherwise. -/
 @[expose] def χ (ν : ℕ) (x : F) := sign (Weil.tr ν x = 0)
 
 theorem chi_add (hQ : Fintype.card F = 2^ν) (x y : F) : χ ν (x+y) = χ ν x * χ ν y := by
@@ -938,6 +947,7 @@ open Polynomial Finset Classical
 
 variable {F : Type} [Field F] [Fintype F] [CharP F 2] {ν m : ℕ}
 
+/-- Binary indicator of a nonzero ν-term trace. -/
 def scalar (ν : ℕ) (x : F) : ZMod 2 := if Weil.tr ν x = 0 then 0 else 1
 
 omit [Fintype F] [CharP F 2] in
@@ -1001,7 +1011,9 @@ open Polynomial Finset Classical
 namespace Term
 variable {F : Type} [Field F] {c z : F} {a : Term F} {D : ℕ}
 
+/-- Represent zero with denominator one. -/
 @[expose] def zero (F : Type) [Field F] : Term F := ⟨0,1,one_ne_zero⟩
+/-- Weighted reciprocal c/a, defined as zero when the numerator of a vanishes identically. -/
 @[expose] def reciprocal (c : F) (a : Term F) : Term F :=
   if h : a.num = 0 then zero F else ⟨C c*a.den,a.num,h⟩
 
@@ -1029,6 +1041,7 @@ theorem reciprocal_val (c : F) (a : Term F) (z : F) :
     simp [zero,val,h]
   · simp only [val,eval_mul,eval_C,inv_div,mul_div_assoc]
 
+/-- Add a field constant while preserving the denominator. -/
 @[expose] def plus (a : Term F) (c : F) : Term F :=
   ⟨a.num+C c*a.den,a.den,a.nz⟩
 
@@ -1038,6 +1051,7 @@ theorem plus_deg (ha : a.Deg D) (c : F) : (a.plus c).Deg D :=
 theorem plus_val (h : a.Regular z) (c : F) : (a.plus c).val z = a.val z + c := by
   rw [plus,val,eval_add,eval_mul,eval_C,add_div,mul_div_cancel_right₀ _ h];rfl
 
+/-- Linear term X − c with its unique zero at c. -/
 @[expose] def linear (c : F) : Term F := ⟨X-C c,1,one_ne_zero⟩
 
 theorem linear_deg (hd : 1 ≤ D) (c : F) : (linear c).Deg D := by simp [linear,Deg,hd]

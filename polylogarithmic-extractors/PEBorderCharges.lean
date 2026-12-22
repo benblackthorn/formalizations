@@ -363,6 +363,7 @@ variable {m H n i j R : ℕ} {x z a b t p : ℝ} {w f g : ℕ → ℝ}
 
 /-- Use the smaller mean for finite counts, before undoing any reflection. -/
 @[expose] def width (H : ℕ) (z : ℝ) := 192*√(H:ℝ)*√z
+/-- Exponential moment parameter for controlling both tails of the polynomial at mean `z`. -/
 @[expose] def rate (H : ℕ) (z : ℝ) := √(H:ℝ)/(4*√z)
 
 theorem parameter (h : 1 ≤ H) (hz : (H:ℝ)/8 ≤ z) :

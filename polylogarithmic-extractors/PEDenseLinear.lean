@@ -92,6 +92,7 @@ open Finset Classical
 variable {I X : Type} [LinearOrder I] [Fintype I] [Fintype X] {μ : X → ℝ} {h L : ℕ}
   {N : X → Finset X}
 
+/-- At each index in `A`, the entry lies in an earlier entry's neighborhood. -/
 @[expose] def Earlier (N : X → Finset X) (A : Finset I) (x : I → X) :=
   ∀ i ∈ A, ∃ j, j < i ∧ x i ∈ N (x j)
 
@@ -166,6 +167,7 @@ open Finset Classical
 variable {I X : Type} [Fintype I] [LinearOrder I] [Fintype X] {μ : X → ℝ} {h L t : ℕ}
   {N : X → Finset X}
 
+/-- Indices whose entries belong to the neighborhood of some earlier entry. -/
 @[expose] def earlierSet (N : X → Finset X) (x : I → X) :=
   univ.filter fun i => ∃ j, j < i ∧ x i ∈ N (x j)
 
@@ -196,6 +198,7 @@ theorem many_earlier (hμ : Source μ h) (hN : ∀ x, (N x).card ≤ L)
       positivity
   · simp
 
+/-- Every entry lies in the neighborhood of an entry at another index. -/
 @[expose] def Bad (N : X → Finset X) (x : I → X) :=
   ∀ i, ∃ j, j ≠ i ∧ x i ∈ N (x j)
 
@@ -378,6 +381,7 @@ variable {F X Y : Type} [Field F] [Fintype F] [CharP F 2] [Fintype X] [Fintype Y
   {ν d p t h k s : ℕ} {μ : X → ℝ} {η : Y → ℝ} {ι : Y → F}
   {a : X → ℝ} {b : Y → ℝ} {u : X → F → ℝ} {K : X → Term F} {pole : X → F}
 
+/-- Indices of nonzero weight whose designated poles annul the denominator of `K y`. -/
 def candidates (a : X → ℝ) (K : X → Term F) (pole : X → F) (y : X) : Finset X :=
   univ.filter fun x => a x ≠ 0 ∧ ¬ (K y).Regular (pole x)
 
@@ -531,9 +535,11 @@ variable {v : View} {J : Type} [Fintype J] [DecidableEq J] {d m D : ℕ}
 /-- All the reciprocal denominators, evaluated at a single common field argument. -/
 abbrev Tests (v : View) (J : Type) (m : ℕ) := J → Fin m → Term v.F
 
+/-- Binary prefix of the reciprocal sum for test `j` at field argument `z`. -/
 @[expose] def values (d : ℕ) (T : Tests v J m) (z : v.F) (j : J) :=
   raw v d (fun i => (T j i).val z)
 
+/-- Single rational term summing all reciprocals with coefficient `c j` for test `j`. -/
 @[expose] def combine (c : J → v.F) (T : Tests v J m) : Term v.F :=
   Term.bulk (fun k : J × Fin m => Term.reciprocal (c k.1) (T k.1 k.2))
 
@@ -717,7 +723,9 @@ open Polynomial Finset Classical
 namespace Term
 variable {F : Type} [Field F] {k : Term F} {D : ℕ}
 
+/-- A constant rational term must have denominator one. -/
 @[expose] def Clean (k : Term F) := ∀ z, k.num = C z * k.den → k.den = 1
+/-- Rewrite constant quotients over denominator one, leaving other terms unchanged. -/
 @[expose] def clean (k : Term F) : Term F :=
   if e : ∃ z, k.num = C z*k.den then ⟨C e.choose,1,one_ne_zero⟩ else k
 
@@ -757,8 +765,10 @@ theorem Clean.plus (h : k.Clean) (c : F) : (k.plus c).Clean := by
   rw [map_sub,sub_mul,eq_sub_iff_add_eq]
   exact hz
 
+/-- The rational term is formally distinct from the translate X + x. -/
 @[expose] def Differs (k : Term F) (x : F) := k.num ≠ (X+C x)*k.den
 
+/-- Indices i where x+Pᵢ is a root of some nonzero numerator of k+Pⱼ. -/
 @[expose] def hits {m : ℕ} (k : Term F) (x : F) (P : Fin m → F) : Finset (Fin m) :=
   univ.filter fun i => ∃ j,
     (k.plus (P j)).num ≠ 0 ∧ eval (x+P i) (k.plus (P j)).num = 0
@@ -861,6 +871,7 @@ open Binary RatTest Spectrum Polynomial Finset Classical Tables
 variable {v : View} {U I : Type} [Fintype I] {m D L : ℕ}
   {p : U → Fin m → v.F} {r : U → Tests v I m} {a : U → ℝ}
 
+/-- Add the distinguished linear denominators at `none` to the rival tests. -/
 @[expose] def trial (p : U → Fin m → v.F) (r : U → Tests v I m)
     (x : U) : Tests v (Option I) m
   | none, k => Term.linear (p x k)
@@ -976,12 +987,15 @@ variable {v : View} {U Y I : Type} [Fintype I] [Fintype U] [Fintype Y]
   {D h k : ℕ} {e : U → v.F} {ι : Y → v.F} {f : U → Y → I → v.F}
   {K : U → I → Term v.F} {μ : U → ℝ} {η : Y → ℝ}
 
+/-- Indicator that every rival term differs formally from X + e(x). -/
 @[expose] def active (e : U → v.F) (K : U → I → Term v.F) (x : U) : ℝ :=
   if ∀ j, (K x j).Differs (e x) then 1 else 0
 
+/-- Every rival value differs from the distinguished sum at this input pair. -/
 @[expose] def gate (e : U → v.F) (ι : Y → v.F) (f : U → Y → I → v.F) (x : U) (y : Y) :=
   ∀ j, f x y j ≠ e x + ι y
 
+/-- Clean rational terms of degree ≤D representing rival values without poles on η's support. -/
 structure Chart (D : ℕ) (K : U → I → Term v.F) (f : U → Y → I → v.F)
     (ι : Y → v.F) (η : Y → ℝ) : Prop where
   degree : ∀ x j, (K x j).Deg D
@@ -1082,13 +1096,16 @@ variable {v : View} {U Y I : Type} [Fintype I] [Fintype U] [Fintype Y]
   {K : U → I → Term v.F} {μ : U → ℝ} {η : Y → ℝ}
 variable {d n G A m L : ℕ}
 
+/-- Place the distinguished word at `none` and rival words at `some` indices. -/
 @[expose] def pack {I : Type} (u : Word d) (w : I → Word d) : Vec (Option I) d
   | none => u
   | some j => w j
 
+/-- Binary prefix of the sum of reciprocals of z + Pᵢ. -/
 @[expose] def readout (d : ℕ) (P : Fin m → v.F) (z : v.F) :=
   raw v d (fun i => z+P i)
 
+/-- Collect the reciprocal outputs for the distinguished sum and all rival arguments. -/
 @[expose] def record (d : ℕ) (P : Fin m → v.F) (e : U → v.F) (ι : Y → v.F)
     (f : U → Y → I → v.F) (x : U) (y : Y) :=
   pack (readout d P (e x+ι y)) (fun j => readout d P (f x y j))
@@ -1139,6 +1156,7 @@ variable {v : View} {U Y I : Type} [Fintype I] [Fintype U] [Fintype Y] [Decidabl
   {h₀ k n G A m d : ℕ} {ι : Y → v.F} {p : U → Fin m → v.F} {q : U → I → Fin m → v.F}
   {μ : U → ℝ} {η : Y → ℝ} {ok : U → Prop} [DecidablePred ok]
 
+/-- Use linear denominators for both the distinguished poles and the rival lists. -/
 @[expose] def straight (p : U → Fin m → v.F) (q : U → I → Fin m → v.F)
     (x : U) : Tests v (Option I) m :=
   trial p (fun u j i => Term.linear (q u j i)) x

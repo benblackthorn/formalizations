@@ -20,6 +20,7 @@ private theorem available (n : ℕ) : ∃ p, n < p ∧ Nat.Prime p := by
   obtain ⟨p,h,hp⟩ := Nat.exists_infinite_primes (n+1)
   exact ⟨p,h,hp⟩
 
+/-- Least prime greater than `n`. -/
 def modulus (n : ℕ) := Nat.find (available n)
 
 theorem large (n : ℕ) : n < modulus n := (Nat.find_spec (available n)).1
@@ -101,8 +102,10 @@ section
 namespace PolylogExtractors.Dense.Poles
 open Finset Classical
 
+/-- Spacing that prevents quadratic residues from carrying into the index. -/
 @[expose] def step (D p : ℕ) := (2*D+2)*p
 
+/-- Encode `i` in the high part and i² modulo p in the low part. -/
 @[expose] def exponent (D p i : ℕ) := i^2%p + step D p*i
 
 variable {D p r s i j u v : ℕ}
@@ -183,6 +186,7 @@ theorem inj_cast {i j p : ℕ} (hi : i < p) (hj : j < p) :
 
 variable {I : Type} [Fintype I] {x y : I → ℕ} {p D : ℕ}
 
+/-- Loopless arrows on labels below p with distinct sources and indegree at most D. -/
 structure Arrows (p D : ℕ) (x y : I → ℕ) : Prop where
   small : ∀ i, x i < p
   target : ∀ i, y i < p
@@ -266,8 +270,10 @@ section
 namespace PolylogExtractors.Dense.Poles
 open Finset Classical
 
+/-- Two column blocks indexed by monomial degrees zero through D. -/
 abbrev Col (D : ℕ) := Fin (D+1) ⊕ Fin (D+1)
 
+/-- Exponents encoding source pole powers alone and multiplied by the target pole. -/
 @[expose] def column (D p x y : ℕ) : Col D → ℕ
   | .inl r => r.val*exponent D p x
   | .inr r => exponent D p y + r.val*exponent D p x
@@ -360,6 +366,7 @@ private theorem leading (P : J → (ZMod 2)[X]) (e : J → ℕ)
     exact coeff_eq_zero_of_natDegree_lt (by rwa [natDegree_mul_X_pow])
   exact fun h => hc (by rw [h,coeff_zero])
 
+/-- Square matrix of binary monomials on the rows selected by `r`. -/
 @[expose] def minor (e : I → Fin n → ℕ) (r : Fin n → I) :
     Matrix (Fin n) (Fin n) (ZMod 2)[X] :=
   Matrix.of (fun i j => X ^ e (r i) j)

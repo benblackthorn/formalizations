@@ -62,7 +62,7 @@ end PolylogExtractors.Maximum
 
 end
 
-/-! ## Running the profile program after inserting two precision registers -/
+/-! ## Reading any of nine input registers -/
 
 section
 
@@ -107,8 +107,11 @@ variable {A C : ℕ} {m : Mode} {T P Q : Goal → Prop} {L : Goal → ℕ}
 
 open JointCells
 
+/-- Remaining loss after recovering d bits, truncated at zero. -/
 abbrev Prev (p : Goal) (d : ℕ) := p.r - d
 
+/-- Construct a map certifying `u + r ≤ small` and attaining the profile bound plus a correction
+determined by the available moments. -/
 abbrev Quality (A C : ℕ) (m : Mode) :=
   Construct (fun i : JointCells.Allowed A C m => i.val.n)
     (fun i => i.val.length m i.val.r)
@@ -197,6 +200,7 @@ theorem delta_inj (h : 2 ≤ k) : Function.Injective (fun x : Word k => cycle x 
   rw [← Window.get x i,← Window.get y i]
   exact t _ i.isLt
 
+/-- Use the low bit to choose the next k bits or their `cycle` transform. -/
 @[expose] def bucket (k : ℕ) (x : Word n) : Word k :=
   if digit x 0 = 0 then window k 1 x else cycle (window k 1 x)
 
@@ -235,9 +239,12 @@ theorem bucket_program {x : (i : X) → Word (m i)}
   simp only [ZMod.val_eq_zero,bucket]
   split <;> rfl
 
+/-- Output width one bit below the ambient pair or sum length for positive n. -/
 @[expose] def width (mode : Mode) (n : ℕ) :=
   match mode with | .pair => n-1+n | .sum => n-1
 
+/-- For pairs, take the bucket of `x + y` followed by `x` if `r = n` and `y` otherwise. For sums,
+take the bucket of the sum in `w.1`. -/
 @[expose] def write (mode : Mode) {n : ℕ} (r : ℕ) (w : Word n × Word n) :
     Word (width mode n) :=
   match mode with
@@ -269,7 +276,9 @@ namespace PolylogExtractors.Shortfall
 
 variable {k : ℕ}
 
+/-- Zero-prefixed representative of the bucket indexed by `cycle x`. -/
 @[expose] def west (x : Word k) : Word (k+1) := Fin.cons 0 (cycle x)
+/-- One-prefixed representative sharing a bucket with `west x`. -/
 @[expose] def east (x : Word k) : Word (k+1) := Fin.cons 1 x
 
 theorem tail_cons (b : ZMod 2) (x : Word k) :

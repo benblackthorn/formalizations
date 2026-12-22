@@ -278,7 +278,7 @@ variable {a Q r : ℕ} [NeZero a]
 theorem grid_cube_card (a : ℕ) [NeZero a] : Fintype.card (Cube a) = a ^ 3 := by
   simp [Cube, Fintype.card_prod, ZMod.card, pow_succ, mul_assoc]
 
-/-- The unnormalized transform at each pair of order and frequency. -/
+/-- The unnormalized Fourier transform for each order, with frequency zero set to zero. -/
 @[expose] def familySpec (S : ZMod Q × ZMod Q → Finset (Cube a)) (x : ConePoint a Q) : ℂ :=
   spec (S x.1) x.2
 
@@ -332,6 +332,7 @@ private theorem pivot_error_bound {D N B d s : ℕ}
 
 variable {K : Type*} [Field K] {a Q r d : ℕ} [NeZero a]
 
+/-- Pivot positions of `W` in the cube ordering determined by `gridScore t`. -/
 @[expose] def orderPivots (W : Submodule K (Cube a → K)) (t : ZMod Q × ZMod Q) :
     Finset (Cube a) :=
   pivots W (gridScore t)

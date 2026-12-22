@@ -209,6 +209,8 @@ theorem optimum_zero (hc : 2 ≤ C) (a : ∀ p, T p → p.standard A C m)
   intro p t
   simp [Context.optimalBits,(h p t).1,(h p t).2]
 
+/-- Quarter-error two-bit bonus at deficit one without observations, requiring full second
+entropy for sums. -/
 @[expose] def second (m : Mode) (p : Goal) :=
   p.lack m = 1 ∧ p.u = 0 ∧ p.r = 2 ∧ (m = .pair ∨ p.k₂ = p.n)
 
@@ -310,6 +312,7 @@ theorem either (a : Decides T P) (b : Decides T Q) : Decides T (fun p => P p ∨
     by_cases h : P z.1.val <;> simp [h]
 end Decides
 
+/-- Small-deficit test for the first bonus bit that can pass even at `p.r = 0`. -/
 @[expose] def first (m : Mode) (p : Goal) :=
   p.lack m = 1 ∨ p.lack m = 2 ∧ (p.u = 0 ∨ 3 ≤ p.r) ∨
   p.lack m = 3 ∧ p.u = 0 ∧ p.r = 1

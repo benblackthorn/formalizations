@@ -119,7 +119,7 @@ end Poisson
 open Poisson
 
 /-- At one observation bit the worst allocation is unequal, with the
-    precise brackets of Sections 1 and 7. -/
+    precise brackets of Sections 1 and 10. -/
 theorem Proofs.split : OneBit := by
   obtain ⟨v,hv⟩ := exists_optimum (J := 2) (by decide) (show (0:ℝ) < 1 by norm_num)
   refine ⟨Poisson.single, (both hv).2.2.1, (both hv).2.2.2, ?_⟩

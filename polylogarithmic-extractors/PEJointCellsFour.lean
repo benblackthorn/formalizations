@@ -113,7 +113,7 @@ open Classical
 
 namespace PolylogExtractors.Quartic
 
-/-- With `a = t/s`, the two branches of the positive part leave sums of squares. -/
+/-- A sum of squares bounds both branches of the positive part. -/
 theorem pos_le (x z s a : ℝ) (hs : 0 ≤ s) :
     4*s*pos (z-x) ≤ s^2 - (2*s - 2*a*s^2)*(x-z) + (1 + 2*a^2*s^2)*(x-z)^2
       - 2*a*(x-z)^3 + 2*a^2*(x-z)^4 := by

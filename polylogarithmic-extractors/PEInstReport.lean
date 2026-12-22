@@ -15,12 +15,14 @@ open Classical Finset PolylogExtractors.Dense JointCells Maximum Density
 /-- Each input has 16k bits. The dense side has rate 3/4 or 15/16. -/
 abbrev level (k : ℕ) (high : Bool) := if high then 15*k else 12*k
 
+/-- Logarithmic scale for `16k` input bits with four additional units of slack. -/
 abbrev unitCost (k : ℕ) := scale (16*k)+4
 
 /-- The first factor absorbs the H² charge at H = 512. -/
 @[expose] def Room (M k : ℕ) :=
   64 ≤ k ∧ unitCost k ≤ k ∧ M*512^2*(unitCost k)^2 ≤ k
 
+/-- Entropies covering the required costs paired with a choice of dense-side rate. -/
 abbrev Cases (M : ℕ) := {k : ℕ // Room M k} × Bool
 
 variable {M k : ℕ}
@@ -54,11 +56,16 @@ section
 namespace PolylogExtractors.Inst
 open Classical Finset PolylogExtractors.Dense JointCells Maximum Density
 
+/-- Rate margin separating the two branches at threshold `7/8`. -/
 abbrev gap : ℝ := 1/8
 
+/-- Two `16k`-bit inputs with entropies `k` and either `12k` or `15k`. -/
 abbrev ctx (k : ℕ) (h : Bool) : Context := ⟨16*k,k,level k h,1,1⟩
+/-- Dense hash instance losing two bits beyond the observation. -/
 abbrev job (k : ℕ) (h : Bool) : HashJob := ⟨ctx k h,2⟩
+/-- Length problem at error one quarter for either dense-side rate. -/
 abbrev goal (k : ℕ) (h : Bool) : Goal := ⟨ctx k h,2⟩
+/-- Cell experiment with two bits of additional loss and 512 factorial moments. -/
 abbrev cell (k : ℕ) (h : Bool) : CellCase := ⟨ctx k h,2,512⟩
 
 variable {M k : ℕ}
@@ -156,9 +163,13 @@ open Classical Finset PolylogExtractors.Dense JointCells Maximum Density
 
 variable {M C : ℕ}
 
+/-- Entropy of the shorter uniform support before padding. -/
 abbrev short (x : Inst.Cases M) := x.1.val
+/-- Entropy of the dense input selected by the rate flag. -/
 abbrev other (x : Inst.Cases M) := level (short x) x.2
+/-- Common input width, sixteen times the smaller entropy. -/
 abbrev size (x : Inst.Cases M) := 16 * short x
+/-- Sum output length after subtracting one observed bit and two additional bits. -/
 abbrev output (x : Inst.Cases M) := short x - 3
 
 theorem common (x : Inst.Cases M) :
@@ -169,15 +180,18 @@ theorem common (x : Inst.Cases M) :
   unfold size other short
   exact ⟨by omega,by omega,by omega,le_trans (le_add_of_nonneg_right (by positivity)) c⟩
 
+/-- Use the instance’s cost bound to obtain an admissible length problem. -/
 @[expose] def brief (hc : C ≤ M) (x : Inst.Cases M) : LengthCases gap C :=
   ⟨goal (short x) x.2, (common x).1, (common x).2.1, (common x).2.2.1, (common x).2.2.2,
     pays x.1.property hc (length_cap _)⟩
 
+/-- Package the rate and cost bounds for the 512-moment error estimate. -/
 @[expose] def precise (hc : C ≤ M) (x : Inst.Cases M) : CurveCases gap C :=
   ⟨cell (short x) x.2, (common x).1, (common x).2.1, (common x).2.2.1, (common x).2.2.2,
     show 4 ≤ 512 by decide, show 4 ∣ 512 by decide,
     pays x.1.property hc (curve_cap _ x.2)⟩
 
+/-- Select the applicable rate hypothesis to construct a dense hash instance. -/
 @[expose] def mixed (hc : C ≤ M) (x : Inst.Cases M) : HashCases gap C :=
   ⟨job (short x) x.2, (common x).1, (common x).2.1, (common x).2.2.1,
     (by
@@ -199,6 +213,7 @@ open Classical Finset PolylogExtractors.Dense JointCells Maximum Density
 
 variable {d n : ℕ}
 
+/-- Push a uniform `d`-bit word through padding or truncation to length `n`. -/
 abbrev law (n d : ℕ) : Word n → ℝ := marginalLaw (fair d) (window n 0)
 
 theorem flat_law (a : d ≤ n) : Source (law n d) d ∧ Density.Triple (law n d) d 4 :=
@@ -210,7 +225,9 @@ theorem positive (a : d ≤ n) (x : Word d) : 0 < law n d (window n 0 x) := by
   simp only [law,marginalLaw,hi.eq_iff,sum_ite_eq',mem_univ,↓reduceIte,fair]
   positivity
 
+/-- Read the initial bit as a one-bit word. -/
 abbrev bits (x : Word n) := window 1 0 x
+/-- Reveal the parity of the two initial input bits. -/
 abbrev report (x y : Word n) := bits x + bits y
 
 theorem bit_witness (a : d ≤ n) (hd : 1 ≤ d) :
@@ -251,9 +268,12 @@ theorem on_parts (c : Word n → Word t) : OnParts c report 1 := by
   intro x y _
   simp [mul_ite,report]
 
+/-- Left input law with only the first `k` bits uniform. -/
 abbrev left (x : Inst.Cases M) := law (size x) (short x)
+/-- Right input law padded with zeros after the chosen dense prefix. -/
 abbrev right (x : Inst.Cases M) := law (size x) (other x)
 
+/-- Source and rate bounds with a permitted observation varying in both inputs on support. -/
 @[expose] def Valid (i : Inst.Cases M) :=
   Source (left i) (short i) ∧ Source (right i) (other i) ∧
   Density.Triple (right i) (other i) 4 ∧ Large gap (job (short i) i.2) (right i) ∧

@@ -17,6 +17,7 @@ open Tower
 variable {q n m l j : ℕ}
 variable (p : MultiShift.Plan) {u ρ : ℕ}
 
+/-- Entropy requirement on paired blocks, proportional to `(ρ+1)² L`. -/
 @[expose] def fee (ρ : ℕ) := 4096*(196*(ρ+1))^2*(1000*p.L)
 
 theorem sum_pairing (e : p.d+m=n) {ν : Word n → ℝ} {k : ℕ} (hν : Source ν k)
@@ -60,6 +61,7 @@ variable {q n m l j : ℕ}
 variable (p : MultiShift.Plan) {u ρ : ℕ}
 variable {r : ℕ} (e : p.d+r=n) (h : Weave r n (q*p.L) m)
 
+/-- Reconstruct the two inputs from the prefix and woven word before applying `F`. -/
 @[expose] def pairRow (F : Word n → Word n → ℝ) (z : Input p m) :=
   F (glue e z.1 (first h z.2)) (second h z.2)
 

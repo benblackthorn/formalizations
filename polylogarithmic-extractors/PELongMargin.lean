@@ -131,7 +131,7 @@ theorem paired (hl : ↑j ≤ x) :
   rw [sum_range_add] at h
   linarith
 
-/-- Retaining the central atom gives a useful bound for every threshold. -/
+/-- For positive mean, the central atom gives a lower bound at every threshold `a ≤ 1`. -/
 theorem modal_lower (hx : 0 < x) (ha : a ≤ 1) :
     a * pois x ⌊x⌋₊ + (1-a)/2 ≤ excess a x := by
   have hp := paired (Nat.floor_le hx.le)

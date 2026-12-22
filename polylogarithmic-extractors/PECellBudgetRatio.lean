@@ -78,6 +78,7 @@ open Tower Finset
 /-- The binary field used for the last seed. -/
 abbrev index (L : ℕ) := level (64*L)
 
+/-- Binary extension degree determining the shear's seed and final block lengths. -/
 abbrev width (L : ℕ) := deg (index L)
 
 theorem width_le {L : ℕ} (hL : 1 ≤ L) : width L ≤ 4096*L := by
@@ -125,20 +126,33 @@ namespace Layout
 
 variable (p : CellCase)
 
+/-- Precision exponent 128H times the combined input scale, observation length and loss. -/
 abbrev L := p.precision
+/-- Common error exponent 20L for the three linear reads. -/
 abbrev V := 20*L p
+/-- Seed bits reserved for the first linear read. -/
 abbrev early := 2^160 * L p
+/-- Final seed bits selecting the polynomial shear. -/
 abbrev last := Shear.width (L p)
+/-- Total joint seed length, including the shear seed. -/
 abbrev d := early p + last p
+/-- Label length sufficient to seed the long read at precision `V`. -/
 abbrev g (C : ℕ) := C * V p * readRatio (V p) p.n
+/-- Bits charged to the sources for seed, observation and additional output loss. -/
 abbrev loss := d p + p.u + p.r
+/-- First source's share of the pair loss, rounded down. -/
 abbrev first := loss p / 2
+/-- Second source's share of the pair loss, rounded up. -/
 abbrev second := loss p - first p
 
+/-- Entropy budget for the long read after reserving the label and 40L bits. -/
 abbrev K (C k : ℕ) := k - g p C - 40*L p
+/-- Long answer length after the 8V extraction loss. -/
 abbrev N (C k : ℕ) := K p C k - 8*V p
+/-- Sheared output length after subtracting the assigned loss and label length. -/
 abbrev tail (C k l : ℕ) := k - l - g p C
 
+/-- Dimension, moment and entropy bounds ensuring space for all three linear reads. -/
 structure Space (C : ℕ) : Prop where
   hn : 1 ≤ p.n
   x : p.k₁ ≤ p.n
@@ -265,14 +279,18 @@ local notation "𝔽" => ZMod 2
 variable {n m d h r l p J q : ℕ} {X Y : Type}
 variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
 
+/-- Hash parameters and output length j with scale n ≤ u and max(10j, j + 4u) ≤ k. -/
 abbrev Request := {i : Hash × ℕ // scale i.1.n ≤ i.1.u ∧
     max (10*i.2) (i.2 + 4*i.1.u) ≤ i.1.k}
 
+/-- Computable strong linear extractors using at most 2^150 · u seed bits. -/
 structure Supply where
+  /-- Seed length needed for the requested short output. -/
   size : Request → ℕ
   bound : ∀ i, size i ≤ 2^150 * i.val.1.u
   bits : Program (fun i : Request => i.val.1.n)
     (fun i => registers (i.val.1.args ++ [i.val.2])) size
+  /-- Seeded linear map producing the requested number of bits. -/
   out : (i : Request) → Word (size i) → Word i.val.1.n → Word i.val.2
   law : ∀ i, Strong (out i) i.val.1.k i.val.1.u
   cost : Program (fun z : (i : Request) × Word (size i) × Word i.val.1.n => z.1.val.1.n)
@@ -294,25 +312,35 @@ section
 open Classical
 namespace PolylogExtractors.JointCells
 
+/-- Long read parameters with `u` at least the input scale and 8u ≤ k. -/
 abbrev LongRequest := {p : Hash // scale p.n ≤ p.u ∧ 8*p.u ≤ p.k}
 
+/-- Computable strong linear extractors losing 8u bits with a logarithmic seed factor. -/
 structure LongRead (C : ℕ) where
+  /-- Seed length bounded using the precision and the ratio k/u. -/
   size : LongRequest → ℕ
   bound : ∀ i, size i ≤ C * i.val.u * readRatio i.val.u i.val.k
   bits : Program (fun i : LongRequest => i.val.n) (fun i => registers i.val.args) size
+  /-- Seeded linear map retaining k − 8u output bits. -/
   out : (i : LongRequest) → Word (size i) → Word i.val.n → Word (i.val.k - 8*i.val.u)
   law : ∀ i, Strong (out i) i.val.k i.val.u
   cost : Program (fun z : (i : LongRequest) × Word (size i) × Word i.val.n => z.1.val.n)
     (fun z => registers (z.1.val.args ++ [number z.2.1, number z.2.2]))
     (fun z => number (out z.1 z.2.1 z.2.2))
 
+/-- Joint seed generator and both strong linear extractor families for the cell construction. -/
 structure Kit (A : ℕ) where
+  /-- Positive multiplier in the joint seed entropy requirement. -/
   J : ℕ
+  /-- Positive constant controlling the long read seed length. -/
   C : ℕ
   hj : 1 ≤ J
   hc : 1 ≤ C
+  /-- Short output extractors used to generate labels. -/
   early : Comparison.Supply
+  /-- Long output extractors applied before the polynomial shear. -/
   late : LongRead C
+  /-- Computable seed map tested jointly with evaluations at changed arguments. -/
   G : (i : JointCases A J) → Word i.val.n → Word i.val.d
   law : ∀ i : JointCases A J, i.val.joint (G i)
   cost : Program (fun z : (i : JointCases A J) × Word i.val.n => z.1.val.n)

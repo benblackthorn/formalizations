@@ -103,7 +103,7 @@ end PolylogExtractors.JointChanges
 
 end
 
-/-! ## Conditioning a binomial count at its integer mean -/
+/-! ## Positivity of the binomial masses -/
 
 section
 
@@ -161,6 +161,7 @@ open Classical Finset
 
 namespace PolylogExtractors
 
+/-- For `u ≤ q` the binomial optimum admits cell means at most `2^r + 1`. -/
 @[expose] def BinOpt : Prop :=
   ∀ {u q r : ℕ}, u ≤ q → ∃ z : Fin (2^u) → ℝ, Feasible ((2:ℝ)^r) z ∧
     (∀ i, z i ≤ (2:ℝ)^r + 1) ∧

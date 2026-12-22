@@ -104,6 +104,7 @@ section
 namespace PolylogExtractors.JointCells
 open Layout
 
+/-- Uniform computations and polynomial bounds for all seven numerical cell parameters. -/
 structure File {X : Type} (N : X → ℕ) (v : X → ℕ → ℕ) (p : X → CellCase) : Prop where
   n : Small N v (fun x => (p x).n)
   x : Small N v (fun x => (p x).k₁)

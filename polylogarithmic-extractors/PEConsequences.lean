@@ -7,7 +7,7 @@ noncomputable section
 
 /-! # Consequences of the common parameter choices -/
 
-/-! ## One threshold constant for observed outputs and changes of both sources -/
+/-! ## A common exponent for observed outputs and changes of both sources -/
 
 section
 

@@ -157,6 +157,7 @@ namespace PolylogExtractors.SplitState
 namespace Gather
 variable {X Y U : Type} [Fintype X] [Fintype Y] [Fintype U] [Nonempty U] {q k : ℕ}
 
+/-- Ordered list of k local values to gather at one transcript leaf. -/
 abbrev Bundle (k : ℕ) (U : Type) := Fin k → U
 
 theorem send (S : Finset (Fin k)) (a : S.card ≤ k/2)
@@ -264,9 +265,11 @@ namespace Code
 variable {n m t c h : ℕ} {δ : ℝ} {D : Decoder n m} {E : Encoder n m t}
     {T : Type} [Fintype T] {H : Word n → Word n → T}
 
+/-- Encoded and uniform expected charges sum to at most δ for every message. -/
 @[expose] def Toll (E : Encoder n m t) (P : Table n ℝ) (δ : ℝ) :=
   ∀ z, sample E z P + ambient P ≤ δ
 
+/-- A nonnegative charge that is at least one wherever the two tables differ. -/
 @[expose] def agrees {U : Type} (F G : Table n U) (P : Table n ℝ) :=
   ∀ x y, 0 ≤ P x y ∧ (F x y ≠ G x y → 1 ≤ P x y)
 

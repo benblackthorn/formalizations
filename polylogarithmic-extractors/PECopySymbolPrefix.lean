@@ -43,6 +43,7 @@ theorem PairTest.bounded (h : PairTest μ a b ε) (z z' : Word k)
 theorem count_pos (e : WordPair n → Word a × Word b) (T : Finset (WordPair n)) (i) :
     0 ≤ count e T i := sum_nonneg fun _ _ => by split <;> norm_num
 
+/-- Nonnegative part of the correction 1−Tc²/3 in the discrepancy bound for one bin. -/
 @[expose] def factor (c T : ℝ) := max 0 (1-T*c^2/3)
 
 theorem factor_unit {T : ℝ} (c : ℝ) (h : 0 ≤ T) : factor c T ≤ 1 :=

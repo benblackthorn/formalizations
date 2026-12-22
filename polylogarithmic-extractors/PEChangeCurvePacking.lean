@@ -7,7 +7,7 @@ noncomputable section
 
 open PolylogExtractors.Labels renaming chunk → fiber
 
-/-! # Passing a test to a sampled representative of each nonempty fiber -/
+/-! # Choosing a representative of each nonempty fiber for a weighted test -/
 
 section
 
@@ -16,10 +16,12 @@ namespace PolylogExtractors.ChangeCurve.Hybrid
 
 variable {X Y I U W : Type} {k n m d r t s j : ℕ} {p : Seed}
 
-/-- An entropy bound on the image of the uniform law on a finite set. -/
+/-- A fiber bound giving min-entropy at least `k` for the image of the uniform law
+on `A` when `A` is nonempty. -/
 @[expose] def cap (A : Finset X) (f : X → Word n) (k : ℕ) :=
   ∀ u, (2:ℝ)^k * ((A.filter (fun x => f x = u)).card:ℝ) ≤ A.card
 
+/-- On the support of `μ`, `σ` chooses a preimage under `f` inside `A`. -/
 @[expose] def lifts (A : Finset X) (f : X → Word n)
     (μ : Word n → ℝ) (σ : Word n → X) :=
   ∀ x, μ x ≠ 0 → σ x ∈ A ∧ f (σ x) = x
@@ -80,9 +82,11 @@ variable {X Y I U W : Type} {k n m d r t s j : ℕ} {p : Seed}
 
 open JointChanges.Compare Tables
 
+/-- Every separate pullback is a conjunction of admissible level tests for the seed. -/
 @[expose] def Screen (p : Seed) (C : X → Y → Prop) :=
   ∀ (σ : Word p.n → X) (τ : Word p.n → Y), Gate p (fun x y => C (σ x) (τ y))
 
+/-- Unnormalized sum of `F` over the rectangle `A × B`. -/
 @[expose] def box (A : Finset X) (B : Finset Y) (F : X → Y → ℝ) :=
   ∑ x ∈ A, ∑ y ∈ B, F x y
 
@@ -145,14 +149,16 @@ section
 open Classical Finset
 namespace PolylogExtractors.ChangeCurve
 
-/-- The logarithmic branch of the seed construction, with a bound on every
-Boolean function of its output. -/
+/-- Parameters for the logarithmic branch of the seed construction. -/
 abbrev SeedDomain (C : ℕ) :=
   {p : Seed // 1 ≤ p.n ∧ 1 ≤ p.d ∧ p.k ≤ p.n ∧ C*p.price*(p.ρ+scale p.n^2)^2 ≤ p.k}
 
+/-- Uniform joint seed family with probabilistic rank bounds for every Boolean output test. -/
 structure RankSeed where
+  /-- Constant shared by the entropy hypothesis and the log rank conclusion. -/
   C : ℕ
   pos : 1 ≤ C
+  /-- Seed generator for each admissible parameter choice, evaluated on the input sum. -/
   G : (j : SeedDomain C) → Word j.val.n → Word j.val.d
   guarantee : ∀ i : SeedDomain C, i.val.joint (G i)
   low : ∀ (i : SeedDomain C) (A : Word i.val.d → Prop),
@@ -177,6 +183,7 @@ variable {X Y I U W : Type} {k n m d r t s j : ℕ} {p : Seed}
 open Predict JointChanges.Compare
 variable {C D : X → Y → Prop} {v u : ℕ}
 
+/-- The context remains admissible after adjoining any `Easy` predicate of exponent `u`. -/
 @[expose] def Accepts (p : Seed) (C : X → Y → Prop) (u : ℕ) :=
   ∀ D : X → Y → Prop, Easy p.n D u → Screen p (fun x y => C x y ∧ D x y)
 
@@ -207,17 +214,25 @@ variable {X Y I U W : Type} {k n m d r t s j : ℕ} {p : Seed}
 
 /-- A short seed with all of its comparison parameters. -/
 structure Wheel (n d : ℕ) where
+  /-- Generator applied to the original and substituted sums. -/
   G : Word n → Word d
+  /-- Required min-entropy of each summand for the comparison. -/
   k : ℕ
+  /-- Exponent of the error bound for the joint seed. -/
   a : ℕ
+  /-- Maximum number of substituted evaluations retained in the comparison. -/
   R : ℕ
+  /-- Rank parameter for the level signs in a product test. -/
   ρ : ℕ
   correct : Seed.joint ⟨n,k,a,d,R,ρ⟩ G
 
+/-- Bundle the generator’s dimensions and comparison bounds into a seed request. -/
 @[expose] def Wheel.call (S : Wheel n d) : Seed := ⟨n,S.k,S.a,d,S.R,S.ρ⟩
+/-- Error allowance `1 / 2^S.a` for one joint seed comparison. -/
 @[expose] def Wheel.ε (S : Wheel n d) : ℝ := 1/2^S.a
 theorem Wheel.pos (S : Wheel n d) : 0 < S.ε := by unfold ε; positivity
 
+/-- Indicator of `P` at `z` with values in the reals. -/
 @[expose] def hit {α : Type} (P : α → Prop) (z : α) : ℝ := if P z then 1 else 0
 
 theorem hit_bound {α : Type} (P : α → Prop) (z : α) : 0 ≤ hit P z ∧ hit P z ≤ 1 := by
@@ -227,31 +242,46 @@ theorem hit_bound {α : Type} (P : α → Prop) (z : α) : 0 ≤ hit P z ∧ hit
 theorem avg_hit_bound (P : Word d → Prop) : 0 ≤ avg (hit P) ∧ avg (hit P) ≤ 1 :=
   ⟨Avg.nonneg (fun z => (hit_bound P z).1),Avg.le (fun z => (hit_bound P z).2)⟩
 
-/-- The tags to be retained never include the distinguished sum. -/
+/-- A distinguished sum and the sites whose tags are tested. -/
 structure Chart (S : Wheel n d) (I X Y : Type) where
+  /-- First input’s contribution to the distinguished sum. -/
   l : X → Word n
+  /-- Second input’s contribution to the distinguished sum. -/
   r : Y → Word n
+  /-- Left contribution to each of the retained site arguments. -/
   f : I → X → Word n
+  /-- Right contribution to each of the retained site arguments. -/
   g : I → Y → Word n
+  /-- Joint event retained throughout the comparisons, such as prescribed observation values. -/
   context : X → Y → Prop
+  /-- Predicate imposed on the first generator’s output at each retained site. -/
   tag : I → Word d → Prop
+  /-- Predicate whose bias is measured at the distinguished sum. -/
   target : Word d → Prop
 
 namespace Chart
 variable {S : Wheel n d} {e : ℕ} (q : Chart S I X Y)
 
+/-- Distinguished argument formed by adding the two original contributions. -/
 @[expose] def origin (x : X) (y : Y) := q.l x + q.r y
+/-- Argument obtained from the substituted contributions at site `i`. -/
 @[expose] def atSite (i : I) (x : X) (y : Y) := q.f i x + q.g i y
+/-- The first generator’s outputs satisfy all prescribed site predicates. -/
 @[expose] def core (x : X) (y : Y) := ∀ i, q.tag i (S.G (q.atSite i x y))
+/-- Original target indicator centered at its probability under a uniform seed word. -/
 @[expose] def slope (x : X) (y : Y) := hit q.target (S.G (q.origin x y)) - avg (hit q.target)
 
+/-- The second generator satisfies the prescribed color tests at sites in `E`. -/
 @[expose] def colors (T : Wheel n e) (E : Finset I) (b : I → Word e → Prop)
     (x : X) (y : Y) := ∀ i ∈ E, b i (T.G (q.atSite i x y))
 
+/-- Centered target indicator restricted by the context, auxiliary event, tags and retained
+colors. -/
 @[expose] def score (T : Wheel n e) (E : Finset I) (b : I → Word e → Prop)
     (D : X → Y → Prop) (x : X) (y : Y) : ℝ :=
   if q.context x y ∧ D x y ∧ q.core x y ∧ q.colors T E b x y then q.slope x y else 0
 
+/-- Wherever `D` holds in the rectangle, every site avoids the distinguished argument. -/
 @[expose] def excludes (D : X → Y → Prop) (A : Finset X) (B : Finset Y) :=
   ∀ x ∈ A, ∀ y ∈ B, D x y → ∀ i, q.atSite i x y ≠ q.origin x y
 
@@ -281,6 +311,7 @@ namespace PolylogExtractors.ChangeCurve.Blocks
 
 variable {X C : Type} [Fintype X] [Fintype C] {A : Finset X} {H : X → C} {R : ℕ}
 
+/-- Hash value and block index, allowing one extra block per fiber beyond full groups. -/
 abbrev Column (A : Finset X) (H : X → C) (R : ℕ) :=
   Σ c : C, Fin ((fiber A H c).card / R + 1)
 
@@ -352,7 +383,9 @@ variable {X C : Type} [Fintype X] [Fintype C] {A : Finset X} {H : X → C} {R : 
 /-- Every occupied slot decodes to its original point. Padding the unused slots
     makes the source law at each address a genuine uniform source. -/
 structure Pack (A : Finset X) (H : X → C) (R : ℕ) where
+  /-- Assign each point a column in its hash fiber and a slot within it. -/
   code : A → Column A H R × Fin R
+  /-- Decode a slot across columns injectively, including padding at unused positions. -/
   slot : Fin R → Column A H R → X
   inj : Function.Injective code
   left : ∀ i, Function.Injective (slot i)
@@ -379,6 +412,7 @@ theorem packing (e : 2*Fintype.card C ≤ Fintype.card X) (r : 2 ≤ R)
 namespace Pack
 variable (p : Pack A H R) {i : Fin R} {b : Column A H R}
 
+/-- The column and slot encode an actual point of `A`. -/
 @[expose] def filled (i : Fin R) (b : Column A H R) := (b,i) ∈ Set.range p.code
 
 omit [Fintype X] [Fintype C] in

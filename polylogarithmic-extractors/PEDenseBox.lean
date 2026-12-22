@@ -68,13 +68,17 @@ open Polynomial Finset Classical
 
 /-- A degree cap for every binary polynomial used in the minors, per squared list size. -/
 @[expose] def cost (D : ℕ) := (2*D+2)*(D+1)*(2*D+2)*(4*(D+1))
+/-- Pole incidence bound for nonconstant, nonidentity rational maps of degree at most D. -/
 @[expose] def limit (D : ℕ) := (D+2)*(2*D+2)^2 + (D+1)
+/-- Least prime exceeding m + 2D for the pole exponents. -/
 @[expose] def primeFor (D m : ℕ) := modulus (m+2*D)
+/-- Pole obtained by raising θ to the exponent encoding index `i`. -/
 @[expose] def point (v : Binary.View) (D m : ℕ) (i : Fin m) : v.F :=
   v.θ ^ exponent D (primeFor D m) i.val
 
 variable {D m : ℕ} {v : Binary.View}
 
+/-- Positive degree and list size with all minor degrees below `v.width`. -/
 structure Room (v : Binary.View) (D m : ℕ) : Prop where
   positive : 1 ≤ D
   size : 1 ≤ m
@@ -143,6 +147,7 @@ open Polynomial Finset Classical
 
 variable {D m : ℕ} {v : Binary.View}
 
+/-- Coefficients of `P` and `W` through degree D in separate column blocks. -/
 @[expose] def coeffs (P W : v.F[X]) : Col D → v.F
   | .inl i => P.coeff i
   | .inr i => W.coeff i
@@ -228,8 +233,8 @@ theorem fixed_count {U W : F[X]} (hp : U.natDegree ≤ D) (hw : W.natDegree ≤ 
     exact he i h
   rw [natDegree_X]; omega
 
-/-- Indexed family in which a nonconstant nonidentity map has few incidences.
-Even denominator zeros count if the corresponding equation holds. -/
+/-- For a nonconstant map other than the identity, few source indices have a target
+in the family. Count each source index once, even at a common zero. -/
 @[expose] def Sparse (D L : ℕ) (P : Fin m → F) : Prop :=
   ∀ U W : F[X], U.natDegree ≤ D → W.natDegree ≤ D → W ≠ 0 →
     (∀ z, U ≠ C z * W) → U ≠ X*W →
@@ -301,25 +306,33 @@ theorem embed_inj (hv : n ≤ v.len) : Function.Injective (embed (n:=n) v) := by
   have ht := congrFun h ⟨i.val,i.isLt.trans_le hv⟩
   simpa only [window,Nat.zero_add,Window.get] using ht
 
+/-- First `d` binary coordinates of the sum of field reciprocals. -/
 @[expose] def raw (v : View) (d : ℕ) (z : Fin m → v.F) : Word d :=
   window d 0 (v.coord (∑ i, (z i)⁻¹))
 
+/-- Reciprocal seed with the embedded input translated by each pole. -/
 @[expose] def shifted (v : View) (d : ℕ) (P : Fin m → v.F) (x : Word n) :=
   raw v d (fun i => embed v x + P i)
 
+/-- First `d` coordinates of the embedded input's field inverse. -/
 @[expose] def one (R d : ℕ) (x : Word n) :=
   shifted (menu n R) d (fun _ : Fin 1 => 0) x
 
+/-- Reciprocal seed using `m` explicit poles for degree bound `D`. -/
 @[expose] def many (R d D m : ℕ) (x : Word n) :=
   shifted (menu n R) d (Poles.point (menu n R) D m) x
 
+/-- Field element encoded by 2^n, outside the input image when n < `v.len`. -/
 @[expose] def outside (v : View) (n : ℕ) : v.F := v.read (2^n)
 
+/-- Reciprocal seed with denominators y + Pᵢ(x + `outside v n`) in field coordinates. -/
 @[expose] def paired (v : View) (d : ℕ) (P : Fin m → v.F) (x y : Word n) :=
   raw v d (fun i => embed v y + P i * (embed v x + outside v n))
 
+/-- One more pole than the degree-one incidence bound. -/
 abbrev pairCount := Poles.limit 1 + 1
 
+/-- Two-input reciprocal seed using degree-one poles and an extra embedding bit. -/
 @[expose] def pairs (R d : ℕ) (x y : Word n) :=
   paired (menu (n+1) R) d (Poles.point (menu (n+1) R) 1 pairCount) x y
 

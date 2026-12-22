@@ -133,13 +133,14 @@ theorem test_maps (p : X → ℝ) (q : Y → ℝ) (a : X → U) (b : Y → V) (F
 variable {e f l h g : ℕ} {mul : Word f → Word f → Word f}
   {c : Word (e/2) → Word e → Word f}
 
+/-- Product of binary character values on the tagged products of sitewise sums. -/
 @[expose] def tagPhase (mul : Word f → Word f → Word f) (c : Word (e/2) → Word e → Word f)
     (i : Fin h ↪ Word (e/2)) (β : Fin h → Word f →ₗ[ZMod 2] ZMod 2)
     (x y : TagInput e f l h) : ℝ :=
   ∏ j, sign (β j (taggedProduct mul c (i j) (x j + y j)) = 0)
 
-/-- Tag values may be different functions on the two input spaces.
-No condition is imposed on sites outside the chosen half. -/
+/-- The two inputs may supply addresses and data through different maps.
+    The marginal bounds apply only on the selected half. -/
 theorem tag_maps (hc : TagCorrelation l mul c) (hg : 1 ≤ g) (he : g = (h+1)/2)
     (hw : 2*g ≤ 2^(e/2)) (i : Fin h ↪ Word (e/2)) (G : Fin g ↪ Fin h)
     (β : Fin h → Word f →ₗ[ZMod 2] ZMod 2) (hb : ∀ j, β j ≠ 0)
@@ -195,8 +196,10 @@ theorem trim_rectangle {δ : ℝ} (hd : 0 < δ) (M : X → Y → ℝ)
     exact small.trans (b.trans t)
   exact small.trans (a.trans s)
 
+/-- Error allowance decaying exponentially in the selected sites' total address length. -/
 @[expose] def tagError (g e : ℕ) : ℝ := (2:ℝ)^(-(tagSlack * g * e / 2))
 
+/-- Marginal mass cap before conditioning, including the factor `tagError g e`. -/
 @[expose] def rawBound (g e w : ℕ) : ℝ :=
   (2:ℝ)^(-((1-tagSlack) * g * w)) * tagError g e
 

@@ -99,7 +99,7 @@ end PolylogExtractors
 
 end
 
-/-! ## A seed comparison indexed by any finite list -/
+/-! ## The test for a finite list of changes -/
 
 section
 
@@ -111,10 +111,7 @@ namespace Tables
 
 open Finset
 
-variable {A X Y I : Type} {n m k d : ℕ}
-
-variable [Fintype I] (p : Seed) {G : Word p.n → Word p.d}
-    {μ ν : Word p.n → ℝ}
+variable {I : Type} [Fintype I] (p : Seed)
 
 /-- Test on the disclosed input and the main and changed values of the table. -/
 @[expose] def changeView (G : Word p.n → Word p.d)
@@ -143,13 +140,9 @@ namespace Compression
 
 open Finset Tower
 
-variable {m l j n k d r a p R t u v b : ℕ}
-
 open Shift Replace
 
-variable {s h c L V : ℕ} {μ ν ω : Word n → ℝ}
-  {F : Word n → Word n → ℝ} {σ : Word n → Word s} {f g : Changes n r}
-  {C : Word l → Word (deg j+deg j) → Word d} {T : Word n → Event r d}
+variable {m l n k d r s : ℕ} {μ : Word n → ℝ}
 
 /-- The original input followed by all changes on one side. -/
 @[expose] def side (f : Changes n r) (x : Word n) : Bundle r n
@@ -168,65 +161,12 @@ variable {s h c L V : ℕ} {μ ν ω : Word n → ℝ}
     (o : Bundle r s) (x y : Word n) :=
   choice σ f g x y = o ∧ distinct f g x y
 
-end Compression
-end PolylogExtractors
-
-end
-
-/-! ## The estimate with one tuple of selector values fixed -/
-
-section
-
-open Classical
-
-namespace PolylogExtractors
-
-namespace Compression
-
-open Finset Tower
-
-variable {m l j n k d r a p R t u v b : ℕ}
-
-open Shift Replace
-
-variable {s h c L V : ℕ} {μ ν ω : Word n → ℝ}
-  {F : Word n → Word n → ℝ} {σ : Word n → Word s} {f g : Changes n r}
-  {C : Word l → Word (deg j+deg j) → Word d} {T : Word n → Event r d}
-
-variable {i : ℕ} {E : Word s → Word n → Word (deg i+deg i)}
-  {o : Bundle r s} {U V' : Finset (Word n)}
-
 /-- Compression on one side for a fixed selector tuple. -/
 @[expose] def firstStage (E : Word s → Word n → Word m) (f : Changes n r)
     (o : Bundle r s) (u : Marks r) (x : Word n) :=
   E (o u) (side f x u)
 
-end Compression
-end PolylogExtractors
-
-end
-
-/-! ## The selector avoids heavy output atoms on both sides -/
-
-section
-
-open Classical
-
-namespace PolylogExtractors
-
-namespace Compression
-
-open Finset Tower
-
-variable {m l j n k d r a p R t u v b : ℕ}
-
-open Shift Replace
-
-variable {s h c L V : ℕ} {μ ν ω : Word n → ℝ}
-  {F : Word n → Word n → ℝ} {σ : Word n → Word s} {f g : Changes n r}
-  {C : Word l → Word (deg j+deg j) → Word d} {T : Word n → Event r d}
-
-variable {E : Word s → Word n → Word m}
+/-! ## The uniform seed discrepancy and a weaker entropy bound -/
 
 theorem gap (a : Source μ k) (E : Word s → Word n → Word m) (t : Word s) (y : Word m) :
     TV.gap (fair s) μ (fun _ _ => 1) (fun t _ => t) E t y =
@@ -245,32 +185,7 @@ theorem source_mono {X : Type} [Fintype X] {p : X → ℝ} {q : ℕ}
   ⟨a.1,a.2.1,fun x => (a.2.2 x).trans
     (one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) h))⟩
 
-end Compression
-end PolylogExtractors
-
-end
-
 /-! ## The score of a single test in the original law -/
-
-section
-
-open Classical
-
-namespace PolylogExtractors
-
-namespace Compression
-
-open Finset Tower
-
-variable {m l j n k d r a p R t u v b : ℕ}
-
-open Shift Replace
-
-variable {s h c L V : ℕ} {μ ν ω : Word n → ℝ}
-  {F : Word n → Word n → ℝ} {σ : Word n → Word s} {f g : Changes n r}
-  {C : Word l → Word (deg j+deg j) → Word d} {T : Word n → Event r d}
-
-variable {i : ℕ} {E : Word s → Word n → Word (deg i+deg i)} {G : Word n → Word d}
 
 /-- One map on sums, used also on every changed argument. -/
 @[expose] def output (i j : ℕ) (σ : Word n → Word s)
@@ -332,15 +247,9 @@ namespace Compression
 
 open Finset Tower
 
-variable {m l j n k d r a p R t u v b : ℕ}
-
 open Shift Replace
 
-variable {s h c L V : ℕ} {μ ν ω : Word n → ℝ}
-  {F : Word n → Word n → ℝ} {σ : Word n → Word s} {f g : Changes n r}
-  {C : Word l → Word (deg j+deg j) → Word d} {T : Word n → Event r d}
-
-variable {i : ℕ} {E : Word s → Word n → Word (deg i+deg i)} {G : Word n → Word d}
+variable {n d r : ℕ}
 
 theorem witness (G : Word n → Word d) (μ ν : Word n → ℝ) (f g : Changes n r)
     (F : Word n → Word n → ℝ) (ω : Word n → ℝ) :

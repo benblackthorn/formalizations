@@ -24,9 +24,11 @@ variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽
 variable (E : Word w →ₗ[𝔽] Word m)
 variable (P : A.Index → Prop) (f : Y → Word m → (Fin r → Word m) → ℝ)
 
+/-- Apply the final linear map to the actual long answer at mark `j`. -/
 @[expose] def result (x : X) (y : Y) (j : Marks r) :=
   E (A.words R O (A.log.atPair x y) j (U x y))
 
+/-- Test a candidate output against recorded rivals only on safe histories satisfying `P`. -/
 @[expose] def terminal (S : X → Finset (Word n)) (J q : ℕ)
     (i : A.Index × Bundle r w) (x : X) (y : Y) (z : Word m) : ℝ :=
   (if P i.1 ∧ A.safe R O (S x) J q i.1 univ then 1 else 0) *
@@ -75,14 +77,17 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 namespace Reads
 variable (R : Reads l w d)
 
+/-- Use the long answer's head as the key for reading that same answer. -/
 @[expose] def nextKey (z : Word l) (a : Word d) :=
   let W := R.draw a z
   R.short (R.head W) W
 
+/-- Key after iterating on the same input from initial key `a`. -/
 @[expose] def run (z : Word l) (a : Word d) : ℕ → Word d
   | 0 => a
   | t+1 => R.nextKey z (run z a t)
 
+/-- Project the long answer obtained after `t` key updates. -/
 @[expose] def output (E : Word w →ₗ[𝔽] Word m) (t : ℕ) (z : Word l) (a : Word d) :=
   E (R.draw (R.run z a t) z)
 
@@ -180,8 +185,6 @@ theorem centered (x y : Word d) :
   congr 1
   simp [avg]
 
-variable {f g : Word m → Word d} {ε : ℝ}
-
 end PolylogExtractors.AdviceLift
 
 end
@@ -198,6 +201,7 @@ local notation "𝔽" => ZMod 2
 variable {n m d h r l w v p J q H : ℕ} {X Y : Type}
 variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
 
+/-- Every normalized Walsh coefficient, including the constant term, has magnitude at most ε. -/
 @[expose] def SmallBias (F : Word n → ℝ) (ε : ℝ) : Prop :=
   ∀ c, |avg fun z => phase c z * F z| ≤ ε
 

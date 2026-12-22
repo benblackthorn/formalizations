@@ -60,6 +60,7 @@ open Ordered
 
 variable {X Y : Type} [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] {U j : ℕ}
 
+/-- Enumerate s in U slots, activating none if s exceeds capacity. -/
 @[expose] def slots (U : ℕ) (s : Finset X) :
     Slots (Fin U) (fun x => x ∈ s ∧ s.card ≤ U) := Classical.choice (by
   apply Slots.exists_slots
@@ -285,6 +286,7 @@ variable {p : Seed} {G : Word p.n → Word p.d}
   {μ : Word n → ℝ} {ν : Word m → ℝ}
   {X : Word n → Word p.n} {Y : Word m → Word p.n}
 
+/-- Weighted seed discrepancy when observations equal o and changed sums avoid the original. -/
 @[expose] def probe (G : Word p.n → Word p.d) (X : Word n → Word p.n)
     (Y : Word m → Word p.n) (s : Word p.d) (k : Fin (j+1)) (f : Changes n j)
     (g : Changes m j) (A : Word n → Word m → Word u) (o : Word u)
@@ -320,7 +322,7 @@ end PolylogExtractors.JointCells
 
 end
 
-/-! ## The address of every competing pair uses separate changes -/
+/-! ## Separate changes for competing pairs at fixed local labels -/
 
 section
 
@@ -331,25 +333,32 @@ open Ordered
 
 variable {p : CellCase} {m : Mode} (q : Frame p m) {j : ℕ}
 
+/-- One slot address in each factor of a rectangular fiber. -/
 abbrev Ticket := Fin q.U × Fin q.U
+/-- Ordered list of j slot pairs for selecting competing points. -/
 abbrev ListAt (j : ℕ) := Fin j → q.Ticket
 
+/-- First-coordinate changes read from ticket addresses at a fixed right label. -/
 @[expose] def getX (s : q.Key) (t : q.ListAt j) (b : Word q.g) : Changes p.k₁ j :=
   fun i x => (slots q.U (q.fst s b x)).read (t i).1
 
+/-- Second-coordinate changes read from ticket addresses at a fixed left label. -/
 @[expose] def getY (s : q.Key) (t : q.ListAt j) (a : Word q.g) : Changes p.k₂ j :=
   fun i y => (slots q.U (q.snd s a y)).read (t i).2
 
+/-- Check first fiber size v+1, distinct ticket pairs and active first slots. -/
 @[expose] def loadX (s : q.Key) (t : q.ListAt j) (v : Fin q.U)
     (b : Word q.g) (x : Word p.k₁) : ℝ :=
   if (q.fst s b x).card = v.val+1 ∧ Function.Injective t ∧
       ∀ i, (slots q.U (q.fst s b x)).live (t i).1 then 1 else 0
 
+/-- Retain the row weight when second slots are active and the rectangle fits. -/
 @[expose] def loadY (s : q.Key) (t : q.ListAt j) (v : Fin q.U) (w : p.Row m → ℝ)
     (o : Word p.u) (a : Word q.g) (y : Word p.k₂) : ℝ :=
   if (v.val+1)*(q.snd s a y).card ≤ q.U ∧
       ∀ i, (slots q.U (q.snd s a y)).live (t i).2 then w (p.tag m y,o) else 0
 
+/-- Weighted seed comparison for prescribed tickets and a proposed first fiber size. -/
 @[expose] def ticket (A : Obs p) (w : p.Row m → ℝ)
     (s : q.Key) (o : Word p.u) (k : Fin (j+1)) (t : q.ListAt j)
     (v : Fin q.U) (z : Point p) : ℝ :=
@@ -372,6 +381,7 @@ theorem loadY_ok (s : q.Key) (t : q.ListAt j) (v : Fin q.U)
   · exact h _
   simp
 
+/-- Competing pairs obtained by reading the two slot addresses of each ticket. -/
 @[expose] def entry (s : q.Key) (z : Point p) (t : q.ListAt j) : Fin j → Point p :=
   fun i => (q.getX s t (q.right s z.2) i z.1,q.getY s t (q.left s z.1) i z.2)
 

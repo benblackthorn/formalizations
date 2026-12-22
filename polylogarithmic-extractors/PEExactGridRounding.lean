@@ -16,12 +16,16 @@ namespace PolylogExtractors.Mosaic
 /-- Reciprocal of the slack δ in the folded list estimate. -/
 @[expose] def slackDen : ℕ := 10000 * 3^36
 
+/-- Whole bits reserved from width `a` by the folded list slack. -/
 @[expose] def lostBits (a : ℕ) := a/slackDen
 
+/-- Pivot threshold one above the integer quotient of `H` by `a`. -/
 @[expose] def pivotCount (a H : ℕ) := H / a + 1
 
+/-- Failure threshold covering `100 * H` bits when `lostBits a` is positive. -/
 @[expose] def failCount (a H : ℕ) := 100*H/lostBits a + 1
 
+/-- Maximum number of prescribed empty rows budgeted at precision `H`. -/
 @[expose] def emptyCount (H : ℕ) := 100000*H
 
 variable {a H : ℕ}
@@ -80,6 +84,7 @@ section
 
 namespace PolylogExtractors.Mosaic
 
+/-- Size and width conditions ensuring the reserved bits cover `n^20` possibilities. -/
 structure IndexRange (n a : ℕ) : Prop where
   large : 100000 ≤ n
   scale : 2*slackDen ≤ a
@@ -108,6 +113,7 @@ theorem IndexRange.normalizer (h : IndexRange n a) {s : ℕ} (hs : s ≤ n) : 32
   rw [sq]
   exact Nat.mul_le_mul (by have := h.large; omega) hs
 
+/-- Exceptional index allowance after reserving `lostBits a` bits twice. -/
 @[expose] def exceptions (a : ℕ) := 2^(a-2*lostBits a)
 
 theorem IndexRange.identity (h : IndexRange n a) :
@@ -143,15 +149,22 @@ section
 
 namespace PolylogExtractors.Mosaic.Joint
 
+/-- Multiplier converting the sparse row threshold `m` into the batch size. -/
 @[expose] def ratio := 256 * slackDen
+/-- Batch size chosen to tolerate up to `3 * m` deletions. -/
 @[expose] def batch (m : ℕ) := ratio*m
+/-- Large batch threshold for the number of sparse rows, linear in precision. -/
 @[expose] def bigKeep (h : ℕ) := 1048576*h
+/-- Small batch threshold for sparse rows, proportional to the pivot count. -/
 @[expose] def smallKeep (a h : ℕ) := 1024*pivotCount a h
+/-- Bits per excess row covering the batch's record and index costs. -/
 @[expose] def atomBits (a L : ℕ) := 2*ratio*(L+4*a+2)
+/-- Width multiplier ensuring the reserved bits cover the batch description. -/
 @[expose] def batchScale := 1024*ratio*slackDen
 
 variable {n a s T h m L : ℕ}
 
+/-- Width and precision conditions for both batches on `T` words of length `s`. -/
 structure Margins (n a s T h : ℕ) : Prop where
   index : IndexRange n a
   width : batchScale*scale n ≤ a
@@ -307,13 +320,15 @@ section
 
 namespace PolylogExtractors.Mosaic
 
-/-- The first j candidates in the integer comparison at denominator W. -/
+/-- Largest passing numerator below `j` at denominator `W`, or zero if none passes. -/
 @[expose] def latest (R W s j : ℕ) : ℕ :=
   ((Finset.range j).filter fun z => 200*s*W^R ≤ R*(W-z)^R).sup id
 
-/-- The largest passing numerator with denominator 2^(3*a). -/
+/-- Largest passing numerator at denominator `2^(3*a)`, or zero if none passes. -/
 @[expose] def numerator (a s : ℕ) := latest (2^a) (2^(3*a)) s (2^(3*a)+1)
 
+/-- Expected number of empty rows in an `R × R` grid of independent hits at rate `z/W` for `0 <
+W` and `z ≤ W`. -/
 @[expose] def expected (R W z : ℕ) : ℝ := R * (1 - (z:ℝ) / W)^R
 
 theorem passes_iff {R W z s : ℕ} (hw : 0 < W) (hz : z ≤ W) :

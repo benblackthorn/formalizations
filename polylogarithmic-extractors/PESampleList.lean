@@ -17,9 +17,12 @@ namespace PolylogExtractors.Sample
 open JointCells
 variable {A C H j : ℕ}
 
+/-- Half-entropy inputs, one observed bit and two further bits of loss with `H` moments. -/
 @[expose] def cell (j H : ℕ) : CellCase := ⟨⟨N j,K j,K j,1,1⟩,2,H⟩
+/-- Full-entropy instance using eight moments and three bits of total loss. -/
 @[expose] def full (j : ℕ) : CellCase := ⟨⟨N j,N j,N j,1,1⟩,2,8⟩
 
+/-- Coefficient covering the `H⁶⌈log₂(2H)⌉` cost of the general moment bound. -/
 @[expose] def bill (C H : ℕ) := C * (H^6 * Nat.clog 2 (2*H)) * 2
 
 theorem cell_paid (b : ample (budget A (bill C H)) j) :
@@ -78,6 +81,7 @@ namespace PolylogExtractors.Sample
 open JointCells Highest Real
 variable {A C : ℕ} {p : CellCase} {m : Mode}
 
+/-- One map meets both binomial bounds, including the exponential estimate on flat examples. -/
 @[expose] def Attains (p : CellCase) (m : Mode) :=
   ∃ F : Output p m,
     secure p.toContext m (Profile p m + 2400003/((p.H:ℝ)*√(load p))) F ∧
@@ -87,6 +91,8 @@ variable {A C : ℕ} {p : CellCase} {m : Mode}
       Shortfall.adv m μ ν (bit p.u) (fun x y => F (read m x y)) ≤
         Profile p m + 5/(2:ℝ)^p.H
 
+/-- Sufficiently many moments give attainable error bounds and Poisson comparison for admissible
+`W`. -/
 @[expose] def Pays (A C : ℕ) :=
   ∀ (p : CellCase) (m : Mode), Screen A C p m → 1 ≤ p.small →
     min (volume p m) (128*2^p.r) ≤ p.H →
@@ -111,6 +117,7 @@ theorem pays_of (h : ErrorProfileAt A) : ∃ C : ℕ, 1 ≤ C ∧ Pays A C := by
   · exact a
   exact a.1
 
+/-- Both profile bounds and a Poisson comparison at `W` for one admissible instance. -/
 @[expose] def Seen (A C : ℕ) (p : CellCase) (m : Mode) (W : ℕ) :=
   Screen A C p m ∧ min (volume p m) (128*2^p.r) ≤ p.H ∧
     Bracket p m ∧ Attains p m ∧ 1 ≤ W ∧ W ≤ p.H ∧ W ≤ p.toContext.lack m ∧
@@ -127,7 +134,7 @@ end PolylogExtractors.Sample
 
 end
 
-/-! ## Instances on both sides of the sharp moment cutoff -/
+/-! ## Examples meeting each branch of the sharp moment condition -/
 
 section
 
@@ -193,8 +200,10 @@ namespace PolylogExtractors.Sample
 
 variable {A C j : ℕ}
 
+/-- Three seed bits at error `1/32` with half-entropy inputs and up to two changes. -/
 @[expose] def instanceSeed (j : ℕ) : Seed := ⟨N j,K j,5,3,2,1⟩
 
+/-- Entropy coefficient for the concrete three-bit seed with two allowed changes. -/
 @[expose] def seedCost (A C : ℕ) := budget A (C*2*3^4*3)
 
 theorem seed_price (C j : ℕ) : C*(instanceSeed j).price ≤ C*2*3^4*3*L j := by
@@ -208,6 +217,7 @@ theorem seed_price (C j : ℕ) : C*(instanceSeed j).price ≤ C*2*3^4*3*L j := b
       gcongr
     _ = _ := by ring
 
+/-- Positive input, precision and seed lengths with enough entropy to cover the seed cost. -/
 @[expose] def SeedInput (A C : ℕ) (p : Seed) : Prop :=
   1 ≤ p.n ∧ 1 ≤ p.a ∧ 1 ≤ p.d ∧ p.k ≤ p.n ∧
     sufficient A p.n p.k p.ρ (C*p.price)
@@ -220,6 +230,7 @@ theorem seed_input (b : ample (seedCost A C) j) :
   unfold N K
   omega
 
+/-- Weighted seed error bounds for either disclosed summand and one changed sum on flat sources. -/
 @[expose] def SeedTest (p : Seed) (G : Word p.n → Word p.d) :=
   ∃ μ ν : Word p.n → ℝ, ExactSource μ p.k ∧ ExactSource ν p.k ∧
     1 ≤ p.R ∧ ProductTest (crossing (n := p.n)) p.ρ (scale p.n+p.a+p.d) (p.R+1) ∧
@@ -252,6 +263,8 @@ namespace PolylogExtractors.Sample
 open JointCells
 variable {A C j H : ℕ}
 
+/-- Witness the factorial moment representation for initial-bit parity, reversing disclosure for
+equal-entropy sums. -/
 @[expose] def RowsTest (p : CellCase) (m : Mode) (F : Output p m) :=
   ∃ (X : Word p.k₁ ↪ Word p.n) (Y : Word p.k₂ ↪ Word p.n),
     let A : Obs p := fun x y => if flag x ↔ flag y then 0 else 1
@@ -301,6 +314,7 @@ theorem seed_examples (h : JointSeed A) :
   have w := ample_both b le_rfl (seed_price C j)
   exact ⟨seed_input b,w.1,w.2,G i,l i,on_seed (seed_input b) (by change 1 ≤ 2;decide) (l i)⟩
 
+/-- Half-entropy map satisfying the general counting theorem and its initial-bit parity test. -/
 @[expose] def CountExample (A C j H : ℕ) (m : Mode) : Prop :=
   let p := cell j H
   Screen A C p m ∧ sufficient A p.n p.small p.ρ (C*generalCost p) ∧
@@ -331,8 +345,10 @@ namespace PolylogExtractors.Sample
 open JointChanges
 variable {A C j b t k : ℕ}
 
+/-- List instance at size `N j` with one observed bit and log rank one. -/
 @[expose] def listCase (j k b t : ℕ) : ListCase := ⟨N j,k,b,t,1,1⟩
 
+/-- Uniform cost coefficient covering the concrete lists of at most fifteen substitutions. -/
 @[expose] def surcharge (C : ℕ) := C*(2*16^6*5*4*67)
 
 theorem rate_paid (A j k b t : ℕ) :
@@ -374,7 +390,7 @@ end PolylogExtractors.Sample
 
 end
 
-/-! ## The same marked list in the construction and optimality tests -/
+/-! ## Marked-list construction examples and general length obstructions -/
 
 section
 
@@ -384,6 +400,8 @@ namespace PolylogExtractors.Sample
 open JointChanges
 variable {v : ListCase} {m : Mode} {A C D c l : ℕ}
 
+/-- Flat sources meet the error bound with only the initial substitution complementing the left
+input. -/
 @[expose] def Live (v : ListCase) (m : Mode) {l : ℕ} (F : Word v.n × Word v.n → Word l) :=
   ∃ μ ν : Word v.n → ℝ, ExactSource μ v.k ∧ ExactSource ν v.k ∧
     Observed (bit (n := v.n) v.obs) v.ρ ∧
@@ -397,11 +415,15 @@ theorem live (h : Valid A C v) {F : Word v.n × Word v.n → Word l}
   have q := observed v.n v.obs v.ρ
   exact ⟨μ,μ,p,p,q,s μ μ p.1 p.1 _ q _ _,fun x y i => marked h.1 m F x y i⟩
 
+/-- Secure outputs have at most `m+1` bits, reduced to `m` under either obstruction or
+surjectivity. -/
 @[expose] def Obstruction (v : ListCase) (m : Mode) :=
   ∀ l, ∀ F : Word v.n × Word v.n → Word l, secure v m F →
     l ≤ v.m+1 ∧ (v.first ∨ v.blocked ∨ v.onto m F → l ≤ v.m) ∧
     (v.t = 1 ∨ 2 ≤ v.b ∧ v.t ≤ 2^v.b → l ≤ v.m)
 
+/-- Base and conditional extra-bit constructions with their image sizes, report tests and length
+bounds. -/
 @[expose] def Lists (A C D c : ℕ) (v : ListCase) (m : Mode) :=
   Valid A C v ∧ Valid A D v ∧
     (∃ F : Word v.n × Word v.n → Word v.m,
@@ -410,6 +432,7 @@ theorem live (h : Valid A C v) {F : Word v.n × Word v.n → Word l}
       secure v m G ∧ Live v m G ∧ ¬ v.onto m G ∧ (Plan.mk v m c).alphabet true G) ∧
     Obstruction v m
 
+/-- Both modes admit the list constructions and converses whenever both cost conditions hold. -/
 @[expose] def Installed (A C D c : ℕ) :=
   ∀ v, Valid A C v → Valid A D v → ∀ m, Lists A C D c v m
 

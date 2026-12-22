@@ -195,8 +195,6 @@ theorem ratio_surjective (hx : Function.Injective x)
   rw [mul_sub, sub_eq_sub_iff_add_eq_add, add_comm (s * x c)]
   exact eq
 
-variable {e : K i →+* K j} {A : K j →ₗ[𝔽] K j}
-
 end PolylogExtractors.Arc
 
 end
@@ -308,12 +306,15 @@ local notation "𝔽" => ZMod 2
 variable {L : Type} [Field L] [Algebra 𝔽 L]
   {x x₀ y y₀ : L} {T : (L × L) →+ (L × L)}
 
+/-- Restrict the additive map `T` to the vertical axis. -/
 abbrev vertical (T : (L × L) →+ (L × L)) :=
   (T.toZModLinearMap 2).comp (inr 𝔽 L L)
 
+/-- First coordinate of `T (0,u)` as a binary linear function of `u`. -/
 abbrev edge (T : (L × L) →+ (L × L)) :=
   (fst 𝔽 L L).comp (vertical T)
 
+/-- Second coordinate of the vertical image minus `x₀` times its first coordinate. -/
 abbrev corner (T : (L × L) →+ (L × L)) (x₀ : L) :=
   (snd 𝔽 L L).comp (vertical T) - (mult x₀).comp (edge T)
 

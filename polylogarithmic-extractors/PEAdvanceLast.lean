@@ -94,6 +94,8 @@ variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽
 @[expose] def span (i : A.Index) (I : Finset (Fin r)) :=
   rows (A.log.map i) ⊔ hull (A.words R O i) I
 
+/-- Modulo history and rivals in `I`, no nonzero parity of the distinguished read costs at most
+one and fewer than `2^⌊w/4⌋` parities cost at most `2q`. -/
 @[expose] def safe (s : Finset (Word n)) (J q : ℕ) (i : A.Index) (I : Finset (Fin r)) :=
   Avoid.good (Flat.transpose (O none)) (A.span R O i I) (cost J s) q
     (R.draw (A.keys i none))
@@ -145,6 +147,7 @@ the two spaces of rows, not on the law generating the record. -/
 namespace Stage
 variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽] Word l)
 
+/-- The distinguished read is safe separately against rival sets `I` and `K`. -/
 @[expose] def accepted (s : Finset (Word n)) (J q : ℕ)
     (I K : Finset (Fin r)) (i : A.Index) :=
   A.safe R O s J q i I ∧ A.safe R O s J q i K
@@ -169,22 +172,26 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 
 namespace Balance
 
+/-- Request `j` output bits from `N` bits at entropy 10j and error 2^(-u). -/
 @[expose] def request (N u j : ℕ)
     (hs : scale N ≤ u) (hu : 1 ≤ u) (hj : 4*u ≤ j) (hn : 80*j ≤ N) : Request :=
   ⟨(⟨N,10*j,u,by omega,by omega,hu⟩,j),hs, by change max (10*j) (j+4*u) ≤ 10*j; omega⟩
 
 variable (i : Cases)
 
+/-- Long read request for `w` bits from the full input. -/
 @[expose] def drawCall :=
   request (len i.val) (8*H i.val) (w i.val)
     (levels i.val i.property le_rfl)
     (Nat.mul_pos (by decide) (large _)) ((enough_error _).trans (middle _)) (fits _)
 
+/-- Short read request for a new key from the long answer. -/
 @[expose] def shortCall :=
   request (w i.val) (8*H i.val) (D i.val)
     (levels i.val i.property (wide _))
     (Nat.mul_pos (by decide) (large _)) (enough_error _) (read_width _).1
 
+/-- Two padded linear reads with the first `D` bits as the intermediate key. -/
 @[expose] def reader (s : Supply) : Reads (len i.val) (w i.val) (D i.val) where
   draw := s.padded (drawCall i) (D i.val)
   head := Six.cut (w i.val) (D i.val) 0
@@ -260,6 +267,7 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 namespace Balance
 variable {N : X → ℕ} {F : X → ℕ → ℕ} {i : X → Cases}
 
+/-- Computable, polynomially bounded word count, half advice length and answer length. -/
 structure Input (N : X → ℕ) (F : X → ℕ → ℕ) (i : X → Cases) : Prop where
   count : Small N F (fun x => (i x).val.T)
   half : Small N F (fun x => (i x).val.p)
@@ -367,6 +375,7 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 namespace Stage
 variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽] Word l)
 
+/-- Stage after the specified number of rounds, starting at `A`. -/
 @[expose] def iter : ℕ → Stage U r d
   | 0 => A
   | t+1 => (iter t).advance R O
@@ -469,6 +478,7 @@ variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽
 @[expose] def reveal (I : Finset (Fin r)) :=
   A.log.listen fun i => mask (A.heads R O i) I
 
+/-- Keep the distinguished prefix and rivals in `I`, zeroing the rest. -/
 @[expose] def headsOn (I : Finset (Fin r)) (i : A.Index) :
     Marks r → Word n →ₗ[𝔽] Word d
   | none => A.heads R O i none
@@ -528,6 +538,8 @@ theorem agrees (i : A.Index) (I : Finset (Fin r)) {a b : Bundle r d}
   congr 1
   exact hull_agree fun j hj => by rw [answers, answers, h j hj]
 
+/-- Nonzero short answer parities at `z` cost >1 modulo the span for `K` and the extra queries
+for `I`. -/
 @[expose] def passes (s : Finset (Word n)) (J : ℕ) (i : A.Index)
     (I K : Finset (Fin r)) (b : Bundle r d) (z : Word d) :=
   Avoid.clear (Flat.transpose (A.words R O i none))
@@ -619,6 +631,7 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 namespace Stage
 variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽] Word l)
 
+/-- Span of transcript queries, all current reads and selected rival reads next round. -/
 @[expose] def future (i : A.Index) (I : Finset (Fin r)) (b : Bundle r d) :=
   rows (A.log.map i) ⊔ allRows (A.words R O i) ⊔
     hull (fun j => (R.draw (b j)).comp (O j)) I
@@ -671,8 +684,11 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 namespace Stage
 variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽] Word l)
 
+/-- Transcript with the current prefixes and the resulting short answers. -/
 abbrev Frame := (A.Index × Bundle r d) × Bundle r d
 
+/-- Keys failing future safety for I ∪ K, empty unless the history is accepted and the
+distinguished prefix passes. -/
 @[expose] def strike (s : Finset (Word n)) (J q : ℕ)
     (I K : Finset (Fin r)) (u : A.Frame) : Finset (Word d) :=
   if A.accepted R O s J q I K u.1.1 ∧ A.passes R O s J u.1.1 I K u.1.2 (u.1.2 none) then
@@ -724,6 +740,7 @@ theorem frame_card :
   change Fintype.card ((A.Index × Bundle r d) × Bundle r d) = _
   rw [Fintype.card_prod,Fintype.card_prod,Compression.size]
 
+/-- Transcript index, two bundles of long answers and one key fit within h/2 bits. -/
 @[expose] def room (A : Stage U r d) (w h : ℕ) :=
   ∃ a : ℕ, Fintype.card A.Index ≤ 2^a ∧ a+2*(r+1)*w+d ≤ h/2
 
@@ -777,6 +794,7 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 namespace Stage
 variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽] Word l)
 
+/-- Final transcript disclosing all rival words but omitting the distinguished word. -/
 @[expose] def last : Log U (A.Index × Bundle r w)
     (A.len + Fintype.card (Marks r)*w) :=
   A.log.listen fun i => mask (A.words R O i) univ

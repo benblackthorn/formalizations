@@ -4,7 +4,7 @@ public import PEBookReports
 public import Mathlib.Data.Nat.Choose.Central
 public import Mathlib.Algebra.Polynomial.Div
 
-/-! # Statements in order of appearance
+/-! # Statements of the paper
 
 The names below index the definitions by printed result. The two estimates of a
 threshold have the same status throughout. All exponents named A are chosen
@@ -413,7 +413,7 @@ The encoder and decoder programs are independent of the chosen margin. -/
     (fun i => i.val.available b + 1 - i.val.u)
     (fun i => [i.val.n,i.val.k₁,i.val.k₂,i.val.u])
 
-/-- Width programs for the dense and rational instances, including the order of the blocks. -/
+/-- Computing output lengths for the dense and rational cases, including reversed disclosure. -/
 @[expose] def denseWidths : Prop :=
   (∀ (γ : ℝ) {C : ℕ}, 1 ≤ C → ∀ b : Mode,
     evaluable (fun i : Density.LengthCases γ C => i.val.n)
@@ -437,7 +437,7 @@ end PolylogExtractors.Paper
 namespace PolylogExtractors.Paper
 
 open Polynomial Dense.Weil in
-/-- Cancellation with arbitrary complex values of modulus at most one at the poles. -/
+/-- Cancellation with arbitrary complex values of modulus at most one at zeros of `W`. -/
 @[expose] def characterSumComplex : Prop :=
   ∀ {F : Type} [Field F] [Fintype F] [CharP F 2] {ν j : ℕ}
     {P W : F[X]} {x : F} (_ : Fintype.card F = 2^ν) (_ : 1 ≤ j)

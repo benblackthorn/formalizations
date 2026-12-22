@@ -48,6 +48,7 @@ namespace PolylogExtractors.Vary
 
 open Lift
 
+/-- Positive constant in the correlation estimate requiring spread on one side. -/
 @[expose] def base := Classical.choose slope
 
 theorem base_pos : 1 ≤ base := (Classical.choose_spec slope).1
@@ -141,10 +142,10 @@ namespace PolylogExtractors.Vary
 
 variable {c u t D p P L m : ℕ}
 
-/-- Constant c controls the comparison sizes. The numerical prefix has
-length at most uP. Neither depends on the source parameters. -/
+/-- The constants `c` and `u` control comparison sizes and bound the prefix length by `uP`. -/
 @[expose] def overhead (c u : ℕ) := 8192*4*base*c^2*u*(32+c)
 
+/-- Sufficient dimension to cover the label entropy threshold and the entire comparison list. -/
 @[expose] def budget (c u P t D L : ℕ) := overhead c u * P * t^4 * indexLog t * D^3 * L^2
 
 theorem overhead_pos (hc : 1 ≤ c) (hu : 1 ≤ u) : 1 ≤ overhead c u := by
@@ -163,8 +164,7 @@ theorem budget_fits (ht : 1 ≤ t) (hp : p ≤ u*P) :
       Nat.mul_le_mul_left _ (Nat.mul_le_mul (allowance_sq c ht) hp)
     _ = _ := by unfold Z budget overhead exponent; ring
 
-/-- K is the prescribed integer threshold after dividing the dimension by
-the list allowance. -/
+/-- The dimension `m` divided by `8192 * D * allowance c t`, rounded down. -/
 @[expose] def threshold (c t D m : ℕ) := m / denominator c t D
 
 theorem threshold_high (hc : 1 ≤ c) (ht : 1 ≤ t) (hd : 1 ≤ D)
@@ -224,6 +224,7 @@ theorem exp_fits (hc : 1 ≤ c) (ht : 1 ≤ t) (hd : 1 ≤ D)
     _ = 4*t*D*denominator c t D * threshold c t D m := by ring
     _ ≤ _ := Nat.mul_le_mul_right _ (bound_exp c ht hd)
 
+/-- Rank gap equal to four times the product of list allowance and label threshold. -/
 @[expose] def gapSize (c t D m : ℕ) := 4*allowance c t*threshold c t D m
 
 theorem gap_fits (c t D m : ℕ) : 2048*D*gapSize c t D m ≤ m := by
@@ -337,12 +338,13 @@ variable (A : Word s →ₗ[ZMod 2] Word (width r (deg i + deg i)))
 
 /-- Each frequency selects a bilinear form on the two input spaces. -/
 @[expose] def cross : Word (width r l) →ₗ[ZMod 2] Word s →ₗ[ZMod 2] Word t →ₗ[ZMod 2] ZMod 2 :=
-  let P := (batchPolar i l r).compl₁₂ A B
-  AddMonoidHom.toZModLinearMap 2 (AddMonoidHom.mk'
-    (fun ξ : Word (width r l) => P.compr₂ (Flat.linear ξ))
-    (fun ξ η => LinearMap.ext fun x => LinearMap.ext fun y => by
-      change Flat.linear (ξ + η) (P x y) = Flat.linear ξ (P x y) + Flat.linear η (P x y)
-      simp [Flat.eval_linear, mul_add, Finset.sum_add_distrib]))
+  let P : Word s →ₗ[ZMod 2] Word t →ₗ[ZMod 2] Word (width r l) :=
+    (batchPolar i l r).compl₁₂ A B
+  { toFun := fun ξ => P.compr₂ (Flat.linear ξ)
+    map_add' := fun ξ η => LinearMap.ext fun x => LinearMap.ext fun y =>
+      dotProduct_add (P x y) ξ η
+    map_smul' := fun c ξ => LinearMap.ext fun x => LinearMap.ext fun y =>
+      dotProduct_smul c (P x y) ξ }
 
 /-- Evaluate the frequency on the tuple of polar terms. -/
 theorem cross_apply (ξ : Word (width r l)) (x : Word s) (y : Word t) :

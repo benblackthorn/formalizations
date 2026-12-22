@@ -3,6 +3,8 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import PEBookTools
 
+/-! # Estimates for both entropy regimes and the maps used in the applications -/
+
 public section
 noncomputable section
 
@@ -16,6 +18,7 @@ open Classical Finset Maximum
 
 variable {n d : ℕ}
 
+/-- Error exponent obtained by rounding up the square of log₂(2n). -/
 @[expose] def bits (n : ℕ) : ℕ := ⌈(Real.logb 2 (↑(2*n:ℕ)))^2⌉₊
 
 end PolylogExtractors.Harvest.Scale
@@ -28,11 +31,14 @@ namespace PolylogExtractors.Directions
 
 variable {A : ℕ} {m r : DirectionCase A → ℕ}
 
+/-- A direction instance, a valid row index and an input word. -/
 abbrev CallsFor (r : DirectionCase A → ℕ) :=
   (i : DirectionCase A) × Fin (r i) × Word i.n
 
+/-- Dimension and entropy registers for computing the direction list parameters. -/
 abbrev listArgs (i : DirectionCase A) := registers [i.n, i.k]
 
+/-- Registers specifying the direction instance, row index and binary input. -/
 abbrev callArgs (z : CallsFor r) :=
   registers [z.1.n, z.1.k, z.2.1.val, number z.2.2]
 
@@ -80,6 +86,7 @@ open Real Filter Topology
 
 variable {R J m : ℕ} {z : Fin J → ℝ}
 
+/-- Equal derivatives at `x` and `y` with `a-1 < x < a < y < a+1` and `q*x+(1-q)*y = a`. -/
 @[expose] def Touch (f : ℝ → ℝ) (a q x y : ℝ) : Prop :=
   a-1 < x ∧ x < a ∧ a < y ∧ y < a+1 ∧ q*x+(1-q)*y=a ∧ deriv f x = deriv f y
 
@@ -97,12 +104,16 @@ open Real Filter Topology
 
 variable {R J m : ℕ} {z : Fin J → ℝ}
 
+/-- For `J ≥ 2`, each feasible allocation at normalized value `L` takes the unique `Touch` pair
+for its lower-level frequency. -/
 @[expose] def Form (f : ℝ → ℝ) (J : ℕ) (a L : ℝ) : Prop :=
   2 ≤ J → ∀ z : Fin J → ℝ, Feasible a z → (∑ i, f (z i)) / (J*a) = L →
     ∃ x y : ℝ, Set.range z = {x,y} ∧
       let q := (Nat.card {i // z i = x} : ℝ) / J
       Touch f a q x y ∧ ∀ x' y' : ℝ, Touch f a q x' y' → x' = x ∧ y' = y
 
+/-- For each `b ≥ 16*a`, replacing `f x` by `√x/2` above `b` gives an attained normalized maximum
+of `L` over feasible allocations. -/
 @[expose] def Trim (f : ℝ → ℝ) (J : ℕ) (a L : ℝ) : Prop :=
   ∀ b : ℝ, 16*a ≤ b →
     let val := fun z : Fin J → ℝ => (∑ i, if b < z i then √(z i)/2 else f (z i)) / (J*a)
@@ -122,6 +133,8 @@ open Real Filter Topology
 
 variable {R J m : ℕ} {z : Fin J → ℝ}
 
+/-- For positive `J,m`, Poisson attainment, `Form`, `Trim` and `psi J m ≤ 1/√(2em)`. For `R ≥
+J*m`, binomial attainment, `Form` and two-sided comparison, with `Trim` if `R ≥ 128*m`. -/
 @[expose] def BothLaws : Prop :=
   ∀ J m : ℕ, 0 < J → 1 ≤ m →
     (∃ z : Fin J → ℝ, Optimum m z) ∧ Form loss J m (psi J m) ∧
@@ -170,8 +183,10 @@ open Classical Finset Maximum
 
 variable {A C n k l s U : ℕ}
 
+/-- Accuracy request at entropies `k` and `l` with no observed bits. -/
 abbrev view (n k l b : ℕ) : Accuracy := ⟨⟨n,k,l,0,0⟩,b⟩
 
+/-- Sufficient entropy per source when the error exponent is `bits n`. -/
 abbrev cost (C n : ℕ) := 2*C*scale n^6
 
 end PolylogExtractors.Harvest.Scale
@@ -184,6 +199,7 @@ namespace PolylogExtractors.Dense.Binary
 
 namespace View
 
+/-- Decode the low `T.len` bits as field coordinates in the chosen basis. -/
 @[expose] def read (T : View) (x : ℕ) := T.coord.symm (Place.word T.len x)
 
 end View
@@ -203,12 +219,16 @@ variable {A C n d a K : ℕ}
 /-- Exponent in the logarithmic rank bound for depth d and size exponent a. -/
 abbrev degree (d a : ℕ) := a*(2*d-1)+a+2
 
+/-- Log rank budget for depth `d` and fan-in bounded by `2^(scale n ^ a)`. -/
 abbrev rank (d a K n : ℕ) := 2*K*scale n ^ degree d a
 
+/-- Coefficient in the entropy threshold after squaring the circuit rank budget. -/
 abbrev price (C K : ℕ) := 4*C*(2*K+1)^2
 
+/-- Exponent of the logarithmic scale in the circuit prediction threshold. -/
 abbrev power (d a : ℕ) := 2+degree d a*2
 
+/-- Extraction request for one observed circuit bit with error `1/2^(bits n)` when `n ≥ 1`. -/
 abbrev task (d a K n x y : ℕ) : Goal := ⟨⟨n,x,y,1,rank d a K n⟩,2*bits n-2⟩
 
 end PolylogExtractors.Harvest.Scale
@@ -223,6 +243,7 @@ open Classical Finset Maximum
 
 variable {A C n k l s K : ℕ}
 
+/-- Entropy allowance per side of a cut in a sequential source. -/
 abbrev delay (n s b : ℕ) := s+Nat.clog 2 n+b+3
 
 end PolylogExtractors.Harvest.Scale
@@ -266,6 +287,7 @@ open Binary Finset Classical
 
 variable {v : View} {n d m : ℕ}
 
+/-- Read the word in field coordinates, padding or truncating to the field dimension. -/
 @[expose] def embed (v : View) (x : Word n) : v.F := v.read (number x)
 
 end PolylogExtractors.Dense.Seed
@@ -378,6 +400,8 @@ two local answers to the query specified by this prefix. -/
   let t := prefixes p (F x) i
   Fin.append t (A x i t + B x i t)
 
+/-- Under `Excludes` and `Gap`, bound the signed sum of a centered test of magnitude ≤ 1 off
+collisions with the original advice. -/
 @[expose] def Controls (r l p d h J : ℕ) (C : Word l → Word (p+p) → Word d) : Prop :=
   ∀ (X Y : Type) [Fintype X] [Fintype Y]
     (μ ν : X → Y → ℝ) (U : X → Y → Bundle r l) (S : X → Finset (Word (width r l))),
@@ -394,6 +418,7 @@ two local answers to the query specified by this prefix. -/
         then ν x y * f y (G x y none) (fun i => G x y (some i)) else 0| ≤
           (∑ x, ∑ y, μ x y)/(2:ℝ)^(100*p) + 1/(2:ℝ)^((h:ℝ)/3)
 
+/-- Advice requests whose word count is at most the ambient dimension. -/
 abbrev Cases := {a : AdviceRequest // a.T ≤ a.n}
 
 end Comparison
@@ -446,6 +471,8 @@ open Finset Classical
 /-- One extra label bit is harmless. This convention handles a nonintegral rate. -/
 @[expose] def width (γ : ℝ) (n : ℕ) := ⌈γ*n/4⌉₊
 
+/-- On each fiber of `c`, observation indicators have product expansions of coefficient mass ≤
+`2^w`. -/
 @[expose] def OnParts {X Y U : Type} {t : ℕ} (c : Y → Word t) (A : X → Y → U)
     (w : ℕ) : Prop :=
   ∀ i u, Level (fun x y => A x y = u) {y | c y = i} w
@@ -460,6 +487,8 @@ namespace PolylogExtractors.Dense
 
 open Classical
 
+/-- Dense source entropy cost, quadratic in moment order and linear in observation rank
+parameter. -/
 abbrev cellCharge (p : CellCase) := p.H^2 * (scale p.n+p.u+p.r) + p.H*p.ρ
 
 end PolylogExtractors.Dense
@@ -492,6 +521,7 @@ namespace PolylogExtractors.Recovery
 
 variable {m : Mode} {p : Context} {l : ℕ} {F : Word p.n → Word p.n → Word l}
 
+/-- Both entropies fit the input length and exceed the observation width. -/
 @[expose] def Range (p : Context) :=
   p.k₁ ≤ p.n ∧ p.k₂ ≤ p.n ∧ p.u < p.small
 
@@ -501,6 +531,8 @@ variable {m : Mode} {p : Context} {l : ℕ} {F : Word p.n → Word p.n → Word 
   if m = .sum ∧ p.k₁ ≠ p.k₂ then ∀ y, Function.Injective (fun x => F x y)
   else Reveals m F
 
+/-- Extraction error retaining only the second summand alongside the observation at unequal sum
+thresholds. -/
 @[expose] def loss (p : Context) (m : Mode) {l : ℕ}
     (μ ν : Word p.n → ℝ) (A : Word p.n → Word p.n → Word p.u)
     (F : Word p.n → Word p.n → Word l) :=
@@ -508,15 +540,20 @@ variable {m : Mode} {p : Context} {l : ℕ} {F : Word p.n → Word p.n → Word 
     distance μ ν (fun _ _ => 1) (fun x y => (y,A x y)) F
   else error m μ ν A F
 
+/-- Cases where the extra bit allows the entire pair or sum to be encoded. -/
 abbrev Feasible (m : Mode) :=
   {p : Context // Range p ∧ capacity p.n m ≤ p.available m + 1 - p.u}
 
+/-- Uniformly encode the full pair or sum using the feasible extra bit. -/
 @[expose] def Copy (m : Mode) : Prop :=
   Construct (fun i : Feasible m => i.val.n)
     (fun i => i.val.available m + 1 - i.val.u)
     (fun i => [i.val.n,i.val.k₁,i.val.k₂,i.val.u])
     (fun _ F => Reveals m (fun x y => F (read m x y)))
 
+/-- Each mode admits `Copy`. In `Range` with `l+u` above available entropy, one extra bit with
+`recover` gives `l ≥ capacity` and worst-case loss ≤ ½. Otherwise a one-sided `Observed A 0`
+can force loss > ½. -/
 @[expose] def Criterion : Prop :=
   ∀ m : Mode, Copy m ∧
     ∀ (p : Context) (l : ℕ) (F : Word p.n → Word p.n → Word l),
@@ -561,6 +598,7 @@ open JointChanges (Plan)
 abbrev charge (v : ListCase) :=
   (v.t+1)^2 * Nat.clog 2 (2*(v.t+1)) * (scale v.n+v.b+v.obs) + (v.t+1)*v.ρ
 
+/-- Positive precision and change count, with sufficient entropy at rate at most half. -/
 @[expose] def valid (B : ℕ) (v : ListCase) :=
   1 ≤ v.n ∧ 2*v.k ≤ v.n ∧ 1 ≤ v.b ∧ 1 ≤ v.t ∧ B*charge v ≤ v.k
 
@@ -576,6 +614,7 @@ namespace PolylogExtractors.Shortfall
 
 variable {n m u R : ℕ}
 
+/-- Distance from uniform retaining the observation and, for sums, the second summand. -/
 @[expose] def adv (mode : Mode) (μ ν : Word n → ℝ) (A : Word n → Word n → Word u)
     (F : Word n → Word n → Word m) :=
   bif mode then distance μ ν (fun _ _ => 1) (fun x y => (y,A x y)) F
@@ -657,12 +696,15 @@ open Real
 
 variable {J R L H B : ℕ} {p : CellCase} {m : Mode} {A : Obs p} {a : ℝ}
 
+/-- Binomial trial count `2^(p.lack m + p.r)` including the extra output loss. -/
 @[expose] def volume (p : CellCase) (m : Mode) :=
   2^(p.toContext.lack m + p.r)
 
+/-- Optimal normalized binomial deficit across all observation values at load `2^p.r`. -/
 @[expose] def Profile (p : CellCase) (m : Mode) :=
   phi (volume p m) (2^p.u) (load p)
 
+/-- Additive error allowance, exponentially small in `H` in the sharp case. -/
 @[expose] def fee (sharp : Bool) (H : ℕ) (x : ℝ) :=
   if sharp then 5/2^H else 2400003/((H:ℝ)*√x)
 
@@ -684,12 +726,15 @@ open Classical Finset PolylogExtractors.Dense JointCells Maximum
       OnParts c A p.ρ →
       Shortfall.adv .sum μ ν A (fun x y => F (read .sum x y)) ≤ ε
 
+/-- Second entropy rate ≥ ½ + γ and sufficient first entropy at rate ≤ ½. -/
 abbrev valid (γ : ℝ) (C : ℕ) (p : Goal) :=
   1 ≤ p.n ∧ 2*p.k₁ ≤ p.n ∧ p.k₂ ≤ p.n ∧ (1/2+γ)*p.n ≤ p.k₂ ∧
     C*(scale p.n+p.u+p.r+p.ρ) ≤ p.k₁
 
+/-- Admissible entropy and observation parameters for the dense sum length theorem. -/
 abbrev LengthCases (γ : ℝ) (C : ℕ) := {p : Goal // valid γ C p}
 
+/-- Every longer map fails for some sources and an observation of the first input. -/
 @[expose] def Limit (p : Goal) : Prop :=
   ∀ (l : ℕ) (ε : ℝ), 0 ≤ ε → (2:ℝ)^(p.r+2)*ε^2 = 1 → p.length .sum p.r < l →
     ∀ F : Word p.n → Word p.n → Word l, ∃ μ ν, ∃ f : Word p.n → Word p.u,
@@ -704,22 +749,27 @@ abbrev LengthCases (γ : ℝ) (C : ℕ) := {p : Goal // valid γ C p}
         (∀ ε : ℝ, 0 ≤ ε → (2:ℝ)^(i.val.r+2)*ε^2 = 1 →
           Strong γ i.val.toContext ε F) ∧ Limit i.val)
 
+/-- Dense sum parameters supporting `H` moments for `H` a positive multiple of four. -/
 abbrev CurveCases (γ : ℝ) (C : ℕ) :=
   {p : CellCase // 1 ≤ p.n ∧ 2*p.k₁ ≤ p.n ∧ p.k₂ ≤ p.n ∧ (1/2+γ)*p.n ≤ p.k₂ ∧
     4 ≤ p.H ∧ 4 ∣ p.H ∧ C*cellCharge p ≤ p.k₁}
 
+/-- Binomial deficit benchmark for sum extraction with the dense summand disclosed. -/
 abbrev profile (p : CellCase) :=
   JointCells.Profile p .sum
 
+/-- Additive allowance above the dense sum benchmark at the chosen moment order. -/
 abbrev slack (p : CellCase) (b : Bool) :=
   JointCells.fee b p.H (JointCells.load p)
 
+/-- A first-input observation forces error at least the profile minus a finite correction. -/
 @[expose] def ProfileBound (p : CellCase) : Prop :=
   ∀ F : Word p.n → Word p.n → Word (p.length .sum p.r),
     ∃ μ ν, ∃ f : Word p.n → Word p.u, Source μ p.k₁ ∧ Source ν p.k₂ ∧
       profile p - 13*Real.sqrt (load p) * (2^p.u/(2:ℝ)^p.k₁) ≤
         Shortfall.adv .sum μ ν (fun x _ => f x) F
 
+/-- Uniform dense sum extraction and a converse, both measured against the binomial profile. -/
 @[expose] def Curve (γ : ℝ) : Prop :=
   ∃ C : ℕ, 1 ≤ C ∧
     Construct (fun i : CurveCases γ C => i.val.n)
@@ -757,13 +807,17 @@ open Real
 
 variable {J R L H B : ℕ} {p : CellCase} {m : Mode} {A : Obs p} {a : ℝ}
 
+/-- Suffix length in bits, combining the observed entropy deficit and output loss. -/
 @[expose] def suffix (p : CellCase) (m : Mode) := p.toContext.lack m + p.r
 
+/-- One plus the suffix bits remaining after removing ⌊log₂ H⌋ bits. -/
 @[expose] def bits (p : CellCase) (m : Mode) := 1 + (suffix p m - Nat.log 2 p.H)
 
+/-- Ceiling log₂ of the smaller of moment order and volume, bounded below by one. -/
 @[expose] def layers (p : CellCase) (m : Mode) :=
   Nat.clog 2 (max 2 (min p.H (volume p m)))
 
+/-- Base entropy cost for the suffix permutation before accounting for observation rank. -/
 @[expose] def size (p : CellCase) (m : Mode) :=
   scale p.n + p.H * bits p m * layers p m
 
@@ -781,6 +835,8 @@ open JointChanges.Plan
 
 variable {q : Experiment}
 
+/-- Weighted bounds on `√mean * U` and `U²` over uniform trials, with `U` the normalized centered
+seed count. -/
 @[expose] def SignedMoments : Prop :=
   ∀ q : Experiment, q.Full → ∀ Q : q.Row → q.Ω → ℝ, (∀ r s, 0 ≤ Q r s ∧ Q r s ≤ 2) →
     |avg (fun z : q.Trial => Q z.1 z.2.1 * Real.sqrt (q.mean z.1) * q.U z)| ≤ q.p.δ^10 ∧
@@ -804,6 +860,7 @@ open Classical Finset
     (fun x y => (y,a x,reports mode f (fun _ _ => y₀) F x y))
     (fun x y => F (read mode x y))
 
+/-- Target error with a uniform disclosed input and one common replacement on that side. -/
 @[expose] def Protected (v : ListCase) (mode : Mode) {l : ℕ}
     (F : Word v.n × Word v.n → Word l) : Prop :=
   ∀ p, Source p v.k → ∀ (a : Word v.n → Word v.obs) (f : Changes v.n v.t) (y₀ : Word v.n),
@@ -821,15 +878,19 @@ open Classical Finset JointCells
 
 /-- Entropies are in input order. The short support is first. -/
 structure HashJob extends Context where
+  /-- Extra output loss beyond observation width, twice the error exponent minus two. -/
   r : ℕ
 
 namespace HashJob
 
+/-- Reverse entropy order to use the second source’s entropy for the sum length. -/
 @[expose] def rev (p : HashJob) : CellCase :=
   ⟨⟨p.n,p.k₂,p.k₁,p.u,p.ρ⟩,p.r,4⟩
 
+/-- Base hash budget combining dimension scale, observation width and output loss. -/
 abbrev B (p : HashJob) := scale p.n+p.u+p.r
 
+/-- Required entropy scale including the logarithmic read overhead and observation budget. -/
 abbrev charge (p : HashJob) := p.B * readRatio p.B p.n + p.ρ
 
 end HashJob
@@ -846,6 +907,8 @@ namespace PolylogExtractors.JointChanges
 
 variable {A : ℕ}
 
+/-- For suitable `C`, `Valid A C v` limits secure outputs to `v.m+1` bits, or `v.m` under
+`first`, `blocked`, `onto` or `v.t ≤ v.cutoff`. -/
 @[expose] def Bounds (A : ℕ) : Prop :=
   ∃ C : ℕ, 1 ≤ C ∧ ∀ (v : ListCase) (mode : Mode), Valid A C v →
     ∀ l : ℕ, ∀ F : Word v.n × Word v.n → Word l, secure v mode F →
@@ -864,12 +927,16 @@ open Classical Finset PolylogExtractors.Dense JointCells Maximum
 
 open scoped Pointwise
 
+/-- Input words carrying nonzero mass under `ν`. -/
 abbrev support {n : ℕ} (ν : Word n → ℝ) := univ.filter fun y => ν y ≠ 0
 
+/-- The triple sum of the support has at most `2^(k+Δ)` elements. -/
 @[expose] def Triple {n : ℕ} (ν : Word n → ℝ) (k Δ : ℕ) :=
   let S := support ν
   (S + S + S).card ≤ 2^(k+Δ)
 
+/-- The second source has `k₂ ≥ (¾+γ)n`, or `k₂ ≥ (½+γ)n + Δ` with `Triple ν k₂ Δ` for some `Δ ≥
+4`. -/
 @[expose] def Large (γ : ℝ) (p : HashJob) (ν : Word p.n → ℝ) :=
   (3/4+γ)*p.n ≤ p.k₂ ∨
     ∃ Δ : ℕ, 4 ≤ Δ ∧ (1/2+γ)*p.n + Δ ≤ p.k₂ ∧ Triple ν p.k₂ Δ
@@ -880,6 +947,8 @@ abbrev support {n : ℕ} (ν : Word n → ℝ) := univ.filter fun y => ν y ≠ 
   bif m then distance μ ν (fun _ _ => 1) (fun x y => (x,A x y)) F
   else distance μ ν (fun _ _ => 1) A F
 
+/-- Target error under partwise observations when the second source is `Large`, retaining the
+first input for sums. -/
 @[expose] def Retains (γ : ℝ) (p : HashJob) (m : Mode) (F : Output p.rev m) :=
   ∀ μ ν : Word p.n → ℝ, Source μ p.k₁ → Source ν p.k₂ → Large γ p ν →
     ∀ (c : Word p.n → Word (Dense.width γ p.n)) (A : Word p.n → Word p.n → Word p.u),
@@ -895,6 +964,7 @@ triple sum of the second support has size at most 2^(k₂+4). -/
       Source μ p.k₁ ∧ Source ν p.k₂ ∧ Triple ν p.k₂ 4 ∧ Large γ p ν ∧
       ε < excess m μ ν (fun x y => if m = .pair then f x else f y) F
 
+/-- Hash jobs with `n ≥ 1`, `C*charge ≤ k₁ ≤ n/2` and `min((¾+γ)n, (½+γ)n+4) ≤ k₂ ≤ n`. -/
 abbrev HashCases (γ : ℝ) (C : ℕ) :=
   {p : HashJob // 1 ≤ p.n ∧ 2*p.k₁ ≤ p.n ∧ p.k₂ ≤ p.n ∧
     ((3/4+γ)*p.n ≤ p.k₂ ∨ (1/2+γ)*p.n + 4 ≤ p.k₂) ∧ C*p.charge ≤ p.k₁}
@@ -907,6 +977,7 @@ abbrev HashCases (γ : ℝ) (C : ℕ) :=
       (fun i F => i.val.u+i.val.r+24 ≤ i.val.small ∧
         Retains γ i.val m F ∧ Tight γ i.val m)
 
+/-- Dense length and profile guarantees, with hashing for margins `0 < γ < 1/4`. -/
 @[expose] def Claims : Prop :=
   (∀ γ : ℝ, 0 < γ → γ < 1/2 → Length γ ∧ Curve γ) ∧
   (∀ γ : ℝ, 0 < γ → γ < 1/4 → Hash γ)
@@ -925,6 +996,7 @@ open Real
 
 variable {J R L H B : ℕ} {p : CellCase} {m : Mode} {A : Obs p} {a : ℝ}
 
+/-- Entropy cost of suffix permutation with the observation factor `(p.ρ+1)^2`. -/
 @[expose] def permCost (p : CellCase) (m : Mode) := (p.ρ+1)^2 * size p m
 
 end PolylogExtractors.JointCells
@@ -941,9 +1013,11 @@ open Real Highest
 
 variable {A C B n k ρ t s : ℕ} {m : Mode} {p : CellCase}
 
+/-- Cost of the general factorial moment construction before applying the rate condition. -/
 @[expose] def generalCost (p : CellCase) :=
   p.H^6 * Nat.clog 2 (2*p.H) * (scale p.n + p.u + p.r)
 
+/-- Admissibility via either the general moment bound or the suffix permutation bound. -/
 structure Screen (A C : ℕ) (p : CellCase) (m : Mode) : Prop where
   len : 1 ≤ p.n
   one : p.k₁ ≤ p.n
@@ -953,6 +1027,7 @@ structure Screen (A C : ℕ) (p : CellCase) (m : Mode) : Prop where
   fits :
     sufficient A p.n p.small p.ρ (C*generalCost p) ∨ C*permCost p m ≤ p.small
 
+/-- Uniform maps attain the binomial profile up to the applicable moment allowance. -/
 @[expose] def Curve (A : ℕ) : Prop :=
   ∃ C : ℕ, 1 ≤ C ∧ ∀ m : Mode,
     let E := {p : CellCase // Screen A C p m}
@@ -973,9 +1048,13 @@ namespace PolylogExtractors.Harvest.Scale
 
 open Classical Finset Maximum
 
+/-- Input length and entropy thresholds for resisting prediction by bounded-depth circuits. -/
 structure Instance (d a K C : ℕ) where
+  /-- Common bit length of the two source words. -/
   n : ℕ
+  /-- Min-entropy required of the first source. -/
   x : ℕ
+  /-- Min-entropy required of the second source. -/
   y : ℕ
   hn : 2 ≤ n
   hx : x ≤ n
@@ -984,8 +1063,11 @@ structure Instance (d a K C : ℕ) where
 
 variable {d a K C A : ℕ}
 
+/-- Extraction parameters for the single observed circuit bit in this instance. -/
 abbrev Instance.goal (i : Instance d a K C) := task d a K i.n i.x i.y
 
+/-- For `1 ≤ L ≤ scale p.n ^ a`, `ObservationTree (2^L) d` has advantage ≤ `1/2^(bits p.n)` on
+balanced output predicates. -/
 @[expose] def CircuitBound (d a : ℕ) (p : Goal) (m : Mode) {l : ℕ}
     (F : Word p.n × Word p.n → Word l) :=
   ∀ B : Word l → Prop, BalancedPredicate B →
@@ -1009,6 +1091,8 @@ open Highest
 
 variable {A C : ℕ} {m : Mode} {T P Q : Goal → Prop} {L : Goal → ℕ}
 
+/-- With 24 spare entropy bits, lengths above `optimalBits` fail under some first-input
+observation. -/
 @[expose] def Impossible : Prop :=
   ∀ (p : Goal) (mode : Mode) (l : ℕ) (ε : ℝ),
     p.k₁ ≤ p.n → p.k₂ ≤ p.n → p.u+p.r+24 ≤ p.small →
@@ -1032,15 +1116,19 @@ open Real Highest
 
 variable {A C B n k ρ t s : ℕ} {m : Mode} {p : CellCase}
 
+/-- Some map at the prescribed length guarantees error at most `ε`. -/
 @[expose] def achieves (p : CellCase) (m : Mode) (ε : ℝ) :=
   ∃ F : Output p m, secure p.toContext m ε F
 
+/-- Infimum of achievable worst-case errors at the prescribed output length. -/
 @[expose] def bestError (p : CellCase) (m : Mode) : ℝ :=
   sInf {ε : ℝ | achieves p m ε}
 
+/-- Finite support correction for the lower bound using a first-input observation. -/
 @[expose] def correction (p : CellCase) (m : Mode) :=
   13*√(load p) * ((2:ℝ)^p.u/2^p.k₁ + if m = .pair then 1/(2:ℝ)^p.k₂ else 0)
 
+/-- Corresponding correction when the second input is observed in pair mode. -/
 @[expose] def swapped (p : CellCase) :=
   13*√(load p) * ((2:ℝ)^p.u/2^p.k₂ + 1/(2:ℝ)^p.k₁)
 
@@ -1058,6 +1146,7 @@ open Real Highest
 
 variable {A C B n k ρ t s : ℕ} {m : Mode} {p : CellCase}
 
+/-- Lower and upper bounds on minimax error around the binomial profile. -/
 @[expose] def Bracket (p : CellCase) (m : Mode) : Prop :=
   let E := bestError p m
   Profile p m - correction p m ≤ E ∧
@@ -1079,6 +1168,8 @@ open Real Highest
 
 variable {A C B n k ρ t s : ℕ} {m : Mode} {p : CellCase}
 
+/-- Uniform construction, finite minimax bounds and quantitative approximation by the Poisson
+profile. -/
 @[expose] def ErrorProfileAt (A : ℕ) : Prop :=
   Curve A ∧ ∃ C : ℕ, 1 ≤ C ∧ ∀ (p : CellCase) (m : Mode),
     Screen A C p m → Bracket p m ∧
@@ -1095,9 +1186,11 @@ open Classical Finset
 
 namespace PolylogExtractors.ChangeCurve
 
+/-- An admissible parameter choice and two input words for a fixed mode. -/
 abbrev Requests (D : Mode → Case → Prop) (m : Mode) :=
   (p : {p // D m p}) × Word p.val.n × Word p.val.n
 
+/-- One polynomial-time program per mode evaluates the family throughout its admissible domain. -/
 @[expose] def Uniform (D : Mode → Case → Prop) (G : (m : Mode) → (p : Case) → p.Map) :=
   ∀ m, Program (fun z : Requests D m => z.1.val.n)
     (fun z => registers (z.1.val.args ++ [number z.2.1,number z.2.2]))
@@ -1113,8 +1206,8 @@ open Classical Finset
 
 namespace PolylogExtractors.ChangeCurve
 
-/-- The candidate length is attainable. No map, even unrestricted, attains
-error one half at a larger length. -/
+/-- The construction attains length `n` at error one half. Any map meeting this target
+at length `p.l` must have `p.l ≤ n`. The statement `Paper.extraBit` lets `p.l` vary. -/
 @[expose] def Exact (D : Mode → Case → Prop) (G : (b : Mode) → (p : Case) → p.Map)
     (p : Case) (n : ℕ) (b : Mode) :=
   let q := {p with l := n}

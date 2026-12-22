@@ -16,6 +16,7 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {I J A X Y : Type} [Fintype X] [Fintype Y]
 
+/-- Bit budget for word `i`, charging `B` bits per unit of `z i`. -/
 @[expose] def bits (B : ℕ) (z : I → ℕ) (i : I) := B * z i
 
 /-- Only words owning at least one forbidden empty position are tested. -/
@@ -24,6 +25,7 @@ variable {I J A X Y : Type} [Fintype X] [Fintype Y]
     (U : Finset I) (z : I → ℕ) : Prop :=
   light p f (bits B z) (f x) U ∧ light q g (bits B z) (g y) U
 
+/-- Truncated inclusion-exclusion on `L`, set to zero unless both sides are light. -/
 @[expose] def capped (B : ℕ) (p : X → ℝ) (q : Y → ℝ)
     (f : X → I → A) (g : Y → I → A) (x : X) (y : Y)
     (owner : J → I) (L : Finset J) (z : I → ℕ) : ℂ :=
@@ -166,6 +168,7 @@ theorem record_bits (hs : counts owner S ≤ z) :
 variable {A X Y : Type} [Zero A] [Fintype X] [Fintype Y]
   {p : X → ℝ} {q : Y → ℝ} {f : X → I → A} {g : Y → I → A} {x : X} {y : Y}
 
+/-- The observed owner labels have mass at most (1+|I|)·2^(−B·max(0,|S|−|I|)). -/
 @[expose] def thin (B : ℕ) (p : X → ℝ) (f : X → I → A)
     (x : X) (owner : J → I) (S : Finset J) : Prop :=
   marginalLaw p (fun t => excerpt (f t) (S.image owner)) (excerpt (f x) (S.image owner)) *
@@ -203,10 +206,11 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {I J A X Y : Type} [Fintype I] [Fintype X] [Fintype Y]
 
+/-- Count vectors bounded by `R` per coordinate and `Q` in total. -/
 @[expose] def lowBox (I : Type) [Fintype I] (R Q : ℕ) :=
   (box I R).filter fun z => bitSum z univ ≤ Q
 
-/-- A certificate excluded when the degree cutoff is valid on this input. -/
+/-- Excluding this batch guarantees that the degree cutoff is exact. -/
 @[expose] def overflow [Zero A] (B Q : ℕ) (p : X → ℝ) (q : Y → ℝ)
     (f : X → I → A) (g : Y → I → A) (x : X) (y : Y) (owner : J → I) (L : Finset J) :=
   ∃ S ⊆ L, S.card = Q ∧ ∀ U ⊆ S, thin B p f x owner U ∧ thin B q g y owner U
@@ -225,6 +229,7 @@ theorem mixed_low [Zero A] (hp : Source p 0) (hq : Source q 0)
   have hb : Q ≤ bitSum z univ := le_of_not_ge (fun e => hn (mem_filter.mpr ⟨hz,e⟩))
   exact safe (large_batch hp hq hne hb)
 
+/-- Signed contribution of subset `S` at a jointly light corner respecting owner counts. -/
 @[expose] def coeff (B : ℕ) (p : X → ℝ) (q : Y → ℝ)
     (f : X → I → A) (g : Y → I → A) (x : X) (y : Y) (owner : J → I)
     (L : Finset J) (z : I → ℕ) (U : Finset I) (S : Finset J) :=
@@ -233,6 +238,7 @@ theorem mixed_low [Zero A] (hp : Source p 0) (hq : Source q 0)
 
 variable [Fintype J]
 
+/-- Subsets of positions of size at most the degree cutoff `Q`. -/
 @[expose] def small (J : Type) [Fintype J] (Q : ℕ) :=
   (univ : Finset (Finset J)).filter fun S => S.card ≤ Q
 
@@ -278,6 +284,7 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {I R : Type} [Fintype I] [Fintype R]
 
+/-- All word and row pairs whose row belongs to that word's list. -/
 @[expose] def board (E : I → Finset R) : Finset (I × R) :=
   univ.filter fun j => j.2 ∈ E j.1
 
@@ -359,6 +366,7 @@ theorem lists_card : (lists I a p).card ≤ 2^((a+1)*p*Fintype.card I) := by
   have := Nat.one_le_pow a 2 (by decide)
   omega
 
+/-- Packing each word's first `p` rows gives all the requested answers. -/
 @[expose] def answers (w : I → Word (p*a)) (E : I → Finset (Cuts.State a)) :=
   ∀ i, packRows p (E i) = w i
 

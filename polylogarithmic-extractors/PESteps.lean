@@ -258,7 +258,8 @@ private theorem diff_smooth (j : ℕ) (z : ℝ) :
   rw [mul_one] at h
   exact (deriv_piece j z).fun_sub h
 
-/-- Strict decrease of the one-step increment, without any restriction on endpoints. -/
+/-- The unit increment strictly decreases on the nonnegative half-line,
+    including at integer endpoints. -/
 theorem falling {x y : ℝ} (hx : 0 ≤ x) (hxy : x < y) :
     loss (y+1) - loss y < loss (x+1) - loss x := by
   suffices loss x - loss (x+1) < loss y - loss (y+1) by linarith

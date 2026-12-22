@@ -11,11 +11,14 @@ section
 
 namespace PolylogExtractors.Mosaic
 
+/-- Indices of the auxiliary sites in one row's panel. -/
 abbrev BundleIndex (a : ℕ) := Fin (bundleCount a)
+/-- A row paired with either a column index or a panel position. -/
 abbrev GridIndex (a : ℕ) := Slot (Cuts.State a) (Cuts.State a) (BundleIndex a)
 
 variable {a e : ℕ}
 
+/-- Flatten the grid, listing cell slots before panel slots within each row. -/
 @[expose] def linearIndex (v : GridIndex a) : Fin (2^a * (2^a + bundleCount a)) :=
   finProdFinEquiv (v.1, finSumFinEquiv v.2)
 
@@ -26,6 +29,7 @@ theorem linearIndex_inj : Function.Injective (linearIndex (a := a)) := by
   have hst : s = t := finSumFinEquiv.injective (congrArg Prod.snd eq)
   rw [hij,hst]
 
+/-- Injective `e/2`-bit tags obtained by numbering all grid slots. -/
 @[expose] def privateTags (ha : 80 ≤ a) (he : 6*a ≤ e) :
     GridIndex a ↪ Word (e/2) where
   toFun v := Place.word (e/2) (linearIndex v).val
@@ -91,6 +95,7 @@ theorem decodeData_inj (f l : ℕ) : Function.Injective (decodeData f l) := by
   · exact congrArg Prod.fst hx
   exact congrArg Prod.snd hx
 
+/-- The `d`-bit encoding of a state numbered below `2^d`. -/
 @[expose] def indexWord (i : Cuts.State d) : Word d := Place.word d i.val
 
 theorem indexWord_number (i : Cuts.State d) : number (indexWord i) = i.val := by
@@ -114,8 +119,11 @@ open Tower
 
 /-- Both widths are multiples of the degree of the indexing field. -/
 structure FoldLayout (j e f l : ℕ) where
+  /-- Step between successive Frobenius iterates used in a folded projection. -/
   stride : ℕ
+  /-- Number of indexing field elements forming one address. -/
   addr : ℕ
+  /-- Number of indexing field elements encoding all data pairs at one site. -/
   data : ℕ
   addr_eq : addr * deg j = e
   data_eq : data * deg j = 2*f*l
@@ -126,6 +134,7 @@ namespace FoldLayout
 
 variable (P : FoldLayout j e f l)
 
+/-- Folded address and data at column `i`, reused across rows. -/
 @[expose] def cell (i : Cuts.State (deg j)) (x : Word n) : Site e f l :=
   (Strip.relabel P.addr_eq (Folded.project j P.addr P.stride (indexWord i) x),
    decodeData f l (Strip.relabel P.data_eq (Folded.project j P.data P.stride (indexWord i) x)))
@@ -134,6 +143,7 @@ theorem widthA (r : ℕ) : r * P.addr * deg j = r * e := by rw [mul_assoc, P.add
 
 theorem widthD (r : ℕ) : r * P.data * deg j = r * (2*f*l) := by rw [mul_assoc, P.data_eq]
 
+/-- Site `b` of the `r`-site panel projected at row `i`. -/
 @[expose] def panel (r : ℕ) (i : Cuts.State (deg j)) (x : Word n) (b : Fin r) : Site e f l :=
   (blocks (P.widthA r) (Folded.project j (r * P.addr) P.stride (indexWord i) x) b,
    decodeData f l (blocks (P.widthD r)
@@ -229,11 +239,12 @@ open Tower
 
 variable {κ R I K : Type} [Fintype κ] [Fintype R] {j e f l n : ℕ}
 
+/-- Another position shares both the tag and address of `i`. -/
 @[expose] def conflicts (tag : κ → K) (z : κ → Word e) (i : κ) :=
   ∃ i' : κ, i ≠ i' ∧ tag i = tag i' ∧ z i = z i'
 
-/-- Within one fixed pair of row positions the tag fixes the common
-column, and the row addresses coincide at no more than n columns. -/
+/-- For distinct cells with the same tag, the column is fixed and the words differ.
+    Each such pair of words has at most `n` agreeing columns. -/
 theorem conflicts_bound (P : FoldLayout j e f l) (ha : 0 < P.addr)
     (enc : R × Cuts.State (deg j) ≃ κ) (tag : κ → K)
     (word : R → I) (row : R → Cuts.State (deg j))
@@ -279,19 +290,24 @@ open Classical Finset
 namespace PolylogExtractors.Mosaic.Joint
 open Tower
 
+/-- Row and column indices ordered lexicographically for sequential cell tests. -/
 abbrev Cell (R J : Type) := Lex (R × J)
+/-- All auxiliary site labels shared across one row. -/
 abbrev Panel (j e f l : ℕ) := BundleIndex (deg j) → Site e f l
 
 variable {R I X Y : Type} {j e f l n : ℕ}
 
+/-- Cell label at the given column of the word assigned to this row. -/
 @[expose] def cellView (P : FoldLayout j e f l) (word : R → I)
     (F : X → I → Word n) (x : X) (i : Cell R (Cuts.State (deg j))) :=
   P.cell (ofLex i).2 (F x (word (ofLex i).1))
 
+/-- Panel projected from each assigned word at its specified grid row. -/
 @[expose] def panelView (P : FoldLayout j e f l) (word : R → I)
     (row : R → Cuts.State (deg j)) (F : X → I → Word n) (x : X) (r : R) : Panel j e f l :=
   P.panel _ (row r) (F x (word r))
 
+/-- Grid tag at the assigned row and the cell's column. -/
 @[expose] def cellTag (tag : GridIndex (deg j) ↪ Word (e/2)) (row : R → Cuts.State (deg j))
     (i : Cell R (Cuts.State (deg j))) :=
   tag ⟨row (ofLex i).1,.inl (ofLex i).2⟩
@@ -348,6 +364,7 @@ open Boxes
 
 variable {X Y A B : Type} [Fintype X] [Fintype Y] {p : X → ℝ} {q : Y → ℝ}
 
+/-- Inputs whose disclosed label under `u` equals `a`. -/
 @[expose] def fiberAt (u : X → A) (a : A) := univ.filter fun x => u x = a
 
 /-- On a null history use the original source. This convention also

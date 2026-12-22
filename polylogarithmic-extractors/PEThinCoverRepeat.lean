@@ -8,7 +8,7 @@ import Mathlib.FieldTheory.Finiteness
 public section
 noncomputable section
 
-/-! # A deficient seed has conditional distance at least one half -/
+/-! # A nonsurjective linear read has distance at least one half from uniform -/
 
 section
 
@@ -87,7 +87,7 @@ end PolylogExtractors
 
 end
 
-/-! ## The fraction of seeds whose row space hits prescribed frequencies -/
+/-! ## Failure of surjectivity on an embedded source -/
 
 section
 
@@ -106,7 +106,7 @@ end PolylogExtractors.Avoid
 
 end
 
-/-! ## The fraction of seeds whose row space hits prescribed frequencies -/
+/-! ## Counting seeds for which the restriction fails to be onto -/
 
 section
 
@@ -139,7 +139,7 @@ end PolylogExtractors.Avoid
 
 end
 
-/-! ## The fraction of seeds whose row space hits prescribed frequencies -/
+/-! ## Counting seeds with a nonzero output frequency mapping into a prescribed coset -/
 
 section
 
@@ -163,7 +163,7 @@ end PolylogExtractors.Avoid
 
 end
 
-/-! ## A large set of witnesses occupies almost the full input dimension -/
+/-! ## Witnesses on a large seed set give a spread piece of dimension at least `N−k` -/
 
 section
 
@@ -227,6 +227,7 @@ variable {N s w k b H : ℕ}
 variable {M r : ℕ} {g : Word M → ℕ}
 variable {Z : Word N →ₗ[𝔽] Word M} {B B' : Submodule 𝔽 (Word M)}
 
+/-- Inputs whose image coset modulo `B` contains a word of cost at most `r`. -/
 @[expose] def tube (Z : Word N →ₗ[𝔽] Word M) (B : Submodule 𝔽 (Word M))
     (g : Word M → ℕ) (r : ℕ) : Finset (Word N) :=
   univ.filter fun x => ∃ y ∈ B, g (Z x + y) ≤ r
@@ -278,7 +279,7 @@ end PolylogExtractors.Avoid
 
 end
 
-/-! ## Large sets of sums retain a full quarter of the dimension -/
+/-! ## Counting sums and retaining `2^⌊N/4⌋` values after differencing -/
 
 section
 

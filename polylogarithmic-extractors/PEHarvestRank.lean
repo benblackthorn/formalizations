@@ -169,6 +169,8 @@ private theorem compile {F : Word n → Word n → Prop} (h : ObservationTree S 
     rw [← disjunction F]
     exact .join _ width ih
 
+/-- For d, L ≥ 1, observation tree signs at OR depth ≤d and fan-in ≤2^L have log probabilistic
+rank O_d(L^(2d−1)(L+log(n+1))). -/
 @[expose] def Questions : Prop :=
   ∀ d : ℕ, 1 ≤ d → ∃ K : ℕ, 1 ≤ K ∧
     ∀ n L : ℕ, 1 ≤ L → ∀ f : Word n → Word n → Prop,
@@ -247,6 +249,7 @@ open Classical Finset Maximum
 
 variable {n m u ρ : ℕ} {p : Goal} {mode : Mode}
 
+/-- Increase the rank exponent to 32(ρ + 1) to accommodate a predicted bit. -/
 abbrev raised (p : Goal) : Goal := ⟨⟨p.n,p.k₁,p.k₂,p.u,32*(p.ρ+1)⟩,p.r⟩
 
 theorem original {F : Word p.n × Word p.n → Word m}

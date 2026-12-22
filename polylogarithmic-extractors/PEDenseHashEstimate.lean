@@ -24,7 +24,9 @@ theorem ratio {n v w : ℕ} (hn : 1 ≤ n) (hv : 1 ≤ v) (h : v ≤ w) :
     (Nat.add_le_add_right ?_ _))) _
   exact (Nat.le_div_iff_mul_le hv).2 ((Nat.mul_le_mul_left _ h).trans (Nat.div_mul_le_self _ _))
 
+/-- Multiplier converting the hash charge into a bound on key length. -/
 abbrev priceFactor (C : ℕ) := (C+100)*10240
+/-- Common budget for the key, base precision and observation rank parameter. -/
 abbrev units (p : HashJob) (C : ℕ) := (priceFactor C+1)*p.charge
 
 variable (p : HashJob) (C : ℕ)
@@ -67,12 +69,15 @@ open JointCells JointCells.Layout
 
 variable {p : HashJob} {C G R n₀ : ℕ}
 
+/-- Fixed entropy reserve for the field size and paired pole bounds. -/
 abbrev overhead (G R n₀ : ℕ) := 4*G + n₀ + 2^R*(Poles.cost 1 * Seed.pairCount^2) +
     2*Seed.pairCount*Seed.pairCount
 
+/-- Hash charge multiplier covering the reserves required from the first source. -/
 abbrev threshold (C G R n₀ : ℕ) :=
   overhead G R n₀ + 256*G*(100*(priceFactor C+1)) + 1
 
+/-- First source entropy bounds covering field overhead, reciprocal tests and output loss. -/
 structure Funds (p : HashJob) (C G R n₀ : ℕ) : Prop where
   fixed : overhead G R n₀ ≤ p.k₁
   tests : 256*G*(scale p.n + fee (nameBits p.rev C) p.ρ) ≤ p.k₁
@@ -109,6 +114,7 @@ section
 namespace PolylogExtractors.Dense.Hashing
 open JointCells JointCells.Layout
 
+/-- Read lengths and reciprocal tests fit the entropy remaining after disclosures and shifts. -/
 structure Fits (γ : ℝ) (C G R : ℕ) (p : HashJob) : Prop where
   shape : Sized p.rev C
   tests : Tests p.n p.k₁ (target p.n G) (nameBits p.rev C) R G p.ρ
@@ -165,10 +171,12 @@ variable {p : CellCase} {C : ℕ} (h : Sized p C) (m : Mode)
 
 namespace Sized
 
+/-- Long read request at the dense side's adjusted entropy and precision `V`. -/
 @[expose] def dense : LongRequest :=
   ⟨⟨p.n,yEnt p C m,V p,h.hn,((h.free m).1.trans (by have := h.y; omega)),
     h.high.1⟩,h.high.2.1,Nat.le_add_left _ _⟩
 
+/-- Request for the short side, yielding zero output in sum mode. -/
 @[expose] def short : LongRequest :=
   ⟨⟨p.n,xEnt p C m,V p,h.hn,((h.free m).2.trans (by have := h.x; omega)),
     h.high.1⟩,h.high.2.1,Nat.le_add_left _ _⟩
@@ -184,6 +192,7 @@ theorem padded (i : LongRequest) (hn : i.val.n = p.n) (hu : i.val.u = V p) :
   exact Nat.mul_le_mul (Nat.mul_le_mul_right _ (Nat.le_add_right _ _))
     (Admit.mono_ratio (i.val.hk.trans_eq hn))
 
+/-- Pad both strong reads to use one common key length. -/
 @[expose] def build : Reads p m where
   d := nameBits p C
   y := yEnt p C m - 8*V p
@@ -217,6 +226,8 @@ open Classical Finset JointCells Lengths
 variable {p : CellCase} {m : Mode} (r : Reads p m) (R : ℕ)
   (u : Word p.k₂ ↪ Word p.n) (v : Word p.k₁ ↪ Word p.n)
 
+/-- Frame packing the tilted key and two reads into the output, with the tag retained in the
+second fiber. -/
 @[expose] def frame : Frame p m where
   key := ⟨p.n+p.n,0,40*r.d,r.d,2,p.ρ⟩
   X := v.trans ⟨west,west_inj⟩
@@ -269,6 +280,7 @@ open Classical Finset JointCells Lengths
 variable {p : CellCase} {m : Mode} (r : Reads p m) (R : ℕ)
   (u : Word p.k₂ ↪ Word p.n) (v : Word p.k₁ ↪ Word p.n)
 
+/-- Compute the tilted key and append the reads of the canonical pair or sum. -/
 @[expose] def run (w : Word p.n × Word p.n) : Answer p m :=
   let s := draw (base p) (raw R r.d m w.1 w.2)
   r.join (s,r.L s (if m = .sum then w.1 else w.2),r.T s w.1)
@@ -342,7 +354,7 @@ end PolylogExtractors.Dense.Hashing.Reads
 
 end
 
-/-! ## The exact error for the two numerical hash maps -/
+/-! ## The error bound for the two numerical hash maps -/
 
 section
 

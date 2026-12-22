@@ -16,6 +16,8 @@ namespace PolylogExtractors.ChangeCurve
 open Majorant
 variable {θ z a b μ ν Λ H : ℝ} {t : ℕ}
 
+/-- For `θ,μ > 0`, the zero-count event gives the mixture cost lower bound `1-θ + θ*z*exp (-z)/μ`
+at `z = min 1 μ`. -/
 @[expose] def barrier (θ μ : ℝ) :=
   1-θ + min 1 μ * θ * Real.exp (-(min 1 μ)) / μ
 
@@ -239,6 +241,7 @@ theorem base_win (h : 0 < t) (p : 1 ≤ Λ) : limitValue t Λ < 1/2 := by
     (by omega : 2 ≤ t+1)
   linarith only [b,p]
 
+/-- Extra output bit at error one half exactly when `2^r ≥ t+2`. -/
 @[expose] def bonus (t r : ℕ) := if t+2 ≤ 2^r then 1 else 0
 
 theorem half_win (h : 0 < t) (u : r ≤ t) :
@@ -356,9 +359,12 @@ open Finset Classical
 
 variable {J : Type} [Fintype J] [DecidableEq J] {d : ℕ}
 
+/-- Tuple of `d`-bit words indexed by `J` for the product Fourier expansion. -/
 abbrev Vec (J : Type) (d : ℕ) := Mosaic.Row J d
 
+/-- Walsh character of a tuple obtained by multiplying the coordinate characters. -/
 @[expose] def ψ (ξ z : Vec J d) := ∏ i, phase (ξ i) (z i)
+/-- Fourier coefficient at `ξ` normalized by the uniform measure on tuples. -/
 @[expose] def coef (T : Vec J d → ℝ) (ξ : Vec J d) := avg fun z => T z * ψ ξ z
 
 omit [DecidableEq J] in

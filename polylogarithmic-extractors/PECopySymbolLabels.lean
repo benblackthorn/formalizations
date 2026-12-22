@@ -46,6 +46,7 @@ open Limit
 
 variable {n m t b : ℕ} {μ : Word m → WordPair n → ℝ} {D : WordPair n → Word m}
 
+/-- Correct encoding and copy-symbol simulation for min(m,t) ≥ 2 and b ≥ 4. -/
 structure Valid (t b : ℕ) (μ : Word m → WordPair n → ℝ) (D : WordPair n → Word m) : Prop where
   message : 2 ≤ m
   reports : 2 ≤ t
@@ -235,6 +236,7 @@ open Limit
 
 variable {n m t b : ℕ} {μ : Word m → WordPair n → ℝ} {D : WordPair n → Word m}
 
+/-- Separate target and signaling alphabets for a decoder that always returns a message. -/
 abbrev Menu (D : WordPair n → Word m) := Alphabet ⟨n,m,0,0⟩ (some ∘ D)
 
 theorem Valid.alphabet (h : Valid t b μ D) : Nonempty (Menu D) :=
@@ -261,6 +263,7 @@ namespace PolylogExtractors.SplitState
 namespace Limit
 variable {n m k ℓ t a b : ℕ} {ε : ℝ} {μ : Word k → WordPair n → ℝ}
 
+/-- Local a-bit and b-bit labels distinguish any two message laws by at most 2ε. -/
 @[expose] def PairTest (μ : Word k → WordPair n → ℝ) (a b : ℕ) (ε : ℝ) : Prop :=
   ∀ z z' (f : Word n → Word a) (g : Word n → Word b) (P : Word a × Word b → Prop),
     chance (μ z) (fun s => P (f s.1,g s.2)) ≤

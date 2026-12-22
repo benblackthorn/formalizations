@@ -86,19 +86,26 @@ open Hybrid Blocks
 variable {q : Trial}
 variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 
+/-- Log rank budget for slot occupancy, equality markers and collisions across two candidates. -/
 @[expose] def crossRank (t : ℕ) :=
   both 7 (both (price t 7) (both (price t 7) (price t 7)))
 
+/-- Log rank budget for comparing a name with up to `2*t+1` other sites. -/
 @[expose] def firstFee (t : ℕ) :=
   Chart.charge (2*t+1) (crossRank t) (2*t+1)
 
+/-- Log rank budget for retaining colors alongside tests on the first seed. -/
 @[expose] def secondFee (t v : ℕ) :=
   Chart.rankPrice (2*t+1) (crossRank t) v
 
+/-- Log rank cost of testing slot activity, including observations, markers and first-seed
+conditions. -/
 @[expose] def maskFee (t u v h : ℕ) :=
   join (32*8*(h+6)) (join (join (32*(u+1)*(h+10))
     (join ((price t 7+1)*(32*(h+12))) ((v+1)*t+1))) v)
 
+/-- Source, observation and seed conditions for groups of width `w`, at most `2^h` slots and
+first-seed log rank ≤ `v`. -/
 structure Valid (q : Trial) (w h v : ℕ) : Prop where
   left : Function.Injective q.l
   right : Function.Injective q.r
@@ -152,33 +159,53 @@ section
 open Classical Finset
 namespace PolylogExtractors.ChangeCurve
 
+/-- Parameters for splitting an output into a name, a hash and a color. -/
 structure Ticket where
+  /-- Input, observation, change and output parameters of the extraction problem. -/
   p : Case
+  /-- Whether the evaluator receives the pair or only its sum. -/
   mode : Mode
+  /-- Common constant for seed entropy requirements and the first seed’s log rank. -/
   J : ℕ
+  /-- Constant controlling the seed length of the strong hash family. -/
   C : ℕ
+  /-- Number of output bits reserved for the final color. -/
   e : ℕ
 
 namespace Ticket
 variable (b : Ticket)
+/-- Ambient dimension encoding a pair or a sum according to the mode. -/
 @[expose] def n := Disclosure.ambient b.mode b.p.n
+/-- Number of separately changed evaluations in the case. -/
 @[expose] def t := b.p.t
+/-- Cardinality of the alphabet of final colors. -/
 @[expose] def E := 2^b.e
+/-- Group width for sampling candidate addresses in the color comparison. -/
 @[expose] def w := b.E^(4*(b.t+1))
+/-- Bits reserved for the name, allowing for the hash seed length. -/
 @[expose] def d := 100*(b.C+1)*b.p.P*(1+Nat.clog 2 b.p.k)
+/-- Bit budget for indexing slots and testing their activity. -/
 @[expose] def h := (2*b.t+6)*b.d
+/-- Hash output length after reserving the name and color bits. -/
 @[expose] def m := b.p.l-b.d-b.e
+/-- Min-entropy threshold of the strong seeded hash. -/
 @[expose] def rk := b.m+b.d-b.e-b.p.P
+/-- Ceiling binary logarithm of twice the group width. -/
 @[expose] def g := Nat.clog 2 (2*b.w)
+/-- First seed parameters for producing a double-width word to parse into a name. -/
 @[expose] def main : Seed :=
   ⟨b.n,b.w^2*b.d*b.p.Q^2,b.w*b.d,b.d+b.d,2*b.t+1,b.p.Q*b.g⟩
+/-- Second seed parameters for coloring groups together with their changed evaluations. -/
 @[expose] def color : Seed :=
   ⟨b.n,b.w^16*b.d^5*b.p.Q^4,b.w^2*b.d,b.e,(b.w+2)*(b.t+1),b.w^2*b.d^2*b.p.Q^2*b.g⟩
+/-- Log rank allowance `b.J * b.main.k` for predicates on the first seed. -/
 @[expose] def v := b.J*b.main.k
 
+/-- The group width fits the precision scale and the source covers the entropy cost. -/
 @[expose] def fits : Prop :=
   b.w ≤ b.p.P ∧ b.w^17*b.d^5*b.p.Q^4 ≤ b.p.k
 
+/-- Numerical hypotheses for both seeds, the hash and all comparison tests. -/
 structure Ready : Prop where
   valid : b.p.Valid
   fits : b.fits
@@ -361,6 +388,7 @@ namespace PolylogExtractors.ChangeCurve.Ticket
 open Hybrid
 variable {b : Ticket}
 
+/-- Preliminary size and density bounds used to verify the two seed budgets. -/
 structure Room (b : Ticket) : Prop where
   valid : b.p.Valid
   fits : b.fits
@@ -442,6 +470,7 @@ namespace PolylogExtractors.ChangeCurve.Ticket
 open Hybrid
 variable {b : Ticket}
 
+/-- Coefficient in the rank estimate for all masks used in the color comparison. -/
 @[expose] def bill (t J : ℕ) :=
   let T := 2*t+6
   32*(128*T*(T+Trial.maskFee t 0 J T+1)+1)
@@ -683,7 +712,7 @@ end PolylogExtractors.ChangeCurve.Ticket
 
 end
 
-/-! ## Pricing the independent color -/
+/-! ## The cost of the color seed -/
 
 section
 

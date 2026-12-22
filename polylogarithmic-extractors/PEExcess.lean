@@ -14,6 +14,8 @@ namespace PolylogExtractors.JointChanges
 
 open JointCells
 
+/-- Uniform computations and polynomial bounds for the plan's dimensions, thresholds and seed
+multiplier. -/
 structure Port {I : Type} (r : I → ℕ) (o : I → ℕ → ℕ) (p : I → Plan) : Prop where
   dim : Small r o (fun i => (p i).v.n)
   ambient : Small r o (fun i => (p i).n)
@@ -144,7 +146,7 @@ end PolylogExtractors
 
 end
 
-/-! ## The shortfall identity for sampling without replacement -/
+/-! ## A recurrence for binomial coefficients -/
 
 section
 
@@ -172,7 +174,7 @@ end PolylogExtractors
 
 end
 
-/-! ## Central likelihood ratios for a nonintegral sampling mean -/
+/-! ## Bounding the Poisson mass of an initial interval -/
 
 section
 

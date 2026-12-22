@@ -17,11 +17,17 @@ local notation "𝔽" => ZMod 2
 
 /-- The fixed field operations and indices, independent of the source laws. -/
 structure Mixer (I J B K : Type) [Field K] [Algebra 𝔽 K] (e f l d : ℕ) where
+  /-- Word multiplication used for each data pair and the final coefficient. -/
   mul : Word f → Word f → Word f
+  /-- Multiplier determined by the slot tag and the site's address. -/
   coeff : Word (e/2) → Word e → Word f
+  /-- Distinct `e/2`-bit tags for every cell and panel slot. -/
   tag : Slot I J B ↪ Word (e/2)
+  /-- Field weights of the panel entries for each output column. -/
   A : J → B → K
+  /-- Binary coordinates encoding each mixed field element as `d` bits. -/
   enc : K ≃ₗ[𝔽] Word d
+  /-- Binary-linear map sending tagged products into the mixing field. -/
   π : Word f →ₗ[𝔽] K
 
 variable {I J B K X Y : Type} [Field K] [Algebra 𝔽 K] [Fintype J] [Fintype B]
@@ -34,6 +40,8 @@ variable {I J B K X Y : Type} [Field K] [Algebra 𝔽 K] [Fintype J] [Fintype B]
 
 variable [Fintype I]
 
+/-- Tag correlation, surjectivity, spreading and size hypotheses for testing sparse row
+characters. -/
 structure Mixer.Good (M : Mixer I J B K e f l d) (m : ℕ) : Prop where
   corr : TagCorrelation l M.mul M.coeff
   onto : Function.Surjective M.π
@@ -263,13 +271,13 @@ variable {X ι A D : Type} [Fintype X] [Fintype ι]
   (univ.filter fun i => ¬ P i).card
 
 /-- A bound on exceptional samples under any law of sufficiently high entropy. -/
-@[expose] def marginal_exception (a : ι → X → A) (d : ι → X → D)
+@[expose] def marginalException (a : ι → X → A) (d : ι → X → D)
     (ca cd : ℝ) (B l : ℕ) (τ : ℝ) : Prop :=
   ∀ q : X → ℝ, Source q l →
     wt q (univ.filter fun x => B < failures (marginalTest q a d ca cd x)) ≤ τ
 
-theorem marginal_exception.nonneg (hp : Source p k)
-    (tail : marginal_exception a d ca cd B (k / 2) τ) : 0 ≤ τ := by
+theorem marginalException.nonneg (hp : Source p k)
+    (tail : marginalException a d ca cd B (k / 2) τ) : 0 ≤ τ := by
   apply (nn hp.1 _).trans (tail p ?_)
   refine ⟨hp.1, hp.2.1, fun x => (hp.2.2 x).trans ?_⟩
   exact one_div_le_one_div_of_le (by positivity)
@@ -277,7 +285,7 @@ theorem marginal_exception.nonneg (hp : Source p k)
 
 -- A light fiber costs its whole mass. A heavy one has enough remaining entropy.
 private theorem history_piece (hp : Source p k)
-    (tail : marginal_exception a d ca cd B (k / 2) τ)
+    (tail : marginalException a d ca cd B (k / 2) τ)
     (S : Finset ι) (u : S → A × D) :
     let s := univ.filter fun x => history a d S x = u
     wt p (s.filter fun x => B < failures (markTest p a d ca cd x S)) ≤
@@ -308,7 +316,7 @@ variable [Fintype A] [Fintype D]
 
 /-- Sum over the joint label histories at one prescribed set of sites. -/
 theorem marked_history_mass (hp : Source p k)
-    (tail : marginal_exception a d ca cd B (k / 2) τ) (S : Finset ι) :
+    (tail : marginalException a d ca cd B (k / 2) τ) (S : Finset ι) :
     wt p (univ.filter fun x => B < failures (markTest p a d ca cd x S)) ≤
       τ + (Fintype.card A * Fintype.card D : ℝ) ^ S.card / 2 ^ (k / 2) := by
   let H := history a d S

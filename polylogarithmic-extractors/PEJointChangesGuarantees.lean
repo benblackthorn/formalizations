@@ -100,6 +100,7 @@ theorem Sound.hits {r : Scheme v a} (h : r.Sound)
   rw [b,b,add_assoc,add_assoc]
   exact o'
 
+/-- Every seeded hash is surjective on the image of X. -/
 @[expose] def covers (r : Scheme v a) (X : Word n → Word v.n) :=
   ∀ s, Function.Surjective (r.H s ∘ X)
 
@@ -140,7 +141,7 @@ variable {n m k l s u : ℕ} {A : Word n → Word m} {H : Word s → Word n → 
 @[expose] def fills (L R : Word l → Word n) (A : Word n → Word m) :=
   Function.Surjective (A ∘ L) ∧ Function.Surjective (A ∘ R)
 
-/-- A fixed fallback fills both spaces. -/
+/-- Use the fixed fallback if the hash fails either test. -/
 @[expose] def replace (L R : Word l → Word n) (F : Word n → Word m)
     (H : Word s → Word n → Word m) (z : Word s) :=
   if fills L R (H z) then H z else F
@@ -220,7 +221,7 @@ variable {n m : ℕ}
   | .pair => east
   | .sum => id
 
-/-- Output on the fallback branch obtained from the initial coordinates of the sum. -/
+/-- For `m ≤ n` the fallback takes the first `m` coordinates of the sum. -/
 @[expose] def fallback (b : Mode) (n m : ℕ) : Word (ambient b n) → Word m :=
   match b with
   | .pair => fun z => window m 0 z + window m n z
@@ -309,10 +310,12 @@ open Plan JointCells
 variable {A : ℕ} {kit : Kit A} {p : Plan} {a : Bool}
 open Disclosure
 
+/-- Combine the joint seed and prefix hash, repairing seeds that fail either surjectivity test. -/
 @[expose] def make (h : Fits kit p) (a : Bool) : Scheme p a :=
   ⟨kit.G h.request, Repair.replace (first p.mode p.v.n) (last p.mode p.v.n)
     (fallback p.mode p.v.n (p.m+a.toNat-p.d)) (h.prefixHash a)⟩
 
+/-- Evaluate the scheme on the sum of the two mode-dependent embeddings. -/
 @[expose] def produce (h : Fits kit p) (a : Bool)
     (z : Word p.v.n × Word p.v.n) : Word (p.m+a.toNat) :=
   (h.make a).eval (first p.mode p.v.n z.1 + last p.mode p.v.n z.2)

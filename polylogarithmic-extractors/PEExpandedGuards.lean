@@ -182,7 +182,7 @@ end PolylogExtractors.Expanded.Experiment
 
 end
 
-/-! ## The occupancy in the ordinary and the tilted cases -/
+/-! ## Occupancy at lengths `m` and `m+1` -/
 
 section
 
@@ -192,6 +192,7 @@ namespace PolylogExtractors.Expanded.Experiment
 open JointChanges.Plan
 variable {q : Experiment} {n d m j k s : ℕ}
 
+/-- Effective entropy left after allocating `m` bits to each of the `t+1` outputs. -/
 @[expose] def exponent (q : Experiment) := q.p.effective - (q.p.t+1)*q.p.m
 
 namespace Basic

@@ -7,7 +7,7 @@ noncomputable section
 
 open PolylogExtractors.Tail renaming cdf → trunc
 
-/-! # Feasibility at fixed positive load for all sufficiently fine grids -/
+/-! # Readiness at fixed positive load for sufficiently fine grids within the budget -/
 
 section
 
@@ -17,6 +17,7 @@ namespace PolylogExtractors.ChangeCurve.Ticket
 open Hybrid
 variable {b : Ticket}
 
+/-- Common threshold for group size and logarithmic width covering seed and test costs. -/
 @[expose] def reserve (t J : ℕ) :=
   (4*t+8)*(t+1)+2 + 32*(t+1)^2 + 32*(Trial.firstFee t+1) +
   200*J + 100*J*(2*t+2)^4 + bill t J + 32*(Trial.secondFee t J+1)
@@ -68,6 +69,7 @@ namespace PolylogExtractors.ChangeCurve.Case
 open Ticket
 variable {p : Case} {e d C t : ℕ}
 
+/-- Count feasible positive exponents through `p.P` to select the finest affordable grid. -/
 @[expose] def select (p : Case) (C : ℕ) : ℕ :=
   ∑ i ∈ Finset.range p.P, if (Ticket.mk p .pair 1 C (i+1)).fits then 1 else 0
 
@@ -227,14 +229,18 @@ namespace PolylogExtractors.ChangeCurve.Mesh
 open Majorant
 variable {E i j m r k : ℕ} {θ z a b : ℝ}
 
+/-- Integer weight proportional to Poisson mass at `k ≤ E^6` with mean `r/E`. -/
 @[expose] def packets (E r k : ℕ) :=
   ((E^6).factorial/k.factorial) * (E^(E^6-k) * r^k)
 
+/-- Sum of the integer Poisson weights through count `E^6`. -/
 @[expose] def normalizer (E r : ℕ) := ∑ k ∈ range (E^6+1), packets E r k
 
+/-- Integer weighted shortfall below `i*r/E²` after clearing the factor `E²`. -/
 @[expose] def numerator (E i r : ℕ) :=
   ∑ k ∈ range (E^6+1), (i*r - E^2*k)*packets E r k
 
+/-- Factor converting integer weights through `E^6` to Poisson probabilities. -/
 @[expose] def unitFee (E r : ℕ) : ℝ :=
   Real.exp (-(r/(E:ℝ)))/((E^6).factorial * (E:ℝ)^(E^6))
 
@@ -284,6 +290,7 @@ namespace PolylogExtractors.ChangeCurve.Mesh
 open Majorant
 variable {E i j m r k : ℕ} {θ z a b : ℝ}
 
+/-- Integer test of the proposed affine bound against the truncated law at mean `r/E`. -/
 @[expose] def accepts (E i j m r : ℕ) :=
   numerator E i r ≤ (E*m+j*r)*normalizer E r
 
@@ -336,9 +343,11 @@ namespace PolylogExtractors.ChangeCurve.Mesh
 open Majorant
 variable {E i j m r k : ℕ} {θ z a b : ℝ}
 
+/-- The proposed intercept and slope pass every grid test through mean `E²`. -/
 @[expose] def good (E i j m : ℕ) :=
   ∀ r < E^3+1, accepts E i j m r
 
+/-- Count failed intercept indices below `E³` to find the first passing index. -/
 @[expose] def height (E i j : ℕ) :=
   ∑ m ∈ range (E^3), if good E i j m then 0 else 1
 

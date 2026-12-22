@@ -6,7 +6,7 @@ public import PEMultiPickUniversal
 public section
 noncomputable section
 
-/-! # One common approximation for all unexpanded groups -/
+/-! # A common exceptional event for all unexpanded groups -/
 
 section
 
@@ -21,6 +21,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- Logarithmic rank budget for testing a small batch at precision `2 * h`. -/
 @[expose] def groupCost (C a e f l h : ℕ) := groupPrice C (panelBits a e f l)
   (siteBits e f l) (3*a) (2*h) (batch (smallKeep a h))
 
@@ -72,6 +73,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- Some `pivotCount` rows are successively eligible and all exceed the hit cutoff. -/
 @[expose] def longList (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s h : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (p : X → ℝ) (q : Y → ℝ) (x : X) (y : Y) :=
@@ -156,6 +158,8 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {R : Type} [LinearOrder R] {u : ℕ}
 
+/-- Zero unless all pivots are eligible. Multiply `M - P` on `T`, `P` on eligible rows of `S \ T`
+and `M` on ineligible rows of `S`. -/
 @[expose] def trail (M P : R → ℝ) (e : Finset R → R → Prop) (S T : Finset R) :=
   (if ∀ i ∈ T, ready e T i then (1:ℝ) else 0) *
     (∏ i ∈ S \ T, if ready e T i then P i else 1) *
@@ -208,6 +212,7 @@ open Classical Finset
 
 namespace PolylogExtractors.Mosaic.Joint
 
+/-- Logarithmic rank allowance for one pivot set, including ineligible rows. -/
 @[expose] def trailCost (L K J q : ℕ) := q*(L+2)+(q+(K+q*L))+J
 
 variable {R X Y : Type} [LinearOrder R] [Fintype X] [Fintype Y]
@@ -330,7 +335,7 @@ end PolylogExtractors.Mosaic.Joint
 
 end
 
-/-! ## Uniform rank bound for a short product of empty-row indicators -/
+/-! ## Rank bound for approximating a short product of empty-row indicators -/
 
 section
 
@@ -345,9 +350,11 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- Cost of summing pivot terms for one product of at most `N` rows. -/
 @[expose] def singleCost (a e f l h N D : ℕ) := N +
   trailCost (cutPrice a e f l) D (priceRest a e f l h N D) N
 
+/-- Real indicator of zero hits on the designated row and word pair. -/
 @[expose] def markedEmpty (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s : ℕ) (word : R → I) (row : R → Cuts.State (deg j))
     (F : X → I → Word n) (L : Y → I → Word n) (i : R) (x : X) (y : Y) : ℝ :=

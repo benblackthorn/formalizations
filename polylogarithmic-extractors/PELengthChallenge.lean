@@ -347,7 +347,6 @@ abbrev Output (p : CellCase) (m : Mode) := Word p.n × Word p.n → Word (p.leng
 
 /-- Average cell size before conditioning on the observation. -/
 abbrev load (p : CellCase) : ℝ := 2^p.r
-variable {p : CellCase} {m : Mode}
 
 end PolylogExtractors.JointCells
 

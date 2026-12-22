@@ -59,12 +59,18 @@ namespace PolylogExtractors.SplitState
 namespace Many
 variable {A C : ℕ} {d : Bool} {p : Params} {t : ℕ}
 
+/-- Increase the single-report threshold constant to cover slack shared among requests. -/
 @[expose] def constant (A C : ℕ) := 400 + 4 * 4^A * (2*C)
+/-- Number of reports charged per side, t−1 with feedback and ⌊t/2⌋ in a batch. -/
 @[expose] def group (d : Bool) (t : ℕ) := if d then t-1 else t/2
+/-- Share length remaining after communication, message storage and the per-side report
+allowance. -/
 @[expose] def deficit (d : Bool) (p : Params) (t : ℕ) :=
   p.n - (p.ℓ + (group d t + 1)*p.m)
+/-- Per-request slack obtained by dividing the remaining bits by 2t and rounding down. -/
 @[expose] def cut (d : Bool) (p : Params) (t : ℕ) := deficit d p t / (2*t)
 
+/-- Single-report parameters with the allocated slack and an increased accuracy exponent. -/
 @[expose] def inner (d : Bool) (p : Params) (t : ℕ) : Params :=
   ⟨p.n,p.m,p.n - (p.m+cut d p t),p.b + scale p.n⟩
 

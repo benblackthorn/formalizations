@@ -38,8 +38,8 @@ variable [Algebra 𝔽 K]
     (z : J → Word f) (v : B → Word f) : Row J d :=
   fun j => enc (π (z j) + ∑ b, A j b * π (v b))
 
-/-- A row character splits into its active cell tests and at least
-card B + 1 - m nonzero bundle tests. -/
+/-- A nonzero row character supported on at most `m` cells splits into its active
+cell tests and at least `card B + 1 - m` nonzero bundle tests. -/
 theorem split_character [Fintype K] {A : J → B → K} (hA : Spreads A m)
     (enc : K ≃ₗ[𝔽] Word d) {π : Word f →ₗ[𝔽] K} (hπ : Function.Surjective π)
     {r : Row J d} (hr : r ≠ 0) (hs : (active r).card ≤ m) :
@@ -90,6 +90,7 @@ variable {I J B : Type} {U P Q : Finset I} {m : ℕ}
 /-- Cell tags on the left, bundle tags on the right. -/
 abbrev Slot (I J B : Type) := Σ _ : I, J ⊕ B
 
+/-- Selected cell and panel slots in each row of `U`. -/
 @[expose] def slots (U : Finset I) (A : I → Finset J) (T : I → Finset B) :
     Finset (Slot I J B) :=
   U.sigma fun i => (A i).disjSum (T i)
@@ -219,6 +220,7 @@ open Classical Finset
 namespace PolylogExtractors.Mosaic
 open Boxes
 
+/-- Mass cap for a specified bundle of `k` labels of `w` bits each. -/
 @[expose] def bundleBound (k w : ℕ) : ℝ :=
   (2:ℝ)^(-((1-tagSlack/16) * k * w))
 
@@ -292,6 +294,7 @@ namespace PolylogExtractors.Mosaic
 variable {κ X Y : Type} {e f l g : ℕ} {J K H : Finset κ}
   {p : X → ℝ} {q : Y → ℝ} {S : Finset X} {T : Finset Y}
 
+/-- An address of `e` bits and `l` pairs of `f`-bit data words. -/
 abbrev Site (e f l : ℕ) := Word e × TagData f l
 
 /-- An address cap and a data cap on exactly the same bundles. -/

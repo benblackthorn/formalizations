@@ -13,8 +13,11 @@ section
 
 namespace PolylogExtractors.Grid
 
+/-- Quotient of the raw coordinate by side length `a`, reduced modulo seven. -/
 @[expose] def carryDigit (a z : ℕ) : Fin 7 := ⟨z / a % 7, by omega⟩
 
+/-- For positive `a`, the three carries count whole multiples of `a` removed from the raw grid
+coordinates. -/
 @[expose] def gridCarry {a : ℕ} (m : GridMove) (x : Cube a) : GridCarry :=
   let z := gridRaw a m (gridCoord x)
   (carryDigit a z.1, carryDigit a z.2.1, carryDigit a z.2.2)
@@ -205,13 +208,14 @@ end PolylogExtractors.Grid
 
 end
 
-/-! ## A binary-seeded sampler of offsets in a power-of-two interval -/
+/-! ## Encoding the starting point and lifting sparse offset sets -/
 
 section
 
 namespace PolylogExtractors.Stagger.Walk
 open Finset Grid
 
+/-- Decode a `3 * l`-bit start into a cube of side length `2^l`. -/
 @[expose] def start (l : ℕ) : Word (l*3) ≃ Cube (2^l) where
   toFun w := blockPoint (2^l) (number w)
   invFun x := Place.word (l*3) (position x)
@@ -227,6 +231,7 @@ open Finset Grid
     rw [Place.number_word, Nat.mod_eq_of_lt (by rw [pow_mul]; exact position_lt x)]
     exact blockPoint_position x
 
+/-- Identify a residue modulo `a` with its representative below `a`. -/
 @[expose] def projected (a : ℕ) [NeZero a] : ZMod a ≃ Fin a where
   toFun x := ⟨x.val,x.val_lt⟩
   invFun u := u.val
@@ -235,6 +240,7 @@ open Finset Grid
     intro u
     exact Fin.ext ((ZMod.val_natCast _ _).trans (Nat.mod_eq_of_lt u.isLt))
 
+/-- Cube points whose first coordinate represents an index in `U`. -/
 @[expose] def liftSet {a : ℕ} [NeZero a] (U : Finset (Fin a)) :=
   univ.filter fun x : Cube a => projected a x.1 ∈ U
 
@@ -263,8 +269,10 @@ section
 
 namespace PolylogExtractors.Stagger.Walk
 
+/-- Unnormalized squared ℓ² norm of a real function. -/
 @[expose] def energy {X : Type} [Fintype X] (f : X → ℝ) := ∑ x, f x ^ 2
 
+/-- Sum of squared changes of `f` under the permutation `e`. -/
 @[expose] def changeSq {X : Type} [Fintype X] (f : X → ℝ) (e : Equiv.Perm X) :=
   ∑ x, (f x - f (e x)) ^ 2
 
@@ -300,7 +308,7 @@ end PolylogExtractors.Stagger.Walk
 
 end
 
-/-! ## The lazy walk contracts mean-zero functions -/
+/-! ## The lazy walk and its pointwise variance bound -/
 
 section
 
@@ -311,12 +319,14 @@ open Finset Grid
 /-- A site of the lazy walk on the coordinate grid. See `move_agrees`. -/
 abbrev Site (a : ℕ) := Grid.Cube a
 
+/-- One of 32 choices of identity, coordinate translation or shear. -/
 abbrev Coin := Option (Fin 3 ⊕ (Bool × Bool × Fin 7))
 
 theorem coin_card : Fintype.card Coin = 32 := by
   simp only [Coin, Fintype.card_option, Fintype.card_sum,
     Fintype.card_prod, Fintype.card_bool, Fintype.card_fin]
 
+/-- Cube permutation chosen by the coin, with shear parameter between −3 and 3. -/
 @[expose] def move (a : ℕ) : Coin → Equiv.Perm (Site a)
   | none => Equiv.refl _
   | some (.inl j) => cubeShift a j
@@ -324,6 +334,7 @@ theorem coin_card : Fintype.card Coin = 32 := by
 
 variable {a : ℕ} [NeZero a]
 
+/-- Average of `f` after one uniformly chosen cube move. -/
 @[expose] def transition (f : Site a → ℝ) (x : Site a) :=
   avg (fun i => f (move a i x))
 
@@ -350,7 +361,7 @@ end PolylogExtractors.Stagger.Walk
 
 end
 
-/-! ## The transition contracts all mean-zero functions -/
+/-! ## Energy dissipation and contraction given a large move -/
 
 section
 

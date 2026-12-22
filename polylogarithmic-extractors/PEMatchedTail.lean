@@ -311,6 +311,7 @@ variable {q n m l j : ℕ}
 
 variable {E : Type} [Field E] [Algebra 𝔽 E]
 
+/-- Split a binary word into `q` blocks and decode each as a field element. -/
 @[expose] def view (e : E ≃ₗ[𝔽] Word l) (q : ℕ) : Word (q*l) ≃ₗ[𝔽] (Fin q → E) where
   toFun x i := e.symm (Strip.unpack x i)
   invFun y := Strip.pack (fun i => e (y i))
@@ -337,6 +338,7 @@ theorem view_apply (e : E ≃ₗ[𝔽] Word l) (x : Word (q*l)) (i : Fin q) :
   change e.symm (Strip.unpack x i) = _
   rw [Strip.block,mul_comm l]
 
+/-- Field dot product of the decoded blocks of two words. -/
 @[expose] def pair (e : E ≃ₗ[𝔽] Word l) (x y : Word (q*l)) :=
   ∑ i, view e q x i * view e q y i
 
@@ -364,7 +366,9 @@ variable {q n m l j : ℕ}
 
 variable {E : Type} [Field E] [Algebra 𝔽 E] (e : E ≃ₗ[𝔽] Word l)
 
+/-- Evaluate the quadratic form pairing the two components of a word pair. -/
 @[expose] def form (X : WordPair (q*l)) := pair e X.1 X.2
+/-- Polar form obtained by adding the two cross pairings. -/
 @[expose] def polar (X Y : WordPair (q*l)) :=
   pair e X.1 Y.2 + pair e X.2 Y.1
 
@@ -396,14 +400,17 @@ open Tower
 variable {q n m l j : ℕ}
 variable {E : Type} [Field E] [Algebra 𝔽 E]
 
+/-- Read the first two consecutive `b`-bit blocks, padding missing bits with zeros. -/
 @[expose] def ends (b : ℕ) (x : Word n) : WordPair b := (window b 0 x,window b b x)
 
 theorem ends_add (b : ℕ) (x y : Word n) : ends b (x+y) = ends b x + ends b y := by
   simp only [ends,Window.add,Prod.mk_add_mk]
 
+/-- Pair the first two blocks of `q` field elements in one word. -/
 @[expose] def blocks (e : E ≃ₗ[𝔽] Word l) (q : ℕ) (x : Word n) :=
   form e (ends (q*l) x)
 
+/-- Evaluate the polar form on the leading block pairs of two words. -/
 @[expose] def against (e : E ≃ₗ[𝔽] Word l) (q : ℕ) (x : Word n) (y : Word m) :=
   polar e (ends (q*l) x) (ends (q*l) y)
 

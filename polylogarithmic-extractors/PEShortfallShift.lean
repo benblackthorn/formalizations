@@ -17,6 +17,7 @@ namespace PolylogExtractors.Shortfall
 
 variable {p : Context} {m r : ℕ} {ε : ℝ} {mode : Mode}
 
+/-- Sum case with unit deficit, no observation, r = 2 and k₂ below n. -/
 @[expose] def exceptional (p : Context) (mode : Mode) (r : ℕ) : Prop :=
   p.lack mode = 1 ∧ p.u = 0 ∧ r = 2 ∧ mode = .sum ∧ p.k₂ < p.n
 
@@ -204,11 +205,14 @@ namespace PolylogExtractors.Shortfall
 open Urn
 variable {L : Type} [Fintype L] {A : Finset L} {x y : L}
 
+/-- Indicator that π sends every element of T into A. -/
 @[expose] def covered (A T : Finset L) (π : Equiv.Perm L) : ℝ :=
   if ∀ i ∈ T, π i ∈ A then 1 else 0
 
+/-- Probability that a uniform permutation sends T into A. -/
 @[expose] def coverage (A T : Finset L) : ℝ := avg (covered A T)
 
+/-- For even M≥4, probability a random half contains two specified distinct labels. -/
 @[expose] def rate (M : ℝ) := (M-2)/(4*(M-1))
 
 theorem coverage_nn (A T : Finset L) : 0 ≤ coverage A T := by
@@ -278,6 +282,7 @@ namespace PolylogExtractors.Shortfall
 
 variable {X : Type} [Fintype X] [Zero X]
 
+/-- Choose zero with probability 1/|X| and otherwise draw a uniform shift. -/
 @[expose] def tilt (x : X) : ℝ :=
   (1-1/(Fintype.card X:ℝ))/Fintype.card X + if x = 0 then 1/(Fintype.card X:ℝ) else 0
 

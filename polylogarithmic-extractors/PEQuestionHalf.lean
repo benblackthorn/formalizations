@@ -302,7 +302,7 @@ end PolylogExtractors.Recovery
 
 end
 
-/-! ## A missed fiber in either disclosure direction is witnessed by a single source -/
+/-! ## Witnessing a missed fiber by observing one input -/
 
 section
 

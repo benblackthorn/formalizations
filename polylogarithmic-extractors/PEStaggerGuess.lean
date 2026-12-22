@@ -144,6 +144,7 @@ theorem prediction_valid (h : Gives W V) : Predictor W (prediction p X V) := by
     rw [← div_eq_mul_inv]
     exact div_self_le_one (atom p V x)
 
+/-- Apply `penalty` to the ratio of the realized conditional mass given `V` to that given `W`. -/
 @[expose] def charge (x : Ω) := penalty (prob p X V x / prob p X W x)
 
 theorem charge_bound (h : Gives W V) {w : Ω → ℝ} (hw : Gives W w) (hp : ∀ x, 0 ≤ w x) :
@@ -206,7 +207,7 @@ end PolylogExtractors.Stagger.Info
 
 end
 
-/-! ## Information carried by nested finite records -/
+/-! ## Conditional entropy of finite records -/
 
 section
 
@@ -252,7 +253,7 @@ end PolylogExtractors.Stagger.Info
 
 end
 
-/-! ## Information carried by nested finite records -/
+/-! ## Refining the conditioning record -/
 
 section
 
@@ -299,7 +300,7 @@ end PolylogExtractors.Stagger.Info
 
 end
 
-/-! ## Information carried by nested finite records -/
+/-! ## Bounding conditional entropy by the alphabet size -/
 
 section
 
@@ -322,7 +323,7 @@ end PolylogExtractors.Stagger.Info
 
 end
 
-/-! ## Information carried by nested finite records -/
+/-! ## Bounding entropy by the alphabet size -/
 
 section
 
@@ -343,7 +344,7 @@ end PolylogExtractors.Stagger.Info
 
 end
 
-/-! ## Charging the last marked coarse interval -/
+/-! ## Guessing one coarse coordinate from the record -/
 
 section
 

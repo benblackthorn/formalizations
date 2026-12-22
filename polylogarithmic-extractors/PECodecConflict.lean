@@ -5,7 +5,7 @@ public import PETalk
 public section
 noncomputable section
 
-/-! # Reconstructing the protocol from the two response tables -/
+/-! # The response tables determine the transcript -/
 
 section
 
@@ -16,8 +16,11 @@ namespace PolylogExtractors.SplitState
 namespace Lottery
 variable {n m a b ℓ t : ℕ}
 
+/-- Remove the first transmitted bit and retain the remaining stream. -/
 @[expose] def rest (w : Word (a+1)) : Word a := fun i => w i.succ
 
+/-- Local reply functions determine the transcript as the unique mutually consistent pair of
+streams. -/
 @[expose] def Consistent (L : WordPair n → Word a × Word b) :=
   ∃ (f : Word n → Word b → Word a) (g : Word n → Word a → Word b),
     ∀ s i j, L s = (i,j) ↔ f s.1 j = i ∧ g s.2 i = j
@@ -84,14 +87,18 @@ variable {n m ℓ t : ℕ}
 /-- For each local word and incoming stream, store the outgoing stream
 and the entire batch of changed words. -/
 abbrev Sheet (n ℓ t : ℕ) := Word n → Word ℓ → Word ℓ × (Fin t → Word n)
+/-- Two local tables specifying outgoing bits and all changed states. -/
 abbrev Plan (n ℓ t : ℕ) := Sheet n ℓ t × Sheet n ℓ t
 
+/-- Each table emits its prescribed stream upon receiving the opposite stream. -/
 @[expose] def consistent (J : Plan n ℓ t) (s : WordPair n) (w : WordPair ℓ) :=
   (J.1 s.1 w.2).1 = w.1 ∧ (J.2 s.2 w.1).1 = w.2
 
+/-- Select mutually consistent streams if possible, and use zero otherwise. -/
 @[expose] def stream (J : Plan n ℓ t) (s : WordPair n) : WordPair ℓ :=
   if h : ∃ w, consistent J s w then h.choose else 0
 
+/-- Pair of changed states at batch position i under the chosen streams. -/
 @[expose] def goal (J : Plan n ℓ t) (s : WordPair n) (i : Fin t) : WordPair n :=
   ((J.1 s.1 (stream J s).2).2 i,(J.2 s.2 (stream J s).1).2 i)
 
@@ -130,8 +137,10 @@ namespace PolylogExtractors.SplitState
 namespace Lottery
 variable {n m ℓ t : ℕ}
 
+/-- Both communication streams and the ordered list of t reports. -/
 abbrev Output (m ℓ t : ℕ) := WordPair ℓ × (Fin t → Report m)
 
+/-- Record both streams and decode each changed pair, marking unchanged pairs separately. -/
 @[expose] def observe (D : Decoder n m) (J : Plan n ℓ t) (s : WordPair n) : Output m ℓ t :=
   (stream J s,fun i => if goal J s i = s then none else some (D (goal J s i)))
 
@@ -173,8 +182,10 @@ namespace PolylogExtractors.SplitState
 namespace Lottery
 variable {I Z : Type} [Fintype I] [Fintype Z] {n m a b ℓ t : ℕ} {ε θ : ℝ}
 
+/-- Number of positions where the labeling u takes value z. -/
 @[expose] def freq (u : I → Z) (z : Z) := (univ.filter fun i => u i = z).card
 
+/-- All labelings with the same symbol multiplicities as u. -/
 @[expose] def typeClass (u : I → Z) := univ.filter fun v : I → Z => freq v = freq u
 
 theorem same_type (u v : I → Z) : v ∈ typeClass u ↔ freq v = freq u := by
@@ -222,6 +233,7 @@ namespace PolylogExtractors.SplitState
 namespace Lottery
 variable {I Z : Type} [Fintype I] [Fintype Z] {n m a b ℓ t : ℕ} {ε θ : ℝ}
 
+/-- Labelings of the prescribed type with a distinguished occurrence of z. -/
 @[expose] def tickets (u : I → Z) (z : Z) :=
   univ.filter fun p : (I → Z) × I => freq p.1 = freq u ∧ p.1 p.2 = z
 
@@ -278,6 +290,7 @@ namespace PolylogExtractors.SplitState
 namespace Lottery
 variable {I Z : Type} [Fintype I] [Fintype Z] {n m a b ℓ t : ℕ} {ε θ : ℝ}
 
+/-- Every symbol occurs at exactly r positions. -/
 @[expose] def Balanced (r : ℕ) (u : I → Z) := ∀ z, freq u z = r
 
 theorem type_regular (u : I → Z)
@@ -326,6 +339,7 @@ namespace PolylogExtractors.SplitState
 namespace Lottery
 variable {I Z : Type} [Fintype I] [Fintype Z] {n m a b ℓ t : ℕ} {ε θ : ℝ}
 
+/-- Multiplicity of z encoded as an integer between zero and the domain size. -/
 @[expose] def hist (u : I → Z) (z : Z) : Fin (Fintype.card I + 1) :=
   ⟨freq u z,Nat.lt_succ_of_le (card_le_univ _)⟩
 
@@ -375,7 +389,9 @@ namespace PolylogExtractors.SplitState
 namespace Lottery
 variable {I : Type} {t : ℕ}
 
+/-- Each position consults at most t other positions and never itself. -/
 structure Reads (I : Type) (t : ℕ) where
+  /-- Other positions whose labels may affect the local test. -/
   refs : I → Finset I
   short : ∀ i, (refs i).card ≤ t
   other : ∀ i, i ∉ refs i
@@ -383,6 +399,7 @@ structure Reads (I : Type) (t : ℕ) where
 namespace Reads
 variable (d : Reads I t)
 
+/-- Positions in s whose tests may use the label at i. -/
 @[expose] def incoming (s : Finset I) (i : I) := s.filter fun j => i ∈ d.refs j
 
 theorem sparse (s : Finset I) (h : s.Nonempty) :

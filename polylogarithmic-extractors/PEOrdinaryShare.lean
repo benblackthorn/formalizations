@@ -82,8 +82,8 @@ theorem total {ρ μ : ℝ} (h : s.image g ⊆ C) (hz : 0 < μ)
       s.card * v * (u*v)/2 by intros; ring, chance_mul, mul_one] at a
   exact a
 
-/-- Replacing each label's actual size by its mean costs at most half
-    the square root of the alphabet to support ratio. -/
+/-- Per support point, the expected total positive deviation of the label counts
+    is at most half the square root of the ratio of alphabet size to support size. -/
 theorem shift (s : Finset X) (I : Type) [Fintype I] [Nonempty I] (hs : 0 < s.card) :
     avg (fun f => ∑ i : I, pos (count s i f - s.card * chance I)) ≤
       s.card * Real.sqrt (Fintype.card I / (s.card:ℝ)) / 2 := by
@@ -320,7 +320,7 @@ end PolylogExtractors
 
 end
 
-/-! ## Robustness forces a large image on the free input -/
+/-! ## A surjective column realizes the full alphabet -/
 
 section
 

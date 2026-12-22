@@ -153,8 +153,10 @@ namespace PolylogExtractors.Stagger
 
 open Readout
 
+/-- Fixed seed length of 2^150 bits per unit of precision. -/
 @[expose] def seed (v : ℕ) := 2^150 * v
 
+/-- Seeded reads indexed by input length, error exponent and output length. -/
 abbrev Kernel := (n v j : ℕ) → Word (seed v) → Word n → Word j
 
 /-- The read can be called with computed integer and string arguments.
@@ -175,6 +177,8 @@ Its time scale can be any common polynomial bound for their lengths. -/
   ∀ {n v j k : ℕ}, scale n ≤ v → max (10*j) (j+4*v) ≤ k → k ≤ n → P v j →
     Sound (A n v j) k (1/(2:ℝ)^v)
 
+/-- Uniform evaluation and additivity at all lengths, with joint seed and output error at most
+`2^(-v)` in range. -/
 structure Works (A : Kernel) : Prop where
   runs : Runs A
   linear : Linear A
@@ -430,6 +434,8 @@ section
 namespace PolylogExtractors.Stagger
 open Readout Tower
 
+/-- Evaluate the input polynomial at the first seed element, multiply by the second and keep `j`
+bits. -/
 @[expose] def direct : Kernel := fun _ v j r w =>
   let i := level (j+4*v)
   leaf i j (window (deg i + deg i) 0 r) w
@@ -499,13 +505,17 @@ open Tower
 
 /-- Data common to every layer. -/
 structure Depth where
+  /-- Length in bits of the input shared by all layers. -/
   n : ℕ
+  /-- Error exponent chosen at least as large as `scale n`. -/
   v : ℕ
+  /-- Depth parameter measuring the logarithmic ratio of output length to precision. -/
   d : ℕ
   hv : scale n ≤ v
 
 namespace Depth
 
+/-- Layer count including the initial level at depth zero. -/
 @[expose] def D (a : Depth) := 1 + a.d
 end Depth
 end PolylogExtractors.Readout

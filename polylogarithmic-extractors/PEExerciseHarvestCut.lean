@@ -17,6 +17,7 @@ open Classical Finset
 
 variable {n : ℕ}
 
+/-- The word begins with a one. -/
 @[expose] def high (x : Word n) := digit x 0 = 1
 
 theorem balanced (h : 0 < n) : BalancedPredicate (high (n := n)) := by
@@ -29,6 +30,7 @@ theorem balanced (h : 0 < n) : BalancedPredicate (high (n := n)) := by
   simp only [high,digit,dite_eq_left h,Pi.add_apply,Pi.one_apply,add_eq_right]
   rcases (show ∀ t : ZMod 2, t = 0 ∨ t = 1 by decide) (x ⟨0,h⟩) with a | a <;> simp [a]
 
+/-- Both inputs belong to the half with initial bit one. -/
 @[expose] def rectangle (x y : Word n) : Prop := high x ∧ high y
 
 theorem rectangle_low (n ρ : ℕ) : Low (fun x y : Word n => sign (rectangle x y)) ρ := by
@@ -143,9 +145,11 @@ section
 namespace PolylogExtractors.Exercise.Applications
 open Classical Finset Cuts
 
+/-- Add the emitted bit to the running parity modulo two. -/
 @[expose] def nextState (v : State 1) (z : F) : State 1 :=
   ⟨((v.val : F)+z).val, ZMod.val_lt _⟩
 
+/-- Emit a fair bit until time zero, then emit the accumulated parity. -/
 @[expose] def fee (t : ℕ) (v : State 1) (z : F) : ℝ :=
   if t = 0 then (if (v.val : F) = z then 1 else 0) else 1/2
 
@@ -248,6 +252,7 @@ open Classical Finset Harvest Harvest.Scale Cuts
 
 variable {n k l b : ℕ}
 
+/-- The parity source has room for both entropy requirements and the stopping delays. -/
 abbrev loaded (n k l b : ℕ) := k+l+2*delay n 1 b-1 ≤ n-1
 
 theorem charge (h : loaded n k l b) :
@@ -293,12 +298,15 @@ open Classical Finset Harvest Harvest.Scale Cuts
 
 variable {n k l b m : ℕ}
 
+/-- Indicator that the initial output bit agrees with the stopped parity. -/
 @[expose] def matchState (v : Machine.View 1) (z : Word m) : ℝ :=
   if high z ↔ v.2.1.val = 1 then 1 else 0
 
+/-- Indicator that the initial output bit equals the program answer. -/
 @[expose] def matchRun (v : Branch.Program.View n) (z : Word m) : ℝ :=
   if high z ↔ v.2.2 = 1 then 1 else 0
 
+/-- Bound first-bit predictions by the stopped parity and the first-zero query program. -/
 @[expose] def Stopped (hn : 1 ≤ n) (k l b : ℕ) (f : Word n → Word m) :=
   let d := delay n 1 b
   let M := parity n
@@ -336,15 +344,19 @@ open Classical Finset Harvest Harvest.Scale
 
 variable {A C : ℕ}
 
+/-- Pair evaluators indexed by admissible cases, with output length `k₁ − (2b + 2)`. -/
 abbrev Code (A C : ℕ) :=
   (i : ViewCases A C) → Word i.val.n × Word i.val.n →
     Word (i.val.k₁ - (2*i.val.b+2))
 
+/-- One register program evaluates the entire family from parameters and both words. -/
 @[expose] def Uniform (g : Code A C) : Prop :=
   Program (fun z : Calls (fun i : ViewCases A C => i.val.n) => z.1.val.n)
     (fun z => registers (z.1.val.args ++ [z.1.val.b] ++ [number z.2.1,number z.2.2]))
     (fun z => number (g z.1 z.2))
 
+/-- An admissible case meets `loaded` and both parity and query bounds in `Stopped` with the
+second input zero. -/
 @[expose] def AppliedCut (g : Code A C) (n k l b : ℕ) : Prop :=
   ∃ a : Admit A C (view n k l b), loaded n k l b ∧
     Stopped a.1 k l b (fun x => g ⟨view n k l b,a⟩ (x,0))
@@ -372,6 +384,8 @@ section
 namespace PolylogExtractors.Exercise.Applications
 open Classical Finset Harvest Harvest.Scale
 
+/-- Simultaneous bounds for near-full output, the program size estimate and exponentially small
+error. -/
 @[expose] def Windows {A C : ℕ} (g : Code A C) (n q v : ℕ) : Prop :=
   let l := Harvest.Scale.cost C n
   let b := bits n

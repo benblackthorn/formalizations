@@ -58,8 +58,10 @@ section
 namespace PolylogExtractors.Exercise.Table
 open Finset Classical
 
+/-- Tables of `m`-bit words indexed by `2h`-bit addresses. -/
 abbrev Rows (m h : ℕ) := Word (2*h) → Word m
 
+/-- Joint law of a uniform table and an independent uniform address. -/
 @[expose] def law {m h : ℕ} (x : Rows m h) (y : Word (2*h)) := flat univ x * fair (2*h) y
 
 variable {m h : ℕ}
@@ -127,8 +129,10 @@ theorem gap (r l J : ℕ) : Gap r l J {0} := by
   rw [map_zero, ← e]
   exact sum_eq_zero fun i _ => mem_singleton.mp (hξ i)
 
+/-- Give the original block the zero label and its rival the all-ones label. -/
 @[expose] def label (p : ℕ) (i : Marks 1) : Word p := if i = none then 0 else 1
 
+/-- Evaluate the chosen block with its prefix and label as advice. -/
 @[expose] def ask {l : ℕ} (p : ℕ) (G : Word l → Word (p+p) → Word 1)
     (w : Word (width 1 l)) (i : Marks 1) :=
   G (Replace.block i w) (Fin.append (prefixes p (fun j => Replace.block j w) i) (label p i))
@@ -139,6 +143,7 @@ theorem apart {p : ℕ} (hp : 0 < p) (v w : Word p) (i : Fin 1) :
   have a := congrFun (Net.joined e).2 ⟨0,hp⟩
   simp [label] at a
 
+/-- Score agreement of the two bits by one and disagreement by minus one. -/
 @[expose] def compareBit (x y : Word 1) : ℝ := if x = y then 1 else -1
 
 theorem centered (y : Word 1) : ∑ x, compareBit x y = 0 := by
@@ -168,6 +173,8 @@ theorem mass (m h : ℕ) : (∑ x : Rows m h, ∑ y, law x y) = 1 := by
     exact Fintype.card_pos
   simp only [law, ← mul_sum, Net.Board.fair_sum, mul_one, (from_flat a).2.1]
 
+/-- Bound the absolute correlation of the answers over a uniform table and an independent uniform
+address. -/
 @[expose] def Honest (p l h : ℕ) (G : Word l → Word (p+p) → Word 1) : Prop :=
   |∑ x : Rows (width 1 l) h, ∑ y, law x y *
     compareBit (ask p G (x y) none) (ask p G (x y) (some 0))| ≤
@@ -285,13 +292,18 @@ open Classical Finset
 
 open Tower
 
+/-- First slopes `x` for which `x²/(x²+1)` is defined and belongs to the second family. -/
 abbrev curvePoints (Q : ℕ) {L : Type} [Field L] (θ : L) :=
   {x : L // slopeMember Q θ 0 x ∧ x^2 + 1 ≠ 0 ∧ slopeMember Q θ 1 (x^2 / (x^2+1))}
 
+/-- First slopes admitting an identity-map graph intersection larger than `2^(w−1)` with a second
+slope. -/
 abbrev aligned (Q w : ℕ) {L : Type} [Field L] (θ : L) :=
   {x : L // slopeMember Q θ 0 x ∧ ∃ y, slopeMember Q θ 1 y ∧
     2^(w-1) < graphIntersection (AddMonoidHom.id _) x y}
 
+/-- A slope pair over `Q⁹ = 2^w` elements with `w ≥ 32`, `0 < #curvePoints ≤ 9Q⁶` and `0 <
+#aligned ≤ 10Q⁶ < Q⁷`. -/
 @[expose] def ArcTrial (n : ℕ) :=
   let v := advicePower (2*scale n)
   let Q := 2^(2*v)
@@ -385,11 +397,13 @@ open Module
 
 variable (K : Type) [Field K] {k n : ℕ}
 
+/-- Repeat a length-`k` vector periodically to fill `n` coordinates. -/
 @[expose] def tile (n : ℕ) (hk : 0 < k) : (Fin k → K) →ₗ[K] (Fin n → K) where
   toFun x i := x ⟨i.val % k, Nat.mod_lt _ hk⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+/-- Subspace of length-`n` vectors obtained by repeating a block of length `k`. -/
 @[expose] def periodic (n : ℕ) (hk : 0 < k) := LinearMap.range (tile K n hk)
 
 theorem periodic_size (hk : 0 < k) (b : k ≤ n) :

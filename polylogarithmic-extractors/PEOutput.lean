@@ -231,7 +231,7 @@ theorem copy (b : Mode) :
     cases b <;> [exact l.add t; exact l]
   exact (r.add (.const 1)).sub u
 
-/-- Public width calculation and self-delimiting output for the very same maps. -/
+/-- Public widths and output with a high marker for the same maps. -/
 theorem widths :
   (∀ {l : ℕ} (x : Word l),
     Nat.log 2 (2^l + number x) = l ∧ Place.word l (2^l + number x) = x) ∧
@@ -264,7 +264,7 @@ theorem widths :
   · intro b X i t
     exact ⟨(copy b i t).p,(copy b i t).b⟩
 
-/-- In particular the input widths need no decoding convention for a density threshold. -/
+/-- The output widths need no decoding convention for a density threshold. -/
 theorem dense_widths :
   (∀ (γ : ℝ) {C : ℕ}, 1 ≤ C → ∀ b : Mode,
     Paper.evaluable (fun i : Density.LengthCases γ C => i.val.n)

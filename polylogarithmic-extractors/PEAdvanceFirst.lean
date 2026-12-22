@@ -69,6 +69,7 @@ local notation "𝔽" => ZMod 2
 variable {n m d h r l w v p J q H : ℕ} {X Y : Type} [Fintype X] [Fintype Y]
 variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
 
+/-- Walsh expansion of `F` with frequencies in `T` omitted. -/
 @[expose] def outside (T : Finset (Word m)) (F : Word m → ℝ) (z : Word m) :=
   ∑ a, if a ∈ T then 0 else hat F a * phase a z
 
@@ -184,6 +185,7 @@ local notation "𝔽" => ZMod 2
 variable {n m d h r l w v p J q H : ℕ} {X Y : Type}
 variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
 
+/-- Each supported row admits D with QDᵀ onto and ≤2^R labels for exceptional frequencies. -/
 @[expose] def PerRow (μ : X → Y → ℝ) (S : X → Finset (Word n))
     (P : Word n →ₗ[𝔽] Word m) (Q : Word m →ₗ[𝔽] Word v) (R : ℕ) :=
   ∀ x y, μ x y ≠ 0 → ∃ (e : ℕ) (D : Word m →ₗ[𝔽] Word e) (A : Finset (Word e)),
@@ -280,6 +282,7 @@ variable {n m d h r l w v p J q H : ℕ} {X Y : Type}
 variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
 variable (K : Word v → Word (p+p) → Word d) (Q Q' : Word m →ₗ[𝔽] Word v)
 variable (A A' : Word p → Word p) (B B' : Word p → Word p)
+/-- Complement the rival tag if it equals the distinguished tag. -/
 @[expose] def retag (a b : Word (p+p)) : Word (p+p) :=
   if b = a then a + (fun _ => 1) else b
 
@@ -294,17 +297,20 @@ theorem retag_ne (h : 1 ≤ p) (a b : Word (p+p)) : retag a b ≠ a := by
 theorem retag_eq {a b : Word (p+p)} (h : b ≠ a) : retag a b = b :=
   ite_eq_right h
 
+/-- Two candidate prefixes paired with the right party's proposed replies. -/
 abbrev Entry (p : ℕ) := (Word p × Word p) × Word p × Word p
 
 theorem entry_card (p : ℕ) : Fintype.card (Entry p) = 2^(4*p) := by
   rw [show 4*p = (p+p)+(p+p) by omega]
   simp [Entry,pow_add]
 
+/-- Actual prefixes of the two projections and the right party's replies. -/
 @[expose] def entry (z : Word m) : Entry p :=
   let s := window p 0 (Q z)
   let t := window p 0 (Q' z)
   ((s,t),B s,B' t)
 
+/-- Indicator that both proposed replies match the right party's functions. -/
 @[expose] def reply (j : Entry p) : ℝ :=
   if (B j.1.1,B' j.1.2) = j.2 then 1 else 0
 
@@ -312,18 +318,22 @@ theorem reply_bound (j : Entry p) : |reply B B' j| ≤ 1 := by
   unfold reply
   split <;> simp
 
+/-- Append the sum of both local replies to the prefix. -/
 @[expose] def origin (A B : Word p → Word p) (z : Word v) : Word (p+p) :=
   let s := window p 0 z
   Fin.append s (A s + B s)
 
+/-- Test both derived keys after complementing the rival tag if the tags match. -/
 @[expose] def testAt (f : Word d → Word d → ℝ) (z : Word m) :=
   let a := origin A B (Q z)
   let b := origin A' B' (Q' z)
   f (K (Q z) a) (K (Q' z) (retag a b))
 
+/-- Combine a prefix, its left reply and a proposed right reply. -/
 @[expose] def role (A : Word p → Word p) (s t : Word p) :=
   Fin.append s (A s + t)
 
+/-- Contribution to the key test when both prefixes and both replies match. -/
 @[expose] def selected (f : Word d → Word d → ℝ) (z : Word m) (j : Entry p) :=
   let a := role A j.1.1 j.2.1
   let b := role A' j.1.2 j.2.2
@@ -389,18 +399,23 @@ variable (K : Word v → Word (p+p) → Word d)
 variable (U : X → Y → Word n) (Z : Marks r → Word n →ₗ[𝔽] Word v)
 variable (A : X → Marks r → Word p → Word p) (B : Y → Marks r → Word p → Word p)
 
+/-- Initial transcript storing all projections and both parties' replies at every mark. -/
 abbrev Record (r v p : ℕ) := (Unit × Bundle r v) × Bundle r p × Bundle r p
 
+/-- Local reply at the first `p` bits of the marked projection. -/
 @[expose] def ask (A : X → Marks r → Word p → Word p) (i : Unit × Bundle r v)
     (x : X) (j : Marks r) := A x j (window p 0 (i.2 j))
 
+/-- Prefix followed by the binary sum of the two recorded replies. -/
 @[expose] def tag (i : Record r v p) (j : Marks r) :=
   Fin.append (window p 0 (i.1.2 j)) (i.2.1 j + i.2.2 j)
 
+/-- Keep the distinguished tag and complement any rival tag matching it. -/
 @[expose] def distinguish (i : Record r v p) : Marks r → Word (p+p)
   | none => tag i none
   | some j => retag (tag i none) (tag i (some j))
 
+/-- Every original rival tag differs from the distinguished one. -/
 @[expose] def admissible (i : Record r v p) :=
   ∀ j, tag i (some j) ≠ tag i none
 
@@ -410,6 +425,7 @@ theorem admitted {i : Record r v p} (h : admissible i) (j : Marks r) :
   | none => rfl
   | some j => exact retag_eq (h j)
 
+/-- Record projections and replies, then derive keys after complementing matching rival tags. -/
 @[expose] def stage : Stage U r d where
   Index := Record r v p
   inst := inferInstance
@@ -551,6 +567,8 @@ local notation "𝔽" => ZMod 2
 variable {n m d h r l w v p J q H : ℕ} {X Y : Type}
 variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
 
+/-- Each auxiliary map Z′ admits covers for (Z, Z′) with at most 2^(2^14 · p) labels per
+supported row. -/
 @[expose] def HasCovers (μ : X → Y → ℝ) (S : X → Finset (Word n))
     (Z : Word n →ₗ[𝔽] Word v) (p : ℕ) :=
   ∀ Z' : Word n →ₗ[𝔽] Word v, PerRow μ S (join Z Z') (Six.cut (v+v) v 0) (2^14*p)
@@ -611,11 +629,13 @@ variable {n m d h r l w v p J q H : ℕ} {X Y : Type} [Fintype X] [Fintype Y]
 variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
 variable (Z Z' : Word n →ₗ[𝔽] Word v)
 variable (A A' : X → Word p → Word p) (B B' : Y → Word p → Word p)
+/-- Distinguished key derived from the projected input and its original tag. -/
 @[expose] def primary (K : Word v → Word (p+p) → Word d)
     (U : X → Y → Word n) (Z : Word n →ₗ[𝔽] Word v)
     (A : X → Word p → Word p) (B : Y → Word p → Word p) (x : X) (y : Y) :=
   K (Z (U x y)) (origin (A x) (B y) (Z (U x y)))
 
+/-- Rival key computed with the rival tag complemented if it matches the distinguished tag. -/
 @[expose] def challenger (K : Word v → Word (p+p) → Word d)
     (U : X → Y → Word n) (Z Z' : Word n →ₗ[𝔽] Word v)
     (A A' : X → Word p → Word p) (B B' : Y → Word p → Word p) (x : X) (y : Y) :=
@@ -665,6 +685,7 @@ theorem one_mark {I : Finset (Fin r)} (hi : I.card ≤ 1) :
     exact ⟨some j,fun i he => congrArg some (card_le_one.mp hi i he j hj)⟩
   exact ⟨none,fun i he => False.elim (hn ⟨i,he⟩)⟩
 
+/-- Span of all prefix queries and one long read keyed by `z`. -/
 @[expose] def space (j : Marks r) (z : Word d) :=
   allRows Z ⊔ rows ((R.draw z).comp (O j))
 
@@ -672,6 +693,7 @@ theorem size (j : Marks r) (z : Word d) :
     Module.finrank 𝔽 (space Z R O j z) ≤ (r+1)*v+w :=
   (dim_add _ _).trans (Nat.add_le_add (dim_all _) (rows_size _))
 
+/-- Challenger key at mark `j` relative to the distinguished projection. -/
 @[expose] def rival (j : Marks r) :=
   challenger K U (Z none) (Z j) (fun x => A x none) (fun x => A x j)
     (fun y => B y none) (fun y => B y j)
@@ -712,6 +734,7 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 namespace Stage
 variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽] Word l)
 
+/-- Prefixes failing the short read test, empty for an unaccepted transcript. -/
 @[expose] def fault (s : Finset (Word n)) (J q : ℕ)
     (I K : Finset (Fin r)) (u : A.Index × Bundle r d) : Finset (Word d) :=
   if A.accepted R O s J q I K u.1 then
@@ -761,6 +784,7 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 namespace Stage
 variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽] Word l)
 
+/-- The distinguished prefix fails after acceptance and disclosure of the rival prefixes in `I`. -/
 @[expose] def oneReject (S : X → Finset (Word n)) (J q : ℕ)
     (I K : Finset (Fin r)) (x : X) (y : Y) :=
   let u := (A.reveal R O I).atPair x y

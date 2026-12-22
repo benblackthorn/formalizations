@@ -92,7 +92,7 @@ theorem image_deficit (H : Word d → Word n → Word m)
   simp only [TV.score, mul_one, mul_assoc, ← mul_sum, uniform, col, le_refl]
 
 /-- A seed hitting fewer than half the outputs costs at least half a
-unit of image deficit. This is the extra discarded mass in Section 15.2. -/
+unit of image deficit. This is the extra mass discarded in the proof of Theorem 15.2. -/
 theorem discarded_names (read : uniformError H h a) (size : 2^h ≤ Y.card) :
     (avg fun s => if 2 * (Y.image (H s)).card < 2^m then (1:ℝ) else 0) ≤
       2 * (1 / (2:ℝ)^a) := by
@@ -133,6 +133,7 @@ open scoped Pointwise
 variable {r t k G R h l Δ d : ℕ} {e : ℝ}
   {a : Word p.k₂ → Word p.n} {b : Word p.k₁ → Word p.n}
 
+/-- The triple sum of the image of `Y` contains at most 2^(m+Δ) elements. -/
 @[expose] def Triple {m n : ℕ} (Y : Word m → Word n) (Δ : ℕ) :=
   let S := univ.image Y
   (S+S+S).card ≤ 2^(m+Δ)
@@ -184,12 +185,14 @@ theorem lengths (p : HashJob) (m : Mode) : p.rev.length m p.r =
     (if m = .sum then p.k₂ else p.k₁+p.k₂) - (p.u+p.r) := by
   cases m <;> simp [rev,Context.length,Context.available,add_comm]
 
+/-- Rate ≥3/4+γ or enough entropy above (1/2+γ)n to cover triple sum growth. -/
 @[expose] def large (p : HashJob) (γ : ℝ) (Y : Word p.k₂ → Word p.n) :=
   (3/4+γ)*p.n ≤ p.k₂ ∨
     ∃ Δ : ℕ, (1/2+γ)*p.n + Δ ≤ p.k₂ ∧ Hashing.Triple Y Δ
 
 end HashJob
 
+/-- Hash parameters with n ≥ 1, C·charge ≤ k₁ ≤ n/2 and (1/2 + γ)n ≤ k₂ ≤ n. -/
 abbrev hashDomain (γ : ℝ) (C : ℕ) :=
   {p : HashJob // 1 ≤ p.n ∧ 2*p.k₁ ≤ p.n ∧ p.k₂ ≤ p.n ∧ (1/2+γ)*p.n ≤ p.k₂ ∧
     C*p.charge ≤ p.k₁}
@@ -204,6 +207,8 @@ abbrev hashDomain (γ : ℝ) (C : ℕ) :=
       distance (fair p.k₁) (fair p.k₂) (fun _ _ => 1) (fun x y => (p.rev.tag m x,A x y))
         (fun x y => F (read m (X x) (Y y))) ≤ e
 
+/-- Uniform pair and sum extractors on flat supports under density or triple sum bounds,
+revealing the short index for sums. -/
 @[expose] def hash (γ : ℝ) : Prop :=
   ∃ C : ℕ, 1 ≤ C ∧ ∀ m : Mode,
     Construct (fun i : hashDomain γ C => i.val.n)
@@ -228,6 +233,7 @@ theorem compare {p : CellCase} {A : Obs p} {z : ℝ} (h : Represents p .sum A z)
     (hp : p.H < p.lack .sum) :
     z ≤ profile p + slack p b := h.curve h₁ h₂ b hb hp
 
+/-- Cell parameters using 2^38 factorial moments for the rounding bound. -/
 abbrev fixed (p : Goal) : CellCase := ⟨p.toContext,p.r,2^38⟩
 
 theorem exact_bound {p : Goal} {ε : ℝ} (he : 0 ≤ ε) (hs : (2:ℝ)^(p.r+2)*ε^2 = 1) :
@@ -281,6 +287,7 @@ open Classical Finset Binary
 /-- A lower bound on the conditional entropy required from the second input. -/
 abbrev target (n G : ℕ) := n/2 + 4*(n/G)
 
+/-- Positive density gap with G ≥ 8 chosen so that γG ≥ 32. -/
 structure Margins (γ : ℝ) (G : ℕ) : Prop where
   positive : 0 < γ
   big : 8 ≤ G
@@ -381,8 +388,10 @@ variable {n m j u h k R G : ℕ} {p : PolylogExtractors.Seed}
     {μ : Word n → ℝ} {η : Word m → ℝ} {L : Word n → ℝ} {B : Word m → ℝ}
     {A : Word n → Word m → Word u} {S : Set (Word m)}
 
+/-- Bias exponent covering all output bits, observation tests and the desired final accuracy. -/
 abbrev fee (p : PolylogExtractors.Seed) := (p.R+1)*p.d + (p.R+1)*p.ρ + p.a
 
+/-- Field and entropy budgets, seed width and list size required for reciprocal tests. -/
 structure Cost (p : PolylogExtractors.Seed) (R G h k : ℕ) : Prop where
   pay : Budget p.n (menu p.n R).len h k (fee p) G
   width : p.d ≤ p.n
@@ -478,10 +487,14 @@ section
 namespace PolylogExtractors.Dense.Cells
 open JointCells JointCells.Layout
 
+/-- Short and long strong linear extractors used to construct dense sum cells. -/
 structure Supply where
+  /-- Positive multiplier in the long extractor seed bound. -/
   C : ℕ
   hc : 1 ≤ C
+  /-- Short output family producing the label for the long read. -/
   left : Comparison.Supply
+  /-- Long output family seeded by that label. -/
   right : LongRead C
 
 theorem supplied (h : StaggeredReads) : Nonempty Supply := by
@@ -491,11 +504,16 @@ theorem supplied (h : StaggeredReads) : Nonempty Supply := by
 
 variable (p : CellCase) (C : ℕ)
 
+/-- Label length based on the first source entropy and read precision. -/
 abbrev span := C * V p * readRatio (V p) p.k₁
+/-- Entropy left for the long read after reserving the label and 40L bits. -/
 abbrev credit := p.k₁ - span p C - 40*L p
+/-- Bits passed to the shear after the long read's 8V loss. -/
 abbrev mid := credit p C - 8*V p
+/-- Tail length after deducting the label and total layout loss from k₁. -/
 abbrev tailBits := p.k₁ - Layout.loss p - span p C
 
+/-- Ordered source entropies with at least four moments and space for seed and label. -/
 structure Sized (p : CellCase) (C : ℕ) : Prop where
   hn : 1 ≤ p.n
   x : p.k₁ ≤ p.n
@@ -563,12 +581,15 @@ section
 namespace PolylogExtractors.Dense.Cells
 open JointCells JointCells.Layout
 
+/-- Factor translating the read constant C into the 1000G reserve for labels. -/
 abbrev factor (C G : ℕ) := 1000*G*C
+/-- Cell charge multiplier covering comparison, label and minimum field size requirements. -/
 abbrev const (C G n₀ : ℕ) :=
   G*2^190 + ((factor C G)^2 + 10*factor C G)*4096 + n₀
 
 variable {G C n₀ : ℕ} {p : CellCase}
 
+/-- Separate first source entropy reserves for comparisons, labels and the field size threshold. -/
 structure Reserve (C G n₀ : ℕ) (p : CellCase) : Prop where
   comp : G*(2^190*cellCharge p) ≤ p.k₁
   label : 1000*G*span p C ≤ p.k₁
@@ -663,6 +684,7 @@ section
 namespace PolylogExtractors.Dense.Cells
 open JointCells JointCells.Layout
 
+/-- Read lengths, reciprocal tests and disclosure costs fit the two source entropies. -/
 structure Fits (γ : ℝ) (C G R : ℕ) (p : CellCase) : Prop where
   shape : Sized p C
   cost : Cost (request p p.n (d p)) R G p.k₁ (target p.n G)
@@ -710,10 +732,12 @@ theorem Sized.vrange : 1 ≤ V p ∧ scale p.n ≤ V p := by
   unfold V
   omega
 
+/-- Request the label at entropy one quarter of the smaller source entropy. -/
 @[expose] def Sized.short : Comparison.Request :=
   ⟨(⟨p.n,p.small/4,V p,h.hn,(Nat.div_le_self _ _).trans ((min_le_left _ _).trans h.x),
     h.vrange.1⟩,span p C),h.vrange.2,h.early_key⟩
 
+/-- Request the long read at the remaining first source entropy. -/
 @[expose] def Sized.long : LongRequest :=
   ⟨⟨p.n,credit p C,V p,h.hn,(Nat.sub_le _ _).trans ((Nat.sub_le _ _).trans h.x),
     h.vrange.1⟩,h.vrange.2,h.read_room.2.1⟩
@@ -721,9 +745,11 @@ theorem Sized.vrange : 1 ≤ V p ∧ scale p.n ≤ V p := by
 namespace Supply
 variable (a : Supply) (b : Sized p a.C)
 
+/-- Use the early seed to extract the label for the long read. -/
 @[expose] def label (σ : Word (early p)) (x : Word p.n) : Word (span p a.C) :=
   a.left.padded b.short (early p) σ x
 
+/-- Apply the padded long extractor with the label as seed. -/
 @[expose] def middle : Word (span p a.C) → Word p.n → Word (mid p a.C) :=
   a.right.padded b.long (span p a.C)
 
@@ -754,6 +780,7 @@ open JointCells JointCells.Layout
 namespace Supply
 variable {p : CellCase} (a : Supply) (b : Sized p a.C)
 
+/-- Shear the intermediate answer with `τ` and keep the required output prefix. -/
 @[expose] def tail (τ : Word (last p)) (c : Word (span p a.C)) (x : Word p.n) :
     Word (tailBits p a.C) :=
   Shear.R (L p) (mid p a.C) (tailBits p a.C) τ (a.middle b c x)
@@ -782,6 +809,7 @@ theorem side (X : Word p.k₁ ↪ Word p.n) :
   have v := Lengths.restrict X X.injective (E:=a.middle b) (a.long_ok b).2
   exact Side.ready (a.short_on b X) b.read_room.1 v b.read_room.2.2.1 u.2 le_rfl
 
+/-- Assemble the reciprocal seed, linear label and sheared tail into a sum read. -/
 @[expose] def box (R : ℕ) : SumRead p where
   s := early p
   e := last p
@@ -886,6 +914,7 @@ open Finset Classical JointCells Ordered
 
 variable {p : CellCase} {q : Frame p .sum} {t R G k j : ℕ}
 
+/-- Reciprocal seed and entropy conditions for moment tests with singleton disclosed fibers. -/
 structure Room (q : Frame p .sum) (t R G k : ℕ) : Prop where
   good : Cost q.key R G p.k₁ k
   seed : q.G = Seed.one R q.key.d

@@ -157,6 +157,8 @@ variable {L T n r d h i j s l b J k N K e u m : ℕ} {F : Word n → Word n → 
   {C : Word l → Word (deg j+deg j) → Word d}
   {E : Word s → Word n → Word (deg i+deg i)} {A δ ε : ℝ}
 
+/-- Total error from fixed-tuple comparisons, summing over projection choices and discarding
+marked values. -/
 @[expose] def total (r s n j h : ℕ) (A ε δ : ℝ) :=
   price r n j + (2:ℝ)^((r+1)*s)*pieceCost r j h + 2*(A*ε+δ)
 
@@ -203,7 +205,10 @@ section
 namespace PolylogExtractors.Vary.LogCase
 
 variable {u : Adviser} {v : Picker} (w : LogCase u v)
+/-- Domination factor 2^⌊9s/100⌋ controlling the selected projection's contribution to discarded
+mass. -/
 abbrev A : ℝ := 2^(9*w.job.s/100)
+/-- Additive domination error 2^(−2s) for the s-bit projection choice. -/
 abbrev δ : ℝ := 1/2^(2*w.job.s)
 
 theorem discard : 2*(w.A*w.ε+w.δ) ≤ 1/2^(w.p.a+5) := by

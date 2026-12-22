@@ -17,6 +17,7 @@ namespace PolylogExtractors.SplitState
 namespace Lottery.Reads
 variable {I : Type} {t : ℕ} (d : Reads I t)
 
+/-- A coloring separates each position in s from every position it reads within s. -/
 @[expose] def Proper (s : Finset I) (f : I → Fin (2*t+1)) :=
   ∀ i ∈ s, ∀ j ∈ s, j ∈ d.refs i → f i ≠ f j
 
@@ -43,6 +44,7 @@ theorem colour (s : Finset I) : ∃ f, d.Proper s f := by
     rw [Function.update_of_ne e]
     exact r _ (mem_erase.mpr ⟨a,hx⟩) _ (mem_erase.mpr ⟨e,hy⟩) v
 
+/-- No position in s reads another position within s. -/
 @[expose] def Free (s : Finset I) := ∀ i ∈ s, ∀ j ∈ s, j ∉ d.refs i
 
 theorem partition [Fintype I] :
@@ -69,6 +71,7 @@ namespace Lottery
 open Real
 variable {m : ℕ} {θ : ℝ}
 
+/-- Real-valued indicator that the current label equals the target z. -/
 @[expose] def hit (z x : Word m) : ℝ := if x = z then 1 else 0
 
 theorem hit_mean (z : Word m) : avg (hit z) = 1/(2:ℝ)^m := by
@@ -107,14 +110,18 @@ namespace Lottery
 open Real
 variable {I : Type} {m t : ℕ} {θ ε : ℝ}
 
+/-- Selection events at each position determined by at most t other labels. -/
 structure Test (I : Type) (m t : ℕ) where
+  /-- Dependency sets specifying which other labels each position may inspect. -/
   d : Reads I t
+  /-- Event selecting position i from the allowed neighboring labels. -/
   on : (I → Word m) → I → Prop
   local_on : ∀ i u v, (∀ j ∈ d.refs i, u j = v j) → (on u i ↔ on v i)
 
 namespace Test
 variable (T : Test I m t) (z : Word m)
 
+/-- Centered target-label indicator at a selected position, zero elsewhere. -/
 @[expose] def term (u : I → Word m) (i : I) :=
   if T.on u i then hit z (u i) - 1 / 2^m else 0
 
@@ -257,8 +264,10 @@ namespace Lottery
 open Real
 variable {I : Type} {m t : ℕ} {θ ε : ℝ}
 
+/-- The 2t+1 colors sufficient to separate all read dependencies. -/
 @[expose] def colours (t : ℕ) := 2*t+1
 
+/-- Deviation exponent for q positions after separating dependencies by color. -/
 @[expose] def margin (q m t : ℕ) (ε : ℝ) :=
   q * ε^2 / (4*(colours t : ℝ)^2*2^m)
 
@@ -278,6 +287,7 @@ theorem large_class [Fintype I] (f : I → Fin (colours t)) (v : I → ℝ) (r :
 namespace Test
 variable [Fintype I] (T : Test I m t) (z : Word m)
 
+/-- Selected excess occurrences of z total at most ε times its nominal global count. -/
 @[expose] def good (u : I → Word m) (ε : ℝ) :=
   (∑ i, T.term z u i) ≤ ε * Fintype.card I / 2^m
 
@@ -323,6 +333,8 @@ namespace Lottery
 open Real
 variable {I : Type} {m t : ℕ} {θ ε : ℝ}
 
+/-- The combined tail bound for j tests is smaller than the balanced-labeling probability
+guarantee. -/
 @[expose] def room (q m t j : ℕ) (ε : ℝ) :=
   (((q+1)^(2^m)*j*colours t : ℕ) : ℝ) < exp (margin q m t ε)
 
@@ -362,10 +374,13 @@ namespace PolylogExtractors.SplitState
 namespace Lottery
 variable {n m ℓ t : ℕ}
 
+/-- Batch plan, observable event and message whose frequency is tested. -/
 abbrev Probe (n m ℓ t : ℕ) := Plan n ℓ t × Finset (Output m ℓ t) × Word m
 
+/-- A decoder returning the assigned label at every state pair without rejection. -/
 @[expose] def fullDecoder (u : WordPair n → Word m) : Decoder n m := fun s => some (u s)
 
+/-- Distinct pairs read by the batch, excluding the original pair. -/
 @[expose] def edges (J : Plan n ℓ t) : Reads (WordPair n) t where
   refs s := (univ.image (goal J s)).erase s
   short s := (card_le_card (erase_subset _ _)).trans
@@ -381,11 +396,13 @@ theorem agree (J : Plan n ℓ t) (s : WordPair n) (u v : WordPair n → Word m)
   have eq := h (goal J s i) (mem_erase.mpr ⟨e,mem_image_of_mem _ (mem_univ i)⟩)
   simp only [observe,fullDecoder,eq]
 
+/-- Select positions whose transcript and reports under the labeling satisfy the probe event. -/
 @[expose] def query (j : Probe n m ℓ t) : Test (WordPair n) m t where
   d := edges j.1
   on u s := observe (fullDecoder u) j.1 s ∈ j.2.1
   local_on s u v h := by rw [agree j.1 s u v h]
 
+/-- Finite enumeration of the local response tables used in counting probes. -/
 abbrev sheets (n ℓ t : ℕ) : Fintype (Sheet n ℓ t) := inferInstance
 attribute [local instance] sheets
 

@@ -111,7 +111,7 @@ private theorem failed_indicator {H R : ℕ}
   simpa only [Matrix.smul_apply, smul_eq_mul, Matrix.add_apply, J, Matrix.vecMulVec_apply,
     one_mul, entry] using he
 
-/-- A single disjunction costs one factor of the log fan-in at each precision. -/
+/-- The log rank cost of a disjunction at precision `H` is `O(H L (L+T))`. -/
 theorem single_or :
     ∃ K : ℕ, 1 ≤ K ∧ ∀ {X Y : Type} [Fintype X] [Fintype Y] {L T H : ℕ} {P : X → Y → Prop},
       1 ≤ L → 1 ≤ H → Brief.Row L T P →
@@ -331,8 +331,11 @@ open Classical Finset
 
 namespace PolylogExtractors.Mosaic.Joint
 
+/-- Logarithmic rank allowance for both bundle disclosures and a joint test of `t` rows. -/
 @[expose] def groupPrice (C r b a H t : ℕ) := r*t + r*t + C*(H+a*t)*a*(a+b)
 
+/-- All products of up to `t` empty-row indicators meet `groupPrice` outside one event of mass at
+most `2^(-H)`. -/
 @[expose] def PoolCost (C : ℕ) : Prop :=
   ∀ {I J X Y A D : Type} [Fintype I] [DecidableEq I] [Fintype J]
     [Fintype X] [Fintype Y] [Fintype A] [Fintype D] {r b a H t : ℕ},

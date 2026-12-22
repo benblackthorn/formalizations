@@ -13,13 +13,19 @@ section
 
 namespace PolylogExtractors.Stagger
 
+/-- One of 4096 coarse offsets for a row. -/
 abbrev High := Fin 4096
+/-- A 512-bit symbol stored at one table position. -/
 abbrev Letter := Word 512
+/-- Row positions accommodating every coarse and fine offset across `M` columns. -/
 abbrev Slot (l M : ℕ) := Fin (M + 4096*2^l)
+/-- Array of `r` rows of letters with room for staggered reads. -/
 abbrev Table (r l M : ℕ) := Fin r → Slot l M → Letter
 
+/-- Number of staggered rows, scaled by 2^40 per unit of `v`. -/
 @[expose] def rowCount (v : ℕ) := 2^40 * v
 
+/-- Bits needed to store every letter of the padded table. -/
 @[expose] def volume (r l M : ℕ) := r * ((M + 4096*2^l)*512)
 
 variable {l M : ℕ}
@@ -31,6 +37,7 @@ variable {l M : ℕ}
     rw [Nat.succ_mul] at h
     omega⟩
 
+/-- Exclusive upper endpoint of the block at coarse offset `c` and column `t`. -/
 @[expose] def endpoint (l : ℕ) (t : Fin M) (c : High) := t.val + (c.val+1)*2^l
 
 theorem location_lt (t : Fin M) (c : High) (z : LowPart l) :
@@ -57,24 +64,31 @@ theorem high_card : Fintype.card High = 2^12 := by rw [Fintype.card_fin]; decide
 theorem letter_card : Fintype.card Letter = 2^512 := by
   rw [Fintype.card_fun, Fintype.card_fin, ZMod.card]
 
-/-- The four deterministic maps on the underlying probability space.
-Only the last map consults the walk trajectory. -/
+/-- The sample supplies the array, high offsets and coins.
+    The map `pick` converts the coin word into the low offsets. -/
 structure Draw (Ω : Type) (r l M d : ℕ) where
+  /-- Table of letters associated with each outcome of the experiment. -/
   array : Ω → Table r l M
+  /-- Coarse offset selected in each row for the given outcome. -/
   high : Ω → Fin r → High
+  /-- Shared random bits driving the walk through the fine offsets. -/
   coins : Ω → Word d
+  /-- Fine offset in each row determined by the common walk coins. -/
   pick : Word d → Fin r → LowPart l
 
 namespace Draw
 
 variable {Ω : Type} {r d : ℕ} (a : Draw Ω r l M d)
 
+/-- Position read in row `i` after both offsets and column displacement. -/
 @[expose] def index (t : Fin M) (i : Fin r) (x : Ω) :=
   location t (a.high x i) (a.pick (a.coins x) i)
 
+/-- One letter from each row at its shifted position for column `t`. -/
 @[expose] def column (t : Fin M) (x : Ω) (i : Fin r) :=
   a.array x i (a.index t i x)
 
+/-- Full sequence of staggered columns strictly before `t`. -/
 @[expose] def previous (t : Fin M) (x : Ω) (u : Fin t.val) :=
   a.column ⟨u.val,u.isLt.trans t.isLt⟩ x
 
@@ -96,7 +110,7 @@ end PolylogExtractors.Stagger
 
 end
 
-/-! ## Folded field evaluations and the size of a binary read tree -/
+/-! ## Folded field evaluations and the leaf read -/
 
 section
 
@@ -107,7 +121,7 @@ namespace Vertex
 
 open Tower Polynomial
 
-/-- Evaluate one out of every u remainder rows. -/
+/-- Evaluate remainder rows `u*t` for `0 ≤ t < l`. -/
 @[expose] def folded {n : ℕ} (j i l u : ℕ) (z : K j) (x : Word n) : Word (l*deg j) :=
   Strip.pack fun t : Fin l => bits j (eval z (row j i (u*t.val) x))
 
@@ -162,8 +176,10 @@ section
 namespace PolylogExtractors.Stagger
 open Readout Tower
 
+/-- Seed bits for the field evaluation point and multiplier shared across columns. -/
 @[expose] def hashBits (r : ℕ) := deg (level (r*512)) + deg (level (r*512))
 
+/-- Linear seeded read compressing a column of `r` letters to `128 * r` bits. -/
 @[expose] def hashColumn (r : ℕ) (seed : Word (hashBits r)) (x : Fin r → Letter) :=
   leaf (level (r*512)) (r*128) seed (Strip.pack x)
 
@@ -181,11 +197,14 @@ section
 
 namespace PolylogExtractors.Stagger
 
+/-- Coarse offsets for all rows together with the shared walk coins. -/
 abbrev Deck (r d : ℕ) := (Fin r → High) × Word d
+/-- Outcomes specifying the full table and both sources of offset randomness. -/
 abbrev World (r l M d : ℕ) := Table r l M × Deck r d
 
 variable {r l M d : ℕ}
 
+/-- Draw letters at offsets specified by the deck and the given picker. -/
 @[expose] def tableDraw (M : ℕ) (pick : Word d → Fin r → LowPart l) :
     Draw (World r l M d) r l M d :=
   ⟨Prod.fst, fun x => x.2.1, fun x => x.2.2, pick⟩
@@ -200,6 +219,7 @@ section
 
 namespace PolylogExtractors.Stagger.Walk
 
+/-- Split a word bijectively into `r` consecutive blocks of `b` bits. -/
 @[expose] def splitWords (r b : ℕ) : Word (r*b) ≃ (Fin r → Word b) where
   toFun := Strip.unpack
   invFun := Strip.pack
@@ -213,7 +233,7 @@ end PolylogExtractors.Stagger.Walk
 
 end
 
-/-! ## A binary read with one fresh index at each height -/
+/-! ## A distance guarantee with the seed disclosed -/
 
 section
 

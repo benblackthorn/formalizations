@@ -33,9 +33,13 @@ theorem assign (a i b c d h e f : Prop)
 
 variable {p : CellCase} {m : Mode} (q : Frame p m) {j : ℕ}
 
+/-- First factor of the rectangular fiber through z at key s. -/
 abbrev fstAt (s : q.Key) (z : Point p) := q.fst s (q.right s z.2) z.1
+/-- Second factor of the rectangular fiber through z at key s. -/
 abbrev sndAt (s : q.Key) (z : Point p) := q.snd s (q.left s z.1) z.2
 
+/-- Weighted seed discrepancy for distinct active tickets whose entries avoid `z` and share
+observation `o` with it. Return zero otherwise. -/
 @[expose] def tally (A : Obs p) (w : p.Row m → ℝ) (s : q.Key) (o : Word p.u)
     (k : Fin (j+1)) (t : q.ListAt j) (z : Point p) : ℝ :=
   if Function.Injective t ∧
@@ -81,6 +85,7 @@ open Ordered
 
 variable {p : CellCase} {m : Mode} (q : Frame p m) {j : ℕ}
 
+/-- Contribution from distinguished point z to the kth replacement in a retained trial. -/
 @[expose] def step (A : Obs p) (w : p.Row m → ℝ) (k : Fin (j+1))
     (u : p.Trial m) (z : Point p) : ℝ :=
   if q.keep u then total (q.deck A u) fun v : Fin j → Point p =>
@@ -127,6 +132,8 @@ theorem step_at (A : Obs p) (w : p.Row m → ℝ) (s : q.Key) (o : Word p.u)
     tauto
   simp [step,h]
 
+/-- Weighted factorial moment of order `n`, with actual seed matches before `t` and uniform means
+thereafter. Discarded trials contribute zero. -/
 @[expose] def stage (A : Obs p) (w : p.Row m → ℝ)
     (n t : ℕ) (z : p.Trial m) : ℝ :=
   if q.keep z then w z.1 * mixed (q.deck A z) (q.index z.2) q.β n t else 0
@@ -226,6 +233,7 @@ theorem rectangle (s : Finset X) (t : Finset Y) (F : X → Y → ℝ)
     (sum_le_sum fun y _ => hf x y)) ?_
   simp
 
+/-- Input words whose auxiliary label equals b. -/
 @[expose] def piece (f : Word n → Word g) (b : Word g) :=
   univ.filter fun x => f x = b
 
@@ -419,6 +427,7 @@ theorem Ready.increment (h : q.Ready) (o : Observed A p.ρ) (hw : Weight w)
   exact h.ticket (Nat.le_of_succ_le v) s k i o _ _ _ _ (q.loadX_ok s t b)
     (q.loadY_ok s t b hw i)
 
+/-- Order-j factorial moment obtained by independent uniform seed matches on the deck. -/
 @[expose] def reduced (q : Frame p m) (A : Obs p) (j : ℕ) (z : p.Trial m) : ℝ :=
   ((q.deck A z).card.descFactorial j:ℝ) / ((2:ℝ)^q.key.d)^j
 
@@ -445,6 +454,8 @@ namespace PolylogExtractors.JointCells
 
 variable {p : CellCase} {j : ℕ}
 
+/-- Error multiplier covering the conversion from falling factorials to ordinary powers through
+order H. -/
 abbrev momentAllowance (p : CellCase) : ℝ :=
   ((2:ℝ)^p.H)^2 * (2*M p)^p.H * (40*M p^2)
 
@@ -694,6 +705,7 @@ namespace PolylogExtractors.JointCells.Frame
 variable {p : CellCase} {m : Mode} (q : Frame p m)
   (A : Obs p)
 
+/-- Observed hit count minus the target mean for the trial. -/
 @[expose] def gap (z : p.Trial m) : ℝ := (q.hits A z:ℝ) - CellTable.target p m A z
 
 theorem gap_score (h : p.u+p.r ≤ p.small) (T : p.Row m → Answer p m → ℝ) :
@@ -1039,6 +1051,7 @@ theorem same (z : Word (q.s+q.e)) (x y x' : Word p.n) :
   by_cases h : q.L (Stagger.pieces q.s q.e z).1 x' = q.L (Stagger.pieces q.s q.e z).1 x <;>
     simp [h]
 
+/-- Frame for sums with a disclosed second index and additive seed-dependent reads. -/
 @[expose] def frame : Frame p .sum where
   key := request p p.n (q.s+q.e)
   X := X
@@ -1132,6 +1145,7 @@ namespace PolylogExtractors.JointCells.SumRead
 variable {p : CellCase} (q : SumRead p)
   (X : Word p.k₁ ↪ Word p.n) (Y : Word p.k₂ ↪ Word p.n)
 
+/-- Add the disclosed summand's label and tail contributions while preserving the seed. -/
 @[expose] def translated (σ : Word q.s) (τ : Word q.e) (c : Word q.g) (z : Word q.a)
     (y : Word p.n) : Answer p .sum :=
   let k := c + q.L σ y

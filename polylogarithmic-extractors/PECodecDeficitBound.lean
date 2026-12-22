@@ -18,9 +18,11 @@ namespace Heavy
 variable {X Y : Type} [Fintype X] [Fintype Y] {μ : X → ℝ} {ν : Y → ℝ}
   {k r : ℕ}
 
+/-- Reveal the local value only when its marginal mass exceeds 2^−r. -/
 @[expose] def label {A : Type} (μ : X → ℝ) (P : X → A) (r : ℕ) (x : X) :=
   if 1/(2:ℝ)^r < marginalLaw μ P (P x) then some (P x) else none
 
+/-- Inputs whose local value has marginal probability at most 2^−r. -/
 @[expose] def rest {A : Type} (μ : X → ℝ) (P : X → A) (r : ℕ) :=
   univ.filter fun x => label μ P r x = none
 
@@ -86,6 +88,7 @@ namespace Heavy
 variable {p : Format} {B : Machine p} {X Y : Type} [Fintype X] [Fintype Y]
     {μ : X → ℝ} {ν : Y → ℝ} {P : X → p.Response} {Q : Y → p.Response} {h k : ℕ}
 
+/-- Replace the test by c whenever both local values have probability at most 2^−r. -/
 @[expose] def masked {A S : Type} (μ : X → ℝ) (ν : Y → ℝ) (P : X → A) (Q : Y → S) (r : ℕ)
     (W : A → S → ℝ) (c : ℝ) (x : X) (y : Y) :=
   if label μ P r x = none ∧ label ν Q r y = none then c else W (P x) (Q y)
@@ -185,19 +188,23 @@ namespace PolylogExtractors.SplitState
 namespace Machine
 variable {p : Format} {B : Machine p}
 
+/-- Positive block width q ≥ r and surjective linear index maps at every seed. -/
 structure Regular (B : Machine p) : Prop where
   pos : 0 < p.q
   room : p.r ≤ p.q
   add : ∀ s x y, B.T s (x+y) = B.T s x + B.T s y
   onto : ∀ s, Function.Surjective (B.T s)
 
+/-- Free bits for the block, response preimage and pad of one state. -/
 abbrev Coins (p : Format) := Word (p.q-p.r) × Word (p.x-p.M) × Word p.e
 
+/-- Index obtained by applying the seeded map to the state's q-bit block. -/
 @[expose] def indexAt (B : Machine p) (s : Word p.d) (X : p.State) := B.T s X.1.2
 
 namespace Regular
 variable (b : B.Regular)
 
+/-- Construct a block with index i from the seed and free coordinates. -/
 @[expose] def fixIndex (s : Word p.d) (i : Word p.r) (w : Word (p.q-p.r)) :=
   Solve.fill b.pos (B.T s) i w
 
@@ -205,13 +212,16 @@ theorem bijective (s : Word p.d) :
     Function.Bijective (fun z : Word p.r × Word (p.q-p.r) => b.fixIndex s z.1 z.2) :=
   Solve.bijective b.pos b.room (b.add s) (b.onto s)
 
+/-- Recover the free coordinates of a block under the chosen seed. -/
 @[expose] def extra (s : Word p.d) (X : p.State) :=
   ((Equiv.ofBijective _ (b.bijective s)).symm X.1.2).2
 
+/-- Construct a state with index i and prescribed response P at index j. -/
 @[expose] def draw (s : Word p.d) (i j : Word p.r) (P : p.Response) (w : Coins p) : p.State :=
   let U := b.fixIndex s i w.1
   ((B.prescribe j U P w.2.1,U),w.2.2)
 
+/-- Recover the free bits of a state given seed s and opposite index j. -/
 @[expose] def undo (s : Word p.d) (j : Word p.r) (X : p.State) : Coins p :=
   (b.extra s X,B.free j X.1,X.2)
 
@@ -257,12 +267,15 @@ namespace PolylogExtractors.SplitState
 namespace Machine
 variable {p : Format} {B : Machine p} {h k : ℕ} {μ ν : p.State → ℝ}
 
+/-- Marker for an unchanged pair, otherwise the decoder result on the transformed states. -/
 @[expose] def response (B : Machine p) (f g : Change p) (x y : p.State) : Report p.m :=
   if f x = x ∧ g y = y then none else some (B.decode (f x) (g y))
 
+/-- Both indices computed under the proposed changed key, using zero for the marker. -/
 @[expose] def offer (B : Machine p) (d : Option (Word p.d)) (x y : p.State) :=
   (B.indexAt (d.getD 0) x,B.indexAt (d.getD 0) y)
 
+/-- Test the unchanged marker or the decoded result according to the proposed key report. -/
 @[expose] def result (d : Option (Word p.d)) (T : Report p.m → ℝ) (u : Option (Word p.m)) :=
   if d = none then T none else T (some u)
 
@@ -303,6 +316,7 @@ namespace Machine
 variable {p : Format} {B : Machine p} {h k : ℕ} {μ ν : p.State → ℝ}
 variable {T : Type} [Fintype T] {c : ℕ} {H : p.State → p.State → T}
 
+/-- Evaluate a joint test of the transcript and the report from transcript-dependent changes. -/
 @[expose] def watch (B : Machine p) (H : p.State → p.State → T)
     (f g : T → Change p) (U : T → Report p.m → ℝ) (x y : p.State) :=
   U (H x y) (B.response (f (H x y)) (g (H x y)) x y)
@@ -354,6 +368,7 @@ variable {X Y R S : Type} [Fintype X] [Fintype Y] [Fintype R] [Fintype S]
 
 /-- Uniform weight of a sampler state. -/
 @[expose] def dice (X : Type) [Fintype X] (x : X) := AdviceLift.even x
+/-- Output law of a finite sampler driven by uniform input. -/
 @[expose] def law (f : X → Y) := marginalLaw (dice X) f
 
 namespace Mean
@@ -413,17 +428,22 @@ variable {p : Format} {B : Machine p}
 namespace Regular
 variable (b : B.Regular)
 
+/-- Local index, opposite index and prescribed response for one side. -/
 abbrev Point (p : Format) := Word p.r × Word p.r × p.Response
+/-- Independent coordinates for two indices, two responses and both sets of free bits. -/
 abbrev Full (p : Format) := Point p × p.Response × Coins p × Coins p
 
+/-- Reconstruct both states by using each side's index to prescribe the opposite response. -/
 @[expose] def openPair (s : Word p.d) (w : Full p) : p.State × p.State :=
   (b.draw s w.1.1 w.1.2.1 w.1.2.2 w.2.2.1,b.draw s w.1.2.1 w.1.1 w.2.1 w.2.2.2)
 
+/-- Extract the indices, crossed responses and free bits from a state pair. -/
 @[expose] def closePair (s : Word p.d) (z : p.State × p.State) : Full p :=
   let i := B.indexAt s z.1
   let j := B.indexAt s z.2
   ((i,j,B.H j z.1.1),B.H i z.2.1,b.undo s j z.1,b.undo s i z.2)
 
+/-- Bijection between independent sampling coordinates and state pairs at fixed seed. -/
 @[expose] def exchange (s : Word p.d) : Full p ≃ p.State × p.State where
   toFun := b.openPair s
   invFun := b.closePair s
@@ -439,11 +459,14 @@ theorem event_eq (z : Word p.m) (s : Word p.d) (w : Full p) :
   rw [decodeAt,mate_iff,e,e]
   simp only [openPair,b.index,b.answer]
 
+/-- Swap indices and choose the unique matching response for message z. -/
 @[expose] def rightPoint (B : Machine p) (z : Word p.m) (t : Point p) : Point p :=
   (t.2.1,t.1,B.mate z t.2.2)
 
+/-- Fill one state from free bits with fixed indices and response. -/
 @[expose] def sample (s : Word p.d) (t : Point p) := b.draw s t.1 t.2.1 t.2.2
 
+/-- Expected test under uniform indices and matched responses decoding to z at seed s. -/
 @[expose] def ideal (z : Word p.m) (s : Word p.d) (F : p.State → p.State → ℝ) :=
   avg fun t : Point p =>
     avg fun x => avg fun y => F (b.sample s t x) (b.sample s (rightPoint B z t) y)
@@ -478,6 +501,7 @@ variable {p : Format} {B : Machine p}
 namespace Regular
 variable (b : B.Regular)
 
+/-- Law of a state filled uniformly at fixed indices and prescribed response. -/
 @[expose] def side (s : Word p.d) (t : Point p) := law (b.sample s t)
 
 theorem source (s : Word p.d) (t : Point p) : Source (b.side s t) 0 :=
@@ -552,6 +576,7 @@ namespace PolylogExtractors.SplitState
 namespace Machine
 variable {p : Format} {B : Machine p}
 
+/-- Scaled indicator 2^M of decoding z at s, giving the conditional density under regularity. -/
 @[expose] def density (B : Machine p) (z : Word p.m) (s : Word p.d) (X Y : p.State) : ℝ :=
   if B.decodeAt s X Y = some z then (2:ℝ)^p.M else 0
 
@@ -747,6 +772,7 @@ namespace Read
 variable {X Y : Type} [Fintype X] [Fintype Y]
   {μ : X → ℝ} {ν : Y → ℝ} {n d k m v : ℕ} {δ : ℝ}
 
+/-- Tests given the uniform seed gain at most δ over a fresh uniform output. -/
 @[expose] def good (E : Word d → X → Word m) (μ : X → ℝ) (δ : ℝ) :=
   ∀ T : Word d → Word m → ℝ, (∀ r, unitTest (T r)) →
     (avg fun r => ∑ x, μ x * (T r (E r x) - avg (T r))) ≤ δ
@@ -833,6 +859,7 @@ variable {X Y : Type} [Fintype X] [Fintype Y]
 
 variable {r l : ℕ} {U : X → Word n} {E : Word d → X → Word m}
 
+/-- Seeded extraction error ≤ δ when the U marginal has min-entropy at least l. -/
 @[expose] def robust (E : Word d → X → Word m) (U : X → Word n) (l : ℕ) (δ : ℝ) :=
   ∀ μ : X → ℝ, Source (marginalLaw μ U) l → good E μ δ
 
@@ -870,11 +897,14 @@ namespace PolylogExtractors.SplitState
 namespace Machine
 variable {p : Format} {B : Machine p} {h v m l k : ℕ} {μ ν : p.State → ℝ}
 
+/-- Concatenate the two core blocks, omitting the state pad. -/
 @[expose] def coreBits (x : p.State) : Word (p.x + p.q) := Fin.append x.1.1 x.1.2
 
+/-- The concatenated core has min-entropy at least k. -/
 @[expose] def rich (μ : p.State → ℝ) (k : ℕ) :=
   Source (marginalLaw μ (coreBits (p := p))) k
 
+/-- Index slack and extraction guarantees for the index, full response and response prefix. -/
 structure Clean (B : Machine p) (h v : ℕ) : Prop where
   slack : p.r+(v+3) ≤ h
   index : Read.robust B.indexAt (block (p := p)) (3*h) (1/(2:ℝ)^(v+2))
@@ -926,8 +956,10 @@ namespace PolylogExtractors.SplitState
 namespace Machine
 variable {p : Format} {B : Machine p} {h v m l k : ℕ} {μ ν : p.State → ℝ}
 
+/-- Test of a response projection given the seed and both public indices. -/
 abbrev Lens (p : Format) (m : ℕ) := Word p.d → Word p.r → Word p.r → Word m → ℝ
 
+/-- The projected response has error ≤ 2^−v given the uniform seed and both indices. -/
 @[expose] def crossed (B : Machine p) (μ ν : p.State → ℝ) (π : p.Response → Word m) (v : ℕ) :=
   ∀ T : Lens p m, (∀ s i j, unitTest (T s i j)) →
     (avg fun s => mean μ ν (fun x y =>
@@ -979,14 +1011,18 @@ namespace PolylogExtractors.SplitState
 namespace Deficit
 variable {X I : Type} [Fintype X] {m : ℕ} {μ : X → ℝ} {w : X → I}
 
+/-- One minus 2^m times the indicator that the two words agree. -/
 @[expose] def diff (P Q : Word m) : ℝ := 1 - (if Q = P then (2:ℝ)^m else 0)
 
+/-- Fiber mass minus 2^m times the mass producing y in that fiber. -/
 @[expose] def bill (μ : X → ℝ) (w : X → I) (P : X → Word m) (i : I) (y : Word m) :=
   ∑ x, if w x = i then μ x * diff (P x) y else 0
 
+/-- Indicator that y has at most its uniform share of the fiber mass. -/
 @[expose] def keep (μ : X → ℝ) (w : X → I) (P : X → Word m) (i : I) (y : Word m) : ℝ :=
   if 0 ≤ bill μ w P i y then 1 else 0
 
+/-- Positive part of the scaled shortfall at index i and word y. -/
 @[expose] def test (μ : X → ℝ) (w : X → I) (P : X → Word m) (i : I) (y : Word m) :=
   bill μ w P i y * keep μ w P i y
 
@@ -1085,17 +1121,21 @@ variable {p : Format} {B : Machine p} {h v m l k : ℕ} {μ ν : p.State → ℝ
 namespace Separation
 variable (B : Machine p) (μ : p.State → ℝ) (π : p.Response ≃ p.Response)
 
+/-- Local response obtained by reading the state core at the supplied index. -/
 @[expose] def read (B : Machine p) (i : Word p.r) (x : p.State) := B.H i x.1
 
+/-- First test detecting excess mass at the permuted response within the index fiber. -/
 @[expose] def first : Lens p p.M := fun s i j P =>
   1 - Deficit.keep μ (B.indexAt s) (π ∘ read B j) i (π P)
 
+/-- Reverse test measuring the positive deficit of the permuted response at fixed indices. -/
 @[expose] def second : Lens p p.M := fun s j i =>
   Deficit.test μ (B.indexAt s) (π ∘ read B j) i
 
 theorem first_ok (s : Word p.d) (i j : Word p.r) : unitTest (first B μ π s i j) :=
   Deficit.reverse_unit μ (B.indexAt s) (read B j) i π
 
+/-- Divide the reverse deficit by index mass, returning zero when that mass vanishes. -/
 @[expose] def normalized : Lens p p.M := fun s j i Q =>
   second B μ π s j i Q / marginalLaw μ (B.indexAt s) i
 
@@ -1113,6 +1153,7 @@ theorem pay (a : Source μ 0) (s : Word p.d) (j i : Word p.r) (Q : p.Response) :
     exact le_antisymm x (y.trans e.le)
   exact mul_div_cancel₀ _ e
 
+/-- Crossed response test minus its uniform mean at the same seed and indices. -/
 @[expose] def contrast (B : Machine p) (T : Lens p p.M) (s : Word p.d) (x y : p.State) :=
   T s (B.indexAt s x) (B.indexAt s y) (B.answerAt s x y) -
     avg (T s (B.indexAt s x) (B.indexAt s y))

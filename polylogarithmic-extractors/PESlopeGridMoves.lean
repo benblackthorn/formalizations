@@ -17,6 +17,7 @@ namespace PolylogExtractors.Grid
 @[expose] def unitStep (a : ℕ) (j : Fin 3) : ZMod a × ZMod a × ZMod a :=
   if j.val = 0 then (1, 0, 0) else if j.val = 1 then (0, 1, 0) else (0, 0, 1)
 
+/-- Permute the modular cube by adding one in coordinate `j`. -/
 @[expose] def cubeShift (a : ℕ) (j : Fin 3) : Equiv.Perm (ZMod a × ZMod a × ZMod a) :=
   Equiv.addRight (unitStep a j)
 
@@ -36,6 +37,7 @@ theorem cubeShift_dot (a : ℕ) (j : Fin 3) (x v : ZMod a × ZMod a × ZMod a) :
   simp only [cubeShift_apply, Prod.fst_add, Prod.snd_add, dualShift, Equiv.refl_apply]
   ring
 
+/-- Choose coefficient three or minus three for the horizontal shear. -/
 @[expose] def shearH (pos : Bool) : ℤ := if pos then 3 else -3
 
 /-- The action on points fixes coordinate i and changes coordinates j and 3. -/
@@ -70,7 +72,7 @@ theorem cubeShear_dot (a : ℕ) (axis pos : Bool) (b : ℤ)
       x.2.2 * (dualShear a axis pos b v).2.2 := by
   cases axis <;> simp [cubeShear, dualShear] <;> ring
 
-/-- The order parameter moves by the same plane shear as the first two frequencies. -/
+/-- Apply the plane shear to the order parameter modulo `Q`. -/
 @[expose] def planeShear (Q : ℕ) (axis pos : Bool) : Equiv.Perm (ZMod Q × ZMod Q) where
   toFun t := if axis then (t.1 + shearH pos * t.2, t.2)
     else (t.1, t.2 + shearH pos * t.1)
@@ -297,8 +299,10 @@ theorem card_gridLabel : Fintype.card GridLabel = 10634 := by
 @[expose] def gridCoord {a : ℕ} (x : Cube a) : ℕ × ℕ × ℕ :=
   (x.1.val, x.2.1.val, x.2.2.val)
 
+/-- Decode a seven-valued digit as a shear coefficient between minus three and three. -/
 @[expose] def signedDigit (k : Fin 7) : ℤ := (k.val : ℤ) - 3
 
+/-- Encode each integer in `[−3,3]` by shifting its value up by three. -/
 @[expose] def shearDigit (b : ℤ) : Fin 7 := ⟨(b + 3).toNat % 7, by omega⟩
 
 theorem signed_shearDigit {b : ℤ} (hb : |b| ≤ 3) : signedDigit (shearDigit b) = b := by
@@ -307,10 +311,12 @@ theorem signed_shearDigit {b : ℤ} (hb : |b| ≤ 3) : signedDigit (shearDigit b
   dsimp
   omega
 
+/-- Interpret a grid move as a unit translation or a shear of the modular cube. -/
 @[expose] def movePerm (a : ℕ) : GridMove → Equiv.Perm (Cube a)
   | .inl j => cubeShift a j
   | .inr (axis, pos, k) => cubeShear a axis pos (signedDigit k)
 
+/-- Encode the signed horizontal shear coefficient as digit six or zero. -/
 @[expose] def signDigit (pos : Bool) : Fin 7 := if pos then 6 else 0
 
 theorem signed_signDigit (pos : Bool) : signedDigit (signDigit pos) = shearH pos := by

@@ -203,6 +203,7 @@ open Classical Finset
 namespace PolylogExtractors.Sample
 
 variable {A j c d k : ℕ}
+/-- Coefficient covering logarithmic and rate costs at entropy at least half the input width. -/
 @[expose] def budget (A c : ℕ) := 4*c*2^A
 
 theorem rate_le (j : ℕ) : (1 + L j^2)^2 ≤ 4*L j^4 := by
@@ -249,6 +250,7 @@ namespace PolylogExtractors.Sample
 
 open Maximum
 variable {A C j d e u r : ℕ}
+/-- Length instance with entropy deficits `d,e`, observation width `u` and additional loss `r`. -/
 @[expose] def task (j d e u r : ℕ) : Goal :=
   ⟨⟨N j,N j-d,N j-e,u,1⟩,r⟩
 
@@ -307,6 +309,8 @@ open Maximum Highest
 
 variable {p : Goal} {m : Mode} {l : ℕ} {ε : ℝ}
 
+/-- Secure output witnessed on flat sources with initial-bit parity and all required disclosure
+directions. -/
 @[expose] def Realized (p : Goal) (m : Mode) (l : ℕ) (ε : ℝ) :=
   ∃ (μ ν : Word p.n → ℝ) (F : Word p.n × Word p.n → Word l),
     ExactSource μ p.k₁ ∧ ExactSource ν p.k₂ ∧ Observed (bit (n := p.n) p.u) p.ρ ∧
@@ -316,6 +320,7 @@ variable {p : Goal} {m : Mode} {l : ℕ} {ε : ℝ}
       distance μ ν (fun _ _ => 1) (fun x y => (x,bit p.u x y))
         (fun x y => F (read .sum x y)) ≤ ε)
 
+/-- Length `l` meets the prescribed error and every `(l+1)`-bit map exceeds it. -/
 @[expose] def Sharp (p : Goal) (m : Mode) (l : ℕ) (ε : ℝ) :=
   0 < ε ∧ (2:ℝ)^(p.r+2)*ε^2 = 1 ∧ p.u+p.r+24 ≤ p.small ∧
     p.optimalBits m p.r = l ∧ Realized p m l ε ∧
@@ -361,6 +366,7 @@ namespace PolylogExtractors.Sample
 open Maximum
 variable {A C j d e u r : ℕ}
 
+/-- Every standard instance attains the predicted optimal length and rules out one more bit. -/
 @[expose] def Solves (A C : ℕ) :=
   ∀ (p : Goal) (m : Mode), p.standard A C m → ∀ (l : ℕ) (ε : ℝ),
     0 < ε → (2:ℝ)^(p.r+2)*ε^2 = 1 → p.optimalBits m p.r = l → Sharp p m l ε
@@ -374,6 +380,7 @@ theorem solver (c : Longest A) (v : Maximum.Impossible) :
   obtain ⟨fit,q⟩ := h ⟨p,f⟩
   exact sharp v f.2.1 f.2.2.1 fit a e i q
 
+/-- Equal half-entropy inputs with a single observed bit and error one quarter. -/
 @[expose] def ordinary (j : ℕ) := task j (K j) (K j) 1 2
 
 theorem ordinary_K (j : ℕ) : (ordinary j).k₁ = K j ∧ (ordinary j).k₂ = K j := by
@@ -419,6 +426,7 @@ namespace PolylogExtractors.Sample
 open Maximum
 variable {A C D j : ℕ}
 
+/-- At loss two, all standard instances realize the base length at error one quarter. -/
 @[expose] def RegularMaps (A C : ℕ) :=
   ∀ (p : Goal) (m : Mode), p.standard A C m → p.r = 2 →
     Realized p m (p.length m p.r) (1/4)
@@ -447,6 +455,7 @@ theorem two_more (j : ℕ) (m : Mode) :
   have y : p.k₂ = p.n := Nat.sub_zero _
   simp [Context.optimalBits,Context.bonus,z,t,v,y]
 
+/-- The quarter-error base length is attained and adding `extra` bits gives the exact optimum. -/
 @[expose] def BothLengths (A C D j : ℕ) (m : Mode) (extra : ℕ) (p : Goal) :=
   p.n = N j ∧ p.standard A C m ∧ p.standard A D m ∧
   Realized p m (p.length m p.r) (1/4) ∧ Sharp p m (p.length m p.r+extra) (1/4)

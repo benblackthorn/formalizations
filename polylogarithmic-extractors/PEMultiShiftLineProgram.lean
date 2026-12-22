@@ -165,6 +165,7 @@ variable {p : CellCase} {m : Mode} {A : Obs p}
 
 variable {d : Draw p m}
 
+/-- Every observation class satisfies the weighted binomial moment bounds across disclosure tags. -/
 @[expose] def Profiles (d : Draw p m) (A : Obs p) : Prop :=
   ∀ i, Matched.Profile (plan p m) (blocks p m) (cell d A i)
 
@@ -206,6 +207,7 @@ namespace PolylogExtractors.JointCells.Sheet
 open Matched Fresh
 variable {p : CellCase} {m : Mode} {A : Obs p}
 
+/-- Support pairs whose underlying indices yield observation i. -/
 @[expose] def classOfPair (X : Word p.k₁ ↪ Word p.n) (Y : Word p.k₂ ↪ Word p.n)
     (A : Obs p) (i : Word p.u) (x y : Word p.n) : Prop :=
   ∃ a b, X a = x ∧ Y b = y ∧ A a b = i
@@ -244,6 +246,7 @@ namespace PolylogExtractors.JointCells.Sheet
 open Matched Fresh
 variable {p : CellCase} {m : Mode} {A : Obs p}
 
+/-- Separate the first header and group both complete block sequences before their remainders. -/
 @[expose] def loom (h : Permit p .pair) :
     (Word p.n × Word p.n) ≃ U p .pair :=
   (Equiv.prodCongr (layout h.input_eq) (Equiv.refl _)).trans
@@ -252,6 +255,7 @@ variable {p : CellCase} {m : Mode} {A : Obs p}
 variable (h : Permit p .pair)
   (X : Word p.k₁ ↪ Word p.n) (Y : Word p.k₂ ↪ Word p.n)
 
+/-- Arrange both support values in the matched permutation's pair layout. -/
 @[expose] def pair : Draw p .pair := fun w => loom h (X w.1,Y w.2)
 
 theorem pair_good : Good (pair h X Y) := by

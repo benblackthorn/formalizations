@@ -312,6 +312,7 @@ namespace PolylogExtractors.Expanded.Experiment
 open JointChanges.Plan
 variable {q : Experiment} {n d m j k s : ℕ}
 
+/-- First indices passing the reported hash constraints and trimming at their own seed cell. -/
 @[expose] def selected (q : Experiment) (a : q.Label) (s : q.Ω) :=
   univ.filter fun x => x ∈ q.bucket a (q.locate s (q.X x))
 
@@ -428,6 +429,7 @@ namespace PolylogExtractors.Expanded.Experiment
 open JointChanges.Plan
 variable {q : Experiment} {n d m j k s : ℕ}
 
+/-- The label and row pass their mass cutoffs and the seed is unreported. -/
 @[expose] def enabled (q : Experiment) (r : q.Row) (s : q.Ω) :=
   q.funded r.2 ∧ q.large r ∧ q.fresh r.2 s
 
@@ -498,6 +500,8 @@ theorem slope_le (q : Experiment) (s : q.Ω) : |q.slope s| ≤ 1 := by
   rw [slope,abs_le]
   constructor <;> linarith only [q.prob_nn s.val,q.prob_le s]
 
+/-- Centered seed indicator restricted to fresh seeds and selected indices agreeing with the
+label. -/
 @[expose] def linear (q : Experiment) (a : q.Label) (s : q.Ω) (z : Word q.p.k) (y : Word q.ky) :=
   if q.fresh a s ∧ z ∈ q.selected a s ∧ q.agrees a z y then q.cent s z y else 0
 
@@ -540,6 +544,7 @@ namespace PolylogExtractors.Expanded.Experiment
 open JointChanges.Plan
 variable {q : Experiment} {n d m j k s : ℕ}
 
+/-- Allowance `4t/2^d` for changes crossing the first argument. -/
 @[expose] def tax (q : Experiment) : ℝ := 4*q.p.t / 2^q.p.d
 
 theorem tax_nn (q : Experiment) : 0 ≤ q.tax := by unfold tax; positivity
@@ -660,6 +665,7 @@ namespace PolylogExtractors.Expanded.Experiment
 open JointChanges.Plan
 variable {q : Experiment} {n d m j k s : ℕ}
 
+/-- Reciprocal row size, set to zero if either mass cutoff fails. -/
 @[expose] def factor (q : Experiment) (r : q.Row) :=
   if q.funded r.2 ∧ q.large r then 1 / q.N r else 0
 
@@ -731,9 +737,11 @@ namespace PolylogExtractors.Expanded.Experiment
 open JointChanges.Plan
 variable {q : Experiment} {n d m j k s : ℕ}
 
+/-- Weight the test by the seed slope and inverse mean occupancy on retained rows. -/
 @[expose] def linearWeight (q : Experiment) (Q : q.Row → q.Ω → ℝ) (r : q.Row) (s : q.Ω) :=
   q.factor r * Nat.card q.Cell * (Q r s * q.slope s)
 
+/-- Weighted centered cell count contributed by the linear term of the diagonal estimate. -/
 @[expose] def correction (q : Experiment) (Q : q.Row → q.Ω → ℝ) (z : q.Trial) :=
   q.linearWeight Q z.1 z.2.1 * Real.sqrt (q.mean z.1) * q.U z
 
@@ -1026,9 +1034,12 @@ namespace PolylogExtractors.Expanded.Experiment
 open JointChanges.Plan
 variable {q : Experiment} {n d m j k s : ℕ}
 
+/-- Predicted occupancy if surviving indices receive the designated seed with its reference
+probability. -/
 @[expose] def prediction (q : Experiment) (z : q.Trial) :=
   q.prob z.2.1.val * q.W z
 
+/-- Mean row occupancy multiplied by one plus the seed bias. -/
 @[expose] def adjusted (q : Experiment) (z : q.Trial) :=
   (1 + q.bias z.2.1) * q.mean z.1
 

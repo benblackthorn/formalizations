@@ -6,7 +6,7 @@ public import PEStoryPrices
 public section
 noncomputable section
 
-/-! # Separating off the common kernel -/
+/-! # Uniform affine images and a first projection with small error -/
 
 section
 
@@ -38,8 +38,6 @@ theorem onto {V : Word m → Word l} (h : ∀ x, marginalLaw (fair m) V x = fair
   have b := h x
   simp only [marginalLaw,z,↓reduceIte,sum_const_zero] at b
   exact (show 0 < fair l x by unfold fair; positivity).ne b
-
-variable (W : AddSubgroup (Word m))
 
 end PolylogExtractors.AdviceLift
 

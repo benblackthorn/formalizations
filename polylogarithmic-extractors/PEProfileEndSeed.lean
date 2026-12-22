@@ -207,6 +207,8 @@ theorem height_prog (u : Small n V E) (a : Small n V i) (b : Small n V j) :
   Program.rangeSum (q:=fun x m => if good (E x) (i x) (j x) m then 0 else 1)
     (u.power 3) (line_prog (u.ix _) (a.ix _) (b.ix _) (u.power 3).index)
 
+/-- The grid radix and four score parameters are computable from registers and polynomially
+bounded. -/
 structure Inputs (n : X → ℕ) (V : X → ℕ → ℕ) (p : X → Case) (E : X → ℕ) : Prop where
   radix : Small n V E
   k : Small n V (fun x => (p x).k)
@@ -281,6 +283,7 @@ section
 open Classical Finset
 namespace PolylogExtractors.ChangeCurve
 
+/-- All six case parameters are computable from the registers and polynomially bounded. -/
 structure Port {X : Type} (N : X → ℕ) (V : X → ℕ → ℕ) (p : X → Case) : Prop where
   dim : Small N V (fun x => (p x).n)
   src : Small N V (fun x => (p x).k)

@@ -22,6 +22,7 @@ variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽
 variable (E : Word w →ₗ[𝔽] Word m)
 variable (P : A.Index → Prop) (f : Y → Word m → (Fin r → Word m) → ℝ)
 
+/-- Weighted test of the distinguished and rival outputs on histories satisfying `P`. -/
 @[expose] def score (ν : X → Y → ℝ) (x : X) (y : Y) :=
   if P (A.log.atPair x y) then
     ν x y * f y (A.result R O E x y none) (fun j => A.result R O E x y (some j))
@@ -72,6 +73,7 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 namespace Stage
 variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽] Word l)
 
+/-- Output at a mark after `t` updates from its actual key. -/
 @[expose] def reply (E : Word w →ₗ[𝔽] Word m) (t : ℕ)
     (x : X) (y : Y) (j : Marks r) :=
   R.output E t (O j (U x y)) (A.actual x y j)
@@ -169,8 +171,10 @@ namespace Balance
 
 variable (a : AdviceRequest)
 
+/-- Tower level giving the cubic key map a field of binary degree ≥16(D+1). -/
 @[expose] def index := Tower.level (8*(D a+1))
 
+/-- Initial D-bit key computed by the cubic map from prefix and advice. -/
 @[expose] def key : Word (v a) → Word (a.p+a.p) → Word (D a) :=
   Cubic.eval (index a) (D a)
 
@@ -352,6 +356,7 @@ variable (U : X → Y → Word n) (Z : Marks r → Word n →ₗ[𝔽] Word (v a
 variable (A : X → Marks r → Word a.p → Word a.p) (B : Y → Marks r → Word a.p → Word a.p)
 variable (R : Reads (len a) (w a) (D a)) (O : Marks r → Word n →ₗ[𝔽] Word (len a))
 
+/-- Take the requested `d` bits from the start of the last long answer. -/
 @[expose] def emit := Six.cut (w a) a.d 0
 
 theorem general (hn : a.T ≤ a.n) (hr : r+1 ≤ a.T) {ν : X → Y → ℝ}
@@ -458,11 +463,13 @@ namespace Balance
 open Compression
 variable (a : AdviceRequest)
 
+/-- Linear projection selecting one marked word from the packed input. -/
 @[expose] def port (j : Marks r) : Word (width r l) →ₗ[𝔽] Word l where
   toFun := Replace.block j
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+/-- Read the initial v-bit prefix of a specified marked word. -/
 @[expose] def lead (j : Marks r) :=
   (Six.cut (len a) (v a) 0).comp (port j)
 
@@ -477,11 +484,14 @@ theorem cost_zero (S : Finset (Word (width r (len a)))) (hg : Gap r (len a) J S)
 variable (U : X → Y → Bundle r (len a))
 variable (A : X → Marks r → Word a.p → Word a.p) (B : Y → Marks r → Word a.p → Word a.p)
 
+/-- Pack the distinguished word and rivals into one input for the linear queries. -/
 abbrev words (x : X) (y : Y) := Replace.batch (U x y)
 
+/-- Advice tags combining each word's prefix with both local replies. -/
 abbrev names (x : X) (y : Y) :=
   named (fun z : X × Y => U z.1 z.2) (fun z => A z.1) (fun z => B z.2) (x,y)
 
+/-- Initial comparison stage on packed words using the supplied key function. -/
 abbrev frame {d : ℕ} (K : Word (v a) → Word (a.p+a.p) → Word d) :=
   Start.stage K (words a U) (lead a) A B
 
@@ -522,6 +532,7 @@ variable (a : AdviceRequest) (R : Reads (len a) (w a) (D a))
 variable (U : X → Y → Bundle r (len a))
 variable (A : X → Marks r → Word a.p → Word a.p) (B : Y → Marks r → Word a.p → Word a.p)
 
+/-- Initialize from prefix and advice, iterate the prescribed rounds and project the output. -/
 @[expose] def answer (z : Word (len a)) (α : Word (a.p+a.p)) :=
   R.output (emit a) (rounds a.T) z (key a (window (v a) 0 z) α)
 
@@ -555,7 +566,7 @@ namespace PolylogExtractors.Six
 open Tower Module LinearMap
 local notation "𝔽" => ZMod 2
 
-/-- Zero extension into the field, used for advice. -/
+/-- Read the first `deg j` bits of advice as a field element, padding with zeros if needed. -/
 @[expose] def tag (j p : ℕ) : Word p →ₗ[𝔽] K j :=
   (bits j).symm.toLinearMap.comp (cut p (deg j) 0)
 
@@ -756,6 +767,7 @@ theorem count_pos (c : ℕ) : c ≤ entries a c := by
     Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by decide) a.hT) (size_b a)) (by decide)
   exact (Nat.le_mul_of_pos_right c h).trans (Nat.le_mul_of_pos_left _ (by decide : 0 < 4))
 
+/-- Common constant in the T(⌊√T⌋ + 1) bounds for lengths and gap size. -/
 @[expose] def price (c : ℕ) := 4*c*2^192*2000
 
 theorem envelope {c : ℕ} (hc : 1 ≤ c) :

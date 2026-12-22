@@ -22,6 +22,7 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 namespace Stage
 variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽] Word l)
 
+/-- The distinguished short answer fails future safety after the earlier tests pass. -/
 @[expose] def twoReject (S : X → Finset (Word n)) (J q : ℕ)
     (I K : Finset (Fin r)) (x : X) (y : Y) :=
   let u := (A.report R O (I ∪ K)).atPair x y
@@ -155,6 +156,7 @@ variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽
     (x : X) (y : Y) : Prop :=
   ¬ A.safe R O (S x) J q (A.log.atPair x y) I
 
+/-- The current history fails safety for at least one of the two rival groups. -/
 @[expose] def notReady (S : X → Finset (Word n)) (J q : ℕ)
     (I K : Finset (Fin r)) (x : X) (y : Y) : Prop :=
   ¬ A.accepted R O (S x) J q I K (A.log.atPair x y)
@@ -202,6 +204,7 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 namespace Stage
 variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽] Word l)
 
+/-- Combined error budget for the prefix and answer tests in one round. -/
 @[expose] def allowance (μ : X → Y → ℝ) (H h : ℕ) : ℝ :=
   3 * (total μ * (1/2^H) + 1/2^(h/2))
 
@@ -236,8 +239,8 @@ section
 namespace PolylogExtractors.Comparison
 open Finset
 
-/-- A failed test on a small set is charged only once. On a larger set
-the two children are both nonempty, so their cardinalities add exactly. -/
+/-- A failed test on a small set is charged only once. On a larger set the children are
+    disjoint and nonempty, so their `max 1 card` terms sum to the parent's cardinality. -/
 theorem error_bound {r b T : ℕ} {δ : ℝ} (hb : 1 ≤ b) (hδ : 0 ≤ δ)
     (x : ℕ → Finset (Fin r) → ℝ)
     (base : ∀ I : Finset (Fin r), I.card ≤ 1 → x 0 I ≤ δ)
@@ -355,6 +358,8 @@ variable (U : X → Y → Word n) (Z : Marks r → Word n →ₗ[𝔽] Word v)
 variable (A : X → Marks r → Word p → Word p) (B : Y → Marks r → Word p → Word p)
 variable (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽] Word l)
 
+/-- Distinguished keys failing safety against all prefixes and the long read at mark `j` with key
+`z`. -/
 @[expose] def target (j : Marks r) (J q : ℕ) (s : Finset (Word n)) (z : Word d) :=
   univ.filter fun u => ¬ Avoid.good (Flat.transpose (O none))
     (space Z R O j z) (cost J s) q (R.draw u)

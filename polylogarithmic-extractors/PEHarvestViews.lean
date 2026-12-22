@@ -37,6 +37,7 @@ private theorem past_rank (strong : P.IsStrong) {w : Fin s} (hw : P.Reachable w)
   unfold above at large
   omega
 
+/-- Span of future queries at a node, zero on terminal answers. -/
 @[expose] def remaining (P : Program n s) : Fin s ⊕ F → Submodule F (V n →ₗ[F] F)
   | .inr _ => ⊥
   | .inl v => P.future v

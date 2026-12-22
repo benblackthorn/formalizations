@@ -61,8 +61,8 @@ theorem MaskTagCorrelation.distinct {e f l : ℕ} {mul : Word f → Word f → W
 
 open Tagged Amplify
 
-/-- One polynomial in the fixed field basis serves the distinct and repeated
-tag estimates, uniformly over all sufficiently large data widths. -/
+/-- For each admissible field width, one polynomial in the chosen basis serves the
+distinct and repeated tag estimates for all sufficiently large data widths. -/
 theorem maskTaggedProducts : MaskTaggedProducts := by
   refine ⟨10^16, minPairs, by decide, by unfold minPairs; omega, Tagged.mul, maskedCoeff,
     ?_, mul_program, masked_coeff_program⟩

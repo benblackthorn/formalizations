@@ -250,7 +250,7 @@ end PolylogExtractors.Vary
 
 end
 
-/-! ## Atom and slope bounds for cosets of a prescribed codimension -/
+/-! ## An atom bound for cosets of codimension at least `k` -/
 
 section
 
@@ -354,8 +354,7 @@ variable {f : Marks r → X → Word (deg i+deg i)}
   {P : Word s →ₗ[𝔽] Word (deg i+deg i)}
   (R : Word t →ₗ[𝔽] Word (width r (deg i+deg i)))
 
-/-- The translated original projection and the arbitrary other entries
-give the same equality test as the linear part on block zero. -/
+/-- Equality of row labels implies equality of the linear forms on block zero. -/
 theorem same_label (ξ : Word l) (x y : X) {c : Word (deg i+deg i)} {u v : Word s}
     (hx : f none x = c + P u) (hy : f none y = c + P v)
     (he : row (packed f) (cross i l r LinearMap.id R) x (Flat.transpose (original r l) ξ) =
@@ -383,7 +382,7 @@ end PolylogExtractors.Vary
 
 end
 
-/-! ## Prescribing the two contributions to each advice word -/
+/-! ## Separation of the distinguished advice word -/
 
 section
 

@@ -19,6 +19,7 @@ variable {n t l : ℕ}
 /-- The first bit of y decides between the identity and a constant map. -/
 abbrev color (y : Word n) : Word (Dense.width gap n) := fun _ => bits y 0
 
+/-- Preserve the right word on the zero color class and erase it elsewhere. -/
 abbrev alter (y : Word n) : Word n := if color y = 0 then y else 0
 
 theorem rational (v : View) (i : Word (Dense.width gap n)) :
@@ -38,10 +39,14 @@ theorem rational (v : View) (i : Word (Dense.width gap n)) :
   rw [w]
   exact u y hy
 
+/-- Coordinate vector at position `j`, zero if `j` is out of range. -/
 abbrev unit (n j : ℕ) : Word n := fun i => if i.val = j then 1 else 0
 
+/-- Flip coordinate `j` in substitution `j` when it lies within the input. -/
 abbrev shifts (n t : ℕ) : Changes n t := fun j x => x + unit n j.val
 
+/-- Report changed sum outputs under coordinate shifts and the color-dependent right
+substitution. -/
 abbrev message (t : ℕ) (F : Word n × Word n → Word l) :=
   reports .sum (shifts n t) (fun _ => alter) F
 
@@ -62,9 +67,13 @@ section
 namespace PolylogExtractors.Inst.Lists
 open Classical Finset PolylogExtractors.Dense Dense.Binary
 
+/-- Half-rate sample with four substitutions, one observed bit and error one half. -/
 abbrev extra (j : ℕ) := Coordinates.sample j 1 1
+/-- Vary the error exponent and substitution count at the sample’s fixed dimensions. -/
 abbrev test (j b t : ℕ) : ListCase := ⟨(extra j).n,(extra j).k,b,t,1,1⟩
+/-- The single-substitution case at error one half. -/
 abbrev single (j : ℕ) := test j 1 1
+/-- Four substitutions at error one quarter, with base output length `j`. -/
 abbrev four (j : ℕ) := test j 2 4
 
 theorem single_case (j : ℕ) : j ≤ (single j).m ∧ (single j).first := by
@@ -131,6 +140,8 @@ theorem markers (hn : 0 < n) (ht : 0 < t) :
   intro x
   simp [message,reports,read,shifts,alter,e,z,a]
 
+/-- Both marker outcomes occur and sum extraction holds given the right input, initial-bit parity
+and change reports. -/
 @[expose] def Measured (v : ListCase) {d : ℕ} (G : Word v.n × Word v.n → Word d) :=
   Source (law v.n v.k) v.k ∧ Source (fair v.n) v.n ∧
   color (unit v.n 0) ≠ color (0 : Word v.n) ∧
@@ -209,10 +220,12 @@ open Classical Finset PolylogExtractors.Dense Dense.Binary
 
 open JointChanges (Plan)
 
+/-- Robustness to rational right substitutions of degree at most two forces length ≤ `m`. -/
 @[expose] def Ceiling (v : ListCase) :=
   ∀ U l, ∀ G : Word v.n × Word v.n → Word l,
     Coordinates.robust gap U 2 v G → l ≤ v.m
 
+/-- Robust outputs gain at most one bit, with no gain for surjective sum maps. -/
 @[expose] def OneMore (v : ListCase) :=
   ∀ U l, ∀ G : Word v.n × Word v.n → Word l,
     Coordinates.robust gap U 2 v G → l ≤ v.m+1 ∧ (v.onto .sum G → l ≤ v.m)
@@ -350,8 +363,11 @@ open Classical Finset PolylogExtractors.Dense JointCells Maximum Density
 
 variable {M : ℕ}
 
+/-- Register order is input width, short and dense entropies, observation width, log rank and
+additional loss. -/
 abbrev arguments (i : Inst.Cases M) := [size i,short i,other i,1,1,2]
 
+/-- Sum extraction error on the padded laws with the initial-bit parity disclosed. -/
 abbrev experiment (i : Inst.Cases M) (F : Word (size i) × Word (size i) → Word (output i)) :=
   Shortfall.adv .sum (left i) (right i) report (fun x y => F (read .sum x y))
 
@@ -372,6 +388,8 @@ map on separate inputs at k−2. -/
     (∀ b, experiment i F ≤ Density.profile p + Density.slack p b) ∧
     ProfileBound p
 
+/-- Output length after swapping the entropy thresholds, with two bits of loss beyond the
+observed bit. -/
 abbrev longer (i : Inst.Cases M) (m : Mode) :=
   (job (short i) i.2).rev.length m 2
 

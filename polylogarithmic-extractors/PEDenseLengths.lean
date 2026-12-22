@@ -143,10 +143,13 @@ section
 namespace PolylogExtractors.Dense
 open Classical
 
+/-- Cell cases with n ≥ 1, H ≥ 4, C·cellCharge ≤ k₁ ≤ n/2 and (1/2 + γ)n ≤ k₂ ≤ n. -/
 abbrev cellDomain (γ : ℝ) (C : ℕ) :=
   {p : CellCase // 1 ≤ p.n ∧ 2*p.k₁ ≤ p.n ∧ p.k₂ ≤ p.n ∧
     ((1:ℝ)/2+γ)*p.n ≤ p.k₂ ∧ 4 ≤ p.H ∧ C*cellCharge p ≤ p.k₁}
 
+/-- Both entropies cover u + r, and cell counts give sum error for flat sources given the dense
+index and any allowed observation. -/
 @[expose] def cellWorks (γ : ℝ) (p : CellCase) (F : JointCells.Output p .sum) : Prop :=
   p.u+p.r ≤ p.small ∧ ∀ (X : Word p.k₁ ↪ Word p.n) (Y : Word p.k₂ ↪ Word p.n)
     (A : JointCells.Obs p) (c : Word p.k₂ → Word (width γ p.n)), OnParts c A p.ρ →
@@ -224,16 +227,18 @@ namespace View
 variable (v : View)
 
 instance : CharP v.F 2 := binary v.F
-instance : Fintype v.F := Fintype.ofEquiv _ v.coord.symm.toEquiv
+instance instFintypeField : Fintype v.F := Fintype.ofEquiv _ v.coord.symm.toEquiv
 
 theorem card : Fintype.card v.F = 2^v.len := by
   rw [Fintype.card_congr v.coord.toEquiv]
   simp [Word, ZMod.card]
 
+/-- Natural number encoding of a field element's binary coordinates. -/
 @[expose] def code (x : v.F) : ℕ := number (v.coord x)
 
 end View
 
+/-- Initial tower field where the evaluation point α has full degree over 𝔽₂. -/
 @[expose] def base (j : ℕ) : View where
   F := K j
   len := deg j
@@ -259,6 +264,7 @@ namespace View
 
 variable (v : View)
 
+/-- Quadratic extension obtained by adjoining a root of X² + X + c. -/
 abbrev E := QuadraticAlgebra v.F v.c 1
 
 instance : Fact (∀ r : v.F, r^2 ≠ v.c + 1*r) := ⟨by simpa only [one_mul] using v.nonsplit⟩
@@ -270,6 +276,7 @@ theorem higher (z : v.E) : z^2 ≠ (⟨0,v.c⟩ : v.E)+z := by
     mul_comm z.re z.im,CharTwo.add_self_eq_zero,zero_add] at e
   exact v.nonsplit z.im ((pow_two _).trans e)
 
+/-- Binary coordinates obtained by concatenating the two quadratic extension coefficients. -/
 @[expose] def doubling : v.E ≃ₗ[ZMod 2] Word (v.len+v.len) :=
   let e := ((QuadraticAlgebra.equivProd v.c 1).trans
     (v.coord.toEquiv.prodCongr v.coord.toEquiv)).trans (Fin.appendEquiv v.len v.len)
@@ -296,6 +303,7 @@ theorem free_next (P : (ZMod 2)[X]) (hn : P ≠ 0) (hw : P.natDegree < v.width) 
   rw [aeval_algHom, AlgHom.comp_apply]
   exact (map_ne_zero_iff e e.injective).mpr (v.free P hn hw)
 
+/-- Double the binary dimension while preserving the evaluation point's independence bound. -/
 @[expose] def extend : View where
   F := v.E
   len := v.len+v.len
@@ -319,6 +327,7 @@ section
 namespace PolylogExtractors.Dense.Binary
 open Polynomial Tower Finset Classical
 
+/-- Start at level `j` and iterate quadratic extension the specified number of times. -/
 @[expose] def tower (j : ℕ) : ℕ → View
   | 0 => base j
   | r+1 => (tower j r).extend
@@ -344,6 +353,7 @@ theorem mul_im (x y : v.E) :
     (x*y).im = x.re*y.im + x.im*y.re + x.im*y.im := by
   rw [QuadraticAlgebra.im_mul,one_mul]
 
+/-- Quadratic norm of `x`, the denominator in the inverse formula. -/
 @[expose] def denom (x : v.E) := x.re*x.re + x.re*x.im + v.c*x.im*x.im
 
 theorem norm (x : v.E) : x.norm = v.denom x := by
@@ -373,9 +383,11 @@ section
 namespace PolylogExtractors.Dense.Binary
 open Tower Finset
 
+/-- A register program computes the binary encoding of the selected field element. -/
 abbrev Eval {X : Type} (n : X → ℕ) (v : X → ℕ → ℕ) (T : X → View)
     (a : (x : X) → (T x).F) := Program n v (fun x => (T x).code (a x))
 
+/-- Computable field lengths, extension constants, powers of θ, products and inverses. -/
 structure Usable {X : Type} (n : X → ℕ) (v : X → ℕ → ℕ) (T : X → View) : Prop where
   len : Small n v (fun x => (T x).len)
   shift : Eval n v T (fun x => (T x).c)
@@ -518,6 +530,7 @@ section
 namespace PolylogExtractors.Dense.Binary
 open Tower
 
+/-- Ceiling of n divided by 2^(r+1), used to choose the base level. -/
 @[expose] def scaleUp (n r : ℕ) := (n + (2^(r+1)-1))/2^(r+1)
 
 theorem scaleUp_le {n r k : ℕ} : scaleUp n r ≤ k ↔ n ≤ 2^(r+1)*k := by
@@ -526,6 +539,7 @@ theorem scaleUp_le {n r k : ℕ} : scaleUp n r ≤ k ↔ n ≤ 2^(r+1)*k := by
   rw [← Nat.lt_succ_iff, Nat.div_lt_iff_lt_mul h, Nat.succ_mul,mul_comm k]
   omega
 
+/-- Smallest available tower of height r accommodating n binary coordinates. -/
 @[expose] def candidate (n r : ℕ) := tower (level (scaleUp n r)) r
 
 theorem candidate_le {n r j : ℕ} :
@@ -539,6 +553,7 @@ theorem candidate_large (n r : ℕ) : n ≤ (candidate n r).len := by
   rw [e,← candidate_le]
   exact e.le
 
+/-- Select the field with fewer coordinate bits, favoring the first on ties. -/
 @[expose] def shorter (a b : View) : View := if a.len ≤ b.len then a else b
 
 theorem shorter_len (a b : View) : (shorter a b).len = min a.len b.len := by
@@ -546,6 +561,7 @@ theorem shorter_len (a b : View) : (shorter a b).len = min a.len b.len := by
   split <;> simp_all
   omega
 
+/-- Shortest field accommodating n bits among tower heights up to the given bound. -/
 @[expose] def menu (n : ℕ) : ℕ → View
   | 0 => candidate n 0
   | r+1 => shorter (menu n r) (candidate n (r+1))
@@ -828,6 +844,7 @@ theorem lengths (G : ℕ) (hG : 1 ≤ G) : ∃ r n₀ : ℕ, ∀ n, n₀ ≤ n �
     rw [e] at hi hi'
     exact (Nat.mul_le_mul_left G (menu_le (Nat.mul_le_mul_left a hit) hi)).trans hi'
 
+/-- Positive G ensuring field length at most (1+1/G)n for all n ≥ n₀. -/
 structure Size (R G n₀ : ℕ) : Prop where
   pos : 1 ≤ G
   close : ∀ n, n₀ ≤ n → G*(menu n R).len ≤ (G+1)*n

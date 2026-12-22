@@ -22,6 +22,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- Logarithmic rank budget for products of at most `N` empty-row indicators. -/
 @[expose] def shortCost (C a e f l h N : ℕ) :=
   singleCost a e f l h N (groupCost C a e f l h)
 
@@ -263,6 +264,7 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {R : Type} [LinearOrder R] {p : ℕ} {E S : Finset R}
 
+/-- The least `p` elements of `E`, or all of `E` if fewer exist. -/
 @[expose] def firstRows (p : ℕ) (E : Finset R) : Finset R :=
   if h : p ≤ E.card then univ.image (E.orderEmbOfCardLe h) else E
 

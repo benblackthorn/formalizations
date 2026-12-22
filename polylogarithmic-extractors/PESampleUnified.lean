@@ -16,8 +16,11 @@ section
 open Classical Finset
 namespace PolylogExtractors.Sample
 
+/-- Four changes at half error satisfying the extra-bit criterion with base length `j`. -/
 @[expose] def extra (j : ℕ) : ListCase := listCase j (K j) 1 4
+/-- Five changes where the ratio obstruction alone rules out the extra bit. -/
 @[expose] def blocked (j : ℕ) : ListCase := listCase j (6*j+3) 1 5
+/-- Fifteen changes at quarter error satisfying the extra-bit criterion for positive `j`. -/
 @[expose] def fifteen (j : ℕ) : ListCase := listCase (2*j) (16*j+2) 2 15
 
 theorem extra_case (j : ℕ) : (extra j).m = j ∧ (extra j).second :=
@@ -68,6 +71,8 @@ namespace PolylogExtractors.Sample
 open JointChanges
 variable {v : ListCase} {m : Mode} {A C D c j k b t : ℕ}
 
+/-- A secure `F` with the prescribed reports attains maximum length `l`, with `v.onto m F`
+exactly when `l = v.m`. -/
 @[expose] def ExactLength (v : ListCase) (m : Mode) (l : ℕ) :=
   (∃ F : Word v.n × Word v.n → Word l,
     secure v m F ∧ Live v m F ∧ (v.onto m F ↔ l = v.m)) ∧
@@ -125,7 +130,9 @@ namespace PolylogExtractors.Sample
 open JointChanges
 variable {A C D c j : ℕ}
 
+/-- Half-entropy example with one change and error one half. -/
 @[expose] def single (j : ℕ) := listCase j (K j) 1 1
+/-- Four changes saturate the short-list threshold at error one quarter. -/
 @[expose] def short (j : ℕ) := listCase j (K j) 2 4
 
 theorem first_single (j : ℕ) : (single j).first := by
@@ -198,6 +205,7 @@ alternative bound, and all orders of listed changes up to fifteen fit. -/
       let p := task j d e u r
       p.standard A C m ∧ C*((p.ρ+1)^2*(scale p.n+p.lack m+p.r)) ≤ p.small
 
+/-- Combined entropy coefficient for seed, list, length and factorial moment examples. -/
 @[expose] def toll (A C H : ℕ) :=
   seedCost A C + surcharge C + budget A (2*C) + budget A (bill C H) + 12*C
 
@@ -340,6 +348,7 @@ theorem quarter_end (h : Solves A C) (b : ample (budget A (2*C)) j)
   exact h _ _ (regular b .sum (by omega : 1 ≤ K j) (by omega : e ≤ K j) (by omega))
     _ _ (by norm_num) (by change (2:ℝ)^(2+2)*(1/4)^2 = 1; norm_num) (endpoint j e u)
 
+/-- Positive error solving `2^(r+2) ε² = 1` for loss `r`. -/
 @[expose] def tolerance (r : ℕ) := 1/Real.sqrt ((2:ℝ)^(r+2))
 
 theorem table (h : Solves A C) (b : ample (budget A (2*C)) j)
@@ -404,10 +413,9 @@ section
 open Classical Finset
 namespace PolylogExtractors.Sample
 
-/-- The two existential exponents are chosen independently. Even so, both
-output programs, both accuracy estimates, the seed, its cell law and every
-list test apply in one dimension, in both modes, at any fixed precision
-above the sharper moment cutoff. -/
+/-- For any multiple `H` of four with `H ≥ 512`, the two length guarantees, both error
+    estimates, the seed and cell examples and all five list examples hold at a common
+    dimension in both modes. -/
 theorem simultaneous :
     ∃ A C D T E S G B P c : ℕ,
       1 ≤ A ∧ 1 ≤ C ∧ 1 ≤ D ∧ 1 ≤ T ∧ 1 ≤ E ∧ 1 ≤ S ∧ 1 ≤ G ∧ 1 ≤ B ∧ 1 ≤ P ∧ 1 ≤ c ∧

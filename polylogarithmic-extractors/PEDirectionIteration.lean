@@ -181,6 +181,7 @@ theorem list_cost {n k : ℕ} (d : ℕ) (hkn : k ≤ n) :
 
 variable {d : ℕ}
 
+/-- Admissible direction instances at the exponent needed for iteration with parameter `d`. -/
 abbrev Case (d : ℕ) := DirectionCase (cost d)
 
 theorem list_fits (i : Case d) : 4 * (d+2)^depth d i.n i.k ≤ i.n :=
@@ -230,9 +231,11 @@ theorem padding {s n : ℕ} (hf : 4 * 2^s ≤ n) :
 
 variable {d : ℕ}
 
+/-- Final projection width after all rounds, rounded to the form `4 * 3^j`. -/
 @[expose] def len (i : Case d) := width (target i.n (depth d i.n i.k))
     (depth d i.n i.k) (depth d i.n i.k)
 
+/-- Number of projection paths with `d+2` choices per level. -/
 @[expose] def count (i : Case d) := (d+2)^depth d i.n i.k
 
 theorem direction_sizes (i : Case d) :
@@ -286,7 +289,7 @@ end PolylogExtractors.Directions
 
 end
 
-/-! ## Reading the input parameters and the requested code -/
+/-! ## Reading the parameters and bounding the path code -/
 
 section
 
@@ -294,6 +297,7 @@ namespace PolylogExtractors.Directions
 
 variable {d : ℕ}
 
+/-- Registers holding the ambient dimension and source entropy for constructing directions. -/
 abbrev args (i : Case d) := registers [i.n, i.k]
 
 theorem sizes_program (d : ℕ) :
@@ -308,6 +312,7 @@ theorem sizes_program (d : ℕ) :
   have sm := small_target sn ss h2
   exact ⟨(small_width sm ss h2 ss).p, (Program.const (d+2)).exp ss⟩
 
+/-- Admissible instance, projection path index and word for one evaluation. -/
 abbrev Query (d : ℕ) := (i : Case d) × Fin (count (d := d) i) × Word i.n
 
 theorem query_code_bound (d : ℕ) :

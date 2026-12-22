@@ -15,8 +15,10 @@ section
 namespace PolylogExtractors.Exercise.Applications
 open Classical Finset Harvest Harvest.Scale Maximum
 
+/-- Depth-two prediction problem with log fan-in bounded by the squared scale. -/
 abbrev Trial (K C : ℕ) := Harvest.Scale.Instance 2 2 K C
 
+/-- Beyond `N` the first entropy meets threshold and the second exceeds it by one. -/
 @[expose] def Ready {K C : ℕ} (i : Trial K C) (N : ℕ) : Prop :=
   N < i.n ∧ 16 ≤ i.x ∧ i.x = price C K * scale i.n ^ power 2 2 ∧
     i.x + 1 = i.y ∧ i.y + 3 ≤ i.n
@@ -54,11 +56,14 @@ open Classical Finset Harvest Harvest.Scale Maximum
 
 variable {D P K C m : ℕ}
 
+/-- Absolute prediction advantage for the initial output bit on independent padded sources. -/
 @[expose] def bias (i : Instance D P K C) (b : Mode) (F : Word i.n × Word i.n → Word m)
     (G : Word i.n → Word i.n → Prop) : ℝ :=
   |(∑ x, ∑ y, padded i.n i.x x * padded i.n i.y y *
       (if G x y ↔ high (F (read b x y)) then 1 else 0)) - 1/2|
 
+/-- Padded inputs witness extraction, small rectangle advantage and high probabilistic rank of
+the first bit. -/
 @[expose] def Applied (i : Instance D P K C) (b : Mode)
     (F : Word i.n × Word i.n → Word m) : Prop :=
   let X : Word i.x → Word i.n := window i.n 0
@@ -102,6 +107,7 @@ open Classical Finset Harvest Harvest.Scale Maximum
 
 variable {K C n : ℕ}
 
+/-- The supports are disjoint directly or after shifting the second word one index down. -/
 @[expose] def avoids (x y : Word n) : Prop :=
   ∃ i : Fin 2, ¬∃ j : Fin n, x j = 1 ∧ digit y (i.val+j.val) = 1
 
@@ -170,6 +176,7 @@ theorem negligible_applied :
     1/(2:ℝ)^bits (2^97) ≤ 1/(((2^97:ℕ):ℝ)^97) :=
   ⟨Harvest.Scale.negligible 16 le_rfl,Verified.negligible 97 le_rfl⟩
 
+/-- Test bit `k` of pair `j` in four-bit block `i`. -/
 abbrev blockBit {n : ℕ} (i j k : Fin 2) (x : Word n) : Prop :=
   digit x (4*i.val + 2*j.val + k.val) = 1
 
@@ -187,7 +194,7 @@ theorem three_layers (n : ℕ) : ObservationTree (2^1) 3 (pairedHits (n := n)) :
   exact .neg (.join (fun k : Fin 2 => fun x y => blockBit i j k x ∧ blockBit i j k y)
     le_rfl (fun k => .rect (blockBit i j k) (blockBit i j k)))
 
-/-- At full entropy, compare the first output bit with a depth-three test on eight bits. -/
+/-- At full entropy, test the first output bit by a depth-three circuit on eight pairs of bits. -/
 theorem depth_three :
     ∃ K C : ℕ, 1 ≤ K ∧ 1 ≤ C ∧ ∃ i : Instance 3 1 K C, 8 ≤ i.n ∧ i.x = i.n ∧ i.y = i.n ∧
       ∃ F : (Word i.n × Word i.n → Word (i.goal.length .pair i.goal.r)),

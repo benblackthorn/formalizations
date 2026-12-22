@@ -79,7 +79,7 @@ end PolylogExtractors
 
 end
 
-/-! ## Little bias in every joint choice of block parities -/
+/-! ## Identities for the binary dot product -/
 
 section
 
@@ -107,7 +107,7 @@ end PolylogExtractors
 
 end
 
-/-! ## Testing an affine hull by a polar form -/
+/-! ## Polarization of a bilinear map on the diagonal -/
 
 section
 
@@ -138,14 +138,12 @@ theorem pair (F : Word m → Word m → Word l)
     Cross (fun x => F x x) (fun x y => F x y + F y x) := by
   refine ⟨?_,?_,?_⟩ <;> intros <;> simp only [a,b] <;> abel
 
-variable {A B : Set (Word m)} {r : Word l} {t : ZMod 2}
-
 end Pivot
 end PolylogExtractors
 
 end
 
-/-! ## An affine spanning test from a single field product -/
+/-! ## Surjectivity at a nonzero input for polar outputs of at most `deg j` bits -/
 
 section
 

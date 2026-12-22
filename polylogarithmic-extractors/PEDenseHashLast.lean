@@ -16,9 +16,11 @@ open Finset Classical JointCells JointCells.Frame Ordered
 variable {p : CellCase} {m : Mode} {q : Frame p m} {j : ℕ} {A : Obs p}
   {ok : q.Key → Prop} {w : q.Key → p.Row m → ℝ}
 
+/-- Select the addressed first coordinate when its slot is live, otherwise preserve it. -/
 @[expose] def first (q : Frame p m) (s : q.Key) (t : q.ListAt j) : Changes p.k₁ j :=
   fun i y => if (slots q.U (q.fst s 0 y)).live (t i).1 then q.getX s t 0 i y else y
 
+/-- Substitute the addressed second coordinate, falling back to the original at inactive slots. -/
 @[expose] def second (q : Frame p m) (s : q.Key) (t : q.ListAt j) : Changes p.k₂ j :=
   fun i x => if (slots q.U (q.snd s 0 x)).live (t i).2 then q.getY s t 0 i x else x
 
@@ -67,6 +69,8 @@ variable {p : CellCase} {m : Mode} {q : Frame p m} {j : ℕ} {A : Obs p}
 
 variable {r t k G R : ℕ} {a : Word p.k₂ → Word p.n} {b : Word p.k₁ → Word p.n}
 
+/-- No label bits, injective embeddings, tilted reciprocal keys, room for two moment tests and
+singleton second fibers for sums. -/
 structure Window (q : Frame p m) (a : Word p.k₂ → Word p.n) (b : Word p.k₁ → Word p.n)
     (R G k t r : ℕ) : Prop extends Basis q where
   hx : Function.Injective a
@@ -120,6 +124,7 @@ open Finset Classical JointCells JointCells.Frame Ordered
 variable {p : CellCase} {m : Mode} {q : Frame p m} {j : ℕ} {A : Obs p}
   {ok : q.Key → Prop} {w : q.Key → p.Row m → ℝ}
 
+/-- Ratio of the trial key's tilted mass to its uniform mass. -/
 abbrev shift (q : Frame p m) (z : p.Trial m) := rate (base p) (q.index z.2)
 
 theorem Control.hybrid (h : Control q ok A) (hw : ∀ s, Weight (w s))
@@ -197,6 +202,7 @@ open Finset Classical JointCells JointCells.Frame Ordered
 variable {p : CellCase} {m : Mode} {q : Frame p m} {j : ℕ} {A : Obs p}
   {ok : q.Key → Prop} {w : q.Key → p.Row m → ℝ}
 
+/-- The trial passes the cell filter and its key satisfies `ok`. -/
 @[expose] def retain (q : Frame p m) (ok : q.Key → Prop) (z : p.Trial m) :=
   q.keep z ∧ ok (q.index z.2)
 
@@ -257,6 +263,7 @@ open Finset Classical JointCells JointCells.Frame Ordered
 variable {p : CellCase} {m : Mode} {q : Frame p m} {j : ℕ} {A : Obs p}
   {ok : q.Key → Prop} {w : q.Key → p.Row m → ℝ}
 
+/-- Count hits on retained trials and assign zero elsewhere. -/
 @[expose] def clipped (q : Frame p m) (ok : q.Key → Prop) (A : Obs p) (z : p.Trial m) :=
   if retain q ok z then q.hits A z else 0
 

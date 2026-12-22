@@ -144,6 +144,7 @@ namespace Bill
 theorem log_pos (hh : 4 ≤ H) : 1 ≤ Nat.clog 2 (2*H) :=
   Nat.clog_pos (by decide) (by omega)
 
+/-- Entropy cost `H⁶⌈log₂(2H)⌉ z` for `H > 0`, zero at `H = 0`. -/
 @[expose] def weight (H z : ℕ) := H^6 * Nat.clog 2 (2*H) * z
 
 theorem paid (hh : 4 ≤ H) (z : ℕ) : H^2*z ≤ weight H z :=
@@ -275,6 +276,7 @@ open Layout
 
 variable {A : ℕ}
 
+/-- Space for the output layout and seed budget through twice the input dimension. -/
 structure Admit (a : Kit A) (p : CellCase) : Prop where
   space : Space p a.C
   fit : ∀ t, t ≤ p.n+p.n →
@@ -296,6 +298,7 @@ namespace Admit
 
 variable {a : Kit A} {p : CellCase} (h : Admit a p)
 
+/-- Certified joint seed request at any ambient width between n and 2n. -/
 @[expose] def seed (t : ℕ) (l : p.n ≤ t) (r : t ≤ p.n+p.n) : JointCases A a.J := by
   have hs := lower p h.space.four
   have hb := big p

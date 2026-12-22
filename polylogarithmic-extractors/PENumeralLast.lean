@@ -31,6 +31,7 @@ theorem widths (e₀ N : ℕ) :
 
 variable {e f : ℕ}
 
+/-- Label the two positions by distinct all-ones and all-zeros words of length `⌊e/2⌋`. -/
 @[expose] def tags (he : 2 ≤ e) : Fin 2 ↪ Word (e/2) where
   toFun j := if j = 0 then 1 else 0
   inj' := by
@@ -39,11 +40,13 @@ variable {e f : ℕ}
     dsimp only at b
     split at b <;> split at b <;> first | omega | exact (ne b).elim | exact (ne b.symm).elim
 
+/-- Linear projection onto the first bit of a nonempty field word. -/
 @[expose] def bit (hf : 0 < f) : Word f →ₗ[ZMod 2] ZMod 2 := LinearMap.proj ⟨0,hf⟩
 
 theorem seen (hf : 0 < f) : bit hf ≠ 0 := fun e => one_ne_zero
   (show (1:ZMod 2) = 0 from DFunLike.congr_fun e 1)
 
+/-- Give zero first tags phase one and other first tags phase `i`. -/
 @[expose] def spin {l : ℕ} (x : TagInput e f l 2) : ℂ :=
   if (x 0).1 = 0 then 1 else Complex.I
 
@@ -64,6 +67,8 @@ open Finset Classical
 
 variable {e f : ℕ}
 
+/-- Absolute masked correlation of tagged products’ first-bit signs under `copies × copies`, with
+both `spin` weights. -/
 @[expose] def score (hf : 0 < f) (l : ℕ) (mul : Word f → Word f → Word f)
     (c : Word (e/2) → Word e → Word f) (i : Fin 2 → Word (e/2))
     (M : (Fin 2 → Word e) → (Fin 2 → Word e) → ℂ) :=
@@ -71,6 +76,8 @@ variable {e f : ℕ}
       M (fun j => (x j).1) (fun j => (y j).1) *
       ∏ j, if bit hf (taggedProduct mul c (i j) (x j + y j)) = 0 then (1:ℂ) else -1‖
 
+/-- Bound `score` for unmasked labels `(1,0)` and masked labels `(0,0)`, with both mask values
+attained on support. -/
 @[expose] def Tested (he : 2 ≤ e) (hf : 0 < f) (l : ℕ)
     (mul : Word f → Word f → Word f) (c : Word (e/2) → Word e → Word f) : Prop :=
   let bound := (2:ℝ)^(-(tagSlack * e / 2))
@@ -173,7 +180,7 @@ theorem curve_applied :
   exact ⟨i,ex.1,l,o,good,⟨μ,c,good μ μ c.1 c.1 _ (Sample.observed _ _ _) _ _⟩,
     fun L H => w {p with l := L} m k t r (s.weaken (by omega : C ≤ A+B+C)).linear j H⟩
 
-/-- With two changes and residue one the unrounded length is exact.
+/-- With two changes and residue one the construction attains the floor `m`.
 The limit comparison applies at ratio two with tolerance 1/64. -/
 theorem curve_verified :
     ∃ (D E : Mode → Case → Prop) (G F : (b : Mode) → (p : Case) → p.Map),
@@ -226,9 +233,12 @@ namespace PolylogExtractors.Numeral
 
 open Recovery
 
+/-- Two full-entropy eight-bit inputs with one observed bit. -/
 @[expose] def evenInput : Context := ⟨8,8,8,1,1⟩
+/-- Eight-bit inputs with respective entropy thresholds eight and five and one observed bit. -/
 @[expose] def tiltedInput : Context := ⟨8,8,5,1,1⟩
 
+/-- A fully revealing output meets half error on independent copies of an eight-bit source. -/
 @[expose] def Copies (m : Mode) :=
   ∃ F : Word 8 × Word 8 → Word (capacity 8 m),
     Reveals m (fun x y => F (read m x y)) ∧
@@ -307,6 +317,8 @@ private theorem large (m : Mode) : 2 ≤ letters m strip := by rw [alphabet];dec
 private theorem root : Real.sqrt 262144 = 512 :=
   (Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)).mpr (by norm_num)
 
+/-- Four substitutions yield two distinct error lower bounds above one quarter for the 17-bit
+prefix. -/
 @[expose] def TwoBounds (m : Mode) :=
   ∃ a b : ℝ, 1/4 < b ∧ b < a ∧
     labelAttack m strip 87 4 1 a ∧ labelAttack m strip 87 4 1 b
@@ -335,6 +347,8 @@ namespace PolylogExtractors.Numeral
 
 open Expanded
 
+/-- A four-change experiment with a joint observation, one always-altered sum and one unchanged
+sum. -/
 @[expose] def Genuine (q : Expanded.Experiment) :=
   q.Full ∧ q.extra = false ∧ q.p.exactLength ∧ q.p.t = 4 ∧ q.p.b = 2 ∧
   q.A 0 0 ≠ q.A 1 0 ∧ q.A 0 0 ≠ q.A 0 1 ∧
@@ -373,7 +387,7 @@ end PolylogExtractors.Numeral
 
 end
 
-/-! ## Strict slack from the actual integer histogram -/
+/-! ## Strict slack from the retained integer counts -/
 
 section
 
@@ -383,7 +397,7 @@ namespace PolylogExtractors.Numeral
 open JointChanges.Plan
 open Expanded.Experiment
 
-/-- The coefficient and every count are those of the four-change experiment. -/
+/-- The coefficient and retained counts come from the four-change experiment. -/
 theorem last_applied :
     ∃ q : Expanded.Experiment, Genuine q ∧
       (∃ Z : q.Trial → ℤ, ∀ z, (Z z : ℝ) = q.observed z) ∧
@@ -391,7 +405,16 @@ theorem last_applied :
         q.bias z.2.1 * q.v z.1|) < 1/2 := by
   obtain ⟨q,y⟩ := genuine
   choose Z hz using q.observed_integral
-  have r := y.1.good.last_bound Verified.last y.2.1 y.2.2.1 Z hz
+  have h := y.1.good
+  have e := y.2.1
+  have r : avg (fun z : q.Trial => |Real.sqrt (q.lam*q.v z.1)*q.U z/q.lam +
+      q.bias z.2.1 * q.v z.1|) + 200*q.p.δ ≤ 2*q.p.eps := by
+    obtain ⟨t,w,f,s,u⟩ := h.last_inputs e y.2.2.1 Z hz
+    simp only [bias,t]
+    exact Verified.last (Y := q.Row) (S := q.Ω) (C := Word (q.l-q.p.d))
+      q.p.B q.p.b h.scale.accuracy (by have := q.p.basic; omega)
+      q.lam q.v (fun s => mark s.val) q.U Z w.1 w.2 q.v_nn q.normalized
+      (fun s => mark_unit s.val) (h.balanced e) f s u
   change _ ≤ 2*(1/2^q.p.b) at r
   refine ⟨q,y,⟨Z,hz⟩,?_⟩
   rw [y.2.2.2.2.1] at r

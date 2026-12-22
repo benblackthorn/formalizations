@@ -269,6 +269,7 @@ open Boxes
 variable {X Y : Type} [Fintype X] [Fintype Y] {p : X → ℝ} {q : Y → ℝ}
   {S : Finset X} {T : Finset Y}
 
+/-- Product-weighted complex table restricted to `S × T` and zero elsewhere. -/
 @[expose] def boxTable (p : X → ℝ) (q : Y → ℝ) (S : Finset X) (T : Finset Y)
     (M : X → Y → ℂ) (x : X) (y : Y) :=
   if x ∈ S then if y ∈ T then (p x : ℂ) * q y * M x y else 0 else 0
@@ -345,6 +346,7 @@ variable {X Y : Type} [Fintype X] [Fintype Y] {p : X → ℝ} {q : Y → ℝ}
   {S : Finset X} {T : Finset Y} {e f l h g : ℕ}
   {mul : Word f → Word f → Word f} {c : Word (e/2) → Word e → Word f}
 
+/-- Product of complex signs from binary linear tests of the tagged products of sitewise sums. -/
 @[expose] def tagValue (mul : Word f → Word f → Word f) (c : Word (e/2) → Word e → Word f)
     (i : Fin h → Word (e/2)) (β : Fin h → Word f →ₗ[ZMod 2] ZMod 2)
     (x y : TagInput e f l h) :=

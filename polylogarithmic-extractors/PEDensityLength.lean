@@ -165,6 +165,7 @@ open Classical Finset PolylogExtractors.Dense JointCells Maximum
 
 variable {γ : ℝ} {C : ℕ}
 
+/-- Entropy coefficient absorbing the quadratic cost of `2^38` factorial moments. -/
 abbrev budget (C : ℕ) := C*(2^38)^2
 
 theorem two (h : 1 ≤ C) : 2 ≤ budget C :=
@@ -181,6 +182,7 @@ theorem covers (i : LengthCases γ (budget C)) :
   exact Nat.mul_le_mul_left _ (Nat.add_le_add_left
     (Nat.mul_le_mul_right _ (by decide : (2:ℕ)^38 ≤ (2^38)^2)) _)
 
+/-- Convert a length request into a profile request with `2^38` moments. -/
 @[expose] def insert (i : LengthCases γ (budget C)) : CurveCases γ C :=
   ⟨fixed i.val,i.property.1,i.property.2.1,i.property.2.2.1,i.property.2.2.2.1,
     by exact (show 4 ≤ (2:ℕ)^38 by decide),by exact (show 4 ∣ (2:ℕ)^38 by decide),covers i⟩

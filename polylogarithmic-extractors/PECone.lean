@@ -94,7 +94,7 @@ end PolylogExtractors.Stagger.Walk
 
 end
 
-/-! ## Spectral gap from the four disjoint cones -/
+/-! ## Bounding the mass of good pairs from below under small moves -/
 
 section
 
@@ -279,7 +279,8 @@ namespace PolylogExtractors.Grid
 /-- Choose the first coordinate for a shear exactly on the vertical cone. -/
 @[expose] def coneAxis (y : ℤ × ℤ) : Bool := decide (|y.1| < |y.2|)
 
-/-- Read the changed coordinate and whether the two coordinates have the same sign. -/
+/-- Test whether the first coordinate has larger absolute value and whether the two
+strict positivity tests agree. -/
 @[expose] def coneTag (y : ℤ × ℤ) : Bool × Bool :=
   (decide (|y.2| < |y.1|), decide (0 < y.1 ↔ 0 < y.2))
 

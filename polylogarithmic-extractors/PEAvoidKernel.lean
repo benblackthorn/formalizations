@@ -37,7 +37,7 @@ end PolylogExtractors.Comparison
 
 end
 
-/-! ## Nonzero transpose of an initial segment -/
+/-! ## Injectivity of the transpose of the initial segment map -/
 
 section
 
@@ -83,10 +83,15 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 /-- For a fixed transcript, the local messages select a rectangle. The
 other constraints are one linear system on the input word. -/
 structure Log (U : X → Y → Word n) (ι : Type) (m : ℕ) where
+  /-- Transcript index realized by the given input pair. -/
   atPair : X → Y → ι
+  /-- Row condition defining the transcript's rectangle. -/
   left : ι → X → Prop
+  /-- Column condition defining the transcript's rectangle. -/
   right : ι → Y → Prop
+  /-- Linear queries on the joint word prescribed by this transcript. -/
   map : ι → Word n →ₗ[𝔽] Word m
+  /-- Required answers to the transcript's linear queries. -/
   value : ι → Word m
   fiber : ∀ x y i, atPair x y = i ↔
     left i x ∧ right i y ∧ map i (U x y) = value i
@@ -95,6 +100,7 @@ variable {ι α β : Type}
 
 namespace Log
 
+/-- Empty transcript imposing no restrictions on either input. -/
 @[expose] def start (U : X → Y → Word n) : Log U Unit 0 where
   atPair _ _ := ()
   left _ _ := True
@@ -103,6 +109,7 @@ namespace Log
   value _ := 0
   fiber _ _ _ := by simp
 
+/-- Append one local message per side while keeping the linear constraints. -/
 @[expose] def messages (L : Log U ι m) (A : ι → X → α) (B : ι → Y → β) :
     Log U (ι × α × β) m where
   atPair x y := let i := L.atPair x y; (i, A i x, B i y)
@@ -146,6 +153,7 @@ theorem list_injective : Function.Injective (listWord (I := ι) (l := d)) := by
   rw [listWord, listWord, Strip.read, Strip.read] at h
   exact funext fun i => by simpa using congrFun h (Fintype.equivFin ι i)
 
+/-- Stack a finite family of linear reads into one output word. -/
 @[expose] def collect (R : ι → Word n →ₗ[𝔽] Word d) :
     Word n →ₗ[𝔽] Word (Fintype.card ι*d) where
   toFun z := listWord fun i => R i z
@@ -195,6 +203,7 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 variable {ι κ : Type} [Fintype κ]
 namespace Log
 
+/-- Record a family of linear answers chosen by the current transcript. -/
 @[expose] def listen (L : Log U ι m) (R : ι → κ → Word n →ₗ[𝔽] Word d) :
     Log U (ι × (κ → Word d)) (m+Fintype.card κ*d) where
   atPair x y := let i := L.atPair x y; (i, fun j => R i j (U x y))
@@ -241,18 +250,26 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 /-- The head map is fixed. It reads the first key from a long answer.
 Both read families are linear for every fixed key. -/
 structure Reads (l w d : ℕ) where
+  /-- Linear read producing a long answer for each key. -/
   draw : Word d → Word l →ₗ[𝔽] Word w
+  /-- Fixed surjective projection supplying the key for the short read. -/
   head : Word w →ₗ[𝔽] Word d
+  /-- Linear read of the long answer selected by a short key. -/
   short : Word d → Word w →ₗ[𝔽] Word d
   onto : Function.Injective (Flat.transpose head)
 
 /-- A history knows the keys for generating each current long answer.
 It does not include those answers. -/
 structure Stage (U : X → Y → Word n) (r d : ℕ) where
+  /-- Type indexing possible histories before the next long read. -/
   Index : Type
+  /-- Finite enumeration used to count the stage's histories. -/
   inst : Fintype Index
+  /-- Number of linear answer bits recorded so far. -/
   len : ℕ
+  /-- Transcript describing which input pairs realize each history. -/
   log : Log U Index len
+  /-- Keys for the distinguished read and all rivals at each history. -/
   keys : Index → Bundle r d
 
 namespace Stage
@@ -261,16 +278,20 @@ instance finite (A : Stage U r d) : Fintype A.Index := A.inst
 
 variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽] Word l)
 
+/-- Long read of the marked projection using its current key. -/
 @[expose] def words (i : A.Index) (j : Marks r) : Word n →ₗ[𝔽] Word w :=
   (R.draw (A.keys i j)).comp (O j)
 
+/-- Project each marked long answer to its intermediate key. -/
 @[expose] def heads (i : A.Index) (j : Marks r) : Word n →ₗ[𝔽] Word d :=
   R.head.comp (A.words R O i j)
 
+/-- Short read of each long answer using the proposed key at that mark. -/
 @[expose] def answers (i : A.Index) (b : Bundle r d) (j : Marks r) :
     Word n →ₗ[𝔽] Word d :=
   (R.short (b j)).comp (A.words R O i j)
 
+/-- Record heads and short answers, then adopt the answers as new keys. -/
 @[expose] def advance : Stage U r d where
   Index := (A.Index × Bundle r d) × Bundle r d
   inst := inferInstance
@@ -278,6 +299,7 @@ variable (A : Stage U r d) (R : Reads l w d) (O : Marks r → Word n →ₗ[𝔽
   log := (A.log.listen (A.heads R O)).listen fun i => A.answers R O i.1 i.2
   keys i := i.2
 
+/-- Current keys at the transcript realized by the input pair. -/
 @[expose] def actual (x : X) (y : Y) := A.keys (A.log.atPair x y)
 
 /-- The stored keys evolve by the same coordinatewise iteration as the algorithm. -/
@@ -335,6 +357,7 @@ theorem dim_hull (W : Marks r → Word n →ₗ[𝔽] Word m) (I : Finset (Fin r
     rw [sup_insert]
     exact (dim_add _ _).trans (Nat.add_le_add (rows_size _) ih)
 
+/-- Span of the distinguished query rows and all rival rows. -/
 @[expose] def allRows (W : Marks r → Word n →ₗ[𝔽] Word m) :=
   rows (W none) ⊔ hull W univ
 

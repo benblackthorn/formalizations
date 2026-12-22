@@ -93,10 +93,10 @@ open Finset
 
 variable {m : ℕ} (P : Fin m → Prop) (t : ℕ)
 
-/-- A prefix of the matchings, filtered to those with no hit. -/
+/-- Indices below `t` where `P` fails. -/
 @[expose] def gaps := univ.filter fun i => i.val < t ∧ ¬ P i
 
-/-- Use one-based indices so that zero means that every matching has a hit. -/
+/-- One-based first failure, or zero if `P` holds throughout the prefix. -/
 @[expose] def first :=
   if h : (gaps P t).Nonempty then ((gaps P t).min' h).val + 1 else 0
 
@@ -185,7 +185,7 @@ end PolylogExtractors.Folded.Missing
 
 end
 
-/-! ## The first separating polynomial in binary coefficient order -/
+/-! ## Enumerating polynomial candidates in binary coefficient order -/
 
 section
 
@@ -251,6 +251,7 @@ theorem coeff_onto (p : Fin 64 → K j) :
   rw [Place.read hd r.isLt]
   simp only [d, Place.extend, dite_eq_left r.isLt, decode_encoded]
 
+/-- Evaluate tag polynomial `n` on site and address pairs, replacing zeros by one. -/
 @[expose] def candidate (j e n : ℕ) :=
   tagValue (point j e) (coeff j n)
 
@@ -260,7 +261,7 @@ end PolylogExtractors.Amplify
 
 end
 
-/-! ## A single admissible field and one coefficient table at each width -/
+/-! ## An admissible field, its basis and multiplication at each width -/
 
 section
 
@@ -268,8 +269,10 @@ namespace PolylogExtractors.Tagged
 
 open Tower Amplify
 
+/-- Admissible even address widths of at least 10^16 bits. -/
 abbrev Size := TagSizes (10^16)
 
+/-- Tower level whose field degree is three halves of the address width. -/
 @[expose] def index (e : Size) := e.property.2.2.choose
 
 theorem degree (e : Size) : 3*e.val/2 = deg (index e) := e.property.2.2.choose_spec
@@ -279,6 +282,7 @@ theorem shape (e : Size) : 3*e.val = 2*deg (index e) := by
   obtain ⟨k, hk⟩ := e.property.2.1
   omega
 
+/-- Power basis coordinates transported to the equal word length `f`. -/
 @[expose] def changeWidth {j f : ℕ} (h : f = deg j) : K j ≃ₗ[ZMod 2] Word f :=
   h.symm ▸ bits j
 
@@ -298,6 +302,7 @@ theorem encoded_inverse (e : Size) (x : Word (3*e.val/2)) :
     encoded ((coordinates e).symm x) = number x := by
   rw [← number_coordinates, LinearEquiv.apply_symm_apply]
 
+/-- Tower field multiplication on words of length `3 * e.val / 2`. -/
 @[expose] def mul (e : Size) := times (coordinates e)
 
 end PolylogExtractors.Tagged
@@ -390,7 +395,7 @@ end PolylogExtractors.Amplify.WordTag
 
 end
 
-/-! ## Numerical order of the nonzero matching words -/
+/-! ## Numerical order of all address words, including zero -/
 
 section
 

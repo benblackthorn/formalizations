@@ -88,7 +88,7 @@ end PolylogExtractors.Stagger
 
 end
 
-/-! ## Projection and hybrid estimates for the complete long read -/
+/-! ## The table entropy threshold and allowance -/
 
 section
 
@@ -257,7 +257,7 @@ end PolylogExtractors.Stagger
 
 end
 
-/-! ## Passing a linear read through a projection -/
+/-! ## Passing a tested read through a projection -/
 
 section
 

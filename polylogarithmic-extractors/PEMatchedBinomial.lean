@@ -74,6 +74,7 @@ theorem panel_bound {J : Type} (s : Finset J) {g : J → ℝ} (h : Weight g) :
   rw [abs_prod]
   exact prod_le_one₀ (fun _ _ => abs_nonneg _) (fun i _ => h i)
 
+/-- Average over the first block with the remaining word fixed. -/
 @[expose] def sectionMean (F : Input p m → ℝ) (w : Word m) :=
   avg fun v => F (v,w)
 
@@ -362,6 +363,7 @@ theorem expand {X : Type} [Fintype X] (P : X → Prop) (j : ℕ) :
   refine sum_congr rfl fun s _ => ?_
   congr 1
 
+/-- Count suffix choices whose reconstructed input satisfies `D`. -/
 @[expose] def count (q : ℕ) (D : Input p m → Prop) (z : Kept p m) :=
   (univ.filter fun i => D (pull p q z i)).card
 

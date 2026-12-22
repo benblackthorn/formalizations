@@ -112,6 +112,7 @@ open Majorant
 variable {E i j m r k : ℕ} {θ z a b : ℝ}
 
 variable (p : Case)
+/-- Objective value at the alphabet fraction and affine bound chosen by the grid search. -/
 @[expose] def answer (E : ℕ) := value p (theta p E) (fee p E) (rate p E)
 
 theorem cheap (u : 1 ≤ E) : answer p E ≤ 1 + (1+1/p.ratio)/E := by
@@ -176,6 +177,7 @@ open Majorant
 variable {E i j m r k : ℕ} {θ z a b : ℝ}
 
 variable (p : Case)
+/-- Reciprocal of the effective mean at the selected alphabet fraction. -/
 @[expose] def density (E : ℕ) := theta p E^(p.t+1)/p.ratio
 
 theorem density_le (u : 1 ≤ E) : density p E ≤ 1/p.ratio :=
@@ -209,7 +211,7 @@ end PolylogExtractors.ChangeCurve.Mesh
 
 end
 
-/-! ## The first reports determine a unique translated row -/
+/-! ## The observation, first answers and colors of a translated row -/
 
 section
 
@@ -220,10 +222,12 @@ open Hybrid Blocks
 variable {q : Trial}
 variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 
+/-- Actual observation and reported cells, marking each unchanged sum by `none`. -/
 @[expose] def label (q : Trial) (x y : q.X) : q.Label :=
   (q.obs x y,fun i => if q.changed i x y = q.source x y then none else
     some (q.seed (q.changed i x y),q.H (q.seed (q.changed i x y)) (q.f i x)))
 
+/-- Complete row obtained by attaching the actual reported colors to the label. -/
 @[expose] def row (q : Trial) (x y : q.X) : q.Row :=
   ⟨q.label x y,q.tones (q.label x y) x y⟩
 
@@ -287,8 +291,10 @@ open Hybrid Blocks
 variable {q : Trial}
 variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 
+/-- Observation, markers and reported names with the hash values omitted. -/
 abbrev Shape (q : Trial) := Word q.u × (Fin q.t → Option q.Name)
 
+/-- Drop the reported hashes while preserving observation, names and equality markers. -/
 @[expose] def erase (q : Trial) (j : q.Label) : q.Shape :=
   (j.1,fun i => (j.2 i).map Prod.fst)
 
@@ -327,6 +333,7 @@ theorem total_candidates (q : Trial) :
     _ ≤ ∑ _ : q.X, Fintype.card q.Shape := sum_le_sum fun x _ => q.candidates_bound x
     _ = _ := by simp
 
+/-- Total number of buckets summed over all labels and proposed original names. -/
 @[expose] def area (q : Trial) : ℕ :=
   ∑ j : q.Label, ∑ s, Fintype.card (q.Bucket j s)
 
@@ -387,6 +394,7 @@ theorem Valid.names_fine (e : q.Valid w h v) (j : q.Label) :
   exact ((e.fine (fun z => q.parse z = (q.entry j i).1)).sub (q.f i.val) (q.g i.val)).mono
     (by have := e.margin; omega) le_rfl
 
+/-- Occupied slots with the specified label and original name before testing colors. -/
 @[expose] def active (q : Trial) (j : q.Label) (s : q.Name) (p : q.Slots j s)
     (b : q.Bucket j s) (y : q.X) :=
   univ.filter (fun i => p.filled i b ∧ q.agrees j (p.slot i b) y ∧ q.actual (p.slot i b) y = s)

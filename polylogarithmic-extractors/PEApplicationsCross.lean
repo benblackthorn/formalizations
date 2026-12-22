@@ -3,6 +3,8 @@ module
 public import PEJointCellsTarget
 import Mathlib.FieldTheory.Finiteness
 
+/-! # Cutting a branching program and decomposing the large parts into sums -/
+
 public section
 noncomputable section
 

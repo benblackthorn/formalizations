@@ -91,6 +91,7 @@ namespace PolylogExtractors.Mosaic.Joint
 variable {I X : Type} [Fintype X] {G H : Finset I} {A N : ℝ} {q p : X → ℝ}
   {D : I → X → ℝ}
 
+/-- Sum of the penalty products on `H` over inputs weighted by `q`. -/
 @[expose] def bill (q : X → ℝ) (D : I → X → ℝ) (H : Finset I) :=
   ∑ x, q x * ∏ i ∈ H, D i x
 
@@ -340,6 +341,7 @@ variable {κ I X Y A : Type} [LinearOrder κ] [Fintype κ] [Fintype X] [Fintype 
   {tag : κ → Word (e/2)} {a : X → κ → Site e f l} {b : Y → κ → Site e f l}
   {F : X → I → A} {L : Y → I → A} {B : κ → Finset (Word d)} {D : κ → X × Y → ℝ}
 
+/-- Weight assigned by the product law to a pair of outcomes. -/
 @[expose] def both (p : X → ℝ) (q : Y → ℝ) (z : X × Y) := p z.1 * q z.2
 
 theorem both_source (hp : Source p 0) (hq : Source q 0) : Source (both p q) 0 := by
@@ -413,6 +415,7 @@ variable {I X : Type} [Fintype X] [DecidableEq I] {S T : Finset I} {z D : I → 
 @[expose] def overlap (ρ : ℝ) (S T : Finset I) (i : I) : ℝ :=
   if i ∈ S ∩ T then ρ else 0
 
+/-- Product of penalties over the path union, adding `ρ` at shared sites. -/
 @[expose] def pairCost (ρ : ℝ) (S T : Finset I) (d : I → ℝ) :=
   ∏ i ∈ S ∪ T, (overlap ρ S T i + d i)
 
@@ -645,11 +648,13 @@ theorem pair_envelope (hc : MaskTagCorrelation l mul c) (onto : Function.Surject
   exact chain hc onto he room wide hk hd hμ hm rate hb hp hq low hit hQ hP ne
     (sub.trans (union_comm P Q).subset) path inc half
 
+/-- The path meets the size condition, has distinct tags and passes both marginal scans. -/
 @[expose] def admissible (p : X → ℝ) (q : Y → ℝ) (a : X → κ → Site e f l)
     (b : Y → κ → Site e f l) (tag : κ → Word (e/2)) (short : Finset κ → Prop)
     (z : X × Y) (P : Finset κ) :=
   short P ∧ Set.InjOn tag ↑P ∧ traceOK (cellChecks p a) z.1 P ∧ traceOK (cellChecks q b) z.2 P
 
+/-- Product weights restricted to pairs whose coordinatewise sums are all distinct. -/
 @[expose] def distinctLaw (p : X → ℝ) (q : Y → ℝ) (F : X → I → A) (L : Y → I → A)
     (z : X × Y) :=
   if Function.Injective (F z.1 + L z.2) then both p q z else 0
@@ -675,6 +680,7 @@ variable {κ I X Y A : Type} [LinearOrder κ] [Fintype κ] [Fintype X] [Fintype 
   {tag : κ → Word (e/2)} {a : X → κ → Site e f l} {b : Y → κ → Site e f l}
   {F : X → I → A} {L : Y → I → A} {B : κ → Finset (Word d)} {D : κ → X × Y → ℝ}
 
+/-- Centered expansion over admissible cell paths with bins and input weights fixed. -/
 @[expose] def fixedScore (mul : Word f → Word f → Word f)
     (c : Word (e/2) → Word e → Word f) (π : Word f →ₗ[ZMod 2] Word d)
     (p : X → ℝ) (q : Y → ℝ) (a : X → κ → Site e f l) (b : Y → κ → Site e f l)
@@ -739,10 +745,13 @@ variable {R I X Y : Type} [LinearOrder R] [Fintype R] [LinearOrder I] [Fintype I
   {tag : GridIndex (deg j) ↪ Word (e/2)}
   {word : R → I} {row : R → Cuts.State (deg j)}
 
+/-- Lexicographic cell index with columns numbered by `deg j` bits. -/
 abbrev BoardCell (R : Type) (j : ℕ) := Cell R (Cuts.State (deg j))
+/-- Cell acceptance sets determined by the two families of panel labels. -/
 abbrev Bins (R : Type) (j e f l d : ℕ) :=
   (R → Panel j e f l) → (R → Panel j e f l) → BoardCell R j → Finset (Word d)
 
+/-- Evaluate the cell expansion after fixing both panels and their induced bins. -/
 @[expose] def rowScore (mul : Word f → Word f → Word f)
     (c : Word (e/2) → Word e → Word f) (π : Word f →ₗ[𝔽] Word d)
     (P : FoldLayout j e f l) (tag : GridIndex (deg j) ↪ Word (e/2))

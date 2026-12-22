@@ -24,6 +24,7 @@ open Plan JointCells
 
 variable {A : ℕ} {kit : Kit A} {p : Plan}
 
+/-- Plan inequalities and sufficient resources for both the joint seed and long hash. -/
 @[expose] def Fits (kit : Kit A) (p : Plan) : Prop :=
   p.Setup ∧ sufficient A p.n (p.m/4) p.ρ (kit.J * p.need.price) ∧
     kit.C*(p.u+3)*readRatio (p.u+3) (p.m-3*p.u) ≤ p.d
@@ -34,6 +35,7 @@ theorem dim (h : Fits kit p) : 1 ≤ p.n ∧ p.k ≤ p.n := by
   have m : p.v.n ≤ p.n := (Disclosure.ambient_bounds p.mode p.v.n).1
   exact ⟨h.1.dim.trans m,h.1.cap.trans m⟩
 
+/-- Admissible joint seed request certified by the plan's entropy inequality. -/
 @[expose] def request (h : Fits kit p) : JointCases A kit.J :=
   ⟨p.need,h.dim.1,by
     have := h.1.sizes
@@ -42,6 +44,7 @@ theorem dim (h : Fits kit p) : 1 ≤ p.n ∧ p.k ≤ p.n := by
     by have := h.1.sizes; change 1 ≤ p.e; omega,
     by have := h.1.valid_m; have := h.dim; change p.m/4 ≤ p.n; omega,h.2.1⟩
 
+/-- Long hash request with entropy m−3u and error exponent u+3. -/
 @[expose] def long (h : Fits kit p) : LongRequest :=
   ⟨⟨p.n,p.m-3*p.u,p.u+3,h.dim.1,by have := h.dim; have := h.1.valid_m; omega,by omega⟩,
     by change scale p.n ≤ p.u+3; unfold Plan.u Plan.B; omega,
@@ -52,6 +55,7 @@ theorem dim (h : Fits kit p) : 1 ≤ p.n ∧ p.k ≤ p.n := by
       have := h.1.sizes
       omega⟩
 
+/-- Prefix of the long hash filling the output bits after the parsed seed. -/
 @[expose] def prefixHash (h : Fits kit p) (a : Bool) (s : Word p.d) (x : Word p.n) :
     Word (p.m+a.toNat-p.d) := window _ 0 (kit.late.padded h.long p.d s x)
 
@@ -83,6 +87,7 @@ namespace PolylogExtractors.JointChanges.Compare
 variable (p : Seed) {G : Word p.n → Word p.d} {I : Type} [Fintype I]
     {μ ν : Word p.n → ℝ}
 
+/-- Conjunction of at most R+1 predicates admitting level tests at the permitted precisions. -/
 @[expose] def Gate (B : Word p.n → Word p.n → Prop) : Prop :=
   ∃ j : ℕ, j ≤ p.R+1 ∧ ∃ C : Fin j → Word p.n → Word p.n → Prop,
     (∀ i, ∃ z, 4 ≤ z ∧ z ≤ scale p.n+p.a+p.d ∧
@@ -219,6 +224,7 @@ section
 open Classical Finset
 namespace PolylogExtractors.JointChanges
 
+/-- Each parsed seed uses d bits regardless of its value. -/
 abbrev Plan.width (p : Plan) (_s : p.Code) := p.d
 
 end PolylogExtractors.JointChanges
@@ -491,6 +497,7 @@ namespace PolylogExtractors.JointChanges.Plan
 open ListCase
 variable {p : Plan} {a : Bool} {l : ℕ}
 
+/-- Put the seed in the low `d` bits and the hash above it, truncating to `l` bits. -/
 @[expose] def pack (s : Word p.d) (w : Word (l-p.d)) : Word l :=
   unpack l (number s + 2^p.d*number w)
 
@@ -632,7 +639,9 @@ namespace PolylogExtractors.JointChanges
 
 /-- Seed and linear reader chosen before the two sources. -/
 structure Scheme (v : Plan) (a : Bool) where
+  /-- Raw seed generator on the ambient input before parsing. -/
   G : Word v.n → Word v.e
+  /-- Hash indexed by the parsed seed, filling the remaining output positions. -/
   H : Word v.d → Word v.n → Word (v.m+a.toNat-v.d)
 
 namespace Scheme
@@ -646,6 +655,7 @@ structure Sound (r : Scheme v a) : Prop where
   seed : v.need.joint r.G
   hash : Strong r.H (v.m-3*v.u) v.u
 
+/-- Parse the generated seed and concatenate it with its corresponding hash output. -/
 @[expose] def eval (r : Scheme v a) (x : Word v.n) : Word (v.m+a.toNat) :=
   let s := v.parse a (r.G x)
   Plan.pack (p := v) s (r.H s x)
@@ -715,6 +725,7 @@ theorem labels (q : Experiment) :
   simp only [Label,Nat.card_eq_fintype_card,Fintype.card_prod,Word,Fintype.card_fun,
     Fintype.card_option,Fintype.card_fin,ZMod.card]
 
+/-- Encode an allowed cell as a word with the seed in low bits. -/
 @[expose] def write (q : Experiment) (z : q.Cell) : Word q.l := pack (p := q.p) z.1.val z.2
 
 namespace Basic
@@ -876,6 +887,7 @@ theorem seeds_le (q : Experiment) : Nat.card q.Ω ≤ 2^q.p.d := by
   rw [Nat.card_eq_fintype_card,← TV.card]
   exact Fintype.card_le_of_injective Subtype.val Subtype.val_injective
 
+/-- Signed density correction favoring even seeds in the exact base-length case. -/
 @[expose] def bias (q : Experiment) (s : q.Ω) := q.p.τ q.extra * mark s.val
 
 theorem bias_le (q : Experiment) (s : q.Ω) : |q.bias s| ≤ 1 := by

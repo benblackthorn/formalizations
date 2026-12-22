@@ -66,12 +66,16 @@ variable {I : Type} {N : I → ℕ} {V : I → ℕ → ℕ} {p : I → Params}
 
 variable {t : Params} (w : Room A (cost kit) t) (ha : 1 ≤ A)
 
+/-- Layout using 4h auxiliary message bits to convert between external shares and structured
+states. -/
 @[expose] def layouts (w : Room A (cost kit) t) : Layout (format w) t.n t.m (4*h t)
     (4*h t+(format w).length) := (format w).layout (ambient w) rfl
 
+/-- Encode with 4h auxiliary random bits followed by the machine tape. -/
 @[expose] def encoder (w : Room A (cost kit) t) (ha : 1 ≤ A) : Encoder t.n t.m
     (4*h t+(format w).length) := (layouts w).encode (box w ha)
 
+/-- Decode both shares and discard the 4h auxiliary bits on success. -/
 @[expose] def decoder (w : Room A (cost kit) t) (ha : 1 ≤ A) : Decoder t.n t.m :=
   (layouts w).decode (box w ha)
 
@@ -218,6 +222,7 @@ namespace Spec
 open JointCells
 variable {A : ℕ} {kit : Kit A} {p : Params} (w : Room A (cost kit) p) (ha : 1 ≤ A)
 
+/-- Decompose the constructed key into a shared field draw and two local evaluations. -/
 @[expose] def parts (w : Room A (cost kit) p) (ha : 1 ≤ A) : Machine.Split (box w ha) :=
   Salt.decompose (p := format w) (j := j p) (A := A) (a := kit) (h := h p) (v := v p)
     rfl (padded w (l := (format w).q)) (valid w ha) (check w)

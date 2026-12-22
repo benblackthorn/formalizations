@@ -169,8 +169,10 @@ open Urn
 
 variable {X : Type} [Fintype X] {A S : Finset X} {x y : X}
 
+/-- Fraction of the ambient finite set occupied by A. -/
 @[expose] def frac (A : Finset X) : ℝ := A.card / (Fintype.card X : ℝ)
 
+/-- Number of elements of S sent into A by π. -/
 @[expose] def hits (A S : Finset X) (π : Equiv.Perm X) : ℕ := ∑ z ∈ S, mark A (π z)
 
 theorem charge (A : Finset X) (π : Equiv.Perm X) :
@@ -292,12 +294,15 @@ namespace PolylogExtractors.Shortfall
 
 open Sampling
 
+/-- Binomial sum of `f` for `n` trials, an expectation when `0 ≤ p ≤ 1`. -/
 @[expose] def toss (p : ℝ) (n : ℕ) (f : ℕ → ℝ) :=
   ∑ i ∈ range (n+1), f i * bin n p i
 
+/-- Weighted sum of `f i` and `f (i+1)` with weights `1−p` and `p`. -/
 @[expose] def tick (p : ℝ) (f : ℕ → ℝ) (i : ℕ) :=
   (1-p)*f i + p*f (i+1)
 
+/-- Positive part of the shortfall of count i below z. -/
 @[expose] def gap (z : ℝ) (i : ℕ) := pos (z-i)
 
 theorem toss_zero (p : ℝ) (f : ℕ → ℝ) : toss p 0 f = f 0 := by
@@ -366,9 +371,11 @@ open Classical Finset
 
 namespace PolylogExtractors.Shortfall
 
+/-- Error factor 2(1+√z) in the comparison with sampling without replacement. -/
 @[expose] def fee (z : ℝ) := 2*(1 + Real.sqrt z)
 
-/-- A test has unit slopes and is constant above the threshold. -/
+/-- The test is nonincreasing, drops by at most one per step and is constant
+above the threshold. -/
 structure Stops (z : ℝ) (f : ℕ → ℝ) : Prop where
   down : ∀ i, 0 ≤ f i - f (i+1)
   unit : ∀ i, f i - f (i+1) ≤ 1
@@ -695,8 +702,8 @@ namespace PolylogExtractors.Shortfall
 
 open Urn
 
-/-- Holding the target fixed, independent marks on the objects can only
-increase the expected deficit by the displayed correction. -/
+/-- For a fixed target, the expected deficit under independent marking is at most
+the deficit for sampling without replacement plus the displayed correction. -/
 theorem sample {X : Type} [Fintype X] {s : ℕ} (N : 0 < Fintype.card X)
     (n : s ≤ Fintype.card X) (a : X → ℕ) {z : ℝ} (hz : 0 ≤ z) :
     toss ((s:ℝ)/Fintype.card X) (∑ x, a x) (gap z) ≤

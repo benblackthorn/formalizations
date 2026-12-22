@@ -68,6 +68,7 @@ open Finset Classical
 
 variable {C n s : ℕ} {p : Word n → ℝ} {σ : Word n → Word s}
 
+/-- Bound for guessing the sum’s selector from either summand, including error `2^(−2s)`. -/
 @[expose] def limit (s : ℕ) : ℝ :=
   (2:ℝ)^(9*s/100) * (1/(2:ℝ)^s) + 1/(2:ℝ)^(2*s)
 
@@ -81,6 +82,7 @@ theorem small (h : 2 ≤ s) : limit s < 1 := by
         omega)))
   exact (add_lt_add_of_le_of_lt a b).trans_eq (by norm_num)
 
+/-- Mass under `p × p` of pairs with `σ (Z x y) = σ (x + y)`. -/
 @[expose] def guess (p : Word n → ℝ) (σ : Word n → Word s) (Z : Word n → Word n → Word n) :=
   ∑ x, ∑ y, if σ (x+y) = σ (Z x y) then p x * p y else 0
 
@@ -130,14 +132,18 @@ open Finset Classical
 
 variable {n s k : ℕ} {L : ℝ} {p : Word n → ℝ} {σ : Word n → Word s}
 
+/-- Keep the input at index zero and translate it by `x` at index one. -/
 @[expose] def shift (x : Word n) (i : Fin 2) (u : Word n) := if i = 0 then u else u+x
 
+/-- Prescribe the selector of the sum first and of the second summand next. -/
 @[expose] def target (σ : Word n → Word s) (x y : Word n) (i : Fin 2) :=
   if i = 0 then σ (x+y) else σ y
 
+/-- Both the original and translated sums attain their prescribed selector values. -/
 @[expose] def both (σ : Word n → Word s) (x y u v : Word n) :=
   ∀ i, σ (shift x i u + v) = target σ x y i
 
+/-- A joint selector event varies on support yet admits low-rank approximation under `p × p`. -/
 @[expose] def Linked (L : ℝ) (p : Word n → ℝ) (σ : Word n → Word s) : Prop :=
   ∃ x y, 0 < p x ∧ 0 < p y ∧ 0 < p 0 ∧ σ (x+y) ≠ σ y ∧
     both σ x y x y ∧ ¬both σ x y 0 y ∧
@@ -319,12 +325,15 @@ open Finset Classical
 
 variable {e f l : ℕ}
 
+/-- Embed the single retained tag at position zero of the pair. -/
 @[expose] def first : Fin 1 ↪ Fin 2 := ⟨fun _ => 0, fun _ _ _ => Subsingleton.elim _ _⟩
 
+/-- Duplicate the data, keeping the original tag first and setting the second to zero. -/
 @[expose] def repeatData (z : (Fin 1 → Word e) × (Fin 1 → TagData f l)) :
     TagInput e f l 2 :=
   fun j => (if j = 0 then z.1 0 else 0, z.2 0)
 
+/-- Distribution obtained by duplicating uniform data and retaining one uniform tag. -/
 @[expose] def copies (e f l : ℕ) : TagInput e f l 2 → ℝ := marginalLaw (flat univ) repeatData
 
 theorem slack (N : ℕ) :
@@ -366,6 +375,7 @@ open Finset Classical
 
 variable {e f l : ℕ}
 
+/-- Complex indicator that the two coordinatewise tag sums differ. -/
 @[expose] def mask (a b : Fin 2 → Word e) : ℂ := if (a+b) 0 = (a+b) 1 then 0 else 1
 
 theorem keeps (i : Fin 2 → Word (e/2)) (a b : Fin 2 → Word e) (h : mask a b ≠ 0) :

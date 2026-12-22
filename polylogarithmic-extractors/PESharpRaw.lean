@@ -272,6 +272,7 @@ namespace PolylogExtractors.Maximum
 open Real JointCells Highest
 variable {A C B : ℕ} {m : Mode} {p : Goal}
 
+/-- Fixed order `2³⁸` of the factorial moment estimate for the length comparison. -/
 @[expose] def precision : ℕ := 2^38
 
 theorem ordinary_margin {q u s : ℕ} (h : u ≤ q) :
@@ -309,10 +310,12 @@ namespace PolylogExtractors.Maximum
 open Real JointCells Highest
 variable {A C B : ℕ} {m : Mode} {p : Goal}
 
+/-- The cell loss `s` equals `r` or drops by one in specified small-deficit cases. -/
 @[expose] def Eligible (p : Goal) (m : Mode) (s : ℕ) : Prop :=
   p.r = s ∨ p.r = s+1 ∧ (p.lack m = 1 ∨ p.lack m = 2 ∧ (p.u = 0 ∨ 2 ≤ s) ∨
     p.lack m = 3 ∧ p.u = 0 ∧ s = 0)
 
+/-- Use the goal’s entropy and observation parameters with loss `s` and fixed moment order. -/
 @[expose] def Goal.cell (p : Goal) (s : ℕ) : CellCase := ⟨p.toContext,s,precision⟩
 
 theorem threshold_sq {ε : ℝ} {r s : ℕ} (e : (2:ℝ)^(r+2)*ε^2 = 1)
@@ -362,6 +365,7 @@ namespace PolylogExtractors.Maximum
 open Real JointCells Highest
 variable {A C B : ℕ} {m : Mode} {p : Goal}
 
+/-- Common coefficient covering the general and permutation costs at moment order `H`. -/
 @[expose] def rate (H : ℕ) :=
   H^6 * Nat.clog 2 (2*H) + (1+H*Nat.clog 2 (2*H)) + 2
 
@@ -450,11 +454,15 @@ namespace PolylogExtractors.Maximum
 open Highest
 variable {A C : ℕ} {m : Mode} {T P Q : Goal → Prop} {L : Goal → ℕ}
 
+/-- Admissible goals paired with two input words of the specified width. -/
 abbrev Inputs (T : Goal → Prop) := Calls (fun i : Subtype T => i.val.n)
+/-- Common width of the two word arguments in an evaluation call. -/
 abbrev width (z : Inputs T) := z.1.val.n
+/-- Initial registers containing goal parameters followed by the two encoded input words. -/
 abbrev tape (z : Inputs T) :=
   registers (z.1.val.data ++ [number z.2.1,number z.2.2])
 
+/-- Uniform construction at length `L` meeting the error target with 24 bits of entropy slack. -/
 abbrev Attain (T : Goal → Prop) (m : Mode) (L : Goal → ℕ) :=
   Construct (fun i : Subtype T => i.val.n) (fun i => L i.val) (fun i => i.val.data)
     (fun i F => i.val.u+i.val.r+24 ≤ i.val.small ∧ withError i.val m F)
@@ -470,9 +478,11 @@ theorem Attain.resize {M : Goal → ℕ} (h : Attain T m L)
       (fun z => Strip.relabel e (F i z)) from
     fun e => by cases e;exact (hg i).2) (he i.val i.property)
 
+/-- A register program computes `f` on the goal in every admissible call. -/
 abbrev FitsOn (T : Goal → Prop) (f : Goal → ℕ) :=
   Program (fun z : Inputs T => width z) tape (fun z => f z.1.val)
 
+/-- A register program returns the truth value of `P` on goals satisfying `T`. -/
 @[expose] def Decides (T P : Goal → Prop) :=
   FitsOn T (fun p => if P p then 1 else 0)
 
@@ -539,6 +549,7 @@ namespace PolylogExtractors.Maximum
 open Highest
 variable {A C : ℕ} {m : Mode} {T P Q : Goal → Prop} {L : Goal → ℕ}
 
+/-- Programs reading the six numerical goal parameters from the input registers. -/
 structure Registers (T : Goal → Prop) : Prop where
   n : FitsOn T (fun p => p.n)
   x : FitsOn T (fun p => p.k₁)
@@ -658,6 +669,8 @@ namespace PolylogExtractors.Maximum.Endpoints
 open Highest
 variable {X : Type} [Fintype X] {n k l b u : ℕ} {ε : ℝ}
 
+/-- Endpoint regimes for injective outputs with exact uniformity or error allowance at least
+half. -/
 @[expose] def Case (k u b : ℕ) (ε : ℝ) :=
   (b+u = k+1 ∧ 1/2 ≤ ε) ∨ (b = k ∧ u = 0 ∧ 0 ≤ ε)
 
@@ -718,11 +731,13 @@ theorem rows (p : Source μ k) (q : Source ν l) (A : Word n → Word n → Word
 
 /-! ## The uncompressed words and one optional padding bit -/
 
+/-- Concatenate the pair in pair mode and retain the supplied sum in sum mode. -/
 @[expose] def raw (m : Mode) (z : Word n × Word n) : Word (Disclosure.ambient m n) :=
   match m with
   | .pair => Fin.append z.1 z.2
   | .sum => z.1
 
+/-- Append `d` zero bits to the full pair or sum. -/
 @[expose] def pad (m : Mode) (d : ℕ) (z : Word n × Word n) :=
   Fin.append (raw m z) (0 : Word d)
 

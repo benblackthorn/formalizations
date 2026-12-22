@@ -200,8 +200,7 @@ private theorem quotient_by_submodule (V : Submodule 𝔽 (Word N)) :
   rw [hker, ← LinearMap.mem_range, LinearMap.range_comp_of_range_eq_top _ hr,
     Submodule.range_subtype]
 
-/-- A choice of complement multiplies the number of covering cosets by
-the size of the intersection with the designated subspace. -/
+/-- Choosing a complement increases the cover size by at most a factor `|H ∩ B|`. -/
 theorem quotient_cover (hcov : A ⊆ c + (H : Set (Word N))) (B : Submodule 𝔽 (Word N)) :
     ∃ (m : ℕ) (D : Word N →ₗ[𝔽] Word m) (S : Finset (Word m)),
       Function.Surjective D ∧ S.card ≤ c.ncard * (↑(H ⊓ B) : Set (Word N)).ncard ∧

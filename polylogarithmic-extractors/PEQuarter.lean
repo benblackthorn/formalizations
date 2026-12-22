@@ -4,13 +4,16 @@ public import PEBookResults
 import PESharpOrdinary
 import PESharpReserves
 
+/-! # The effect of a uniform summand at error one quarter -/
+
 public section
 noncomputable section
 
 namespace PolylogExtractors.Sample
 
-/-- At error one quarter, disclosing a uniform summand permits n−1 bits.
-When both thresholds are n−1, no sum map can return more than n−2 bits. -/
+/-- At error one quarter and `n ≥ 3`, a sum map gives `n−1` bits given the uniform
+    summand at thresholds `n−1` and `n`. With both thresholds `n−1`, at most `n−2` bits
+    are possible with disclosure. -/
 theorem quarter_boundary :
   ∀ n ρ : ℕ, 3 ≤ n →
     (∃ F : Word n → Word (n-1),

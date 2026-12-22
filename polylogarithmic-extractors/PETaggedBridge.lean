@@ -16,6 +16,7 @@ local notation "𝔽" => ZMod 2
 
 variable {κ K ι : Type} {e : ℕ}
 
+/-- Two families of site addresses for the paired quadratic forms. -/
 abbrev Address (ι : Type) (e : ℕ) := (ι → Word e) × (ι → Word e)
 
 theorem address_card [Fintype ι] [DecidableEq ι] :
@@ -111,6 +112,7 @@ local notation "𝔽" => ZMod 2
 
 variable {κ ι K X Y : Type} {e l : ℕ} [Field K] [Algebra 𝔽 K]
 
+/-- Local quadratic product multiplied by the coefficient for site `i` and address `u`. -/
 @[expose] def mark (c : κ → Word e → K) (i : κ) (u : Word e) (z : E K l) : K :=
   c i u * prod z
 
@@ -118,6 +120,8 @@ variable [Fintype ι] (c : κ → Word e → K) (ig ib : ι → κ)
   (β γ : ι → K →ₗ[𝔽] 𝔽) (a : X → Address ι e) (b : Y → Address ι e)
   (x x' : X → V ι K l) (y y' : Y → V ι K l)
 
+/-- Product of binary characters using summed addresses for the coefficients and summed data for
+the quadratic terms. -/
 @[expose] def block (c : κ → Word e → K) (ig : ι → κ) (β : ι → K →ₗ[𝔽] 𝔽)
     (s t : ι → Word e) (z w : V ι K l) :=
   ∏ i, sign (β i (mark c (ig i) (s i + t i) (z i + w i)) = 0)
@@ -128,12 +132,14 @@ theorem block_abs (s t : ι → Word e) (z w : V ι K l) :
   rw [Finset.abs_prod]
   simp only [binary_abs, prod_const_one]
 
+/-- Product of two block signs, each computed from its own address and data families. -/
 @[expose] def pair (r : X) (s : Y) : ℝ :=
   block c ig β (a r).1 (b s).1 (x r) (y s) *
   block c ib γ (a r).2 (b s).2 (x' r) (y' s)
 
 variable [Fintype K] (τ : K →ₗ[𝔽] 𝔽) (hτ : τ ≠ 0)
 
+/-- One input's quadratic sign using site multipliers and the common linear functional `τ`. -/
 @[expose] def pureSign (m : ι → K) (z : V ι K l) :=
   ∏ i, sign (τ (m i * prod (z i)) = 0)
 

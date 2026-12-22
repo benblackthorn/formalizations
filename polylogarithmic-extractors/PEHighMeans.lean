@@ -54,7 +54,7 @@ private theorem truncated_sum (z : ℝ) (j : ℕ) (hj : ↑j ≤ z) :
     rw [← mass_rec]
     ring
 
-/-- The shortfall sum reduces to the probability of one count. -/
+/-- The shortfall is the mean times the Poisson mass at the floor of the mean. -/
 theorem at_floor {z : ℝ} (hz : 0 ≤ z) : loss z = z * pois z ⌊z⌋₊ :=
   truncated_sum z ⌊z⌋₊ (Nat.floor_le hz)
 
@@ -179,7 +179,7 @@ open Finset Real
 
 variable {n m j k H W : ℕ} {z a b r : ℝ}
 
-/-- A finite Poisson expectation certified by a convergent series. -/
+/-- A convergent series giving the Poisson expectation when `z ≥ 0`. -/
 @[expose] def Mean (z : ℝ) (f : ℕ → ℝ) (a : ℝ) :=
   HasSum (fun n => f n * pois z n) a
 
@@ -340,7 +340,7 @@ end PolylogExtractors
 
 end
 
-/-! ## Pointwise upper polynomials with bounded cost in the Poisson law -/
+/-! ## Bounds for the factorial and the positive deficit -/
 
 section
 
@@ -367,7 +367,7 @@ end PolylogExtractors
 
 end
 
-/-! ## A quadratic upper bound beyond the cutoff -/
+/-! ## The second centered moment of the Poisson law -/
 
 section
 

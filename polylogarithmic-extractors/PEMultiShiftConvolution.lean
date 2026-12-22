@@ -83,7 +83,7 @@ end PolylogExtractors.MultiShift
 
 end
 
-/-! ## Every marked coordinate of an offset difference is uniform -/
+/-! ## Uniform offset differences for distinct field values, nonzero initial window and `2qL ≤ m` -/
 
 section
 
@@ -149,7 +149,7 @@ open Finset
 
 variable {D m : ℕ} {ι : Type} {S : Finset ι} {X : Word D → ι → Word m}
 
-/-- Translate a single output arbitrarily without changing the others. -/
+/-- Translate one output in `S` arbitrarily while preserving the others in `S`. -/
 theorem separable_good (linear : ∀ x z i, X (x+z) i = X x i + X z i)
     (move : ∀ i ∈ S, ∀ y, ∃ z, X z i = y ∧ ∀ k ∈ S, k ≠ i → X z k = 0) :
     Good S X 0 := by

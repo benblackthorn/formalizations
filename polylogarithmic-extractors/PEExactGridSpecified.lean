@@ -19,6 +19,7 @@ variable {A X Y I : Type} [Fintype I] [Fintype X] [Fintype Y] [Fintype A] [Zero 
   {p : X → ℝ} {q : Y → ℝ} {valid : X → Y → Prop} {k Q a r B : ℕ}
   {F : X → I → A} {L : Y → I → A} {rows : A → A → Finset (Cuts.State a)}
 
+/-- Logarithmic rank bound after summing list choices, corrections and pooled row tests. -/
 @[expose] def sumCost (I : Type) [Fintype I] (a r B Q k : ℕ) :=
   (a+1)*r*Fintype.card I + ((2*a+1)*Q + (seriesCost I (a+1) B Q + k))
 
@@ -73,7 +74,7 @@ variable {I X Y : Type} [LinearOrder I] [Fintype I] [Fintype X] [Fintype Y]
 omit [Fintype X] in
 private theorem score_floor {test : X → Finset I → I → Prop} {z : I → X → ℝ} {x : X}
     (hs : 1 ≤ s) (hμ : 0 < μ) (h1 : μ < 1) (hmean : μ * Fintype.card I ≤ s)
-    (ok : history_regular test a (10*s) x) (hcost : (10*s:ℝ) * a * μ ≤ 1/4)
+    (ok : historyRegular test a (10*s) x) (hcost : (10*s:ℝ) * a * μ ≤ 1/4)
     (hz : ∀ i, μ/(1-μ) ≤ z i x) : 1/2 ≤ score (traceOK test) z (10*s) μ x := by
   let c (_ : I) (_ : X) := μ/(1-μ)
   have lo : 1/2 ≤ score (traceOK test) c (10*s) μ x :=
@@ -96,14 +97,14 @@ theorem trace_probability (left : X → Finset I → I → Prop) (right : Y → 
     (hγ : 0 ≤ γ) (hsize : 6*γ*Fintype.card I ≤ 1)
     (floor : ∀ x y, E x y → ∀ i, μ/(1-μ) ≤ z i (x,y))
     (tail : chance p q (fun x y =>
-      ¬ (history_regular left a (10*s) x ∧ history_regular right b (10*s) y)) ≤ τ)
+      ¬ (historyRegular left a (10*s) x ∧ historyRegular right b (10*s) y)) ≤ τ)
     (pairs : ∀ S T : Finset I, S.card ≤ 10*s → T.card ≤ 10*s →
       |∑ u : X × Y, p u.1 * q u.2 * term (traceOK (bothChecks left right)) z S u *
         term (traceOK (bothChecks left right)) z T u| ≤
         γ ^ (S ∆ T).card * (μ / (1 - μ) + γ) ^ (S ∩ T).card) :
     chance p q E ≤ 8*(1-μ)^Fintype.card I + τ := by
   let law (u : X × Y) := p u.1 * q u.2
-  let bad (u : X × Y) := ¬ (history_regular left a (10*s) u.1 ∧ history_regular right b (10*s) u.2)
+  let bad (u : X × Y) := ¬ (historyRegular left a (10*s) u.1 ∧ historyRegular right b (10*s) u.2)
   have nn (u : X × Y) : 0 ≤ law u := mul_nonneg (hp.1 _) (hq.1 _)
   have moment := masked_second_moment (p := law) (good := traceOK (bothChecks left right))
     (z := z) (t := 10*s) hμ h1 hγ hsize pairs
@@ -112,7 +113,7 @@ theorem trace_probability (left : X → Finset I → I → Prop) (right : Y → 
       mul_zero, law, bad] using tail
   have bound := masked_event_bound (E := fun u => E u.1 u.2) nn moment
     (fun u hu h => score_floor hs hμ h1 hmean
-      (history_regular.both (not_not.mp h).1 (not_not.mp h).2) hcost (floor u.1 u.2 hu)) extra
+      (historyRegular.both (not_not.mp h).1 (not_not.mp h).2) hcost (floor u.1 u.2 hu)) extra
   simpa only [Fintype.sum_prod_type, chance, mul_sum, mul_ite, mul_one, mul_zero, law] using bound
 
 end PolylogExtractors.Mosaic
@@ -143,8 +144,8 @@ theorem all_miss {mul : Word f → Word f → Word f} {c : Word (e/2) → Word e
     (hcost : (10*s:ℝ) * ((L+R:ℕ):ℝ) * μ ≤ 1/4)
     (hγ : rowError 1 e * 2^d ≤ γ) (hsize : 6*γ*Fintype.card I ≤ 1)
     (tail : chance p q (fun x y =>
-      ¬ (history_regular (cellChecks p a) L (10*s) x ∧
-         history_regular (cellChecks q b) R (10*s) y)) ≤ τ) :
+      ¬ (historyRegular (cellChecks p a) L (10*s) x ∧
+         historyRegular (cellChecks q b) R (10*s) y)) ≤ τ) :
     chance p q (fun x y =>
       ∀ i, π (taggedProduct mul c (tag i) (a x i + b y i)) ∉ bins i) ≤
       8*(1-μ)^Fintype.card I + τ := by
@@ -190,8 +191,8 @@ theorem fixed_miss (good : M.Good m) (hit : I → J → Word d → Prop)
     (hcost : (10*s:ℝ) * ((L+R:ℕ):ℝ) * μ ≤ 1/4)
     (hγ : rowError 1 e * 2^d ≤ γ) (hsize : 6*γ*Fintype.card U ≤ 1)
     (tail : chance p q (fun u v =>
-      ¬ (history_regular (cellChecks p (cells o x)) L (10*s) u ∧
-         history_regular (cellChecks q (cells o y)) R (10*s) v)) ≤ τ) :
+      ¬ (historyRegular (cellChecks p (cells o x)) L (10*s) u ∧
+         historyRegular (cellChecks q (cells o y)) R (10*s) v)) ≤ τ) :
     chance p q (fun u v => ∀ i ∈ S, (M.readout hit x y).count u v i = 0) ≤
       8*(1-μ)^Fintype.card U + τ := by
   let bins (k : U) := shifted (hit (o k).1.val (o k).2)
@@ -322,7 +323,7 @@ end PolylogExtractors.Mosaic
 
 end
 
-/-! ## Choosing eligibility on the normalized light input laws -/
+/-! ## Weakening the entropy bound to zero -/
 
 section
 
@@ -332,8 +333,6 @@ open Classical Finset
 theorem drop_cap {X : Type} [Fintype X] {μ : X → ℝ} {K : ℕ}
     (h : Source μ K) : Source μ 0 :=
   History.source_zero h.1 h.2.1
-
-variable {I X Y : Type} [Fintype I] [LinearOrder I] [Fintype X] [Fintype Y]
 
 end PolylogExtractors.Mosaic
 
@@ -373,8 +372,8 @@ theorem specified (good : M.Good m) (hit : I → J → Word d → Prop)
     (ht : 0 ≤ τ)
     (tail : ∀ (p' : X → ℝ) (q' : Y → ℝ), Source p' k' → Source q' k' →
       chance p' q' (fun u v =>
-        ¬ (history_regular (cellChecks p' (cells o x)) L (10*s) u ∧
-           history_regular (cellChecks q' (cells o y)) R (10*s) v)) ≤ τ) :
+        ¬ (historyRegular (cellChecks p' (cells o x)) L (10*s) u ∧
+           historyRegular (cellChecks q' (cells o y)) R (10*s) v)) ≤ τ) :
     chance p q (fun u v => ∀ i ∈ S, (M.readout hit x y).count u v i = 0) ≤
       8*((1-μ)^Fintype.card J)^S.card + τ + 1/(2:ℝ)^r := by
   let _ : Fintype (B → Site e f l) := inferInstance

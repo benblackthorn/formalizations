@@ -8,7 +8,7 @@ import PEJointCellsRestore
 public section
 noncomputable section
 
-/-! # Movement of every real function orthogonal to constants -/
+/-! # Movement of nonzero real functions orthogonal to constants -/
 
 section
 
@@ -16,7 +16,7 @@ namespace PolylogExtractors.Stagger.Walk
 open Finset Grid
 variable {a : ℕ} [NeZero a]
 
-/-- The same 31 permutations work on all real functions of mean zero. -/
+/-- For each nonzero mean-zero function, one of the 31 moves meets the movement bound. -/
 theorem movement (ha : 2 ≤ a) {f : Cube a → ℝ} (hf : ∑ x, f x = 0)
     (he : 0 < energy f) : ∃ m, 8 / 10000 * energy f < changeSq f (movePerm a m) := by
   by_contra! h
@@ -144,7 +144,8 @@ theorem restricted (ha : 2 ≤ a) (f : Site a → ℝ) {t : ℕ} (ht : 2^60 ≤ 
   linarith only [h1, h2.trans (mean_bound f), mix_error ha f ht,
     energy_nonneg f, energy_nonneg (fun x => mix t f x - avg f)]
 
-/-- Give a visit weight 2^16. Its squared cost per sample is at most two. -/
+/-- Mixing and then weighting visits to a sparse set by `2^16` gives at most twice
+    the initial energy. -/
 theorem weighted (ha : 2 ≤ a) (f : Site a → ℝ) {t : ℕ} (ht : 2^60 ≤ t)
     (S : Finset (Site a)) (hs : 2^36 * S.card ≤ Fintype.card (Site a)) :
     energy (fun x => (if x ∈ S then (2:ℝ)^16 else 1) * mix t f x) ≤ 2 * energy f := by
@@ -214,6 +215,7 @@ theorem path_head (A : Y → X → X) (y : Y) (z : Fin r → Y) (x : X) (i : ℕ
 
 variable {a : ℕ}
 
+/-- Apply the cube permutation encoded by five bits. -/
 @[expose] def step (z : Word 5) (x : Site a) := move a (coin z) x
 
 theorem path_mix (f : Site a → ℝ) (r : ℕ) (x : Site a) :
@@ -225,6 +227,7 @@ theorem path_mix (f : Site a → ℝ) (r : ℕ) (x : Site a) :
     simp_rw [path_head, ih]
     exact Avg.reindex coin (fun i => mix r f (move a i x))
 
+/-- Advance the walk by `t` moves using consecutive five-bit blocks. -/
 @[expose] def stride (t : ℕ) (z : Word (t*5)) (x : Site a) :=
   path step (Strip.unpack z) x t
 
@@ -258,6 +261,7 @@ theorem hits_succ (t : ℕ) (S : Fin (r+1) → Finset (Site a))
   simp only [Fin.val_zero, Fin.val_succ, path_head]
   rfl
 
+/-- Mean of 2^(16·hits) for a walk from `x` sampled every `t` steps. -/
 @[expose] def score (t : ℕ) (S : Fin r → Finset (Site a)) (x : Site a) :=
   avg (fun z => (2:ℝ)^(16 * hits t S x z))
 
@@ -354,6 +358,7 @@ section
 namespace PolylogExtractors.Stagger.Walk
 open Finset Grid
 
+/-- Bits for the initial cube point and `r` blocks of `t` moves. -/
 @[expose] def bits (l t r : ℕ) := l*3 + r*(t*5)
 
 /-- The first coordinate of a walk started uniformly on the cube. -/

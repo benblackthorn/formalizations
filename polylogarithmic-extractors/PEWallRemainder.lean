@@ -223,7 +223,9 @@ namespace PolylogExtractors.Wall
 open Real Polynomial Polynomial.Chebyshev
 variable {m H : ℕ} {x s : ℝ}
 
+/-- Shift the Chebyshev polynomial `Tₘ` to the unit interval by substituting `1−2X`. -/
 @[expose] def core (m : ℕ) := (T ℝ m).comp (1 - 2*X)
+/-- Value of `Tₘ(1−2x)` used to normalize the remainder at negative squares. -/
 @[expose] def J (m : ℕ) (x : ℝ) := (core m).eval x
 
 theorem degree (m : ℕ) : (core m).natDegree ≤ m := by
@@ -327,7 +329,10 @@ variable {m H : ℕ} {x s : ℝ}
 
 theorem core_eval (m : ℕ) (x : ℝ) : (core m).eval x = J m x := rfl
 
+/-- Rational kernel `x²/(x²+s²)` to be majorized by a polynomial. -/
 @[expose] def base (x s : ℝ) := x^2 / (x^2+s^2)
+/-- Nonnegative correction `s²/(x²+s²) * (J m (x²) / J m (−s²))²` for the polynomial majorant of
+`base`. -/
 @[expose] def diff (m : ℕ) (x s : ℝ) :=
   s^2 / J m (-(s^2))^2 * J m (x^2)^2 / (x^2+s^2)
 

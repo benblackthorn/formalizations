@@ -315,11 +315,13 @@ namespace PolylogExtractors.Vary
 
 variable {A C D : ℕ} {u : Adviser} {v : Picker}
 
+/-- Certify the logarithmic construction when k meets the first entropy bound. -/
 abbrev plan (hc : logFee u v ≤ C) (p : JointCases A C)
     (h : first C p.val ≤ p.val.k) : LogCase u v :=
   ⟨p.val,p.property.1,p.property.2.2.1,p.property.2.2.2.1,
     (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hc)).trans h⟩
 
+/-- Recover the entropy rate bound when the logarithmic alternative fails. -/
 abbrev rest (hd : D ≤ C) (p : JointCases A C) (h : ¬first C p.val ≤ p.val.k) :
     RateCases A D :=
   ⟨p.val,p.property.1,p.property.2.1,p.property.2.2.1,p.property.2.2.2.1,

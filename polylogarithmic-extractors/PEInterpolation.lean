@@ -251,7 +251,7 @@ end PolylogExtractors
 
 end
 
-/-! ## A counting proof of the affine rank test -/
+/-! ## Simultaneous prescription at distinct keys -/
 
 section
 
@@ -268,7 +268,7 @@ variable {X Y Z : Type} [AddCommGroup X] [AddCommGroup Y] [AddCommGroup Z]
 
 variable {D : Type} {F : D → X → Y}
 
-/-- Any M+1 distinct maps can simultaneously prescribe their outputs. -/
+/-- Any `m+1` distinct keys allow simultaneous prescription of their outputs. -/
 @[expose] def Interpolates (m : ℕ) (F : D → X → Y) : Prop :=
   ∀ a : Fin (m+1) → D, Function.Injective a →
     Function.Surjective (fun x i => F (a i) x)
@@ -381,7 +381,7 @@ theorem complete (hd : deg j ∣ L) (hw : w ≤ L) (i : Fin w) :
   obtain ⟨u,rfl⟩ := hd
   exact Nat.mul_le_mul_left _ (Nat.div_lt_of_lt_mul (i.isLt.trans_le hw))
 
-/-- Simultaneous evaluation at any M+1 different keys is onto. -/
+/-- Simultaneous evaluation at any `m+1` distinct keys is onto. -/
 theorem all (h : L*(m+1) ≤ n) (hd : deg j ∣ L) (hw : w ≤ L) :
     Shift.Interpolates m (family (n := n) j m L w) := by
   intro key hin y

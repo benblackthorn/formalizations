@@ -117,12 +117,13 @@ end PolylogExtractors.Directions
 
 end
 
-/-! ## Compute the inequality that selects the branch -/
+/-! ## Computing the threshold for branch selection -/
 
 section
 
 namespace PolylogExtractors.Vary
 
+/-- Entropy threshold for selecting the logarithmic construction in the joint seed algorithm. -/
 @[expose] def first (C : ℕ) (p : Seed) := C * p.price * (p.ρ + scale p.n^2)^2
 
 variable {A C : ℕ}
@@ -162,8 +163,11 @@ theorem lengths (hc : 1 ≤ C) (p : JointCases A C) :
         ((Nat.le_mul_of_pos_right _ hl).trans (Nat.le_mul_of_pos_left _ hc)))
   omega
 
+/-- Admissible joint seed parameters paired with an input word of the requested length. -/
 abbrev Input (A C : ℕ) := (p : JointCases A C) × Word p.val.n
+/-- Bit length of the input on which the seed program runs. -/
 abbrev size (x : Input A C) := x.1.val.n
+/-- Initial registers containing the seed parameters followed by the encoded input word. -/
 abbrev file (x : Input A C) := registers (x.1.val.args ++ [number x.2])
 
 theorem choice (ha : 1 ≤ C) :
@@ -198,9 +202,13 @@ section
 
 namespace PolylogExtractors.Vary
 
+/-- Logarithmic cost factor `⌈log₂(2t)⌉` for `t` blocks, zero at `t = 0`. -/
 @[expose] def indexLog (t : ℕ) := Nat.clog 2 (2*t)
+/-- List length bound ct(⌊√t⌋+1) also scaling the block length and error exponent. -/
 @[expose] def allowance (c t : ℕ) := c*t*(t.sqrt+1)
+/-- Divisor 8192D times the list allowance used to set the label entropy threshold. -/
 @[expose] def denominator (c t D : ℕ) := 8192*D*allowance c t
+/-- Exponent `(32+c)D · indexLog t` bounding the dimension ratio in the correlation estimate. -/
 @[expose] def exponent (c t D : ℕ) := (32+c)*D*indexLog t
 
 variable {c t D : ℕ}
@@ -342,7 +350,7 @@ end PolylogExtractors.Vary
 
 end
 
-/-! ## Union bound for exceptional frequencies that sum to a prescribed block -/
+/-! ## Failure bound for one list of exceptional frequencies -/
 
 section
 

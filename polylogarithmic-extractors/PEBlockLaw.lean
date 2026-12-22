@@ -16,6 +16,8 @@ namespace PolylogExtractors.Shortfall
 
 variable {Z : Type} {p : ℝ}
 
+/-- Weight `f` on subsets of `T` by the product of `p` for each retained element and `1−p` for
+each omission. -/
 @[expose] def thin (p : ℝ) (T : Finset Z) (f : Finset Z → ℝ) :=
   ∑ D ∈ T.powerset, p^D.card * (1-p)^(T.card-D.card) * f D
 
@@ -86,6 +88,7 @@ namespace PolylogExtractors.Shortfall
 
 variable {Z Y : Type} [Fintype Y]
 
+/-- Number of elements of T mapped to y by v. -/
 @[expose] def copies (v : Z → Y) (T : Finset Z) (y : Y) :=
   ∑ i ∈ T, if v i = y then 1 else 0
 
@@ -111,6 +114,8 @@ theorem compound (p q : ℝ) (n : ℕ) (f : ℕ → ℝ) :
     simp only [toss_step q,toss_add,toss_scale,ih]
     ring
 
+/-- Error coefficient at deficit level `z` for a population of size `N`. In `second_draw` it
+multiplies the expected size of the thinned set. -/
 @[expose] def toll (z : ℝ) (N : ℕ) := 4*(1+Real.sqrt z)/N
 
 theorem second_draw (N : 0 < Fintype.card Y) (v : Z → Y) (T : Finset Z)
@@ -149,9 +154,11 @@ namespace PolylogExtractors.Shortfall
 
 variable {X Y : Type} [Fintype X] [Fintype Y]
 
+/-- All pairs satisfying P, counted before sampling either coordinate. -/
 @[expose] def objects (P : X → Y → Prop) :=
   (univ : Finset (X × Y)).filter fun w => P w.1 w.2
 
+/-- Indicator of P at one pair, used to count selected cells. -/
 @[expose] def cell (P : X → Y → Prop) (x : X) (y : Y) : ℕ := if P x y then 1 else 0
 
 theorem one_col (P : X → Y → Prop) (y : Y) :
@@ -326,7 +333,7 @@ theorem rows_card (size : I → ℕ) : Fintype.card (Steps size) = ∑ i, size i
 @[expose] def block (x : Steps size ↪ X) (i : I) : Fin (size i) ↪ X :=
   ⟨fun a => x ⟨i,a⟩,fun _ _ h => by simpa using x.injective h⟩
 
-/-- Uniform distribution on the chosen rows or columns. -/
+/-- Uniform on the selected rows or columns when nonempty, zero otherwise. -/
 @[expose] def law (x : I ↪ X) := flat (univ.map x)
 
 theorem source (x : I ↪ X) (a : Fintype.card I = 2^k) : Source (law x) k :=

@@ -72,6 +72,7 @@ open Tower Rate
 variable {X : Type} {a : Adviser} (u : X → Wide a) (z : (x : X) → Word (u x).p.n)
     (M : (x : X) → (u x).Maps)
 
+/-- Input registers holding the wide instance parameters and the encoded word. -/
 abbrev file (x : X) := registers ((u x).p.args ++ [number (z x)])
 
 theorem program
@@ -318,6 +319,7 @@ section
 namespace PolylogExtractors.Comparison
 open Finset
 
+/-- Ceiling of √T for positive T, with block size one at zero. -/
 @[expose] def blockSize (T : ℕ) := (T-1).sqrt+1
 
 theorem below {T : ℕ} (hT : 1 ≤ T) : blockSize T ≤ T := by
@@ -370,16 +372,28 @@ namespace Balance
 
 variable (a : AdviceRequest)
 
+/-- Limit on the number of rivals added per round. -/
 @[expose] def b := blockSize a.T
+/-- Error exponent per round, 2000 times half the advice length. -/
 @[expose] def H := 2000*a.p
+/-- Internal key length padded to 2^160 times the error exponent. -/
 @[expose] def D := 2^160*H a
+/-- Prefix length reserved for the cubic initializer. -/
 @[expose] def v := 2^24*D a
+/-- Long answer length allowing room for a block of rival keys. -/
 @[expose] def w := (128+16*b a)*D a
+/-- Input bits per marked word, proportional to T times block size times key length. -/
 @[expose] def len := 2^32*a.T*b a*D a
+/-- Exclusion exponent covering transcript counts and all disclosed answers. -/
 @[expose] def bits := 100*a.T*(v a+4*b a*D a+4*w a+4*a.p)
+/-- Long answer length in units of the error exponent `H`. -/
 @[expose] def w₀ := (128+16*b a)*2^160
+/-- Input length per word in units of the error exponent `H`. -/
 @[expose] def len₀ := 2^32*a.T*b a*2^160
+/-- Common avoidance radius for both reads, proportional to w/H. -/
 @[expose] def radius (c : ℕ) := c*w₀ a
+/-- Number of summands from the exceptional set in the gap test, counting repetitions and zero
+padding. -/
 @[expose] def entries (c : ℕ) := 4*(c*len₀ a)
 
 theorem factor_w : w a = w₀ a*H a := by rw [w,w₀,D,mul_assoc]

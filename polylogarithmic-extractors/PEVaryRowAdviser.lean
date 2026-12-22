@@ -15,9 +15,11 @@ namespace PolylogExtractors.Vary
 open Comparison Compression Thick Tower
 variable {X Y : Type} {r l n d j h J : ℕ}
 
+/-- Every rival's prefix and evaluation pair differs from the distinguished pair. -/
 @[expose] def valid (j : ℕ) (z : Bundle r n) (w : Word (width r l)) :=
   separate (Thick.labels j z (prefixes (deg j) (fun i => Replace.block i w)))
 
+/-- Event indicator on the replies minus its average over a fresh distinguished reply. -/
 @[expose] def score (j : ℕ) (C : Word l → Word (deg j + deg j) → Word d)
     (T : Event r d) (z : Bundle r n) (w : Word (width r l)) :=
   contrast T (fun i => reply j C (z i) (Replace.block i w))
@@ -98,7 +100,7 @@ end PolylogExtractors.Thick
 
 end
 
-/-! ## Separating the distinguished block from the low frequencies -/
+/-! ## Lifting a nonzero prefix frequency to the distinguished block -/
 
 section
 
@@ -197,7 +199,7 @@ end PolylogExtractors.Thick
 
 end
 
-/-! ## The contribution with all advice values prescribed -/
+/-! ## Indicator weights and sums over prescribed choices -/
 
 section
 
@@ -222,9 +224,6 @@ theorem prescribe_sum {I : Type} [Fintype I] {ε : ℝ}
   rw [sum_comm_cycle]
   simpa only [sum_const,card_univ,nsmul_eq_mul] using
     sum_le_sum (s := univ) (fun i _ => h i)
-
-variable {U : X → Y → Word (width r l)} {A M : X → Y → ℝ} {ω : X → ℝ}
-  {C : Word l → Word (deg j + deg j) → Word d} {L : ℕ}
 
 end PolylogExtractors.Thick
 
@@ -464,6 +463,7 @@ namespace PolylogExtractors.Vary
 
 variable {X : Type} [Fintype X] {μ : X → ℝ} {n m l J g k h : ℕ}
 
+/-- Rows where no list of J exceptional frequencies sums to τ(v) for nonzero v. -/
 @[expose] def safe (μ : X → ℝ) (J k : ℕ) (f : Rows X n m) (τ : Word l → Word n) :=
   univ.filter fun x => ∀ ξ : Fin J → Word n, x ∉ fails μ k f τ ξ
 
@@ -842,6 +842,7 @@ structure Shape (i j l r T J h L K e g a b k : ℕ) : Prop where
   right : h+((deg i+deg i)/20+1)+k ≤ b
   cross : deg i+deg i+g ≤ k+a
 
+/-- Comparison error on one unmarked rectangle, including three additional terms of size 2^(−h). -/
 @[expose] def pieceCost (r j h : ℕ) : ℝ := localCost r j h + 1/2^h + 1/2^h + 1/2^h
 
 variable {X Y : Type} [Fintype X] [Fintype Y]
@@ -900,6 +901,7 @@ namespace PolylogExtractors.Vary
 
 open Thick Tower
 
+/-- Allowed block lengths, error exponents and list sizes for t comparisons at precision p. -/
 structure Bounds (c t p l h J : ℕ) : Prop where
   initial : p ≤ l
   last : l ≤ allowance c t*p
@@ -910,6 +912,8 @@ structure Bounds (c t p l h J : ℕ) : Prop where
 
 variable {c u P t D L m k n p r l h J : ℕ}
 
+/-- Positivity and precision requirements with sufficient projection width and source entropy for
+comparison. -/
 structure Numeric (c u P t D L m k p : ℕ) : Prop where
   quality : 1 ≤ c
   count : 1 ≤ t
@@ -985,15 +989,23 @@ namespace PolylogExtractors.Vary
 
 open Comparison Tower
 
+/-- Uniform advice algorithm with size bounds and weighted guarantees for every allowed rival
+count. -/
 structure Adviser where
+  /-- Common multiplier bounding block length, error exponent and exceptional list size. -/
   c : ℕ
   pos : 1 ≤ c
+  /-- Number of compressed product bits supplied with each name. -/
   l : Cases → ℕ
+  /-- Exponent controlling the required Fourier bounds outside the exceptional frequencies. -/
   h : Cases → ℕ
+  /-- Number of exceptional frequencies whose sum must avoid nonzero frequencies on the
+    distinguished block. -/
   J : Cases → ℕ
   sizes : ∀ i, Bounds c i.val.T i.val.p (l i) (h i) (J i)
   length : Program (fun i : Cases => i.val.T+i.val.p)
     (fun i => registers i.val.args) l
+  /-- Map a compressed block and its two-part advice to the d-bit reply. -/
   G : (i : Cases) → Word (l i) → Word (i.val.p+i.val.p) → Word i.val.d
   law : ∀ i, ∀ r : ℕ, r+1 ≤ i.val.T →
     Controls r (l i) i.val.p i.val.d (h i) (J i) (G i)

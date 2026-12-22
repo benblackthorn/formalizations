@@ -5,6 +5,8 @@ import PECapacityPrice
 import PECodecMany
 import PECodecRandomBatch
 
+/-! # Fixed rate margins for feedback and batch codes -/
+
 public section
 noncomputable section
 

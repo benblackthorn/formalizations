@@ -399,7 +399,7 @@ theorem reduce (j d : ℕ) : alpha j ^ d = alpha j ^ (d % (3*q j)) := by
   conv => lhs; rhs; rw [← Nat.mod_add_div d (3*q j)]
   rw [pow_add,pow_mul,torsion,one_pow,mul_one]
 
-/-- The next admissible field size is attainable at a constant factor. -/
+/-- The binary degree at this index lies between `2*t` and `6*(t+1)`. -/
 @[expose] def level (t : ℕ) := Nat.clog 3 t
 
 theorem large (t : ℕ) : 2*t ≤ deg (level t) :=

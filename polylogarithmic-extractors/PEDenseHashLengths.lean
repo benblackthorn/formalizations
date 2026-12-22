@@ -201,6 +201,7 @@ open Classical Finset PolylogExtractors.Dense JointCells Maximum
 
 variable {γ : ℝ} {p : HashJob}
 
+/-- Second entropy reaches (3/4+γ)n or clears (1/2+γ)n by at least four bits. -/
 abbrev rates (γ : ℝ) (p : HashJob) :=
   (3/4+γ)*p.n ≤ p.k₂ ∨ (1/2+γ)*p.n + 4 ≤ p.k₂
 
@@ -268,10 +269,15 @@ open Classical Finset JointCells
 
 /-- In the cell indexing, k₁ is the dense entropy and k₂ is the short entropy. -/
 structure Reads (p : CellCase) (m : Mode) where
+  /-- Length of the tilted key shared by both reads. -/
   d : ℕ
+  /-- Output bits assigned to the dense source read. -/
   y : ℕ
+  /-- Output bits from the short source, zero in sum mode. -/
   x : ℕ
+  /-- Keyed linear map applied to the dense source or the sum. -/
   L : Word d → Word p.n → Word y
+  /-- Keyed linear map extracting the short source's contribution. -/
   T : Word d → Word p.n → Word x
   len : d+(y+x) = p.length m p.r
   missing : m = .sum → x = 0
@@ -283,10 +289,12 @@ structure Reads (p : CellCase) (m : Mode) where
 namespace Reads
 variable {p : CellCase} {m : Mode} (r : Reads p m)
 
+/-- Concatenate the key, dense read and short read at the prescribed output length. -/
 @[expose] def join : Word r.d × Word r.y × Word r.x ≃ Answer p m :=
   ((Equiv.refl _).prodCongr (Fin.appendEquiv r.y r.x)).trans
     ((Fin.appendEquiv r.d _).trans (sameBits r.len))
 
+/-- At fixed key, read both inputs separately for pairs and their sum for sums. -/
 @[expose] def atKey (s : Word r.d) (y x : Word p.n) : Answer p m :=
   r.join (s, r.L s y + (if m = .sum then r.L s x else 0), r.T s x)
 
@@ -320,13 +328,20 @@ open JointCells JointCells.Layout
 
 variable (p : CellCase) (C : ℕ) (m : Mode)
 
+/-- Common key length padded for long reads at precision `V`. -/
 abbrev nameBits := (C+100)*V p*readRatio (V p) p.n
+/-- Total bits reserved for key, observation and prescribed loss. -/
 abbrev slack := nameBits p C + p.u + p.r
+/-- Dense read length after deducting all slack for sums or ⌊slack/2⌋ for pairs. -/
 abbrev yBits := p.k₁ - (if m = .sum then slack p C else slack p C/2)
+/-- Short output length after the remaining pair loss, zero for sums. -/
 abbrev xBits := if m = .sum then 0 else p.k₂ - (slack p C - slack p C/2)
+/-- Dense read entropy requirement including the 8V extraction loss. -/
 abbrev yEnt := yBits p C m + 8*V p
+/-- Short read entropy requirement including the 8V extraction loss. -/
 abbrev xEnt := xBits p C m + 8*V p
 
+/-- Four-moment parameters with feasible source dimensions and slack within both entropies. -/
 structure Sized (p : CellCase) (C : ℕ) : Prop where
   hn : 1 ≤ p.n
   y : p.k₁ ≤ p.n

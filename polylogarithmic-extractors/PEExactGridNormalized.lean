@@ -17,7 +17,7 @@ open Classical Finset Boxes
 variable {ι X A D : Type} [Fintype ι]
 
 /-- Every history with at most t sites leaves at most B failing choices. -/
-@[expose] def history_regular (test : X → Finset ι → ι → Prop) (B t : ℕ) (x : X) : Prop :=
+@[expose] def historyRegular (test : X → Finset ι → ι → Prop) (B t : ℕ) (x : X) : Prop :=
   ∀ S : Finset ι, S.card ≤ t → failures (test x S) ≤ B
 
 /-- Encode a set of size at most t as a padded list of t sites. -/
@@ -53,7 +53,7 @@ theorem short_histories_card (ι : Type) [Fintype ι] (t : ℕ) :
 variable [Fintype X] {p : X → ℝ} {B t k : ℕ}
 
 private theorem history_union (hp : ∀ x, 0 ≤ p x) (test : X → Finset ι → ι → Prop) :
-    wt p (univ.filter fun x => ¬ history_regular test B t x) ≤
+    wt p (univ.filter fun x => ¬ historyRegular test B t x) ≤
       ∑ S ∈ univ.filter (fun S : Finset ι => S.card ≤ t),
         wt p (univ.filter fun x => B < failures (test x S)) := by
   let T := univ.filter (fun S : Finset ι => S.card ≤ t)
@@ -63,11 +63,11 @@ private theorem history_union (hp : ∀ x, 0 ≤ p x) (test : X → Finset ι �
   simp only [eq]
   rw [sum_comm]
   refine sum_le_sum fun x _ => ?_
-  by_cases h : history_regular test B t x
+  by_cases h : historyRegular test B t x
   · rw [ite_eq_right (not_not.mpr h)]
     exact sum_nonneg fun _ _ => ite_nonneg (hp x) le_rfl
   rw [ite_eq_left h]
-  unfold history_regular at h
+  unfold historyRegular at h
   push Not at h
   obtain ⟨S, hs, hx⟩ := h
   have hs' : S ∈ T :=
@@ -83,7 +83,7 @@ variable [Fintype A] [Fintype D]
 -- If the event is nonempty, a failing site supplies an element of each alphabet.
 -- Thus padding the history can only increase the cardinality bound.
 private theorem history_padded (hp : Source p k)
-    (tail : marginal_exception a d ca cd B (k / 2) τ)
+    (tail : marginalException a d ca cd B (k / 2) τ)
     (S : Finset ι) (hs : S.card ≤ t) :
     wt p (univ.filter fun x => B < failures (markTest p a d ca cd x S)) ≤
       τ + (Fintype.card A * Fintype.card D : ℝ) ^ t / 2 ^ (k / 2) := by
@@ -105,8 +105,8 @@ private theorem history_padded (hp : Source p k)
 
 /-- The probability of any exceptional short history, retaining the exact count of sets. -/
 theorem marked_exception_sets (hp : Source p k)
-    (tail : marginal_exception a d ca cd B (k / 2) τ) (t : ℕ) :
-    wt p (univ.filter fun x => ¬ history_regular (markTest p a d ca cd) B t x) ≤
+    (tail : marginalException a d ca cd B (k / 2) τ) (t : ℕ) :
+    wt p (univ.filter fun x => ¬ historyRegular (markTest p a d ca cd) B t x) ≤
       (univ.filter (fun S : Finset ι => S.card ≤ t)).card *
         (τ + (Fintype.card A * Fintype.card D : ℝ) ^ t / 2 ^ (k / 2)) := by
   refine (history_union hp.1 _).trans ?_
@@ -115,8 +115,8 @@ theorem marked_exception_sets (hp : Source p k)
 
 /-- A single exceptional mass bound for all histories, in terms of the alphabet sizes. -/
 theorem marked_exception_mass (hp : Source p k)
-    (tail : marginal_exception a d ca cd B (k / 2) τ) (t : ℕ) :
-    wt p (univ.filter fun x => ¬ history_regular (markTest p a d ca cd) B t x) ≤
+    (tail : marginalException a d ca cd B (k / 2) τ) (t : ℕ) :
+    wt p (univ.filter fun x => ¬ historyRegular (markTest p a d ca cd) B t x) ≤
       (1 + Fintype.card ι : ℝ) ^ t *
         (τ + (Fintype.card A * Fintype.card D : ℝ) ^ t / 2 ^ (k / 2)) := by
   have ht := tail.nonneg hp
@@ -127,7 +127,7 @@ end PolylogExtractors.Amplify
 
 end
 
-/-! ## Exact multilinear expansion on sparse supports -/
+/-! ## Counting supports of size at most `q` -/
 
 section
 
@@ -346,7 +346,7 @@ namespace PolylogExtractors.Mosaic
 
 variable {J : Type} [Fintype J] {d a t : ℕ} {π : ℝ}
 
-/-- A normalized approximation to the empty-row indicator. -/
+/-- The normalized row score from the truncated polynomial for an empty row. -/
 @[expose] def scoreRow (P : J → Word d → Prop) (t : ℕ) (π : ℝ) (w : Row J d) :=
   (π - cut t (rowCount P w)) / (1 - π)
 

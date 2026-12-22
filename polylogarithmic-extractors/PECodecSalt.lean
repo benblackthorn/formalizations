@@ -287,20 +287,27 @@ namespace Salt
 open Tower
 variable {j n : ℕ}
 
+/-- A local n-bit data word paired with a field-valued pad. -/
 abbrev Piece (n j : ℕ) := Word n × K j
+/-- Three field elements specifying an evaluation point, additive offset and multiplier. -/
 abbrev Draw (j : ℕ) := K j × K j × K j
 
+/-- Replace zero by one, leaving every nonzero field element unchanged. -/
 @[expose] def nz (c : K j) := if c = 0 then 1 else c
 
 theorem ne (c : K j) : nz c ≠ 0 := by
   by_cases h : c = 0 <;> simp [nz,h]
 
+/-- Evaluate the polynomial whose first coefficients are both pads followed by the concatenated
+data. -/
 @[expose] def eval (X Y : Piece n j) (c : K j) :=
   X.2 + Y.2 * c + point (Fin.append X.1 Y.1) c * c^2
 
+/-- Affinely transform the polynomial evaluation after making the point and multiplier nonzero. -/
 @[expose] def read (X Y : Piece n j) (w : Draw j) :=
   w.2.1 + nz w.2.2 * eval X Y (nz w.1)
 
+/-- Solve for the right pad that produces the prescribed field value. -/
 @[expose] def undo (X : Piece n j) (y : Word n) (w : Draw j) (t : K j) :=
   let c := nz w.1
   ((nz w.2.2)⁻¹ * (t + w.2.1) + X.2 + point (Fin.append X.1 y) c * c^2) * c⁻¹

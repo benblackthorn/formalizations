@@ -17,12 +17,15 @@ namespace PolylogExtractors.Shortfall
 
 variable {n : ℕ} {L : Type} [Fintype L] {A : Finset L}
 
+/-- Distinct labels obtained by shifting T by y and dropping the Boolean coordinate. -/
 @[expose] def labels (d : Word n ≃ L × Bool) (T : Finset (Word n)) (y : Word n) :=
   T.image (fun x => (d (x+y)).1)
 
+/-- Probability a uniform permutation sends all labels after a tilted shift into A. -/
 @[expose] def missed (A : Finset L) (d : Word n ≃ L × Bool) (T : Finset (Word n)) :=
   ∑ y, tilt y * coverage A (labels d T y)
 
+/-- Two distinct words of T share a label before shifting. -/
 @[expose] def edge (d : Word n ≃ L × Bool) (T : Finset (Word n)) :=
   ∃ x ∈ T, ∃ y ∈ T, x ≠ y ∧ (d x).1 = (d y).1
 
@@ -112,6 +115,7 @@ theorem many_missing (F : Word n → L) (e : Fintype.card (Word n) = 2*Fintype.c
   simp only [missed,coverage,Avg.sum,Avg.cmul,mul_sum]
   exact le_of_eq sum_comm
 
+/-- Words whose permuted labels lie outside A. -/
 @[expose] def keepRows (A : Finset L) (d : Word n ≃ L × Bool) (π : Equiv.Perm L) :=
   univ.filter fun x => π (d x).1 ∉ A
 
@@ -279,7 +283,7 @@ end PolylogExtractors.Maximum
 
 end
 
-/-! ## Common exponent in the exact length, error and simultaneous change results -/
+/-! ## Exact lengths and error with the exponent from `Headline.cells` -/
 
 section
 

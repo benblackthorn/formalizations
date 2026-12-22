@@ -82,7 +82,7 @@ end PolylogExtractors
 
 end
 
-/-! ## A common first label for a family of quadratic maps -/
+/-! ## Packing maps of sums into blocks -/
 
 section
 
@@ -105,7 +105,7 @@ theorem block_add (i : I) (x y : Word (Fintype.card I*l)) :
 @[simp] theorem block_batch (f : I → Word l) (i : I) : block i (batch f) = f i := by
   simp [batch,block,Strip.read]
 
-/-- A family of quadratic maps on sums of labels. -/
+/-- Evaluate each map on the sum of its two labels. -/
 @[expose] def table (Q : I → Word m → Word l) (A : I → X → Word m)
     (B : I → Y → Word m) (x : X) (y : Y) :=
   batch fun i => Q i (A i x + B i y)
@@ -151,7 +151,7 @@ end PolylogExtractors
 
 end
 
-/-! ## Disclosing all prefixes before fixing the advice -/
+/-! ## Uniformity of a requested prefix -/
 
 section
 
@@ -205,7 +205,7 @@ end PolylogExtractors
 
 end
 
-/-! ## The price of fixing evaluation labels in the affine model -/
+/-! ## Bounded test contrasts against a fresh word -/
 
 section
 
@@ -341,6 +341,7 @@ open Finset Classical Compression
 
 variable {X : Type} [Fintype X] {j d : ℕ}
 
+/-- Multiply earlier seed indicators and later uniform probabilities, omitting position `k`. -/
 @[expose] def rest (s : Word d) (k : Fin (j+1)) (z : Fin j → Word d) :=
   Prescribed.remain (1/(2:ℝ)^d) s k z
 
@@ -349,9 +350,12 @@ theorem rest_bdd (s : Word d) (k : Fin (j+1)) (z : Fin j → Word d) :
   Prescribed.rest_bdd (1/(2:ℝ)^d)
     ⟨by positivity,(div_le_one (by positivity)).mpr (one_le_pow₀ (by norm_num))⟩ s k z
 
+/-- Contribution of replacing the uniform probability at `k` by its actual seed indicator. -/
 @[expose] def diff (s : Word d) (k : Fin (j+1)) (z : Fin j → Word d) (b : Word d) :=
   rest s k z * (ind (b = s) - 1/(2:ℝ)^d)
 
+/-- Count ordered distinct tuples using seed equations before `t` and uniform probabilities
+thereafter. -/
 @[expose] def mixed (P : Finset X) (s : Word d) (β : X → Word d) (n t : ℕ) :=
   Prescribed.mix (1/(2:ℝ)^d) P s β n t
 

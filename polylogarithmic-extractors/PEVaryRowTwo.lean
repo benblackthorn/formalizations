@@ -8,7 +8,7 @@ import PEVaryRowCombine
 public section
 noncomputable section
 
-/-! # The rate seed and its comparison in any row ordering -/
+/-! # The rate seed and comparison with a selected row first -/
 
 section
 
@@ -18,6 +18,7 @@ open Compression Directions Rate
 
 variable {u : Adviser} (w : Wide u)
 
+/-- Family of L binary linear maps from n input bits to m projected bits. -/
 abbrev Maps := Fin w.L → Lin w.p.n w.m
 
 /-- Compress the projection but evaluate the name on the whole tagged word. -/
@@ -31,7 +32,8 @@ abbrev Maps := Fin w.L → Lin w.p.n w.m
 variable {b r : ℕ} (M : w.Maps) (e : Marks b ≃ Fin w.L × Marks r)
   (f g : Changes w.p.n r)
 
-/-- A permutation of the row and change pairs only changes the order in the proof. -/
+/-- Reindex the row and change pairs. For the contrast, keep an unchanged pair
+    in the distinguished slot. -/
 @[expose] def labels :=
   Thick.products w.i w.job.l
     (projected M e (fun i x => side f x i))
@@ -69,8 +71,11 @@ namespace PolylogExtractors.Vary.Wide
 open Thick
 variable {u : Adviser} (w : Wide u)
 
+/-- Rank margin reserved to exclude sums of exceptional frequencies in the selected row. -/
 abbrev gap := gapSize u.c w.t w.D w.m
+/-- Label entropy threshold for the comparison across all rows and changes. -/
 abbrev K := threshold u.c w.t w.D w.m
+/-- Exponent e guaranteeing twice the comparison dimension is at most 2ᵉK. -/
 abbrev e := exponent u.c w.t w.D
 
 theorem gapBound : 20*w.D*w.gap ≤ w.m/5 := by
@@ -124,7 +129,9 @@ namespace PolylogExtractors.Vary.Wide
 
 variable {u : Adviser} (w : Wide u)
 
+/-- Input bit length after appending enough bits to identify one of L rows. -/
 abbrev tagWidth := w.p.n + Nat.clog 2 w.L
+/-- Tagged name and comparison errors for b rivals plus a 2^(−h) allowance. -/
 abbrev δ (b : ℕ) := price b w.tagWidth w.job.j + (localCost b w.job.j w.job.h + 1/2^w.job.h)
 
 theorem δ_nonneg (b : ℕ) : 0 ≤ w.δ b := by
@@ -230,7 +237,9 @@ open Directions Thick Compression Tower
 variable {n r i l b L k g D T : ℕ}
   {μ ν : Word n → ℝ} {f h : Changes n r}
 
+/-- Singleton tuple containing the original input with no changes. -/
 abbrev firstOnly (n : ℕ) : Marks 0 → Word n → Word n := fun _ => id
+/-- Index the original input and its separate changes by their marks. -/
 abbrev tuple {n r : ℕ} (f : Changes n r) := fun (j : Marks r) x => side f x j
 
 /-- Only the distinguished member of the first-side tuple has to be affine.

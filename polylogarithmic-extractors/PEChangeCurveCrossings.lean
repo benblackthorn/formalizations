@@ -20,10 +20,13 @@ namespace Batch
 variable {q : Batch T I J X Y} {A : Finset X} {B : Finset Y} {w h v : ℕ}
 variable [Fintype I] [Fintype J] [LinearOrder I] [Nonempty X] [Nonempty Y]
 
+/-- Number of active candidates whose reported colors satisfy the pattern. -/
 @[expose] def count (q : Batch T I J X Y) (x : X) (y : Y) :=
   number (q.active x y) (q.reports x y)
+/-- Intercept multiplier allowing one group plus the active count divided by `w`. -/
 @[expose] def weight (q : Batch T I J X Y) (w : ℕ) (x : X) (y : Y) :=
   1 + ((q.active x y).card:ℝ)/w
+/-- Positive shortfall of accepted candidates colored `z` below the scaled uniform target. -/
 @[expose] def margin (q : Batch T I J X Y) (θ : ℝ) (z : Word d) (x : X) (y : Y) :=
   pos (θ*(q.count x y * atom d) -
     number (q.active x y) (fun i => q.reports x y i ∧ q.colors x y i = z))
@@ -73,6 +76,7 @@ open Hybrid Blocks
 variable {q : Trial}
 variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 
+/-- Test the active slots of each bucket for the prescribed report colors. -/
 @[expose] def family (q : Trial) (j : q.Label) (s : q.Name)
     (p : q.Slots j s) (β : q.Reports j) :
     Color.Batch q.T (Fin q.R) (q.Sites j) (q.Bucket j s) q.X where
@@ -131,6 +135,7 @@ open Hybrid Blocks
 variable {q : Trial}
 variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 
+/-- Index the second original by `none` and each reported site by slot and index. -/
 abbrev Partners (q : Trial) (j : q.Label) := Option (Bool × q.Sites j)
 
 theorem partners (q : Trial) (j : q.Label) :
@@ -140,6 +145,7 @@ theorem partners (q : Trial) (j : q.Label) :
 
 variable (p : q.Slots j s) (i k : Fin q.R)
 
+/-- Compare the first slot’s name while testing the second slot and both report lists. -/
 @[expose] def pair (P : Word q.d → Prop) :
     Chart q.S (q.Partners j) (q.Bucket j s) q.X where
   l b := q.l (p.slot i b)
@@ -151,14 +157,17 @@ variable (p : q.Slots j s) (i k : Fin q.R)
   tag o := o.elim P (fun z a => q.parse a = (q.entry j z.2).1)
   target z := q.parse z = s
 
+/-- No reported substitution of `x'` hits the original sum formed with `x`. -/
 @[expose] def noncross (q : Trial) (j : q.Label) (x x' y : q.X) :=
   ∀ a : q.Sites j, q.changed a.val x' y ≠ q.source x y
 
+/-- Distinct filled slots with correct markers and no reported substitution from `k` hitting `i`. -/
 @[expose] def safe (b : q.Bucket j s) (y : q.X) :=
   (p.filled i b ∧ p.filled k b ∧ i ≠ k) ∧
     q.marks j (p.slot i b) y ∧ q.marks j (p.slot k b) y ∧
     q.noncross j (p.slot i b) (p.slot k b) y
 
+/-- Require each reported color from `β` and leave the second original unrestricted. -/
 @[expose] def tone (β : q.Reports j) (o : q.Partners j) (z : Word q.e) :=
   o.elim True (fun u => z = β u.2)
 
@@ -186,16 +195,20 @@ variable {q : Trial}
 variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 variable (p : q.Slots j s) (i k : Fin q.R)
 
+/-- The slot is occupied and its decoded candidate agrees with the specified row. -/
 @[expose] def keep (q : Trial) (j : q.Label) (s : q.Name) (p : q.Slots j s)
     (β : q.Reports j) (i : Fin q.R) (b : q.Bucket j s) (y : q.X) :=
   p.filled i b ∧ q.matchesRow j β (p.slot i b) y
 
+/-- Indicator of name `s` at the original sum minus its reference probability. -/
 @[expose] def centered (q : Trial) (s : q.Name) (x y : q.X) :=
   hit (fun a => a = s) (q.actual x y) - q.prob s
 
+/-- Centered name indicator restricted to occupied slots matching the row. -/
 @[expose] def term (β : q.Reports j) (b : q.Bucket j s) (y : q.X) :=
   if q.keep j s p β i b y then q.centered s (p.slot i b) y else 0
 
+/-- The slots differ and no reported substitution from `k` hits the original at `i`. -/
 @[expose] def clean (b : q.Bucket j s) (y : q.X) :=
   i ≠ k ∧ q.noncross j (p.slot i b) (p.slot k b) y
 
@@ -305,6 +318,7 @@ theorem score_eq (P : Word q.d → Prop) (β : q.Reports j) (b : q.Bucket j s) (
   rintro ⟨⟨d,n⟩,⟨i,⟨a,l,u⟩,r⟩,⟨k,⟨b,m,v⟩,s⟩,h⟩
   exact ⟨⟨a,b⟩,⟨⟨i,k,d⟩,l,m,n⟩,⟨h,u,v⟩,r,s⟩
 
+/-- Product of the row’s centered contributions, restricted to clean ordered pairs. -/
 @[expose] def product (β : q.Reports j) (b : q.Bucket j s) (y : q.X) :=
   if clean p i k b y then term p i β b y * term p k β b y else 0
 
@@ -365,6 +379,7 @@ theorem term_bound (β : q.Reports j) : |term p i β b y| ≤ 1 := by
     constructor <;> linarith
   simp
 
+/-- Occupied slots equal to `k` or hit by a reported substitution of `k`. -/
 @[expose] def conflicts (p : q.Slots j s) (k : Fin q.R) (b : q.Bucket j s) (y : q.X) :=
   univ.filter (fun i => p.filled i b ∧ ¬clean p i k b y)
 

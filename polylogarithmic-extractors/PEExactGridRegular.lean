@@ -110,11 +110,13 @@ variable {R I X Y : Type} [LinearOrder R] [Fintype R] [Fintype X] [Fintype Y]
   {word : R → I} {row : R → Cuts.State (deg j)} {F : X → I → Word n}
   {L : Y → I → Word n} {S : Finset R} {x : X} {y : Y}
 
+/-- Some `nice` sample gives sparse scans in at least `m` rows under some schedule. -/
 @[expose] def poorSample (P : FoldLayout j e f l) (p : X → ℝ) (F : X → I → Word n)
     (word : R → I) (row : R → Cuts.State (deg j)) (S : Finset R) (m : ℕ) (x : X) :=
   ∃ ω, nice S (deg j) ω ∧ tooMany S m
     (sparse (scan (checks P word row F p) x) (2*exceptions (deg j))) ω
 
+/-- Every subfamily of `S` has all cell readings outside its panel-dependent bins. -/
 @[expose] def missedCells (mul : Word f → Word f → Word f)
     (c : Word (e/2) → Word e → Word f) (π : Word f →ₗ[𝔽] Word d)
     (P : FoldLayout j e f l) (tag : GridIndex (deg j) ↪ Word (e/2))
@@ -161,6 +163,7 @@ namespace PolylogExtractors.Mosaic
 local notation "𝔽" => ZMod 2
 variable {I J B K X Y : Type} [Field K] [Algebra 𝔽 K] [Fintype B] {d e f l : ℕ}
 
+/-- Bits for one address and `l` pairs of data words. -/
 @[expose] def siteBits (e f l : ℕ) := e + 2*f*l
 
 theorem site_card (e f l : ℕ) : Fintype.card (Site e f l) = 2^siteBits e f l := by
@@ -173,6 +176,7 @@ theorem panel_card [DecidableEq B] (e f l : ℕ) :
     Fintype.card (B → Site e f l) = 2^(Fintype.card B * siteBits e f l) := by
   rw [Fintype.card_fun,site_card,← pow_mul,mul_comm]
 
+/-- Cell tests on mixed outputs, sharing each side's panel across the row. -/
 @[expose] def Mixer.readout (M : Mixer I J B K e f l d) (hit : I → J → Word d → Prop)
     (x : X → Slot I J B → Site e f l) (y : Y → Slot I J B → Site e f l) :
     Readout I J X Y (B → Site e f l) (Site e f l) where
@@ -200,14 +204,17 @@ local notation "𝔽" => ZMod 2
 variable {I J B K X Y U : Type} [Field K] [Algebra 𝔽 K] [Fintype B]
   {d e f l : ℕ}
 
+/-- Linear projection to the mixing field followed by binary encoding. -/
 @[expose] def Mixer.window (M : Mixer I J B K e f l d) : Word f →ₗ[𝔽] Word d :=
   M.enc.toLinearMap.comp M.π
 
+/-- Encoded contribution of the paired panels to the mixed cell `(i,j)`. -/
 @[expose] def Mixer.shift (M : Mixer I J B K e f l d) (i : I) (j : J)
     (a b : B → Site e f l) : Word d :=
   M.enc (∑ h, M.A j h * M.π
     (taggedProduct M.mul M.coeff (M.tag ⟨i,.inr h⟩) (a h + b h)))
 
+/-- Words satisfying `P` after translation by `z`. -/
 @[expose] def shifted (P : Word d → Prop) (z : Word d) : Finset (Word d) :=
   (univ.filter P).map (Equiv.addRight z).symm.toEmbedding
 
@@ -215,17 +222,18 @@ theorem shifted_mem (P : Word d → Prop) (z w : Word d) : w ∈ shifted P z ↔
   simp only [shifted,mem_map_equiv,Equiv.symm_symm,mem_filter,mem_univ,true_and]
   rfl
 
-/-- Cell names can have any linear order; their row and column projections
-are used only to choose the original label maps and tags. -/
+/-- A bijection with `S × J` assigns each cell its row and column. -/
 @[expose] def cellSlot {S : Finset I} (B : Type) (o : U ≃ S × J) : U ↪ Slot I J B :=
   ⟨fun u => ⟨(o u).1.val,.inl (o u).2⟩, by
     intro u v h
     exact o.injective (Prod.ext (Subtype.ext (congrArg Sigma.fst h))
       (Sum.inl.inj (congrArg (fun k : Slot I J B => k.2) h)))⟩
 
+/-- Panel sites of the input restricted to rows in `S`. -/
 @[expose] def panels (S : Finset I) (x : X → Slot I J B → Site e f l)
     (u : X) (i : S) (b : B) : Site e f l := x u ⟨i.val,.inr b⟩
 
+/-- Cell labels in the order specified by the enumeration `o`. -/
 @[expose] def cells {S : Finset I} (o : U ≃ S × J)
     (x : X → Slot I J B → Site e f l) (u : X) (v : U) : Site e f l := x u (cellSlot B o v)
 
@@ -259,12 +267,14 @@ open Classical Finset
 namespace PolylogExtractors.Mosaic.Joint
 open Tower
 
+/-- Square grid mixer with `a`-bit indices and `3 * a`-bit outputs. -/
 abbrev Engine (K : Type) [Field K] [Algebra (ZMod 2) K] (a e f l : ℕ) :=
   Mixer (Cuts.State a) (Cuts.State a) (BundleIndex a) K e f l (3*a)
 
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K]
   {j e f l n s a : ℕ}
 
+/-- Cell acceptance sets translated back by the contributions of both panels. -/
 @[expose] def bins (M : Engine K (deg j) e f l) (s : ℕ) (row : R → Cuts.State (deg j))
     (U : Finset R) : Bins U j e f l (3*deg j) :=
   fun u v i =>
@@ -305,6 +315,7 @@ section
 
 namespace PolylogExtractors.Mosaic
 
+/-- Combined allowance for exceptions from the two marginal tests. -/
 @[expose] def missed (a : ℕ) := exceptions a + exceptions a
 
 variable {a n H s : ℕ} {μ π : ℝ}
@@ -390,8 +401,8 @@ theorem regular_weaker [Fintype I] (hp : ∀ x, 0 ≤ p x)
     (addr : ∀ i x y, a' i x = a' i y ↔ a i x = a i y)
     (data : ∀ i x y, d' i x = d' i y ↔ d i x = d i y)
     (ha : ca ≤ u) (hd : cd ≤ v) (B t : ℕ) :
-    wt p (univ.filter fun x => ¬history_regular (markTest p a' d' u v) B t x) ≤
-      wt p (univ.filter fun x => ¬history_regular (markTest p a d ca cd) B t x) := by
+    wt p (univ.filter fun x => ¬historyRegular (markTest p a' d' u v) B t x) ≤
+      wt p (univ.filter fun x => ¬historyRegular (markTest p a d ca cd) B t x) := by
   refine up hp fun x hx => mem_filter.mpr ⟨mem_univ _,fun good => (mem_filter.mp hx).2 ?_⟩
   intro T ht
   refine le_trans (card_le_card ?_) (good T ht)

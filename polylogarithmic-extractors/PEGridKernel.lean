@@ -270,8 +270,7 @@ theorem row_scalars (enc : K ≃ₗ[𝔽] Word d) {r : Row J d} (hr : r ≠ 0) :
   rw [← eq, show pick j = j from ite_eq_left hj, Fourier.swap]
   rfl
 
-/-- Pull a nonzero scalar multiple of the dual functional back
-through the output window. -/
+/-- Pull back the functional `x ↦ τ (z * x)` through the output window. -/
 @[expose] def form (τ : K →ₗ[𝔽] 𝔽) (π : Word f →ₗ[𝔽] K) (z : K) :
     Word f →ₗ[𝔽] 𝔽 :=
   (AddMonoidHom.mk' (fun x => τ (z * π x)) (by

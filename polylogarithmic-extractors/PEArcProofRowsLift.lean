@@ -19,6 +19,7 @@ variable {L n r b : ℕ}
 @[expose] def tag (j : Fin L) (x : Word n) : Word (n + Nat.clog 2 L) :=
   Fin.append x (Place.word (Nat.clog 2 L) j.val)
 
+/-- Append zeros so addition preserves the other summand’s row tag. -/
 @[expose] def pad (L : ℕ) (x : Word n) : Word (n + Nat.clog 2 L) := Fin.append x 0
 
 theorem tag_add (j : Fin L) (x y : Word n) : tag j x + pad L y = tag j (x+y) := by
@@ -40,9 +41,11 @@ theorem tag_inj {j u : Fin L} {x y : Word n} (h : tag j x = tag u y) :
 
 variable (e : Marks b ≃ Fin L × Marks r)
 
+/-- Attach the row index to each original or substituted left input. -/
 @[expose] def left (f : Changes n r) (x : Word n) : Bundle b (n + Nat.clog 2 L) :=
   fun i => tag (e i).1 (side f x (e i).2)
 
+/-- Repeat each right input across rows with zeros in the tag positions. -/
 @[expose] def right (g : Changes n r) (y : Word n) : Bundle b (n + Nat.clog 2 L) :=
   fun i => pad L (side g y (e i).2)
 
@@ -74,13 +77,16 @@ open Compression Finset
 
 variable {r b d L : ℕ} (e : Marks b ≃ Fin L × Marks r)
 
+/-- Sum the answers across rows separately for each original or rival position. -/
 @[expose] def collapse (u : Bundle b d) : Bundle r d :=
   fun i => ∑ v, u (e.symm (v,i))
 
+/-- Insert the distinguished answer at `none` alongside the rival answers. -/
 @[expose] def restore (u : Fin b → Word d) (z : Word d) : Bundle b d
   | none => z
   | some j => u j
 
+/-- Apply the original comparison event to the column sums of the restored bundle. -/
 @[expose] def liftEvent (T : Event r d) : Event b d :=
   fun u z => T (fun i => collapse e (restore u z) (some i)) (collapse e (restore u z) none)
 

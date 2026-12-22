@@ -65,74 +65,119 @@ namespace PolylogExtractors.ChangeCurve
 
 open Hybrid Blocks
 
+/-- Two source tables, substitutions and observation with separate seeds for names and colors. -/
 structure Trial where
+  /-- Bit length of each summed argument supplied to the seeds. -/
   n : ℕ
+  /-- Number of index bits for each of the two source tables. -/
   k : ℕ
+  /-- Number of substitutions, including those that may leave the sum unchanged. -/
   t : ℕ
+  /-- Width of the joint observation on the original indices. -/
   u : ℕ
+  /-- Log rank parameter for predicting the signs of observation levels. -/
   ρ : ℕ
+  /-- Width of the first seed word before parsing. -/
   d : ℕ
+  /-- Number of color bits produced at each argument. -/
   e : ℕ
+  /-- Number of available names for indexing the hash family. -/
   D : ℕ
+  /-- Output width of a hash selected by a name. -/
   m : ℕ
+  /-- Number of candidate slots available in each bucket. -/
   R : ℕ
+  /-- First seed generator whose output determines the hash index. -/
   S : Wheel n d
+  /-- Second seed generator assigning colors to original and substituted arguments. -/
   T : Wheel n e
+  /-- Parse a raw word from the first generator into a hash index. -/
   parse : Word d → Fin D
+  /-- Family of hashes from `n` bits to `m` bits indexed by the selected name. -/
   H : Fin D → Word n → Word m
+  /-- Left summand indexed by the first source word. -/
   l : Word k → Word n
+  /-- Right summand indexed by the second source word. -/
   r : Word k → Word n
+  /-- Left summand after each substitution, indexed by the original first word. -/
   f : Fin t → Word k → Word n
+  /-- Right summand after each substitution, indexed by the original second word. -/
   g : Fin t → Word k → Word n
+  /-- Joint information disclosed about the original pair of source indices. -/
   obs : Word k → Word k → Word u
 
 namespace Trial
 
+/-- Common index space for the two source tables. -/
 abbrev X (q : Trial) := Word q.k
+/-- Finite alphabet of indices selecting the hash function. -/
 abbrev Name (q : Trial) := Fin q.D
+/-- A name paired with the corresponding hash output. -/
 abbrev Cell (q : Trial) := q.Name × Word q.m
+/-- Observation and reported cells, with `none` marking each unchanged argument. -/
 abbrev Label (q : Trial) := Word q.u × (Fin q.t → Option q.Cell)
+/-- Report indices carrying a cell in the specified label. -/
 abbrev Sites (q : Trial) (j : q.Label) := {i // (j.2 i).isSome}
+/-- One color for each report whose argument changed. -/
 abbrev Reports (q : Trial) (j : q.Label) := q.Sites j → Word q.e
+/-- A label together with colors at its unmarked report indices. -/
 abbrev Row (q : Trial) := Σ j, q.Reports j
 
+/-- Extract the reported name and hash at a site carrying a cell. -/
 @[expose] def entry (q : Trial) (j : q.Label) (i : q.Sites j) : q.Cell :=
   (j.2 i.val).get i.property
 
+/-- Original sum of the two indexed summands. -/
 @[expose] def source (q : Trial) (x y : q.X) := q.l x + q.r y
+/-- Sum of the substituted summands for change `i`. -/
 @[expose] def changed (q : Trial) (i : Fin q.t) (x y : q.X) := q.f i x + q.g i y
+/-- Name parsed from the first generator’s output at a given argument. -/
 @[expose] def seed (q : Trial) (z : Word q.n) : q.Name := q.parse (q.S.G z)
+/-- Probability of name `s` when the raw seed word is uniform. -/
 @[expose] def prob (q : Trial) (s : q.Name) := avg (hit (fun z => q.parse z = s))
+/-- Name selected from the original sum of the two inputs. -/
 @[expose] def actual (q : Trial) (x y : q.X) := q.seed (q.source x y)
+/-- Hash the original left summand under the prescribed name. -/
 @[expose] def hash (q : Trial) (s : q.Name) (x : q.X) := q.H s (q.l x)
 
+/-- At every unmarked site the reported name yields the prescribed substituted hash. -/
 @[expose] def compatible (q : Trial) (j : q.Label) (x : q.X) :=
   ∀ i : q.Sites j, q.H (q.entry j i).1 (q.f i.val x) = (q.entry j i).2
 
+/-- First indices satisfying the hash constraints of all reported cells. -/
 @[expose] def candidates (q : Trial) (j : q.Label) :=
   univ.filter (q.compatible j)
 
+/-- A hash value and a block index within its candidate fiber. -/
 abbrev Bucket (q : Trial) (j : q.Label) (s : q.Name) :=
   Column (q.candidates j) (q.hash s) q.R
 
+/-- Packing of candidates into hash buckets with injective decoding at each slot. -/
 abbrev Slots (q : Trial) (j : q.Label) (s : q.Name) :=
   Pack (q.candidates j) (q.hash s) q.R
 
+/-- The proposed original name differs from every reported name. -/
 @[expose] def clear (q : Trial) (j : q.Label) (s : q.Name) :=
   ∀ i : q.Sites j, s ≠ (q.entry j i).1
 
+/-- Equality markers occur exactly at substitutions preserving the original sum. -/
 @[expose] def marks (q : Trial) (j : q.Label) (x y : q.X) :=
   ∀ i, (j.2 i = none ↔ q.changed i x y = q.source x y)
 
+/-- Each unmarked substitution produces the first-seed name specified by the label. -/
 @[expose] def names (q : Trial) (j : q.Label) (x y : q.X) :=
   ∀ i : q.Sites j, q.seed (q.changed i.val x y) = (q.entry j i).1
 
+/-- The observation, equality markers and reported names agree with the label. -/
 @[expose] def agrees (q : Trial) (j : q.Label) (x y : q.X) :=
   q.obs x y = j.1 ∧ q.marks j x y ∧ q.names j x y
 
+/-- Colors computed at the substituted arguments indexed by the label’s sites. -/
 @[expose] def tones (q : Trial) (j : q.Label) (x y : q.X) : q.Reports j :=
   fun i => q.T.G (q.changed i.val x y)
 
+/-- Require agreement on observations, markers, names and colors, leaving hash checks to
+`compatible`. -/
 @[expose] def matchesRow (q : Trial) (j : q.Label) (β : q.Reports j) (x y : q.X) :=
   q.agrees j x y ∧ q.tones j x y = β
 
@@ -159,6 +204,7 @@ theorem scale_rank (A : CM n) (c : ℂ) : (c • A).rank ≤ A.rank := by
   · simp [h]
   exact (Matrix.rank_smul_of_mem_nonZeroDivisors A (mem_nonZeroDivisors_of_ne_zero h)).le
 
+/-- Correction from the sign of `B` to that of `C` on event `P`. -/
 @[expose] def delta (B C P : Word n → Word n → Prop) : Table n :=
   fun x y => if P x y then Test C x y - Test B x y else 0
 
@@ -212,7 +258,9 @@ variable {n h k v d : ℕ} {P : Word n → Word n → Prop}
 
 variable {I : Type} [Fintype I]
 
+/-- Convert sign entries to indicator entries by adding one and halving. -/
 @[expose] def bit (A : CM n) := (2:ℂ)⁻¹ • (A + Matrix.of (fun _ _ => 1))
+/-- Multiply the indicator matrices entrywise and convert back to conjunction signs. -/
 @[expose] def meet (A : I → CM n) : CM n :=
   (2:ℂ) • Matrix.of (fun x y => ∏ i, bit (A i) x y) + Matrix.of (fun _ _ => -1)
 
@@ -315,6 +363,7 @@ variable {X Y I U W : Type} {k n m d r t s j : ℕ} {p : Seed}
 open Predict
 variable {A B : X → Y → Prop} {v u h m' : ℕ}
 
+/-- Separate pullbacks to `n`-bit words have probabilistic rank ≤ `2^v` at error `1/2^h`. -/
 @[expose] def Fine (n : ℕ) (A : X → Y → Prop) (h v : ℕ) :=
   ∀ (σ : Word n → X) (τ : Word n → Y),
     WalshRank.PRank (Predict.Test (fun x y => A (σ x) (τ y))) (2^v) ((2:ℝ)^h)⁻¹
@@ -415,6 +464,7 @@ namespace PolylogExtractors.ChangeCurve.Hybrid
 variable {X Y I U W : Type} {k n m d r t s j : ℕ} {p : Seed}
 variable {A B : X → Y → Prop} {h v w : ℕ}
 
+/-- Log rank allowance for conjoining two tests given two extra precision bits. -/
 @[expose] def join (v w : ℕ) := (v+w+1)*2+1
 
 theorem Fine.and (a : Fine n A (h+2) v) (b : Fine n B (h+2) w) :
@@ -575,6 +625,7 @@ theorem small.capped (h : small (k+j) f A R) :
   exact_mod_cast Nat.le_of_mul_le_mul_left
     (e.trans (le_of_not_ge a)) (by positivity : 0 < 2^j)
 
+/-- Rectangle error budget combining an area term with costs proportional to both side lengths. -/
 @[expose] def fee (δ L : ℝ) (A : Finset X) (B : Finset Y) :=
   A.card * B.card * δ + (A.card+B.card)*L
 
@@ -625,6 +676,7 @@ namespace PolylogExtractors.ChangeCurve.Hybrid
 
 variable {X Y I U W : Type} {k n m d r t s j : ℕ} {p : Seed}
 
+/-- The endpoint map is constant throughout the chosen subset. -/
 @[expose] def Fixed (A : Finset X) (f : X → Word n) := ∃ z, ∀ x ∈ A, f x = z
 
 theorem remove_both (A : Finset X) (B : Finset Y) (F : X → Y → ℝ)
@@ -671,9 +723,11 @@ variable {X Y I : Type} {n d e v r j : ℕ} {S : Wheel n d} {T : Wheel n e}
 
 variable {i : I}
 
+/-- Site `i` has an argument distinct from every argument indexed by `E`. -/
 @[expose] def alone (q : Chart S I X Y) (i : I) (E : Finset I) (x : X) (y : Y) :=
   ∀ j ∈ E, q.atSite i x y ≠ q.atSite j x y
 
+/-- Color indicator centered at its uniform mean on `C` with retained tests imposed. -/
 @[expose] def fluctuation (q : Chart S I X Y) (T : Wheel n e) (i : I)
     (E : Finset I) (b : I → Word e → Prop) (C : X → Y → Prop) (x : X) (y : Y) :=
   if C x y ∧ q.colors T E b x y then
@@ -724,6 +778,7 @@ variable {X Y I : Type} {n d e v r j : ℕ} {S : Wheel n d} {T : Wheel n e}
 
 variable [LinearOrder I] {i : I}
 
+/-- Site `j` matches `i` and no earlier member of `E` does. -/
 @[expose] def covers (q : Chart S I X Y) (i j : I) (E : Finset I) (x : X) (y : Y) :=
   q.atSite i x y = q.atSite j x y ∧
     ∀ t ∈ E, t < j → q.atSite i x y ≠ q.atSite t x y
@@ -742,6 +797,7 @@ theorem unique_cover {x : X} {y : Y} {u w : I}
     (hu : u ∈ E) (hw : w ∈ E) (a : q.covers i u E x y) (b : q.covers i w E x y) : u = w :=
   le_antisymm (le_of_not_gt (fun e => a.2 w hw e b.1)) (le_of_not_gt (fun e => b.2 u hu e a.1))
 
+/-- Impose the color test at `i` also at the coincident site `j`. -/
 @[expose] def merge (b : I → Word e → Prop) (i j t : I) (w : Word e) :=
   b t w ∧ (t = j → b i w)
 
@@ -783,6 +839,7 @@ namespace PolylogExtractors.ChangeCurve.Hybrid.Chart
 variable {X Y I : Type} {n d e v r j : ℕ} {S : Wheel n d} {T : Wheel n e}
   {A : Finset X} {B : Finset Y} {q : Chart S I X Y} {D : X → Y → Prop} {E : Finset I}
 
+/-- Log rank allowance for testing isolation or the first matching site. -/
 @[expose] def clause (r : ℕ) := both 7 (price r 7)
 theorem clause_basic (r : ℕ) : 7 ≤ clause r := by unfold clause both price; omega
 
@@ -807,6 +864,7 @@ theorem covers_easy [LinearOrder I] (q : Chart S I X Y) (i j : I) (s : E.card �
   · simpa [h] using (q.pair_easy i u).neg
   simpa [h] using Easy.constant (X := X) (Y := Y) (n := n) True 7
 
+/-- Log rank bound after appending successive collision tests to a predicate of cost `v`. -/
 @[expose] def charge (r v : ℕ) : ℕ → ℕ
   | 0 => v
   | j+1 => both (charge r v j) (clause r)
@@ -837,9 +895,11 @@ namespace PolylogExtractors.ChangeCurve.Hybrid.Chart
 variable {X Y I : Type} {n d e v r j : ℕ} {S : Wheel n d} {T : Wheel n e}
   {A : Finset X} {B : Finset Y} {q : Chart S I X Y} {D : X → Y → Prop} {E : Finset I}
 
+/-- Optionally test the first seed at the original sum against the target. -/
 @[expose] def extra (q : Chart S I X Y) (z : Bool) (x : X) (y : Y) :=
   if z then q.target (S.G (q.origin x y)) else True
 
+/-- Combine context, auxiliary event, site conditions and the optional original target test. -/
 @[expose] def joint (q : Chart S I X Y) (D : X → Y → Prop) (z : Bool)
     (x : X) (y : Y) :=
   q.context x y ∧ D x y ∧ q.core x y ∧ q.extra z x y
@@ -891,11 +951,14 @@ namespace PolylogExtractors.ChangeCurve.Hybrid.Chart
 variable {X Y I : Type} {n d e v r j : ℕ} {S : Wheel n d} {T : Wheel n e}
   {A : Finset X} {B : Finset Y} {q : Chart S I X Y} {D : X → Y → Prop} {E : Finset I}
 
+/-- Log rank budget for collision conditions, site predicates and the original target during
+coloring. -/
 @[expose] def rankPrice (r v w : ℕ) :=
   both (charge r v r) (both (price r w) w)
 
 variable [Fintype I] {w : ℕ}
 
+/-- Injective original summands, site limits and rank hypotheses for both seed comparisons. -/
 structure Budget (q : Chart S I X Y) (T : Wheel n e) (r v w : ℕ) : Prop where
   left : Function.Injective q.l
   right : Function.Injective q.r
@@ -1081,9 +1144,11 @@ namespace PolylogExtractors.ChangeCurve.Hybrid.Chart
 variable {X Y I : Type} {n d e v r j : ℕ} {S : Wheel n d} {T : Wheel n e}
   {A : Finset X} {B : Finset Y} {q : Chart S I X Y} {D : X → Y → Prop} {E : Finset I}
 
+/-- Coefficient of rectangle area after retaining `j` color constraints. -/
 @[expose] def discrepancy (S : Wheel n d) (T : Wheel n e) (r j : ℕ) : ℝ :=
   ((r:ℝ)+4)^j * (2*S.ε+4*T.ε)
 
+/-- Coefficient of the sum of side lengths after `j` color constraints. -/
 @[expose] def rent (S : Wheel n d) (T : Wheel n e) (r j : ℕ) : ℝ :=
   (((r:ℝ)+4)*2^(T.k+S.a))^j * 2^S.k
 
@@ -1139,8 +1204,11 @@ namespace PolylogExtractors.ChangeCurve.Hybrid.Chart
 variable {X Y I : Type} {n d e v r j : ℕ} {S : Wheel n d} {T : Wheel n e}
   {A : Finset X} {B : Finset Y} {q : Chart S I X Y} {D : X → Y → Prop} {E : Finset I}
 
+/-- Worst amplification from at most `r` successive color comparisons. -/
 @[expose] def factor (r : ℕ) : ℝ := ((r:ℝ)+4)^r
+/-- Normalized first-seed error allowance after retaining up to `r` colors. -/
 @[expose] def error (r : ℕ) (S : Wheel n d) := 8*factor r*S.ε
+/-- Logarithmic size required on each side to absorb the additive comparison costs. -/
 @[expose] def space (r : ℕ) (S : Wheel n d) (T : Wheel n e) :=
   S.k + r*(T.k+S.a) + S.a
 

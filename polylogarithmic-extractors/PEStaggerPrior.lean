@@ -146,6 +146,8 @@ variable {α β : Type} [Fintype α] [Fintype β] {n s m k : ℕ} {δ : ℝ}
 @[expose] def test (E : Word s → α → Word m) (T : Word s → Word m → ℝ) (x : α) :=
   avg fun r => T r (E r x) - avg (T r)
 
+/-- At min-entropy `k` or higher, each `[0,1]` test seeing the seed has mean advantage at most
+`δ` over uniform. -/
 @[expose] def Tested (E : Word s → α → Word m) (k : ℕ) (δ : ℝ) : Prop :=
   ∀ (p : Law α), Source p.mass k →
     ∀ T : Word s → Word m → ℝ, (∀ r z, 0 ≤ T r z ∧ T r z ≤ 1) →
@@ -348,7 +350,7 @@ end PolylogExtractors.Stagger.Info
 
 end
 
-/-! ## Truncation at a known random position -/
+/-! ## Conditional information given previous letters -/
 
 section
 
@@ -403,7 +405,7 @@ theorem prior_eq (X : Ω → ι → α) (W : Ω → β) (i : ι) (x y : Ω) :
 @[expose] def info (X : Ω → ι → α) (W : Ω → β) (i : ι) :=
   surprise p (fun x => X x i) (prior X W i)
 
-/-- Entropy of the row as the sum of successive surprises. -/
+/-- Row entropy given `W` is the sum of the expected successive surprises. -/
 theorem info_sum (X : Ω → ι → α) (W : Ω → β) :
     ∑ i, mean p (info p X W i) = givenH p X W := by
   simp only [info, mean_surprise, prior]

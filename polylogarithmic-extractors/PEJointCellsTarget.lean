@@ -63,8 +63,8 @@ namespace PolylogExtractors
 @[expose] def AffineWord {n l : ℕ} (f : Word n → Word l) : Prop :=
   ∃ (L : Word n →ₗ[ZMod 2] Word l) (c : Word l), ∀ z, f z = L z + c
 
-/-- Probability of an accepted test under a two-sided product law.
-    The test is allowed to see the numerical seed. -/
+/-- For every source of min-entropy at least `h`, the output is within `2^(-a)` of
+    uniform even with the seed retained. -/
 @[expose] def uniformError {k p d : ℕ} (E : Word d → Word k → Word p) (h a : ℕ) : Prop :=
   ∀ μ : Word k → ℝ, Source μ h →
     distance (fair d) μ (fun _ _ => 1) (fun s _ => s) E ≤ 1/(2:ℝ)^a
@@ -90,8 +90,8 @@ section
 open Classical
 namespace PolylogExtractors.JointCells
 
+/-- Upper bound 2^(u+r) on the target mean of any cell. -/
 abbrev M (p : CellCase) : ℝ := 2^(p.u+p.r)
-variable {p : CellCase} {m : Mode}
 
 end PolylogExtractors.JointCells
 
@@ -223,7 +223,7 @@ theorem positive {a : X → ℝ} (h : ∑ x, a x = 0) :
     · rw [pos, max_eq_left hr, abs_of_nonneg hr]; ring
   simp only [e, ← sum_div, sum_add_distrib, h, zero_add]
 
-/-- Mass at a specific observable value and output. -/
+/-- Weighted mass at `r, z` minus the mass obtained by replacing the output by a uniform word. -/
 @[expose] def gap (p : X → ℝ) (q : Y → ℝ) (w : X → Y → ℝ) (keep : X → Y → R)
     (out : X → Y → Word m) (r : R) (z : Word m) : ℝ :=
   ∑ x, ∑ y, if keep x y = r then p x * q y * w x y *
@@ -304,10 +304,12 @@ namespace PolylogExtractors.JointCells
 
 variable {p : CellCase} {m : Mode}
 
+/-- Number of support pairs with the prescribed disclosure tag and observation. -/
 @[expose] def mass (A : Obs p) (r : p.Row m) : ℝ :=
   ∑ x : Word p.k₁, ∑ y : Word p.k₂,
     if p.tag m y = r.1 ∧ A x y = r.2 then 1 else 0
 
+/-- Target count per output obtained by rescaling the row mass. -/
 @[expose] def mean (A : Obs p) (r : p.Row m) : ℝ := M p * mass A r / 2^(p.available m)
 
 theorem target_eq (A : Obs p) (z : p.Trial m) : CellTable.target p m A z = mean A z.1 := by

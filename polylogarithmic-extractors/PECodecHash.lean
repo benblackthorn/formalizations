@@ -62,14 +62,17 @@ namespace Machine
 variable {p : Format} {B : Machine p} {h v m l k : ℕ} {μ ν : p.State → ℝ}
 
 variable {T : Type} [Fintype T] {c : ℕ} {H : p.State → p.State → T}
+/-- A real-valued test of a seed and two local states. -/
 abbrev Probe (p : Format) := Word p.d → p.State → p.State → ℝ
 
+/-- On each transcript fiber one side and the seed determine the test in `[0,1]`. -/
 @[expose] def Local (H : p.State → p.State → T) (F : Probe p) :=
   ∀ t, (∃ u : Word p.d → p.State → ℝ, (∀ s, unitTest (u s)) ∧
           ∀ x y, H x y = t → ∀ s, F s x y = u s x) ∨
         ∃ u : Word p.d → p.State → ℝ, (∀ s, unitTest (u s)) ∧
           ∀ x y, H x y = t → ∀ s, F s x y = u s y
 
+/-- Average the probe over seeds with weight one minus the fixed-seed decoding density. -/
 @[expose] def abridged (B : Machine p) (z : Word p.m) (F : Probe p) (x y : p.State) :=
   avg fun s => (1-B.density z s x y) * F s x y
 
@@ -82,6 +85,7 @@ theorem Local.unit {F : Probe p} (d : Local (p := p) H F)
   rw [b x y rfl]
   exact a _ _
 
+/-- Permutation matching each left response to the unique right response decoding to z. -/
 @[expose] def graph (B : Machine p) (z : Word p.m) : p.Response ≃ p.Response :=
   Equiv.ofBijective _ (B.permutes z)
 
@@ -116,6 +120,7 @@ variable {p : Format} {B : Machine p} {h v m l k : ℕ} {μ ν : p.State → ℝ
 
 variable {T : Type} [Fintype T] {c : ℕ} {H : p.State → p.State → T} {F : Probe p}
 
+/-- Expectation under two independent uniformly sampled states. -/
 abbrev independent (p : Format) := mean (dice p.State) (dice p.State)
 
 theorem split_abridged (B : Machine p) (z : Word p.m) (μ ν : p.State → ℝ) (F : Probe p) :
@@ -169,7 +174,9 @@ variable {p : Format} {B : Machine p} {h v m l k : ℕ} {μ ν : p.State → ℝ
 
 variable {T : Type} [Fintype T] {c : ℕ} {H : p.State → p.State → T} {F : Probe p}
 
+/-- Expected probe on two independent uniform states and a fresh uniform key. -/
 @[expose] def baseProbe (F : Probe p) := avg fun s => independent p (F s)
+/-- Average over uniform seeds and state pairs conditioned to decode z at each seed. -/
 @[expose] def Regular.probe (d : B.Regular) (z : Word p.m) (F : Probe p) :=
   avg fun s => d.ideal z s (F s)
 
@@ -201,6 +208,7 @@ theorem Regular.flip (d : B.Regular) (z : Word p.m) (F : Probe p) :
   rw [Mean.sub,Mean.const a a,d.subtract,d.ideal_scalar]
   ring
 
+/-- Local probes with m-bit budgets distinguish ideal and independent samples by at most δ. -/
 @[expose] def Views (d : B.Regular) (m : ℕ) (δ : ℝ) :=
   ∀ {T : Type} [Fintype T] {H : p.State → p.State → T} {F : Probe p},
     Budget H m m → Local (p := p) H F → ∀ z,
@@ -234,6 +242,7 @@ open Boxes
 variable {X Y T : Type} [Fintype X] [Fintype Y] [Fintype T] [Nonempty X] [Nonempty Y]
   {a b : ℕ} {H : X → Y → T} {μ : X → ℝ} {ν : Y → ℝ}
 
+/-- Condition on S when its mass is positive, otherwise use the uniform law. -/
 @[expose] def inside (μ : X → ℝ) (S : Finset X) :=
   if 0 < wt μ S then Boxes.cond μ S else dice X
 
@@ -320,11 +329,13 @@ namespace Reject
 open Budget
 variable (B : Machine p)
 
+/-- Both index values computed at the same prescribed key. -/
 @[expose] def record (s : Word p.d) (x y : p.State) := (B.indexAt s x,B.indexAt s y)
 
 theorem seen (s : Word p.d) : Budget (record B s) p.r p.r :=
   Budget.local_words _ _
 
+/-- Condition the first state on compatibility with indices i,j, defaulting to uniform. -/
 @[expose] def localLaw (μ : p.State → ℝ) (s : Word p.d) (i j : Word p.r) :=
   inside μ (fibre (record B s) (i,j))
 
@@ -336,9 +347,12 @@ theorem reversed (ν : p.State → ℝ) (s : Word p.d) (i j : Word p.r) :
   simp only [row,fibre,mem_filter,mem_univ,true_and,record,Prod.mk.injEq]
   simp only [and_comm]
 
+/-- First `3h` bits of responses with mass above `2^(−2h)` under `localLaw` at indices `i,j`,
+padded with zeros as needed. -/
 @[expose] def palette (μ : p.State → ℝ) (h : ℕ) (s : Word p.d) (i j : Word p.r) :=
   (Net.heavy (localLaw B μ s i j) (2*h) (Separation.read B j)).image (window (3*h) 0)
 
+/-- Indicator that the proposed prefix matches a conditionally heavy response. -/
 @[expose] def marked (μ : p.State → ℝ) (h : ℕ) : Lens p (3*h) :=
   fun s i j P => if P ∈ palette B μ h s i j then 1 else 0
 
@@ -381,6 +395,7 @@ namespace Reject
 open Budget
 variable (B : Machine p)
 
+/-- Test whether the actual crossed response shares its prefix with a heavy response. -/
 @[expose] def alarm (μ : p.State → ℝ) (h : ℕ) (s : Word p.d) (x y : p.State) :=
   marked B μ h s (B.indexAt s x) (B.indexAt s y) (window (3*h) 0 (B.answerAt s x y))
 
@@ -436,6 +451,8 @@ namespace Reject
 open Budget
 variable (B : Machine p)
 
+/-- Acceptance indicator at prescribed indices restricted to pairs of conditionally light
+responses. -/
 @[expose] def unseen (μ ν : p.State → ℝ) (h : ℕ) (s : Word p.d) (i j : Word p.r)
     (x y : p.State) :=
   if x ∈ Heavy.rest (localLaw B μ s i j) (Separation.read B j) (2*h) ∧
@@ -443,6 +460,7 @@ variable (B : Machine p)
     B.pass (Separation.read B j x) (Separation.read B i y)
   else 0
 
+/-- Contribution from accepted light responses at the actual pair of seeded indices. -/
 @[expose] def residue (μ ν : p.State → ℝ) (h : ℕ) (s : Word p.d) (x y : p.State) :=
   unseen B μ ν h s (B.indexAt s x) (B.indexAt s y) x y
 
@@ -617,20 +635,33 @@ namespace Spec
 open JointCells Tower
 variable {A : ℕ} (kit : Kit A) (p : Params)
 
+/-- Common cost for the joint seed, index hash and two response hashes. -/
 @[expose] def cost := 2^180 + ((3200*kit.C)^2*2 + (3200+200*400^A)*kit.J*2^170)
 
+/-- Share bits remaining after subtracting the message and per-side communication lengths. -/
 @[expose] def gap := p.n-(p.m+p.ℓ)
+/-- Entropy allowance equal to one hundredth of the available slack, rounded down. -/
 @[expose] def h := gap p / 100
+/-- Target error exponent increased by the logarithmic input scale. -/
 @[expose] def v := p.b+scale p.n
+/-- Short key length of 2^150·(v+7) bits. -/
 @[expose] def d := 2^150*(v p+7)
+/-- Check tag length, eight times the short key length. -/
 @[expose] def a := 8*d p
+/-- Field tower level ⌈log₃ a⌉ chosen from the tag width. -/
 @[expose] def j := level (a p)
+/-- Pad and full key width equal to the field degree 2·3^j. -/
 @[expose] def e := deg (j p)
+/-- Index block width allowing ℓ communicated bits and 24h bits of slack. -/
 @[expose] def q := p.ℓ + 24*h p
+/-- Internal message width after adding 4h auxiliary bits. -/
 @[expose] def m := p.m + 4*h p
+/-- Data block width remaining after reserving the index block and pad. -/
 @[expose] def x := p.n - (q p + e p)
+/-- Total index width for the two independently seeded response hashes. -/
 @[expose] def r := 2*(kit.C*(v p+7)*readRatio (v p+7) p.n)
 
+/-- Joint seed parameters for three field words, one change and error 2^(−16a). -/
 @[expose] def request : Seed :=
   ⟨p.n+p.n,h p,16*a p,e p+(e p+e p),1,0⟩
 
@@ -705,6 +736,7 @@ theorem budget : sufficient A (request p).n (request p).k (request p).ρ
     _ = (3200+200*400^A)*kit.J*2^170*v p := by rw [mul_assoc,mul_assoc]
     _ ≤ _ := Nat.mul_le_mul_right _ ((Nat.le_add_left _ _).trans (Nat.le_add_left _ _))
 
+/-- The seed request certified admissible by the available slack. -/
 @[expose] def seed (w : Room A (cost kit) p) : JointCases A kit.J :=
   ⟨request p,by
     have := (field p).1
@@ -750,6 +782,7 @@ theorem payload : m p ≤ p.n ∧ q p ≤ p.n ∧ 16*(v p+7) ≤ h p := by
   unfold a d at t
   omega
 
+/-- Internal state and response dimensions with room for the check bits and short key. -/
 @[expose] def format (w : Room A (cost kit) p) : Format where
   x := x p
   q := q p
@@ -830,6 +863,7 @@ theorem salt_room : Salt.Room (format w) (j p) (h p) := by
       rw [← pow_add]
       exact pow_le_pow_right₀ (by norm_num) (by omega))
 
+/-- Apply the joint seed map after padding or truncating each input to n bits. -/
 @[expose] def padded (w : Room A (cost kit) p) {l : ℕ} (u v : Word l) : Word
     ((format w).e+((format w).e+(format w).e)) :=
   kit.G (seed w) (window (p.n+p.n) 0 (Fin.append (window p.n 0 u) (window p.n 0 v)))
@@ -838,9 +872,11 @@ theorem pair {l : ℕ} (hl : l ≤ p.n) :
     Exposed.Pair (padded w (l := l)) (h p) (16*(format w).a) :=
   Exposed.pair_pad (seed w).val (n := p.n) rfl (kit.law _) le_rfl hl
 
+/-- First a bits of the joint seed on both bodies, used to check tags. -/
 @[expose] def check (w : Room A (cost kit) p) (u v : Word (format w).m) :=
   window (format w).a 0 (padded w u v)
 
+/-- Assemble the field key, index maps, crossed reads and check into one decoder machine. -/
 @[expose] def box (w : Room A (cost kit) p) (ha : 1 ≤ A) :
     Machine (format w) := Salt.build (j := j p) rfl (padded w) (valid w ha) (check w)
 
@@ -882,6 +918,7 @@ namespace PolylogExtractors.SplitState
 namespace Machine
 variable {p : Format} {B : Machine p} {h v m l k : ℕ} {μ ν : p.State → ℝ}
 
+/-- Regularity, security and space bounds needed for c bits of communication per side. -/
 structure Primed (B : Machine p) (h v c : ℕ) : Prop where
   regular : B.Regular
   clean : B.Clean h v
@@ -943,6 +980,7 @@ variable {p : Format} {B : Machine p} {h v m l k : ℕ} {μ ν : p.State → ℝ
 
 variable {c : ℕ}
 
+/-- Indicator that both responses pass the check at the actual key. -/
 @[expose] def success (B : Machine p) (i j : p.State) :=
   B.pass (B.answerAt (B.key i j) i j) (B.answerAt (B.key i j) j i)
 
@@ -1059,11 +1097,14 @@ namespace PolylogExtractors.SplitState
 namespace Bucket
 variable {X : Type} [Fintype X] {μ : X → ℝ} {m k z : ℕ} {P : X → Word m}
 
+/-- Arbitrary map assigning a z-bit bucket label to each m-bit value. -/
 abbrev Key (m z : ℕ) := Word m → Word z
 
+/-- Reveal the bucket of a light value and mark all heavy values alike. -/
 @[expose] def token (μ : X → ℝ) (P : X → Word m) (g : Key m z) (x : X) :=
   if x ∈ Heavy.rest μ P z then some (g (P x)) else none
 
+/-- Indicator that a light value shares its bucket with some candidate in V. -/
 @[expose] def hit (μ : X → ℝ) (P : X → Word m) (g : Key m z) (V : Finset (Word m))
     (x : X) : ℝ :=
   if token μ P g x ∈ V.image (some ∘ g) then 1 else 0

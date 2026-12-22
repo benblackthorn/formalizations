@@ -19,17 +19,22 @@ variable {n m t c h : ℕ} {δ : ℝ} {D : Decoder n m} {E : Encoder n m t}
 variable {ℓ j : ℕ} {L : Table n (WordPair ℓ)} {f : Request n m ℓ}
     {d : Bool}
 
+/-- A history of j reports indexed from the most recent. -/
 abbrev Replies (m j : ℕ) := Fin j → Report m
+/-- Compute the first j reports using the initial transcript and original state pair. -/
 @[expose] def collected (D : Decoder n m) (f : Request n m ℓ)
     (L : Table n (WordPair ℓ)) (j : ℕ) : Table n (Replies m j) :=
   fun x y => history D f (L x y) (x,y) j
 
+/-- Per-side budget after j simulations, counting all but the newest report with feedback. -/
 @[expose] def spent (d : Bool) (ℓ m h j : ℕ) :=
   ℓ + (if d then j-1 else 0)*(m+1) + j*(13*h)
 
+/-- Per-side budget after also revealing the latest report when feedback is enabled. -/
 @[expose] def sent (d : Bool) (ℓ m h j : ℕ) :=
   ℓ + (if d then j else 0)*(m+1) + j*(13*h)
 
+/-- Per-side budget charging j−1 reports with feedback or ⌊j/2⌋ in a batch. -/
 @[expose] def price (d : Bool) (ℓ m h j : ℕ) :=
   ℓ + (if d then j-1 else j/2)*(m+1) + j*(13*h)
 
@@ -37,6 +42,8 @@ abbrev Replies (m j : ℕ) := Fin j → Report m
 @[expose] def prior (H : Table n T) (R : Table n (Replies m j)) :=
   ∀ i : Fin j, 0 < i.val → ∃ u : T → Report m, ∀ x y, u (H x y) = R x y i
 
+/-- Simulate locally held replies and disclose prior replies in feedback mode. Bound the combined
+expected discrepancy charge by `3jδ` per message. -/
 @[expose] def chain (E : Encoder n m t) (D : Decoder n m) (L : Table n (WordPair ℓ))
     (f : Request n m ℓ) (d : Bool) (h j : ℕ) (δ : ℝ) :=
   ∃ (T : Type) (_ : Fintype T) (H : Table n T) (root : T → WordPair ℓ)
@@ -142,6 +149,7 @@ variable {ℓ j : ℕ} {L : Table n (WordPair ℓ)} {f : Request n m ℓ}
 
 variable {R : Table n (Replies m j)} {M : Table n (Report m)}
 
+/-- Place the newest report at index zero and shift earlier reports by one. -/
 @[expose] def prepend (M : Table n (Report m)) (R : Table n (Replies m j)) :
     Table n (Replies m (j+1)) := fun x y => Fin.cons (M x y) (R x y)
 

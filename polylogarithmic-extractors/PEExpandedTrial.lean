@@ -323,7 +323,7 @@ variable {q : Experiment} {n d m j k s : ℕ}
 
 /-- Real weight depending on the two source indices and a seed. -/
 abbrev Ticket (q : Experiment) := Word q.p.k → Word q.ky → q.Ω → ℝ
-/-- Real weight depending on the row index, the report and a seed. -/
+/-- Real weight depending on the first support index, a label and a seed. -/
 abbrev Screen (q : Experiment) := Word q.p.k → q.Label → q.Ω → ℝ
 
 /-- One atom for the actual seed. -/
@@ -647,12 +647,20 @@ namespace PolylogExtractors.Expanded.Experiment
 open JointChanges.Plan
 variable {q : Experiment} {n d m j k s : ℕ}
 
-/-- Apply the last-bit estimate to the integer histogram of this experiment.
-The bound keeps the slack needed for the final total variation estimate. -/
-theorem Good.last_bound (h : q.Good) (bit : JointChanges.LastBit) (e : q.extra = false)
-    (x : q.p.exactLength) (Z : q.Trial → ℤ) (hz : ∀ z, (Z z : ℝ) = q.observed z) :
-    avg (fun z : q.Trial => |Real.sqrt (q.lam*q.v z.1)*q.U z/q.lam +
-      q.bias z.2.1 * q.v z.1|) + 200*q.p.δ ≤ 2*q.p.eps := by
+/-- At the exact length, identify the seed tilt, bound the intensity and two moments,
+and control the mean error of the tilted model for the retained counts. -/
+theorem Good.last_inputs (h : q.Good) (e : q.extra = false) (x : q.p.exactLength)
+    (Z : q.Trial → ℤ) (hz : ∀ z, (Z z : ℝ) = q.observed z) :
+    let τ : ℝ := 1/2^(10*q.p.B)
+    q.p.τ q.extra = τ ∧
+    ((1-q.p.δ)*2^(2*q.p.b-2) ≤ q.lam ∧ q.lam ≤ 2^(2*q.p.b-2)) ∧
+    (∀ Q : q.Row → q.Ω → ℝ, (∀ r s, |Q r s| ≤ 1) →
+      |avg (fun z : q.Trial => Q z.1 z.2.1 * Real.sqrt (q.lam*q.v z.1) * q.U z)| ≤ q.p.δ) ∧
+    (∀ Q : q.Row → q.Ω → ℝ, (∀ r s, 0 ≤ Q r s ∧ Q r s ≤ 1) →
+      avg (fun z : q.Trial => Q z.1 z.2.1 * q.U z^2) ≤
+      avg (fun z : q.Trial => Q z.1 z.2.1 * (1 + τ * mark z.2.1.val)) + 100*q.p.δ) ∧
+    avg (fun z : q.Trial => |(Z z : ℝ) - ((1 + τ * mark z.2.1.val) * (q.lam*q.v z.1) +
+        Real.sqrt (q.lam*q.v z.1)*q.U z)|) ≤ 100*q.lam*q.p.δ := by
   have a : q.exponent = 2*q.p.b-2 := by
     unfold exactLength at x
     unfold exponent
@@ -660,11 +668,7 @@ theorem Good.last_bound (h : q.Good) (bit : JointChanges.LastBit) (e : q.extra =
   have t : q.p.τ q.extra = 1/2^(10*q.p.B) := ite_eq_left ⟨e,x⟩
   have w := h.lam_interval e
   rw [a] at w
-  simp only [bias,t]
-  refine bit (Y := q.Row) (S := q.Ω) (C := Word (q.l-q.p.d))
-    q.p.B q.p.b h.scale.accuracy (by have := q.p.basic; omega)
-    q.lam q.v (fun s => mark s.val) q.U Z w.1 w.2 q.v_nn q.normalized
-    (fun s => mark_unit s.val) (h.balanced e) ?_ ?_ ?_
+  refine ⟨t,w,?_,?_,?_⟩
   · intro Q b
     simp only [← q.relation]
     exact (h.first Q b).trans (pow_le_of_le_one q.p.precision.le q.p.tiny
@@ -682,6 +686,18 @@ theorem Good.last_bound (h : q.Good) (bit : JointChanges.LastBit) (e : q.extra =
     simp only [bias,t] at r
     simp only [hz]
     exact r
+/-- Apply the last-bit estimate to the retained integer counts.
+The bound keeps the slack needed for the final total variation estimate. -/
+theorem Good.last_bound (h : q.Good) (bit : JointChanges.LastBit) (e : q.extra = false)
+    (x : q.p.exactLength) (Z : q.Trial → ℤ) (hz : ∀ z, (Z z : ℝ) = q.observed z) :
+    avg (fun z : q.Trial => |Real.sqrt (q.lam*q.v z.1)*q.U z/q.lam +
+      q.bias z.2.1 * q.v z.1|) + 200*q.p.δ ≤ 2*q.p.eps := by
+  obtain ⟨t,w,f,s,u⟩ := h.last_inputs e x Z hz
+  simp only [bias,t]
+  exact bit (Y := q.Row) (S := q.Ω) (C := Word (q.l-q.p.d))
+    q.p.B q.p.b h.scale.accuracy (by have := q.p.basic; omega)
+    q.lam q.v (fun s => mark s.val) q.U Z w.1 w.2 q.v_nn q.normalized
+    (fun s => mark_unit s.val) (h.balanced e) f s u
 
 theorem Good.base_exact (h : q.Good) (bit : JointChanges.LastBit) (e : q.extra = false)
     (x : q.p.exactLength) : q.alphabetError + q.missing ≤ 2*q.p.eps := by

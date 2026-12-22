@@ -400,7 +400,6 @@ abbrev Output (p : CellCase) (m : Mode) := Word p.n × Word p.n → Word (p.leng
 
 /-- Average cell size before conditioning on the observation. -/
 abbrev load (p : CellCase) : ℝ := 2^p.r
-variable {p : CellCase} {m : Mode}
 
 end PolylogExtractors.JointCells
 
@@ -899,7 +898,7 @@ open Polynomial Dense.Weil in
     Program (fun x => n (i x)) (fun x => registers (args (i x) ++ tail x)) (fun x => m (i x)) ∧
     Bounded (fun x => n (i x)) (fun x => m (i x))
 
-/-- Width programs for the dense and rational instances, including the order of the blocks. -/
+/-- Computing output lengths for the dense and rational cases, including reversed disclosure. -/
 @[expose] def denseWidths : Prop :=
   (∀ (γ : ℝ) {C : ℕ}, 1 ≤ C → ∀ b : Mode,
     evaluable (fun i : Density.LengthCases γ C => i.val.n)
@@ -917,7 +916,7 @@ end PolylogExtractors.Paper
 namespace PolylogExtractors.Paper
 
 open Polynomial Dense.Weil in
-/-- Cancellation with arbitrary complex values of modulus at most one at the poles. -/
+/-- Cancellation with arbitrary complex values of modulus at most one at zeros of `W`. -/
 @[expose] def characterSumComplex : Prop :=
   ∀ {F : Type} [Field F] [Fintype F] [CharP F 2] {ν j : ℕ}
     {P W : F[X]} {x : F} (_ : Fintype.card F = 2^ν) (_ : 1 ≤ j)
@@ -954,7 +953,7 @@ theorem shifts : Paper.shifts := by sorry
 /-- §15. The output widths are computable before either input is supplied. -/
 theorem denseWidths : Paper.denseWidths := by sorry
 
-/-- Section 15. Assign arbitrary bounded complex values at every pole. -/
+/-- Section 15. Allow complex values of modulus at most one at zeros of `W`. -/
 theorem characterSumComplex : Paper.characterSumComplex := by sorry
 
 end PolylogExtractors.Verified

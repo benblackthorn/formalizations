@@ -77,6 +77,7 @@ open Mosaic
 
 variable {J I U : Type} [Fintype J] [Fintype I] [Fintype U] {a : ℕ}
 
+/-- Log rank budget for fixing both row panels before testing all columns. -/
 @[expose] def rowCost (a d v : ℕ) := d + (d + 128*a*(a+v+1))
 
 theorem row_gate (p : Word n → I)
@@ -125,7 +126,9 @@ namespace PolylogExtractors.ChangeCurve.Predict
 open WalshRank hiding Word
 variable {n h k v d : ℕ} {P : Word n → Word n → Prop}
 
+/-- Coefficient of the quadratic log rank bound for one row test. -/
 @[expose] def rowFactor (b : ℕ) := rowCost 1 (b^2) b
+/-- Coefficient of the quartic log rank bound for the packed row list. -/
 @[expose] def listFactor (b : ℕ) := listCost 1 (rowFactor b)
 
 theorem row_price {a b : ℕ} (g : 1 ≤ a) (u : d ≤ b^2*a^2) (w : v ≤ b*a) :
@@ -243,7 +246,9 @@ variable {n h k v d : ℕ} {P : Word n → Word n → Prop}
 
 open Vary Mosaic Tower Mosaic.Joint
 
+/-- A selector with uniform probabilistic rank bounds for all nonzero output events. -/
 structure StrongPicker extends Picker where
+  /-- Coefficient of `scale n ^ 4` in the selector’s log rank bound. -/
   coeff : ℕ
   low : ∀ (p : SelectorCases c) (w : Word p.val.s), w ≠ 0 →
     Cheap (fun x y => σ p (x+y) = w) (coeff*scale p.val.n^4)
@@ -268,6 +273,7 @@ namespace PolylogExtractors.ChangeCurve.Predict
 open WalshRank hiding Word
 variable {n h k v d : ℕ} {P : Word n → Word n → Prop}
 
+/-- Log rank budget for selecting among exact tests with a default at zero. -/
 @[expose] def menuCost (s v d : ℕ) := s+((v+1)*(32*(s+2))+1+(d+1))
 
 /-- Guess each nonzero selector value to the same precision.
@@ -393,6 +399,7 @@ variable {n h k v d : ℕ} {P : Word n → Word n → Prop}
 
 open Vary
 
+/-- Log rank allowance per entropy bit for tests on the first seed. -/
 @[expose] def budget (B C : ℕ) := 128*8*B + 96*(C+1)*8*B + 8*B + 4
 
 theorem menu_price {B C s a m j : ℕ} (hs : 0 < s) (ha : 0 < a)
@@ -653,22 +660,32 @@ namespace PolylogExtractors.ChangeCurve.Color
 open Hybrid
 variable {X Y I J : Type} {n d : ℕ} {T : Wheel n d}
 
+/-- Candidate addresses in one bucket, their substitutions and a common test on reported colors. -/
 structure Batch (T : Wheel n d) (I J X Y : Type) where
+  /-- Left address of each candidate as a function of the first input. -/
   addr : I → X → Word n
+  /-- Right summand shared by all candidates in the bucket. -/
   right : Y → Word n
+  /-- Substituted left summand for each candidate and report index. -/
   f : I → J → X → Word n
+  /-- Substituted right summand for each candidate and report index. -/
   g : I → J → Y → Word n
+  /-- Candidates retained for the given pair of inputs. -/
   active : X → Y → Finset I
+  /-- Acceptance condition on one candidate’s list of reported colors. -/
   patternR : (J → Word d) → Prop
 
 namespace Batch
 variable (q : Batch T I J X Y)
 variable {w : ℕ}
 
+/-- Color of a candidate’s original address after adding the shared right summand. -/
 @[expose] def colors (x : X) (y : Y) (i : I) := T.G (q.addr i x + q.right y)
+/-- The substituted addresses produce an accepted list of colors. -/
 @[expose] def reports (x : X) (y : Y) (i : I) :=
   q.patternR (fun j => T.G (q.f i j x + q.g i j y))
 
+/-- Restrict the batch to a tested group and retain its activation event. -/
 @[expose] def group [LinearOrder I] (π : Equiv.Perm I) (g : Groups.Test I w) :
     Scene T ↥g.1.val (↥g.1.val × J) X Y where
   addr i := q.addr i.val
@@ -680,6 +697,8 @@ variable {w : ℕ}
 
 variable [Fintype I] [Fintype J]
 
+/-- Entropy, rank and capacity bounds with distinct active addresses separated from all active
+substitutions. -/
 structure Valid (A : Finset X) (B : Finset Y) (w h v : ℕ) : Prop where
   left : ∀ i, cap A (q.addr i) T.k
   right : cap B q.right T.k
@@ -727,6 +746,7 @@ namespace Batch
 variable {q : Batch T I J X Y} {A : Finset X} {B : Finset Y} {w h v : ℕ}
 variable [Fintype I] [Fintype J] [LinearOrder I] [Nonempty X] [Nonempty Y]
 
+/-- Group’s color shortfall minus its affine allowance, zero for an inactive test. -/
 @[expose] def test (q : Batch T I J X Y) (θ a b : ℝ) (z : Word d)
     (π : Equiv.Perm I) (g : Groups.Test I w) (x : X) (y : Y) :=
   if Groups.runs π g (q.active x y) then Groups.debt a

@@ -5,7 +5,7 @@ public import PEInterpolation
 public section
 noncomputable section
 
-/-! # A one-bit estimate with arbitrary bounded advice -/
+/-! # Binary signs, a one-bit field code and evaluation programs -/
 
 section
 
@@ -41,7 +41,7 @@ end PolylogExtractors
 
 end
 
-/-! ## Tables with adaptive entries and a finite scan -/
+/-! ## A finite scan for the last acceptable index -/
 
 section
 
@@ -105,7 +105,7 @@ end PolylogExtractors
 
 end
 
-/-! ## Extraction with one seed and a single weak design -/
+/-! ## Averages under the uniform law -/
 
 section
 
@@ -205,7 +205,7 @@ end PolylogExtractors
 
 end
 
-/-! ## Computing every output bit from the weak design -/
+/-! ## Programs for selecting bits and evaluating the one-bit code -/
 
 section
 
@@ -341,7 +341,7 @@ end PolylogExtractors
 
 end
 
-/-! ## Uniformity and correctness of the linear extractor -/
+/-! ## Reading a fixed register -/
 
 section
 

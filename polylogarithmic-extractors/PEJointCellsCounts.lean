@@ -5,7 +5,7 @@ public import PEEndpoint
 public section
 noncomputable section
 
-/-! # Leading positions of a binary difference space -/
+/-! # Binary word operations, product fibers and hash cell counts -/
 
 section
 
@@ -60,7 +60,7 @@ end PolylogExtractors
 
 end
 
-/-! ## A uniform call that can move any prescribed bit -/
+/-! ## Normalization of the uniform law -/
 
 section
 
@@ -166,7 +166,7 @@ end PolylogExtractors
 
 end
 
-/-! ## The two grids on arbitrary reindexed supports -/
+/-! ## Embedding the two words in complementary blocks -/
 
 section
 
@@ -241,6 +241,7 @@ theorem same (z : Word (q.s+q.e)) (x y x' y' : Word p.n) :
   rw [a,b]
   exact ⟨rfl,rfl,c,d⟩
 
+/-- Rectangular output fibers for the two supports embedded in disjoint coordinate blocks. -/
 @[expose] def frame : Frame p .pair where
   key := request p (p.n+p.n) (q.s+q.e)
   X := X.trans ⟨west,west_inj⟩
@@ -302,6 +303,7 @@ theorem count_test [DecidableEq Y] (f : X → Y) (T : Y → ℝ) :
   rw [← nsmul_eq_mul,← sum_const]
   exact sum_congr rfl fun x hx => congrArg T (mem_filter.mp hx).2.symm
 
+/-- Row index formed from the disclosure tag and the observed value. -/
 @[expose] def row (m : Mode) (A : Obs p) (w : Point p) : p.Row m :=
   (p.tag m w.2,A w.1 w.2)
 
@@ -327,6 +329,7 @@ theorem positive_avg [Nonempty X] (f : X → ℝ) (h : avg f = 0) :
   have hz := h.resolve_right (by exact_mod_cast (Fintype.card_pos (α := X)).ne')
   rw [avg,TV.positive hz,avg,div_right_comm]
 
+/-- Indicator of strictly positive discrepancy, used to isolate excess mass. -/
 @[expose] def flag (a : ℝ) : ℝ := if 0 < a then 1 else 0
 
 theorem flag_mem (a : ℝ) : 0 ≤ flag a ∧ flag a ≤ 1 := by
@@ -379,7 +382,9 @@ theorem numerical (A : Obs p) (u : p.Trial m) :
   have d := (q.index_out s z).symm.trans (congrArg q.index b)
   exact ⟨z,(q.mem_deck _ _ _).mpr ⟨(q.mem_base _ _).mpr ⟨a,d ▸ b⟩,c⟩,Prod.ext d.symm rfl⟩
 
+/-- Number of d-bit seed values, viewed as a real number. -/
 abbrev D : ℝ := 2^q.key.d
+/-- Expected hit count when deck points receive independent uniform seeds. -/
 @[expose] def expected (A : Obs p) (z : p.Trial m) : ℝ := (q.deck A z).card / q.D
 
 theorem hits_test (h : p.u+p.r ≤ p.small) (A : Obs p)

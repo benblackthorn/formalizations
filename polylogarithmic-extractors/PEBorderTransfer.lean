@@ -235,6 +235,7 @@ namespace PolylogExtractors.Border
 open Real Polynomial Poisson Sampling
 variable {m H B i j R : ℕ} {x z a b t p : ℝ} {w f g : ℕ → ℝ}
 
+/-- Bound on expected polynomial cost, using a square-root tail replacement in the sharp case. -/
 @[expose] def Cost (sharp : Bool) (H : ℕ) (z a : ℝ) : ℝ :=
   if sharp then (if z ≤ H/8 then a else √z/2) + 2*z/2^H
   else a + 2400000*√z/H
@@ -295,6 +296,7 @@ namespace PolylogExtractors.Border
 open Real Polynomial Poisson Sampling
 variable {m H B i j R : ℕ} {x z a b t p : ℝ} {w f g : ℕ → ℝ}
 
+/-- Polynomial majorant of degree at most `H` with bounded node values and weighted sums. -/
 @[expose] def Witness (w : ℕ → ℝ) (z a : ℝ) (H B : ℕ) (D : ℕ → Prop) : Prop :=
   ∃ P : ℝ[X], P.natDegree ≤ H ∧
     (∀ i : ℕ, D i → pos (z-i) ≤ P.eval (i:ℝ)) ∧
@@ -496,6 +498,7 @@ namespace PolylogExtractors.Border
 open Real Poisson Sampling
 variable {J H R L : ℕ} {x a b : ℝ} {z : Fin J → ℝ}
 
+/-- Additive allowance after normalizing and averaging the polynomial bounds across cells. -/
 @[expose] def margin (sharp : Bool) (H : ℕ) (x : ℝ) :=
   if sharp then 2/2^H else 2400000/((H:ℝ)*√x)
 
@@ -587,8 +590,11 @@ namespace PolylogExtractors.Border
 open Real Polynomial Poisson Sampling
 variable {m H B i j R : ℕ} {x z a b t p : ℝ} {w f g : ℕ → ℝ}
 
+/-- Uniform coefficient bound for transferring errors in the first `H` moments. -/
 @[expose] def charge (H B : ℕ) := budget H B ^ 17
 
+/-- Finite moment expansion majorizing the deficit on `D` with bounded coefficients and target
+sum. -/
 @[expose] def Series (H B t : ℕ) (z a : ℝ) (D : ℕ → Prop)
     (term : ℕ → ℕ → ℝ) (target : ℕ → ℝ) : Prop :=
   ∃ c : ℕ → ℝ,

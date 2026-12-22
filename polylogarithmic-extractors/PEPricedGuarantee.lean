@@ -142,9 +142,11 @@ variable {p : CellCase} {m : Mode} {A : Obs p}
 variable (h : Permit p .sum)
   (X : Word p.k₁ ↪ Word p.n) (Y : Word p.k₂ ↪ Word p.n)
 
+/-- Split the n-bit sum into its header and remaining bits. -/
 @[expose] def strip (h : Permit p .sum) : Word p.n ≃ U p .sum :=
   layout (show (plan p .sum).d + bulk p .sum = p.n from h.input_eq)
 
+/-- Encode the sum of the two support values in permutation coordinates. -/
 @[expose] def plus : Draw p .sum := fun w => strip h (X w.1 + Y w.2)
 
 theorem plus_good : Good (plus h X Y) := by
@@ -187,7 +189,7 @@ end PolylogExtractors.JointCells.Sheet
 
 end
 
-/-! ## A worst flat pair for a disclosed output -/
+/-! ## Reduction to a flat pair in the presence of a disclosure -/
 
 section
 
@@ -227,7 +229,7 @@ end PolylogExtractors.Highest
 
 end
 
-/-! ## Distance guarantees for both extractors on arbitrary input laws -/
+/-! ## The flat-input bound and its extension to sums with the second input disclosed -/
 
 section
 
@@ -237,6 +239,7 @@ namespace PolylogExtractors.JointCells.Sheet
 open Matched Fresh
 variable {p : CellCase} {m : Mode} {A : Obs p}
 
+/-- Apply the matched permutation and discard its suffix in either input layout. -/
 @[expose] def formula : (m : Mode) → Permit p m → Output p m
   | .pair, h => fun z => out h (loom h z)
   | .sum, h => fun z => out h (strip h z.1)

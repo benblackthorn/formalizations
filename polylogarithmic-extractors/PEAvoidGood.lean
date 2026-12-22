@@ -336,6 +336,7 @@ variable {N s w k b H : ℕ}
 variable {M p q : ℕ} {g : Word M → ℕ}
 variable {Z : Word N →ₗ[𝔽] Word M} {B : Submodule 𝔽 (Word M)}
 
+/-- Exclude nonzero frequencies of cost ≤ 1 and bound the tube of radius `2q`. -/
 @[expose] def good (Z : Word N →ₗ[𝔽] Word M) (B : Submodule 𝔽 (Word M))
     (g : Word M → ℕ) (q : ℕ) (R : Word N →ₗ[𝔽] Word w) : Prop :=
   clear Z B g R ∧ (tube (Z.comp (Flat.transpose R)) B g (2*q)).card < 2^(w/4)

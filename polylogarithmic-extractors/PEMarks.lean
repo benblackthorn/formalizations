@@ -255,7 +255,7 @@ end PolylogExtractors
 
 end
 
-/-! ## List recovery from projections of one word -/
+/-! ## Reading a tuple of field elements from one word -/
 
 section
 
@@ -272,8 +272,6 @@ variable {n i j h k u r : ℕ}
 /-- Interpret a word as a tuple from the small field. -/
 @[expose] def decode (j r : ℕ) (y : Word (r*deg j)) :=
   fun t : Fin r => (bits j).symm (Strip.unpack y t)
-
-variable {I : Type} [Fintype I]
 
 end Vertex
 end PolylogExtractors

@@ -97,6 +97,7 @@ namespace PolylogExtractors.Directions
 
 variable {d : ℕ} [NeZero d]
 
+/-- Linear maps obtained from every path at the prescribed depth for n and k. -/
 @[expose] def maps (P : Family d) (i : Case d) : Fin (count i) → Lin i.n (len i) :=
   paths P i.n (target i.n (depth d i.n i.k)) (depth d i.n i.k)
 
@@ -171,15 +172,19 @@ namespace PolylogExtractors.Directions
 
 variable {A d : ℕ}
 
+/-- Output dimension after the scheduled sequence of width halvings. -/
 abbrev EndWidth (s : ℕ → ℕ → ℕ) (i : DirectionCase A) :=
   width (target i.n (s i.n i.k)) (s i.n i.k) (s i.n i.k)
 
+/-- Number of paths with d+2 choices at each scheduled step. -/
 abbrev Codes (d : ℕ) (s : ℕ → ℕ → ℕ) (i : DirectionCase A) :=
   (d+2)^s i.n i.k
 
+/-- Admissible dimensions, a path index and the binary input to project. -/
 abbrev Request (A d : ℕ) (s : ℕ → ℕ → ℕ) :=
   (i : DirectionCase A) × Fin (Codes d s i) × Word i.n
 
+/-- Interpret each path index as a linear projection at the scheduled depth. -/
 abbrev Decode [NeZero d] (P : Family d) (s : ℕ → ℕ → ℕ) (i : DirectionCase A) :=
   paths P i.n (target i.n (s i.n i.k)) (s i.n i.k)
 
@@ -271,24 +276,31 @@ theorem eps_le_one (v : ListCase) : v.eps ≤ 1 :=
 
 end PolylogExtractors.ListCase
 
-/-! ## The two names for the hash seed -/
+/-! ## The two naming rules for the hash seed -/
 
 section
 
 open Classical Finset
 namespace PolylogExtractors.JointChanges.Plan
 
+/-- Target error 2^−b for the list of changed evaluations. -/
 abbrev eps (p : Plan) := p.v.eps
+/-- Increment `(1−ε)/t` in the target share, with zero for `t = 0`. -/
 abbrev increment (p : Plan) := p.v.increment
+/-- Excess bit count at the first length above the base length. -/
 abbrev slack (p : Plan) := p.v.slack
+/-- Target share `1−ε+(1−ε)/t` before rounding or capping at one. -/
 abbrev preferred (p : Plan) := p.v.preferred
 
+/-- Seed reset probability 2^(−10B) at exact base length, zero otherwise. -/
 @[expose] def τ (p : Plan) (a : Bool) : ℝ :=
   if a = false ∧ p.exactLength then 1/2^(10*p.B) else 0
 
+/-- Fraction of seed values retained, equal to one at the base length. -/
 @[expose] def share (p : Plan) (a : Bool) : ℝ :=
   if a then p.keep / (2:ℝ)^p.d else 1
 
+/-- Assign +1 to even seed integers and −1 to odd ones. -/
 @[expose] def mark {d : ℕ} (s : Word d) : ℝ :=
   if number s % 2 = 0 then 1 else -1
 

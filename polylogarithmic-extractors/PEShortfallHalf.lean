@@ -256,6 +256,7 @@ namespace PolylogExtractors.Shortfall
 open Real
 variable {q u r : ℕ}
 
+/-- Finite profile for 2^(q+r) trials and 2ᵘ classes at mean 2ʳ, scaled by √(2ʳ). -/
 @[expose] def normalized (q u r : ℕ) :=
   phi (2^(q+r)) (2^u) ((2:ℝ)^r) * √((2:ℝ)^r)
 
@@ -331,6 +332,7 @@ open Real
 
 variable {p : Context} {mode : Mode} {m r j : ℕ} {ε d : ℝ}
 
+/-- Admissible sources and a first-input observation witness error above ε. -/
 @[expose] def attack (p : Context) (mode : Mode) (ε : ℝ)
     (F : Word p.n → Word p.n → Word m) : Prop :=
   ∃ μ ν, ∃ f : Word p.n → Word p.u, Source μ p.k₁ ∧ Source ν p.k₂ ∧

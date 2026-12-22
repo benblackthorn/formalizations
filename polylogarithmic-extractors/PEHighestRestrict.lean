@@ -88,6 +88,7 @@ local notation "𝔽" => ZMod 2
 open Tower
 variable {q n m l j : ℕ}
 
+/-- Concatenate two words and transport their length along `l + m = n`. -/
 @[expose] def glue (e : l+m=n) (x : Word l) (y : Word m) : Word n :=
   Strip.relabel e (Fin.append x y)
 
@@ -107,6 +108,7 @@ theorem uncut (e : l+m=n) (x : Word n) : glue e (window l 0 x) (window m l x) = 
   change glue _ (window _ _ (glue rfl u v)) (window _ _ (glue rfl u v)) = glue rfl u v
   rw [head_glue,tail_glue]
 
+/-- Split a word into its first `l` and last `m` bits, with inverse concatenation. -/
 @[expose] def layout (e : l+m=n) : Word n ≃ Word l × Word m where
   toFun x := (window l 0 x,window m l x)
   invFun z := glue e z.1 z.2

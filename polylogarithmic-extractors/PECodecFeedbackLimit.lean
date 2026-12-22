@@ -60,10 +60,13 @@ namespace PolylogExtractors.SplitState
 namespace Limit
 variable {n : ℕ}
 
+/-- Boolean labels choosing one sign for each local n-bit state. -/
 abbrev Signs (n : ℕ) := Word n → Bool
 
+/-- Interpret a true label as +1 and a false label as −1. -/
 @[expose] def parity (σ : Signs n) (x : Word n) : ℝ := if σ x then 1 else -1
 
+/-- Sum the weights on state pairs against the product of two local signs. -/
 @[expose] def bilinear (c : WordPair n → ℝ) (σ τ : Signs n) :=
   ∑ s, c s * parity τ s.2 * parity σ s.1
 
@@ -201,12 +204,15 @@ namespace PolylogExtractors.SplitState
 namespace Limit
 variable {n m k ℓ t a b : ℕ} {ε : ℝ} {μ : Word k → WordPair n → ℝ}
 
+/-- Pair the labels computed independently on the two states. -/
 @[expose] def pair (f : Word n → Word a) (g : Word n → Word b) (s : WordPair n) :=
   (f s.1,g s.2)
 
+/-- Prepend the local sign bit to the transmitted label. -/
 @[expose] def send (f : Word n → Word a) (σ : Signs n) (x : Word n) : Word (a+1) :=
   prepend (if σ x then 1 else 0) (f x)
 
+/-- Accept if sign-bit agreement matches nonnegativity of V on the two labels. -/
 @[expose] def testPair (V : Word a × Word b → ℝ) (q : Word (a+1) × Word (b+1)) :=
   ((q.2 0 = 1 ↔ q.1 0 = 1) ↔ 0 ≤ V ((fun i => q.1 i.succ),(fun j => q.2 j.succ)))
 
@@ -222,6 +228,7 @@ theorem pair_sign (f : Word n → Word a) (g : Word n → Word b) (σ τ : Signs
   by_cases hs : σ s.1 = true <;> by_cases ht : τ s.2 = true <;>
     by_cases hv : 0 ≤ V (f s.1,g s.2) <;> simp [hs,ht,hv,orientation,sign]
 
+/-- Restrict the signed weight to pairs carrying label j, setting other weights to zero. -/
 @[expose] def bin (e : WordPair n → Word a × Word b) (w : WordPair n → ℝ)
     (j : Word a × Word b) (s : WordPair n) := if e s = j then w s else 0
 
@@ -249,8 +256,10 @@ namespace PolylogExtractors.SplitState
 namespace Limit
 variable {n m k ℓ t a b : ℕ} {ε : ℝ} {μ : Word k → WordPair n → ℝ}
 
+/-- Set of state pairs having strictly positive weight. -/
 @[expose] def support (w : WordPair n → ℝ) := univ.filter fun s => 0 < w s
 
+/-- Number of pairs in T labeled j, viewed as a real number. -/
 @[expose] def count (e : WordPair n → Word a × Word b) (T : Finset (WordPair n))
     (j : Word a × Word b) : ℝ := ∑ s ∈ T, if e s = j then 1 else 0
 

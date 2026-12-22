@@ -94,7 +94,9 @@ namespace PolylogExtractors.JointCells
 open Real Border
 variable {J R L H B : ℕ} {p : CellCase} {m : Mode} {A : Obs p} {a : ℝ}
 
+/-- Logarithmic input scale plus the observation and loss bits. -/
 @[expose] def height (p : CellCase) := scale p.n + p.u + p.r
+/-- Poisson comparison error allowance of 2^(-H) divided by the square root of the load. -/
 @[expose] def allowance (p : CellCase) := 1/(2^p.H * √(load p))
 
 theorem load_one (p : CellCase) : 1 ≤ load p := one_le_pow₀ one_le_two
@@ -136,7 +138,7 @@ end PolylogExtractors.JointCells
 
 end
 
-/-! ## The ordinary extractor attains the profile of its ideal cell law -/
+/-! ## Bounding the retained deficit by the Poisson profile and error terms -/
 
 section
 
@@ -242,10 +244,15 @@ open Tower Finset
 /-- A is the logarithmic error budget, M the size budget, b the suffix
 length and t the number of scales. -/
 structure Plan where
+  /-- Ambient input length setting the logarithmic scale for the direction seed. -/
   n : ℕ
+  /-- Logarithmic error budget shared across the dyadic scales. -/
   A : ℕ
+  /-- Size budget for address blocks and the common field representation. -/
   M : ℕ
+  /-- Suffix bits indexing preimages of each retained output. -/
   b : ℕ
+  /-- Number of dyadic scales contributing shifts. -/
   t : ℕ
 
 /-- Scale j is the (j+1)-st power of two. -/
@@ -253,6 +260,7 @@ structure Plan where
 
 namespace Plan
 
+/-- Positive depth with bounds on arity, size budget and suffix length. -/
 structure Valid (p : Plan) : Prop where
   depth : 1 ≤ p.t
   scales : 2^p.t ≤ 2*p.A
@@ -261,43 +269,62 @@ structure Valid (p : Plan) : Prop where
 
 variable (p : Plan)
 
+/-- Ceiling of 128A divided by the number of tests at scale `j`. -/
 @[expose] def precision (j : ℕ) := (128*p.A + arity j - 1) / arity j
 
+/-- Tower level for shift seeds, allowing for precision and the size budget. -/
 @[expose] def sIndex (j : ℕ) :=
   level (p.precision j + 40 + Nat.clog 2 (2*p.M))
 
+/-- Bits per field element in a shift seed at scale `j`. -/
 abbrev s (j : ℕ) := deg (p.sIndex j)
 
+/-- Tower level accommodating the quotient tests and their 128A precision margin. -/
 @[expose] def eIndex (j : ℕ) := level (128*p.A + arity j * p.s j)
 
+/-- Binary dimension of the field used for ratios at scale `j`. -/
 abbrev e (j : ℕ) := deg (p.eIndex j)
 
+/-- Tower level for the direction seed using the error budget and ambient length. -/
 @[expose] def vIndex := level (256*(p.A+scale p.n))
 
+/-- Bits per field element in the two-element direction seed. -/
 abbrev v := deg p.vIndex
 
+/-- Address bits for two polynomials with `arity j` coefficients each. -/
 @[expose] def aSize (j : ℕ) := (p.s j+p.s j) * arity j
 
+/-- Bits for the denominator and numerator of one field quotient. -/
 @[expose] def eSize (j : ℕ) := p.e j+p.e j
 
+/-- Offset after the direction seed and first k interpolation blocks. -/
 @[expose] def aStart (k : ℕ) := p.v+p.v + ∑ j : Fin k, p.aSize j.val
 
+/-- Total address length including the direction seed and all interpolation coefficients. -/
 @[expose] def addr := p.aStart p.t
 
+/-- Prefix length needed to store the suffix index and address. -/
 @[expose] def d := p.b + p.addr
 
+/-- Offset past the prefix and the first k quotient blocks. -/
 @[expose] def zStart (k : ℕ) := p.d + ∑ j : Fin k, p.eSize j.val
 
+/-- Tower level large enough for the prefix and every quotient block. -/
 @[expose] def J := level (p.zStart p.t)
 
+/-- Binary width of the common field and of each padded tail block. -/
 abbrev L := deg p.J
 
+/-- Number of L-bit blocks required to hold an m-bit tail. -/
 @[expose] def chunks (m : ℕ) := (m+p.L-1)/p.L
 
+/-- Tail length rounded up to a whole number of field blocks. -/
 @[expose] def padded (m : ℕ) := p.chunks m * p.L
 
+/-- Binary coordinate map for the common field of width L. -/
 @[expose] def encode := bits p.J
 
+/-- Interpret an L-bit block as an element of the common field. -/
 @[expose] def decode := (bits p.J).symm
 
 end Plan
@@ -316,10 +343,11 @@ namespace PolylogExtractors.JointCells
 open Real Border
 variable {J R L H B : ℕ} {p : CellCase} {m : Mode} {A : Obs p} {a : ℝ}
 
+/-- Derive the shift plan from the cell parameters and extraction mode. -/
 @[expose] def plan (p : CellCase) (m : Mode) : MultiShift.Plan :=
   ⟨p.n, p.H * bits p m, size p m, suffix p m, layers p m⟩
 
-/-- The full count can never exceed the number of preimages. -/
+/-- A volume bound and weighted binomial moment estimates. -/
 structure Bounded (p : CellCase) (m : Mode) (A : Obs p)
     (Z : p.Trial m → ℕ) : Prop where
   bound : ∀ x, Z x ≤ volume p m
@@ -370,8 +398,10 @@ namespace Plan
 
 variable (p : Plan)
 
+/-- Permitted comparison error after j scales for at most 2^j samples. -/
 @[expose] def err (j : ℕ) : ℝ := 2^(6*2^j) / 2^(64*p.A)
 
+/-- Target bias of a nontrivial character of the shift at scale `j`. -/
 @[expose] def eta (j : ℕ) : ℝ := 1/2^(p.precision j)
 
 theorem err_pos (j : ℕ) : 0 < p.err j := by unfold err; positivity

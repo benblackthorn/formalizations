@@ -12,6 +12,7 @@ section
 open Classical Finset
 namespace PolylogExtractors.ChangeCurve.Bill
 
+/-- Coefficient of the finite error term for `t` changes and density bound `γ`. -/
 @[expose] def constant (t : ℕ) (γ : ℝ) :=
   (3+t) + (t+1:ℝ)*2 + (2^t*(2+γ)+4*(1+2^t)*γ+6) + 2
 
@@ -142,10 +143,13 @@ namespace PolylogExtractors.ChangeCurve.Ticket
 open Hybrid JointCells
 variable {b : Ticket}
 
+/-- A feasible parameter choice with calibrated joint seeds and a strong linear hash family. -/
 structure Plan (b : Ticket) where
   ok : b.Ready
+  /-- Uniform seed construction supporting high-precision predictions of all output predicates. -/
   seed : PreciseSeed
   cost : b.J = seed.C
+  /-- Strong linear extractor family whose seed length is controlled by `b.C`. -/
   long : LongRead b.C
 
 theorem Ready.dim (h : b.Ready) : 1 ≤ b.n :=
@@ -161,23 +165,29 @@ theorem Ready.d_low (h : b.Ready) : 1 ≤ b.d := by
 namespace Plan
 variable (a : b.Plan)
 
+/-- Admissible request for the first seed that supplies the name. -/
 @[expose] def primary : SeedDomain a.seed.C :=
   ⟨b.main,a.ok.dim,by change 1 ≤ b.d+b.d; have := a.ok.d_low; omega,a.ok.first,
     by rw [← a.cost]; exact a.ok.seed⟩
 
+/-- Admissible request for the second seed that supplies the color. -/
 @[expose] def secondary : SeedDomain a.seed.C :=
   ⟨b.color,a.ok.dim,a.ok.exponent,a.ok.second,by rw [← a.cost]; exact a.ok.dye⟩
 
+/-- First generator with its joint guarantee for double-width seed words. -/
 @[expose] def first : Wheel b.n (b.d+b.d) :=
   ⟨a.seed.G a.primary,b.main.k,b.main.a,b.main.R,b.main.ρ,a.seed.guarantee a.primary⟩
 
+/-- Color generator with its comparison guarantee for groups of substituted arguments. -/
 @[expose] def second : Wheel b.n b.e :=
   ⟨a.seed.G a.secondary,b.color.k,b.color.a,b.color.R,b.color.ρ,a.seed.guarantee a.secondary⟩
 
+/-- Strong hash request at the chosen entropy and precision thresholds. -/
 @[expose] def request : LongRequest :=
   ⟨⟨b.n,b.rk,b.p.P,a.ok.dim,a.ok.hash,by have := b.P_low; omega⟩,
     a.ok.scale,by change 8*b.p.P ≤ b.rk; have := a.ok.length; omega⟩
 
+/-- Take the first `b.m` output bits of the padded strong extractor. -/
 @[expose] def read (s : Word b.d) (x : Word b.n) : Word b.m :=
   PolylogExtractors.window b.m 0 (a.long.padded a.request b.d s x)
 
@@ -205,6 +215,7 @@ namespace PolylogExtractors.ChangeCurve.Ticket
 open Hybrid JointCells
 variable {b : Ticket}
 
+/-- Number of names retained by the grid’s chosen alphabet fraction. -/
 @[expose] def D (b : Ticket) := Mesh.num b.p b.E * 2^(b.d-b.e)
 
 theorem E_pos (b : Ticket) : 1 ≤ b.E :=
@@ -238,9 +249,11 @@ theorem Ready.D_size (a : b.Ready) : 2^b.d ≤ b.E * b.D := by
   rw [E,← pow_add,Nat.add_sub_of_le (by omega : b.e ≤ b.d)]
 
 open ListCase
+/-- Reduce the double-width first seed modulo the number of retained names. -/
 @[expose] def parse (b : Ticket) (z : Word (b.d+b.d)) : Fin b.D :=
   ⟨number z % b.D,Nat.mod_lt _ b.D_pos⟩
 
+/-- Write the selected name in binary for use as a hash seed. -/
 @[expose] def send (b : Ticket) (s : Fin b.D) := unpack b.d s.val
 
 theorem Ready.value (a : b.Ready) (s : Fin b.D) : number (b.send s) = s.val :=
@@ -265,8 +278,10 @@ open Hybrid Blocks
 variable {q : Trial}
 variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 
+/-- Output triple consisting of a name, a hash value and a color. -/
 abbrev Result (q : Trial) := q.Cell × Word q.e
 
+/-- Actual name, hash of the left summand and color of the original sum. -/
 @[expose] def target (q : Trial) (x y : q.X) : q.Result :=
   ((q.actual x y,q.hash (q.actual x y) x),q.T.G (q.source x y))
 
@@ -437,12 +452,15 @@ theorem Reader.linear (r : q.Reader d k u) (s : q.Name) (x y : Word q.n) :
 
 variable (F : q.Result → Word l)
 
+/-- Encode the name, hash and color computed on a single input word. -/
 @[expose] def eval (q : Trial) (F : q.Result → Word l) (x : Word q.n) :=
   F ((q.seed x,q.H (q.seed x) x),q.T.G x)
 
+/-- Add the right summand’s hash to the stored hash before encoding. -/
 @[expose] def move (q : Trial) (F : q.Result → Word l) (y : Word q.n) (c : q.Result) :=
   F ((c.1.1,c.1.2 + q.H c.1.1 y),c.2)
 
+/-- Recover one report from the disclosed second index and row, preserving equality markers. -/
 @[expose] def reveal (q : Trial) (F : q.Result → Word l) (y : q.X) (z : q.Row)
     (i : Fin q.t) : Option (Word l) :=
   if h : (z.1.2 i).isSome then some (q.move F (q.g i y)
@@ -553,29 +571,46 @@ namespace PolylogExtractors.ChangeCurve
 
 open Hybrid
 
+/-- Seed generators, parser, hash family and encoder fixed independently of sources and
+substitutions. -/
 structure Design (p : Case) (n : ℕ) where
+  /-- Number of bits in the raw seed word from which names are parsed. -/
   d : ℕ
+  /-- Color width supplied by the second generator. -/
   e : ℕ
+  /-- Size of the alphabet of names selecting hashes. -/
   D : ℕ
+  /-- Number of hash bits included in each encoded result. -/
   m : ℕ
+  /-- Slot capacity used to subdivide each hash fiber in the analysis. -/
   R : ℕ
+  /-- First generator providing the raw word for hash selection. -/
   S : Wheel n d
+  /-- Second generator providing the color appended to each cell. -/
   T : Wheel n e
+  /-- Rule mapping first-seed words to indices of the hash family. -/
   parse : Word d → Fin D
+  /-- Family of hashes indexed by the name parsed from the first generator. -/
   H : Fin D → Word n → Word m
+  /-- Encode a name, hash value and color as the requested output word. -/
   write : (Fin D × Word m) × Word e → Word p.l
 
 namespace Design
 variable {p : Case} {n : ℕ}
 
+/-- Instantiate the counting experiment with indexed supports, substitutions and a joint
+observation. -/
 @[expose] def run (r : Design p n) (X Y : Word p.k → Word n)
     (f g : Fin p.t → Word p.k → Word n) (A : Word p.k → Word p.k → Word p.obs) : Trial :=
   ⟨n,p.k,p.t,p.obs,p.ρ,r.d,r.e,r.D,r.m,r.R,r.S,r.T,r.parse,r.H,X,Y,f,g,A⟩
 
+/-- Compute both seeds and encode the name, selected hash and color. -/
 @[expose] def eval (r : Design p n) (x : Word n) :=
   let s := r.parse (r.S.G x)
   r.write ((s,r.H s x),r.T.G x)
 
+/-- Every trial with injective source tables and admissible observation is certified at error
+`ξ`. -/
 @[expose] def Sound (r : Design p n) (ξ : ℝ) :=
   ∀ (X Y : Word p.k → Word n), Function.Injective X → Function.Injective Y →
     ∀ (A : Word p.k → Word p.k → Word p.obs), Observed A p.ρ →
@@ -610,11 +645,14 @@ private theorem separate {a b c d e : ℕ} (f : a < e) (g : b < e)
   subst b
   exact ⟨rfl,Nat.eq_of_mul_eq_mul_left (by omega) (Nat.add_left_cancel s)⟩
 
+/-- Name, hash and color to be packed into one output. -/
 abbrev Triple (b : Ticket) := (Fin b.D × Word b.m) × Word b.e
 
+/-- Pack the name into the low bits, followed by hash and color. -/
 @[expose] def code (b : Ticket) (y : b.Triple) :=
   y.1.1.val + 2^b.d*(number y.1.2 + 2^b.m*number y.2)
 
+/-- Encode the packed integer in the requested number of binary coordinates. -/
 @[expose] def write (b : Ticket) (y : b.Triple) : Word b.p.l :=
   ListCase.unpack b.p.l (b.code y)
 
@@ -635,6 +673,7 @@ theorem Ready.write_inj (a : b.Ready) : Function.Injective b.write := by
   change number y = number z at v
   rw [Fin.ext i,Place.inj u,Place.inj v]
 
+/-- Assemble both generators, modular parsing, the restricted hash family and the encoder. -/
 @[expose] def Plan.design (a : b.Plan) : Design b.p b.n :=
   ⟨b.d+b.d,b.e,b.D,b.m,2^b.h,a.first,a.second,b.parse,fun s => a.read (b.send s),b.write⟩
 
@@ -1018,6 +1057,7 @@ variable {p : Case} {n : ℕ} {r : Design p n} {ξ : ℝ}
 
 open Disclosure
 
+/-- Apply the design to the concatenated pair or binary sum according to mode. -/
 @[expose] def output (mode : Mode) {p : Case} (r : Design p (ambient mode p.n)) : p.Map :=
   fun z => r.eval (first mode p.n z.1 + last mode p.n z.2)
 
@@ -1059,8 +1099,11 @@ theorem sound {x : ℝ} (lo : 1 ≤ x) (hi : x^2 ≤ 2^b.e) :
     a.valid X Y f g A hx hy ha,a.reader X Y f g A,a.ok.theta,l.le,u,fee_nn _ _,
     rate_nn _ _,by positivity,line b.p b.E_pos,a.ok.charge,a.estimated X Y f g A lo hi⟩
 
+/-- Extractor on input pairs obtained from the plan’s design in the chosen mode. -/
 @[expose] def map : b.p.Map := Design.output b.mode a.design
 
+/-- Combined coefficient of grid approximation and finite counting errors above the limiting
+profile. -/
 @[expose] def slack (t : ℕ) (Λ : ℝ) := 3+3/Λ+Bill.constant t (1/Λ)
 
 theorem accurate {x : ℝ} (lo : 1 ≤ x) (hi : x^2 ≤ 2^b.e) :
@@ -1094,10 +1137,14 @@ namespace PolylogExtractors.ChangeCurve
 
 open JointCells
 
+/-- Joint seed and strong linear extractor families shared across both input modes. -/
 structure Engine where
+  /-- Uniform joint generator with high-precision rank bounds for its output predicates. -/
   seed : PreciseSeed
+  /-- Positive coefficient bounding the seed length for the strong linear extractor. -/
   C : ℕ
   pos : 1 ≤ C
+  /-- Uniform linear extractor family used to hash the combined input. -/
   long : LongRead C
 
 namespace Engine
@@ -1109,12 +1156,16 @@ theorem available : Nonempty Engine := by
 
 variable (H : Engine) (m : Mode) (p : Case)
 
+/-- Combine the case and mode with the construction constants and selected grid exponent. -/
 @[expose] def ticket : Ticket := ⟨p,m,H.seed.C,H.C,p.select H.C⟩
 
+/-- The selected parameters meet every seed, hash and comparison requirement. -/
 @[expose] def admits : Prop := (H.ticket m p).Ready
 
+/-- Instantiate the common generator and extractor families at an admissible parameter choice. -/
 @[expose] def plan (v : H.admits m p) : (H.ticket m p).Plan := ⟨v,H.seed,rfl,H.long⟩
 
+/-- Evaluate the constructed map on admissible cases and return zero otherwise. -/
 @[expose] def run : p.Map :=
   if v : H.admits m p then (H.plan m p v).map else fun _ => 0
 

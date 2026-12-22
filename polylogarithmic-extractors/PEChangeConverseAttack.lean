@@ -177,6 +177,7 @@ namespace PolylogExtractors.ChangeCurve
 variable {n k t l j u J H M C : ℕ} {α β θ μ Λ z w K r R : ℝ}
   {mode : Mode} {F : Word n × Word n → Word l} {s p : Finset (Word n)}
 
+/-- Round `(J−1)w` labels down to whole blocks of size `H`. -/
 @[expose] def allocation (J H : ℕ) (w : ℝ) := H*⌊((J:ℝ)-1)*w/H⌋₊
 
 theorem allocation_size (J H : ℕ) (w : ℝ) :
@@ -334,7 +335,7 @@ end PolylogExtractors.ChangeCurve
 
 end
 
-/-! ## Rank-one observations and exchanging the two inputs -/
+/-! ## Exchanging the two inputs -/
 
 section
 
@@ -343,7 +344,9 @@ namespace PolylogExtractors.JointChanges
 
 variable {v : ListCase} {m : ℕ}
 
+/-- Sum-mode plan for the list parameters with construction constant `c`. -/
 abbrev basis (v : ListCase) (c : ℕ) : Plan := ⟨v,.sum,c⟩
+/-- The sum-mode plan meets the dimension, precision and output length requirements. -/
 abbrev Prepared (v : ListCase) (c : ℕ) := (basis v c).Setup
 
 theorem secure.flip {F : Word v.n × Word v.n → Word m} (h : secure v .pair F) :

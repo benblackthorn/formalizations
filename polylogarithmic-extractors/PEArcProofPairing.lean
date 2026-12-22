@@ -179,7 +179,7 @@ end PolylogExtractors.Arc
 
 end
 
-/-! ## One graph for a bounded number of readings -/
+/-! ## Reading seven field coordinates and a tag -/
 
 section
 
@@ -196,10 +196,12 @@ variable {p l j d : ℕ}
 /-- The ambient data word may have an unused suffix. -/
 @[expose] def head (j l : ℕ) : Word l →ₗ[𝔽] Word (headBits j) := Six.cut l _ 0
 
+/-- Decode the header as seven consecutive field elements of `K j`. -/
 @[expose] def digit (j : ℕ) : Word (headBits j) →ₗ[𝔽] (Fin 7 → K j) :=
   LinearMap.pi fun i => (bits j).symm.toLinearMap.comp
     (Six.cut _ _ (i.val * deg j))
 
+/-- Read the initial field element of the advice word. -/
 @[expose] def tag (j : ℕ) (z : Word p) : K j :=
   (bits j).symm (Six.cut _ (deg j) 0 z)
 
@@ -220,8 +222,11 @@ local notation "𝔽" => ZMod 2
 /-- Six further cubic extensions make the field wide enough for the rank test. -/
 @[expose] def big (j : ℕ) := (j + 2) + 6
 
+/-- Bias exponent for a fixed slope, sixteen times the base field degree. -/
 @[expose] def precision (j : ℕ) := 16 * deg j
+/-- Minimum residual rank used to obtain the cubic bias bound. -/
 @[expose] def radius (j : ℕ) := 8 * precision j + 4
+/-- Bits required for the header and three full extension-field elements. -/
 @[expose] def needed (j : ℕ) := headBits j + 3 * deg (big j)
 
 theorem width (j : ℕ) : deg (big j) = 6561 * deg j := by
@@ -235,19 +240,24 @@ theorem room (j : ℕ) : 32 * radius j ≤ deg (big j) := by
 
 variable {p l : ℕ}
 
+/-- Decode extension-field block `i` after the seven-element header. -/
 @[expose] def data (j l i : ℕ) : Word l →ₗ[𝔽] K (big j) :=
   (bits (big j)).symm.toLinearMap.comp
     (Six.cut _ _ (headBits j + i * deg (big j)))
 
+/-- Embed the slope determined by the advice tag and seven header digits. -/
 @[expose] def slope (j : ℕ) (z : Word p) (v : Word (headBits j)) : K (big j) :=
   Vertex.embed (j + 2) 6 (slate (tag j z) (Arc.digit j v))
 
+/-- Linear form `X + x*Y` on the first two data blocks. -/
 @[expose] def graph (j l : ℕ) (x : K (big j)) : Word l →ₗ[𝔽] K (big j) :=
   data j l 0 + (Six.times x).comp (data j l 1)
 
+/-- Read `d` binary coordinates from the start of the extension-field representation. -/
 @[expose] def project (j d : ℕ) : K (big j) →ₗ[𝔽] Word d :=
   (Six.cut _ _ 0).comp (bits (big j)).toLinearMap
 
+/-- Project the third block times the cube of `X + x*Y`. -/
 @[expose] def fixed (j d : ℕ) (x : K (big j)) (w : Word l) : Word d :=
   project j d (data j l 2 w * graph j l x w ^ 3)
 
@@ -273,12 +283,15 @@ variable {L : Type} [Field L] [Algebra 𝔽 L]
 /-- Binary multiplication by a scalar of the larger field. -/
 abbrev mult (x : L) := mulLeft 𝔽 x
 
+/-- Restrict `T` to the graph parametrized by `u ↦ (u, y*u)`. -/
 abbrev track (T : (L × L) →+ (L × L)) (y : L) :=
   (T.toZModLinearMap 2).comp (LinearMap.id.prod (mult y))
 
+/-- First coordinate of `T` along the graph of multiplication by `y`. -/
 abbrev first (T : (L × L) →+ (L × L)) (y : L) :=
   (fst 𝔽 L L).comp (track T y)
 
+/-- Second coordinate of `T` along the graph of multiplication by `y`. -/
 abbrev second (T : (L × L) →+ (L × L)) (y : L) :=
   (snd 𝔽 L L).comp (track T y)
 
@@ -370,9 +383,11 @@ theorem product_pairing (L : Type) [Field L] [Algebra 𝔽 L] [Fintype L] :
 
 variable (J : L ≃ₗ[𝔽] Dual 𝔽 L)
 
+/-- Pair two field coordinates with the corresponding dual rows supplied by `J`. -/
 abbrev pairRow (p : L × L) :=
   (J p.1).comp (fst 𝔽 L L) + (J p.2).comp (snd 𝔽 L L)
 
+/-- Recover both field coordinates by restricting the functional to the two axes. -/
 abbrev pairRead (φ : Dual 𝔽 (L × L)) :=
   (J.symm (φ.comp (inl 𝔽 L L)), J.symm (φ.comp (inr 𝔽 L L)))
 

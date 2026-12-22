@@ -28,7 +28,7 @@ open Replace Compression Tower
 @[expose] def labels {r n : ℕ} (j : ℕ) (x : Bundle r n) (t : Bundle r (deg j)) :=
   fun i => name j (x i) (t i)
 
-/-- Honest prefix collision with a specified competitor. -/
+/-- A collision of evaluations at the distinguished prefix. -/
 @[expose] def collide {r n l : ℕ} (j : ℕ) (x : Bundle r n)
     (w : Word (width r l)) (i : Fin r) :=
   value j (x (some i)) (firstBits r l (deg j) w) = value j (x none) (firstBits r l (deg j) w)
@@ -291,6 +291,7 @@ theorem rowRight_spec (t : Fin (tri r)) :
     tri (rowRight t).val ≤ t.val ∧ t.val < tri ((rowRight t).val+1) :=
   (locate t.isLt).choose_spec
 
+/-- Smaller endpoint of the indexed pair, given by its offset within the triangular row. -/
 @[expose] def rowLeft (t : Fin (tri r)) : Fin r :=
   ⟨t.val - tri (rowRight t).val, by
     have h := (rowRight_spec t).2

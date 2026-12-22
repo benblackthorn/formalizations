@@ -35,6 +35,7 @@ theorem seed_checks {A : ℕ} (h : JointSeed A) : SeedChecks A := by
   exact ⟨j,by change M ≤ 5*j+5; omega,rfl,e j v⟩
 
 
+/-- Each party’s repeated initial flag affects the transcript of this bounded protocol. -/
 @[expose] def Exchange (p : Params) :=
   Protocol (n := p.n) p.ℓ p.ℓ (exchange p.ℓ) ∧
   exchange p.ℓ ((0,0) : WordPair p.n) ≠ exchange p.ℓ ((1,0) : WordPair p.n) ∧
@@ -252,6 +253,7 @@ namespace PolylogExtractors.Numeral
 
 open Inst Inst.Lists
 
+/-- Protected sums attain the maximum `m+d` bits, with surjective outputs limited to `m`. -/
 @[expose] def ColumnMaximum (v : ListCase) (d : ℕ) :=
   (∃ F : Word v.n × Word v.n → Word (v.m+d),
     Measured v F ∧ Expanded.Protected v .sum F ∧ (v.onto .sum F ↔ d = 0)) ∧

@@ -18,6 +18,7 @@ open Hybrid Blocks
 variable {q : Trial}
 variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 
+/-- Sum of absolute centered name indicators over all pairs producing the specified row. -/
 @[expose] def expense (q : Trial) (j : q.Label) (β : q.Reports j) (s : q.Name) :=
   ∑ x ∈ q.candidates j, ∑ y, if q.matchesRow j β x y then |q.centered s x y| else 0
 
@@ -157,9 +158,11 @@ open Hybrid Blocks
 variable {q : Trial}
 variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 
+/-- First indices producing the prescribed label and report colors with second index `y`. -/
 @[expose] def population (q : Trial) (j : q.Label) (β : q.Reports j) (y : q.X) :=
   (q.candidates j).filter fun x => q.matchesRow j β x y
 
+/-- Number of first indices in the specified row for fixed `y`. -/
 @[expose] def N (q : Trial) (j : q.Label) (β : q.Reports j) (y : q.X) : ℝ :=
   (q.population j β y).card
 
@@ -173,20 +176,25 @@ theorem row_sum (q : Trial) :
   simp_rw [sum_comm (t:=(univ : Finset q.X))]
   simp [row_count]
 
+/-- Row members with hash value `c` under the proposed name `s`. -/
 @[expose] def pool (q : Trial) (j : q.Label) (β : q.Reports j) (s : q.Name)
     (y : q.X) (c : Word q.m) :=
   (q.population j β y).filter fun x => q.hash s x = c
 
+/-- Members of the hash fiber whose actual original name is `s`. -/
 @[expose] def first (q : Trial) (j : q.Label) (β : q.Reports j) (s : q.Name)
     (y : q.X) (c : Word q.m) :=
   (q.pool j β s y c).filter fun x => q.actual x y = s
 
+/-- Size of the row’s hash fiber before imposing the original name. -/
 @[expose] def W (q : Trial) (j : q.Label) (β : q.Reports j) (s : q.Name)
     (y : q.X) (c : Word q.m) : ℝ := (q.pool j β s y c).card
 
+/-- Count in the row with actual name `s` and hash `c`. -/
 @[expose] def Z (q : Trial) (j : q.Label) (β : q.Reports j) (s : q.Name)
     (y : q.X) (c : Word q.m) : ℝ := (q.first j β s y c).card
 
+/-- Count with the specified original color as well as name and hash. -/
 @[expose] def Z' (q : Trial) (j : q.Label) (β : q.Reports j) (s : q.Name)
     (y : q.X) (c : Word q.m) (z : Word q.e) : ℝ :=
   ((q.first j β s y c).filter fun x => q.T.G (q.source x y) = z).card
@@ -335,6 +343,7 @@ theorem first_sum (p : q.Slots j s) (β : q.Reports j) (y : q.X) (c : Word q.m) 
     simp [keep,a]
   simp [eq]
 
+/-- Count for label `j`, original name `s` and second index `y` before testing colors. -/
 @[expose] def used (q : Trial) (j : q.Label) (s : q.Name) (y : q.X) :=
   ∑ x ∈ q.candidates j, if q.agrees j x y ∧ q.actual x y = s then (1:ℝ) else 0
 
@@ -440,15 +449,23 @@ open Hybrid Blocks
 variable {q : Trial}
 variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 
+/-- Number of possible indices for each source, measured as a real. -/
 @[expose] def K (q : Trial) := (Fintype.card q.X:ℝ)
+/-- Number of possible colors of a single argument. -/
 @[expose] def E (q : Trial) := (2:ℝ)^q.e
+/-- Number of hash outputs available under each name. -/
 @[expose] def C (q : Trial) := (2:ℝ)^q.m
+/-- Number of name and hash pairs before attaching colors. -/
 @[expose] def M (q : Trial) := (q.D:ℝ)*q.C
+/-- Number of bucket and second-index pairs at fixed label and name. -/
 @[expose] def volume (q : Trial) (j : q.Label) (s : q.Name) :=
   (Fintype.card (q.Bucket j s):ℝ) * q.K
+/-- Number of pairs realizing the label and original name, regardless of color. -/
 @[expose] def load (q : Trial) (j : q.Label) (s : q.Name) := ∑ y, q.used j s y
+/-- Error allowance for comparing one color across all group tests of width `w`. -/
 @[expose] def colorFee (q : Trial) (w : ℕ) :=
   (q.R+1:ℝ)^(w+1)*((w:ℝ)*(2*q.T.ε))
+/-- Number of input pairs yielding this complete row and original name. -/
 @[expose] def solid (q : Trial) (j : q.Label) (β : q.Reports j) (s : q.Name) :=
   ∑ y, ∑ c, q.Z j β s y c
 
@@ -491,6 +508,7 @@ open Hybrid Blocks
 variable {q : Trial}
 variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 
+/-- Positive deficit of a color relative to `θ` times its cell’s uniform share. -/
 @[expose] def shortfall (q : Trial) (θ : ℝ) (j : q.Label) (β : q.Reports j)
     (s : q.Name) (y : q.X) (c : Word q.m) (z : Word q.e) :=
   pos (θ*(q.Z j β s y c * Color.atom q.e) - q.Z' j β s y c z)
@@ -549,9 +567,11 @@ theorem price_abs (x : ℝ) {ε : ℝ} (u : 0 < ε) :
   field_simp
   nlinarith only [b,mul_nonneg u.le (abs_nonneg x)]
 
+/-- Allowance per bucket and second index from the centered second moment bound. -/
 @[expose] def centerFee (q : Trial) (ε : ℝ) :=
   1/ε + ε*((q.R:ℝ)^2*(2*Chart.error (2*q.t+1) q.S))
 
+/-- Total absolute deviation of name counts from the reference probabilities times hash counts. -/
 @[expose] def discrepancy (q : Trial) (j : q.Label) (β : q.Reports j) (s : q.Name) :=
   ∑ y, ∑ c, |q.Z j β s y c - q.prob s * q.W j β s y c|
 
@@ -593,10 +613,12 @@ theorem M_pos (q : Trial) : 0 < q.M := by
 theorem N_nn (q : Trial) (j : q.Label) (β : q.Reports j) (y : q.X) :
     0 ≤ q.N j β y := Nat.cast_nonneg _
 
+/-- Positive shortfall below `θ` times the row’s uniform share for one output triple. -/
 @[expose] def ordinary (q : Trial) (θ : ℝ) (j : q.Label) (β : q.Reports j)
     (s : q.Name) (y : q.X) (c : Word q.m) (z : Word q.e) :=
   pos (θ*(q.N j β y/q.M * Color.atom q.e) - q.Z' j β s y c z)
 
+/-- Positive shortfall of the reference count `prob s * W` below the uniform cell target. -/
 @[expose] def drift (q : Trial) (j : q.Label) (β : q.Reports j) (s : q.Name)
     (y : q.X) (c : Word q.m) :=
   pos (q.N j β y/q.M - q.prob s*q.W j β s y c)
@@ -644,7 +666,9 @@ open Hybrid Blocks
 variable {q : Trial}
 variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 
+/-- Total input pairs yielding the prescribed label and report colors. -/
 @[expose] def paid (q : Trial) (j : q.Label) (β : q.Reports j) := ∑ y, q.N j β y
+/-- Original names excluded by equality with at least one reported name. -/
 @[expose] def blocked (q : Trial) (j : q.Label) := univ.filter fun s => ¬q.clear j s
 
 theorem blocked_count (q : Trial) (j : q.Label) : (q.blocked j).card ≤ q.t := by
@@ -703,6 +727,8 @@ variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 
 open PolylogExtractors.Experiment (deviation deviation_nn full_deviation)
 
+/-- Distinct seeds of a strong linear extractor realize the named hashes, with `2^d ≤ q.E*q.D`
+and `q.prob s ≥ (1-1/2^u)/q.D`. -/
 structure Reader (q : Trial) (d k u : ℕ) : Prop where
   family : ∃ (H : Word d → Word q.n → Word q.m) (f : q.Name → Word d),
     Strong H k u ∧ Function.Injective f ∧ ∀ s, H (f s) = q.H s
@@ -834,6 +860,7 @@ open Hybrid Blocks
 variable {q : Trial}
 variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 
+/-- Cost per bucket and second index combining the color and centering allowances. -/
 @[expose] def rent (q : Trial) (w : ℕ) (a ε : ℝ) :=
   q.E*(a+q.colorFee w) + q.centerFee ε
 
@@ -885,7 +912,7 @@ end PolylogExtractors.ChangeCurve.Trial
 
 end
 
-/-! ## Summing independently over the reported colors -/
+/-! ## Summing at a fixed report -/
 
 section
 
@@ -896,12 +923,15 @@ open Hybrid Blocks
 variable {q : Trial}
 variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 
+/-- Coefficient of row size covering the affine slope, hash error and blocked names. -/
 @[expose] def countPrice (q : Trial) (u : ℕ) (b : ℝ) :=
   b + ((1+2*q.E)*(1/2^u)+(q.t:ℝ)/q.D)
 
+/-- Allowance for small populations, bucket counts and active candidates at one label. -/
 @[expose] def blockPrice (q : Trial) (w k : ℕ) (a ε : ℝ) (j : q.Label) :=
   q.K * 2^k + ∑ s, (q.volume j s*q.rent w a ε + q.load j s*(q.E*a/w))
 
+/-- Total shortfall over second indices and output triples for a single row. -/
 @[expose] def due (q : Trial) (θ : ℝ) (j : q.Label) (β : q.Reports j) :=
   ∑ s, ∑ y, ∑ c, ∑ z, q.ordinary θ j β s y c z
 
@@ -1007,6 +1037,7 @@ open Hybrid Blocks
 variable {q : Trial}
 variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 
+/-- Upper estimate for total normalized shortfall before encoding the output triples. -/
 @[expose] def estimate (q : Trial) (w u : ℕ) (a b ε δ : ℝ) :=
   q.countPrice u b + ε*(q.t+1:ℝ)*2 +
     q.E^q.t*(q.area/q.K*(δ+q.rent w a ε)+q.E*a/w)
@@ -1014,6 +1045,7 @@ variable {j : q.Label} {s : q.Name} {w h v : ℕ}
 theorem K_pos (q : Trial) : 0 < q.K := by unfold K; exact_mod_cast Fintype.card_pos
 theorem E_pos (q : Trial) : 0 < q.E := by unfold E; positivity
 
+/-- Unnormalized shortfall summed over all labels and their report color lists. -/
 @[expose] def bill (q : Trial) (θ : ℝ) :=
   ∑ j, ∑ β, q.due θ j β
 

@@ -8,6 +8,8 @@ public import Mathlib.Data.Nat.Log
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.Rank
 
+/-! # Probability laws, rank tests and the model of computation -/
+
 public section
 noncomputable section
 
@@ -1002,9 +1004,12 @@ The denominator in the second alternative has been cleared. -/
   1 ≤ k ∧ (cost * (ρ + scale n ^ 2)^2 ≤ k ∨
     cost * (ρ + 1)^2 * n^A₀ ≤ k * k^A₀)
 
+/-- Seed entropy cost before rank factors, growing as `(R+1)⁴⌈log₂(2(R+1))⌉` with list size. -/
 @[expose] def Seed.price (p : Seed) : ℕ :=
   (scale p.n + p.a + p.d) * (p.R+1)^4 * Nat.clog 2 (2*(p.R+1))
 
+/-- Seed requests with positive `n`, `a` and `d` and `1 ≤ k ≤ n` meeting either cost bound in
+`sufficient`. -/
 abbrev JointCases (A₀ C : ℕ) :=
   {p : Seed // 1 ≤ p.n ∧ 1 ≤ p.a ∧ 1 ≤ p.d ∧ p.k ≤ p.n ∧
     sufficient A₀ p.n p.k p.ρ (C * p.price)}

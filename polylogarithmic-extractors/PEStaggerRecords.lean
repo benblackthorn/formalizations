@@ -349,27 +349,35 @@ open Classical
 variable {Ω : Type} {r l M d : ℕ} (a : Draw Ω r l M d)
   (s : Finset (Fin r)) (t : Fin M)
 
+/-- Coarse offsets disclosed for the retained rows only. -/
 @[expose] def kept := select s a.high
 
+/-- Walk coins together with the retained rows' coarse offsets. -/
 @[expose] def starts := join a.coins (a.kept s)
 
+/-- Full table and walk coins, excluding the coarse offsets. -/
 @[expose] def side := join a.array a.coins
 
 /-- All the information allowed to a marking rule in row i. -/
 @[expose] def hidden (i : Fin r) := join (a.kept (s.erase i)) a.side
 
+/-- All letters of row `i` before offset selection. -/
 @[expose] def row (i : Fin r) (x : Ω) := a.array x i
+/-- Coarse interval number selected in row `i`. -/
 @[expose] def digit (i : Fin r) (x : Ω) := a.high x i
 
+/-- Revealed prefixes of earlier rows and complete later rows, omitting row `i`. -/
 @[expose] def back (i : Fin r) :=
   backdrop a.array (prefixes a.array (a.mask s t)) i
 
-/-- W, then W with the start of its own coarse interval revealed. -/
+/-- For a retained row, `W` before revealing the start of its own coarse interval. -/
 @[expose] def partialView (i : Fin r) := join (a.back s t i) (a.kept (s.erase i))
+/-- The backdrop of row `i` together with the retained rows' coarse offsets. -/
 @[expose] def coarseView (i : Fin r) := context a.array (a.mask s t) (a.kept s) i
 
-/-- The two corresponding records when the walk is given as well. -/
+/-- For a retained row, the corresponding record with the coin word given as well. -/
 @[expose] def walkView (i : Fin r) := join (a.back s t i) (a.starts (s.erase i))
+/-- The coarse view augmented by the shared walk coins. -/
 @[expose] def fullView (i : Fin r) := context a.array (a.mask s t) (a.starts s) i
 
 theorem kept_eq (x y : Ω) :

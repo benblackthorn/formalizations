@@ -120,6 +120,7 @@ theorem card_highs (r : ℕ) : Fintype.card (Fin r → High) = 2^(12*r) := by
 theorem card_deck (r d : ℕ) : Fintype.card (Deck r d) = 2^(12*r+d) := by
   rw [Fintype.card_prod, card_highs, TV.card, pow_add]
 
+/-- Table law `q` extended by independent uniform coarse offsets and walk coins. -/
 @[expose] def original (d : ℕ) (q : Law (Table r l M)) : Law (World r l M d) where
   mass x := q.mass x.1 / 2^(12*r+d)
   nonneg x := div_nonneg (q.nonneg _) (by positivity)
@@ -172,7 +173,7 @@ end PolylogExtractors.Stagger
 
 end
 
-/-! ## The complete staggered-column read on a high entropy table -/
+/-! ## Writing the table test as an average over both seeds -/
 
 section
 
@@ -183,6 +184,7 @@ open Classical
 variable {r l M d k b : ℕ} (pick : Word d → Fin r → LowPart l)
   (T : Word (tableBits r d) → Word (M*(r*128)) → ℝ)
 
+/-- Apply the test after reassembling the offset and hash seeds. -/
 @[expose] def tableTest (v : Word d × (Fin r → High)) (u : Word (hashBits r)) :=
   T ((layout r d).symm ((v.2,v.1),u))
 
@@ -301,13 +303,16 @@ theorem fresh (t : Fin M) (f : (Fin M → Word h) → ℝ) :
 variable (Y : Fin M → Ω → α) (B : Ω → β) (E : Word s → α → Word h)
     (T : β → Word s → Word (M*h) → ℝ)
 
+/-- Earlier source blocks and the side information available at position `t`. -/
 @[expose] def past (t : Fin M) (x : Ω) : (Fin t.val → α) × β :=
   (fun i => Y ⟨i.val,i.isLt.trans t.isLt⟩ x, B x)
 
+/-- Mean test value with seeded outputs before `i` and uniform blocks thereafter. -/
 @[expose] def stage (i : ℕ) (x : Ω) :=
   avg fun r => avg fun u : Fin M → Word h =>
     T (B x) r (Strip.pack fun j => if j.val < i then E r (Y j x) else u j)
 
+/-- Test a proposed block at `t` using the fixed past and uniform future blocks. -/
 @[expose] def trial (t : Fin M) (w : (Fin t.val → α) × β) (r : Word s) (z : Word h) :=
   avg fun u : Fin M → Word h =>
     T w.2 r (Strip.pack fun j : Fin M =>

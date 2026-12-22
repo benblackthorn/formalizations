@@ -2,6 +2,8 @@ module
 
 public import PEBookCore
 
+/-! # Experiments with joint observations and the requirements on the algorithms -/
+
 public section
 noncomputable section
 
@@ -101,8 +103,10 @@ open Classical
 
 namespace PolylogExtractors.Cuts
 
+/-- The binary field of query answers and output bits. -/
 abbrev F := ZMod 2
 
+/-- Binary vector spaces indexed by input length. -/
 abbrev V := Word
 
 /-- The advantage of a test with the specified view over its value on
@@ -183,9 +187,11 @@ have joint rank greater than the specified threshold. -/
 @[expose] def above (k : ℕ) (v : Fin s) : Prop :=
   k < Module.finrank F (P.future v)
 
+/-- The root is internal and its future query rank exceeds k. -/
 @[expose] def startsAbove (k : ℕ) : Prop :=
   ∃ r, P.root = .inl r ∧ P.above k r
 
+/-- A crossing edge identified by vertex and answer, or `none` at the root. -/
 abbrev Entry (s : ℕ) := Option (Fin s × F)
 
 /-- The root takes the empty edge. At a crossing edge we retain both
@@ -195,6 +201,7 @@ the tail vertex and the indicated answer, even on parallel edges. -/
   | some e => P.startsAbove k ∧ P.above k e.1 ∧
       (∀ v, P.branch e.1 e.2 = .inl v → ¬ P.above k v) ∧ P.Traverses e.1 e.2 x
 
+/-- Destination of the crossing edge, or the root for `none`. -/
 @[expose] def head : Entry s → Fin s ⊕ F
   | none => P.root
   | some e => P.branch e.1 e.2
@@ -202,9 +209,11 @@ the tail vertex and the indicated answer, even on parallel edges. -/
 /-- Include answers to every query reachable from the head and the final bit. -/
 abbrev View (s : ℕ) := Entry s × (Fin s → F) × F
 
+/-- Answers to all queries reachable from v, with zeroes elsewhere. -/
 @[expose] def answers (v : Fin s ⊕ F) (x : V n) : Fin s → F :=
   fun u => if ∃ w, v = .inl w ∧ u ∈ P.descendants w then P.query u x else 0
 
+/-- The cut entry, all query answers reachable from its head and the output bit. -/
 @[expose] def view (k : ℕ) (x : V n) : View s :=
   let e := Classical.epsilon (P.enters k x)
   (e,P.answers (P.head e) x,P.run x)
@@ -249,28 +258,41 @@ namespace PolylogExtractors.ChangeCurve
   {r | ∃ w x y : ℝ, 0 ≤ w ∧ w ≤ 1 ∧ 0 ≤ x ∧ 0 ≤ y ∧ w*x+(1-w)*y ≤ a ∧
     r = w*deficit θ x + (1-w)*deficit θ y}
 
+/-- Supremum of the expected shortfall below `θ` times each Poisson mean over mixtures of at most
+two means averaging at most `a`. -/
 @[expose] def hull (θ a : ℝ) := sSup (values θ a)
 
+/-- Cost of retaining fraction θ, including the normalized deficit at adjusted load Λ/θ^(t+1). -/
 @[expose] def cost (t : ℕ) (Λ θ : ℝ) :=
   let μ := Λ / θ^(t+1)
   1-θ + hull θ μ / μ
 
+/-- Infimum of the limiting error cost over retained fractions in (0,1]. -/
 @[expose] def limitValue (t : ℕ) (Λ : ℝ) :=
   sInf (cost t Λ '' Set.Ioc 0 1)
 
+/-- Input, observation and output parameters for the limiting error with changed evaluations. -/
 structure Case where
+  /-- Bit length of each of the two inputs. -/
   n : ℕ
+  /-- Common min-entropy threshold before the joint observation. -/
   k : ℕ
+  /-- Number of changed evaluations reported alongside the original output. -/
   t : ℕ
+  /-- Bit length of the joint observation on the original pair. -/
   obs : ℕ
+  /-- Rank parameter for probabilistic tests of individual observation levels. -/
   ρ : ℕ
+  /-- Bits returned by each original or changed evaluation. -/
   l : ℕ
 
 namespace Case
 
+/-- Nominal support size `2^k` of one source per observation and output tuple. -/
 @[expose] def ratio (p : Case) : ℝ :=
   2^p.k / (2^p.obs * (2^p.l)^(p.t+1))
 
+/-- Candidate extractor on a pair or the canonical representation of its sum. -/
 abbrev Map (p : Case) := Word p.n × Word p.n → Word p.l
 
 /-- Both disclosures and every admissible level test use one and the same map. -/
@@ -279,15 +301,20 @@ abbrev Map (p : Case) := Word p.n × Word p.n → Word p.l
     ∀ A : Word p.n → Word p.n → Word p.obs, Observed A p.ρ →
     ∀ f g : Changes p.n p.t, changeError mode μ ν A f g F ≤ r
 
+/-- Infimum of the error attainable uniformly over both disclosures and all allowed changes. -/
 @[expose] def optimum (p : Case) (mode : Mode) : ℝ :=
   sInf {r | ∃ F, p.protects mode F r}
 
+/-- Positive input length and report count, with k at most n. -/
 @[expose] def Valid (p : Case) : Prop := 0 < p.n ∧ p.k ≤ p.n ∧ 0 < p.t
 
+/-- Dimension, observation and rank contributions to the linear entropy requirement. -/
 @[expose] def P (p : Case) := 20 + Nat.clog 2 (4*p.n) + p.obs + p.ρ
 
+/-- Observation rank parameter plus the squared logarithmic dimension scale. -/
 @[expose] def Q (p : Case) := p.ρ + (scale p.n)^2
 
+/-- Program parameters in the order `[n, k, t, obs, ρ, l]`. -/
 @[expose] def args (p : Case) := [p.n,p.k,p.t,p.obs,p.ρ,p.l]
 
 end Case
@@ -323,6 +350,7 @@ encoding and decoding algorithms on all its inputs. -/
       (fun w => registers (args w.1 ++ [number w.2.1, number w.2.2]))
       (fun w => answer (D w.1 w.2))
 
+/-- Parameters meeting the slack requirement for a single reported change. -/
 abbrev Requests (A C : ℕ) := {p : Params // Room A C p}
 
 /-- The one-report code including the transcript and marker. -/
@@ -364,52 +392,72 @@ open Classical Finset
 
 namespace PolylogExtractors.JointChanges
 
+/-- Smaller rank penalty using either the logarithmic scale or `((t+1)n/k)^A`. -/
 @[expose] def rate (A : ℕ) (v : ListCase) :=
   min ((v.ρ + scale v.n ^ 2)^2)
     (((v.ρ+1)^2 * ((v.t+1)*v.n)^A + v.k^A - 1) / v.k^A)
 
+/-- Entropy cost before constants, including observation, accuracy, list length and rank. -/
 @[expose] def price (A : ℕ) (v : ListCase) :=
   let N := v.t+1
   let R := rate A v
   (scale v.n + v.b + v.obs) * N^6 * Nat.clog 2 (2*N) * R *
     (1 + Nat.clog 2 (2+N*R))
 
+/-- Positive n, k, b and t satisfying C·price ≤ k ≤ n. -/
 @[expose] def Valid (A C : ℕ) (v : ListCase) : Prop :=
   1 ≤ v.n ∧ 1 ≤ v.k ∧ v.k ≤ v.n ∧ 1 ≤ v.b ∧ 1 ≤ v.t ∧ C * price A v ≤ v.k
 
+/-- List parameters meeting the construction threshold for constants A and C. -/
 abbrev Domain (A C : ℕ) := {v : ListCase // Valid A C v}
 
+/-- For every allowed source pair, observation and list of changes, error is at most `2⁻ᵇ` given
+either input, the observation and all reports. -/
 @[expose] def secure (v : ListCase) (mode : Mode) {l : ℕ}
     (F : Word v.n × Word v.n → Word l) : Prop :=
   ∀ μ ν, Source μ v.k → Source ν v.k →
     ∀ A : Word v.n → Word v.n → Word v.obs, Observed A v.ρ →
     ∀ f g : Changes v.n v.t, changeError mode μ ν A f g F ≤ v.eps
 
+/-- List parameters, input representation and scale factor for constructing the seed. -/
 structure Plan where
+  /-- Source, observation, accuracy and list parameters shared by both modes. -/
   v : ListCase
+  /-- Whether the extractor sees the two inputs separately or only their sum. -/
   mode : Mode
+  /-- Multiplier setting the parsed seed length from B and J. -/
   C₁ : ℕ
 
 namespace Plan
 
+/-- Dimension for the seed map, doubled when it represents a pair. -/
 abbrev n (p : Plan) := Disclosure.ambient p.mode p.v.n
 
+/-- Min-entropy required of each source before disclosure. -/
 abbrev k (p : Plan) := p.v.k
 
+/-- Exponent b in the target error 2^−b. -/
 abbrev b (p : Plan) := p.v.b
 
+/-- Number of separately changed arguments evaluated with the same extractor. -/
 abbrev t (p : Plan) := p.v.t
 
+/-- Bits in the joint observation retained when disclosing either input. -/
 abbrev obs (p : Plan) := p.v.obs
 
+/-- Rank parameter for the level tests of the joint observation. -/
 abbrev ρ (p : Plan) := p.v.ρ
 
+/-- Base output length after sharing the available bits among t+1 evaluations. -/
 abbrev m (p : Plan) := p.v.m
 
+/-- Sum of the logarithmic dimension scale, error exponent and observation width. -/
 @[expose] def B (p : Plan) := scale p.n + p.b + p.obs
 
+/-- Logarithmic factor determined by the number of B-bit blocks covering m bits. -/
 @[expose] def J (p : Plan) := 1 + Nat.clog 2 (2 + (p.m+p.B-1)/p.B)
 
+/-- Parsed seed length in bits, equal to C₁ times B times J. -/
 @[expose] def d (p : Plan) := p.C₁ * p.B * p.J
 
 /-- Round the optimum share up to the next integer, saturating at all names.
@@ -417,11 +465,15 @@ The subtraction uses that 2^b divides 2^d. -/
 @[expose] def keep (p : Plan) : ℕ :=
   2^p.d - (2^(p.d-p.b) - ((2^p.d-2^(p.d-p.b))/p.t + 1))
 
+/-- Number of available seed values, restricted only for the longer output. -/
 @[expose] def slots (p : Plan) (extra : Bool) := if extra then p.keep else 2^p.d
 
+/-- The low d bits of the output encode an allowed seed. -/
 @[expose] def legal (p : Plan) (extra : Bool) (z : ℕ) :=
   z % 2^p.d < p.slots extra
 
+/-- Each row and column of `(x,y) ↦ F (read p.mode x y)` realizes exactly the words with allowed
+seed values. -/
 @[expose] def alphabet (p : Plan) (extra : Bool) {l : ℕ}
     (F : Word p.v.n × Word p.v.n → Word l) : Prop :=
   ∀ (z : Word p.v.n) (w : Word l),
@@ -452,21 +504,28 @@ open Classical
 
 namespace PolylogExtractors.JointCells
 
+/-- Admissible cell parameters with sufficient entropy and positive moment order divisible by
+four. -/
 abbrev Domain (A C : ℕ) :=
   {p : CellCase // 1 ≤ p.n ∧ p.k₁ ≤ p.n ∧ p.k₂ ≤ p.n ∧ 4 ≤ p.H ∧ 4 ∣ p.H ∧
     sufficient A p.n p.small p.ρ
       (C * (p.H^6 * Nat.clog 2 (2*p.H) * (scale p.n + p.u + p.r)))}
 
+/-- Joint observation of the two support indices before extraction. -/
 abbrev Obs (p : CellCase) := Word p.k₁ → Word p.k₂ → Word p.u
 
+/-- Extractor on ambient inputs with output length adjusted for observations and loss. -/
 abbrev Output (p : CellCase) (m : Mode) := Word p.n × Word p.n → Word (p.length m p.r)
 
+/-- Nominal mean count 2^r per cell, averaged over uniform trials. -/
 abbrev load (p : CellCase) : ℝ := 2^p.r
 
+/-- Tolerance for discarded trials, discarded shortfall and factorial moment errors. -/
 abbrev ε (p : CellCase) : ℝ := 1/2^p.precision
 
 variable {p : CellCase} {m : Mode}
 
+/-- Mean positive shortfall from the target, normalized by the nominal cell load. -/
 @[expose] def deficit (A : Obs p) (Z : p.Trial m → ℕ) : ℝ :=
   avg (fun z => pos (CellTable.target p m A z - Z z)) / load p
 
@@ -484,6 +543,7 @@ structure Law (p : CellCase) (m : Mode) (A : Obs p)
 @[expose] def Represents (p : CellCase) (m : Mode) (A : Obs p) (d : ℝ) : Prop :=
   ∃ (Z : p.Trial m → ℕ) (keep : p.Trial m → Prop), Law p m A Z keep ∧ d = deficit A Z
 
+/-- Swap the observation arguments when the support index lengths coincide. -/
 @[expose] def reverse (e : p.k₁ = p.k₂) (A : Obs p) : Obs p :=
   fun x y => A (e.symm ▸ y) (e ▸ x)
 
@@ -497,6 +557,8 @@ structure Law (p : CellCase) (m : Mode) (A : Obs p)
     (m = .sum → ∀ e : p.k₁ = p.k₂, Represents p m (reverse e A)
       (distance (fair p.k₁) (fair p.k₂) (fun _ _ => 1) (fun x y => (x,A x y)) out))
 
+/-- Uniform construction representing observed extraction errors by cell counts with controlled
+factorial moments. -/
 @[expose] def Construction (A : ℕ) : Prop :=
   ∃ C : ℕ, 1 ≤ C ∧ ∀ m : Mode,
     Construct (fun i : Domain A C => i.val.n)
@@ -514,14 +576,18 @@ open Classical
 
 namespace PolylogExtractors.Cuts
 
+/-- The 2^s possible internal states of an s-bit machine. -/
 abbrev State (s : ℕ) := Fin (2^s)
 
+/-- A transition records the next state and emitted bit. -/
 abbrev Move (s : ℕ) := State s × F
 
 /-- A time-dependent random transition emits one bit. The step with index
 t has t further steps after it. Only indices below n are read. -/
 structure Machine (n s : ℕ) where
+  /-- Initial machine state before any bits are emitted. -/
   root : State s
+  /-- Transition probabilities indexed by subsequent step count, current state and move. -/
   prob : ℕ → State s → Move s → ℝ
   nn : ∀ t v a, 0 ≤ prob t v a
   norm : ∀ t v, (∑ a, prob t v a) = 1
@@ -541,9 +607,12 @@ The word is zero before the current vertex. -/
   | t+1, v, T => ∑ a, M.prob t v a * walk t a.1
       (fun z p => T (emit t a.2 + z) (a :: p))
 
+/-- Probability that the last `min(t,n)` bits emitted in `t` steps from `v`, padded on the left
+with zeros, form `y`. -/
 @[expose] def suffix (t : ℕ) (v : State s) (y : V n) :=
   M.walk t v (fun z _ => if z = y then 1 else 0)
 
+/-- Some suffix from v with t steps left has mass at least 2^−h. -/
 @[expose] def stop (h t : ℕ) (v : State s) : Prop :=
   ∃ y, 1/(2:ℝ)^h ≤ M.suffix t v y
 
@@ -569,22 +638,36 @@ open Classical Finset
 
 namespace PolylogExtractors.JointCells
 
+/-- One index from each of the two source supports. -/
 abbrev Point (p : CellCase) := Word p.k₁ × Word p.k₂
 
+/-- Output word indexing a cell at the prescribed length. -/
 abbrev Answer (p : CellCase) (m : Mode) := Word (p.length m p.r)
 
+/-- Seed and support data factoring each fixed-seed, fixed-tag output fiber into a rectangle. -/
 structure Frame (p : CellCase) (m : Mode) where
+  /-- Parameters of the seed map applied to sums of embedded support points. -/
   key : Seed
+  /-- Embedding of the first support indices into the seed input space. -/
   X : Word p.k₁ ↪ Word key.n
+  /-- Embedding of the second support indices into the seed input space. -/
   Y : Word p.k₂ ↪ Word key.n
+  /-- Map producing the seed from the sum of the embedded inputs. -/
   G : Word key.n → Word key.d
+  /-- Output at a prescribed seed and pair of support indices. -/
   out : Word key.d → Point p → Answer p m
+  /-- Recovers the seed recorded in an output word. -/
   index : Answer p m → Word key.d
   index_out : ∀ s w, index (out s w) = s
+  /-- Bits in each auxiliary label used to describe a rectangular fiber. -/
   g : ℕ
+  /-- Label of the first index that selects the fiber's second factor. -/
   left : Word key.d → Word p.k₁ → Word g
+  /-- Label of the second index that selects the fiber's first factor. -/
   right : Word key.d → Word p.k₂ → Word g
+  /-- First indices in the fiber specified by the seed, right label and first index. -/
   fst : Word key.d → Word g → Word p.k₁ → Finset (Word p.k₁)
+  /-- Second indices in the fiber specified by the seed, left label and second index. -/
   snd : Word key.d → Word g → Word p.k₂ → Finset (Word p.k₂)
   fibers : ∀ s x y x' y',
     (p.tag m y' = p.tag m y ∧ out s (x',y') = out s (x,y)) ↔
@@ -596,21 +679,28 @@ namespace Frame
 
 variable {p : CellCase} {m : Mode} (q : Frame p m)
 
+/-- Actual seed obtained by adding the embedded support points and applying G. -/
 @[expose] def β (w : Point p) := q.G (q.X w.1 + q.Y w.2)
 
+/-- Pairs matching the trial tag and output under the seed specified by that output. -/
 @[expose] def base (z : p.Trial m) : Finset (Point p) :=
   univ.filter fun w => p.tag m w.2 = z.1.1 ∧ q.out (q.index z.2) w = z.2
 
+/-- Pairs in the base fiber also matching the trial observation. -/
 @[expose] def deck (A : Obs p) (z : p.Trial m) : Finset (Point p) :=
   (q.base z).filter fun w => A w.1 w.2 = z.1.2
 
+/-- Count of matching pairs whose actual seed agrees with the output seed. -/
 @[expose] def hits (A : Obs p) (z : p.Trial m) :=
   ((q.deck A z).filter fun w => q.β w = q.index z.2).card
 
+/-- Upper cutoff 2^(d+u+r+1) for the base fiber size. -/
 abbrev U : ℕ := 2 ^ (q.key.d + (p.u+p.r) + 1)
 
+/-- The trial passes the size cutoff before filtering by observation. -/
 @[expose] def keep (z : p.Trial m) := (q.base z).card ≤ q.U
 
+/-- Joint seed guarantee and numerical hypotheses needed to control the cell moments. -/
 structure Ready : Prop where
   good : q.key.joint q.G
   levels : p.u + 4 ≤ scale q.key.n + q.key.a + q.key.d
@@ -691,6 +781,7 @@ namespace PolylogExtractors.Question
 
 variable {n u v : ℕ}
 
+/-- Every observation level set is a Cartesian rectangle, possibly empty. -/
 @[expose] def Fibres (A : Word n → Word n → Word u) :=
   ∀ i, ∃ S T : Set (Word n), ∀ x y, A x y = i ↔ x ∈ S ∧ y ∈ T
 
@@ -706,6 +797,7 @@ open Polynomial Finset
 
 variable {F : Type*} [Field F] [Fintype F] [CharP F 2] {ν j : ℕ} {P W : F[X]}
 
+/-- Binary scale 2^⌊ν/2⌋ in the character sum estimate over 2^ν elements. -/
 @[expose] def root (ν : ℕ) : ℕ := 2^(ν/2)
 
 end PolylogExtractors.Dense.Weil
@@ -722,6 +814,7 @@ namespace PolylogExtractors
 @[expose] def binLoss (R : ℕ) (z : ℝ) : ℝ :=
   ∑ i ∈ range (R+1), pos (z-i) * Sampling.bin R (z/R) i
 
+/-- Sum the expected binomial shortfalls at means `zᵢ ∈ [0,R]` for `R` trials and divide by `Jλ`. -/
 @[expose] def binObjective {J : ℕ} (R : ℕ) (lam : ℝ) (z : Fin J → ℝ) : ℝ :=
   (∑ i, binLoss R (z i)) / (J*lam)
 
@@ -785,6 +878,7 @@ exponent minus two. -/
   else if q = 3 ∧ p.u = 0 ∧ r = 1 then 1
   else 0
 
+/-- Output length in the optimality theorem, including corrections for small entropy deficits. -/
 @[expose] def optimalBits (p : Context) (mode : Mode) (r : ℕ) : ℕ :=
   if r = 0 then p.length mode r + if p.lack mode ≤ 1 then 1 else 0
   else if p.lack mode = 0 then Disclosure.ambient mode p.n
@@ -804,8 +898,10 @@ open Classical Finset
 
 variable {H i : ℕ}
 
+/-- Probability of i heads among 2H independent fair coin tosses. -/
 @[expose] def original (H i : ℕ) : ℝ := ((2*H).choose i : ℝ) / 2^(2*H)
 
+/-- For positive H, the binomial law conditioned on an odd count. -/
 @[expose] def oddLaw (H i : ℕ) : ℝ := if Odd i then 2*original H i else 0
 
 end PolylogExtractors.Harvest.Parity
@@ -841,7 +937,9 @@ open Polynomial Finset Classical
 
 /-- Keep all candidate poles, including removable singularities. -/
 structure Term (F : Type) [Field F] where
+  /-- Numerator polynomial before cancellation of common factors. -/
   num : F[X]
+  /-- Denominator retaining every candidate pole, including removable ones. -/
   den : F[X]
   nz : den ≠ 0
 
@@ -849,10 +947,13 @@ namespace Term
 
 variable {F I : Type} [Field F] {x : F} {a : Term F} {d : ℕ}
 
+/-- The original denominator is nonzero at x. -/
 @[expose] def Regular (a : Term F) (x : F) := eval x a.den ≠ 0
 
+/-- Quotient of polynomial evaluations, with value zero when the denominator vanishes. -/
 @[expose] def val (a : Term F) (x : F) := eval x a.num / eval x a.den
 
+/-- Both numerator and denominator have degree at most d before cancellation. -/
 @[expose] def Deg (a : Term F) (d : ℕ) := a.num.natDegree ≤ d ∧ a.den.natDegree ≤ d
 
 end Term
@@ -869,17 +970,22 @@ namespace PolylogExtractors.Maximum
 
 /-- r=2b−2. -/
 structure Goal extends Context where
+  /-- Output loss parameter equal to twice the error exponent minus two. -/
   r : ℕ
 
+/-- Context arguments followed by the loss parameter r. -/
 @[expose] def Goal.data (p : Goal) := p.args ++ [p.r]
 
+/-- Feasible dimensions satisfying either the general or the small-deficit entropy bound. -/
 @[expose] def Goal.standard (p : Goal) (A C : ℕ) (m : Mode) : Prop :=
   1 ≤ p.n ∧ p.k₁ ≤ p.n ∧ p.k₂ ≤ p.n ∧
     (sufficient A p.n p.small p.ρ (C*(scale p.n+p.u+p.r)) ∨
       C * ((p.ρ+1)^2*(scale p.n + p.lack m + p.r)) ≤ p.small)
 
+/-- Length goals meeting the entropy threshold for the specified mode. -/
 abbrev Cases (A C : ℕ) (m : Mode) := {p : Goal // p.standard A C m}
 
+/-- The extractor achieves error at most 2^(−(r+2)/2) under the required disclosures. -/
 @[expose] def withError {n : ℕ} (p : Goal) (m : Mode)
     (F : Word p.n × Word p.n → Word n) : Prop :=
   ∀ ε : ℝ, 0 ≤ ε → (2:ℝ)^(p.r+2)*ε^2 = 1 → Highest.secure p.toContext m ε F
@@ -908,33 +1014,44 @@ open Classical Finset
 
 namespace PolylogExtractors.JointChanges.Plan
 
+/-- Common entropy bound after subtracting the joint observation width. -/
 abbrev effective (p : Plan) := p.v.effective
 
+/-- Additional condition for the longer construction on admissible parameters. -/
 abbrev second (p : Plan) := p.v.second
 
+/-- Internal error exponent for hashing and trimming, equal to 100B. -/
 @[expose] def u (p : Plan) := 100*p.B
 
+/-- Internal tolerance 2^−u for discarding negligible contributions. -/
 @[expose] def δ (p : Plan) : ℝ := 1 / 2^p.u
 
+/-- Raw seed width, twice the number of parsed seed bits. -/
 @[expose] def e (p : Plan) := p.d+p.d
 
+/-- Seed error exponent 16(t+1)e for raw seeds of width e. -/
 @[expose] def a₀ (p : Plan) := 16*(p.t+1)*p.e
 
+/-- Seed parameters for entropy ⌊m/4⌋ and up to 2t+1 separate changes. -/
 @[expose] def need (p : Plan) : Seed :=
   ⟨p.n,p.m/4,p.a₀,p.e,2*p.t+1,p.ρ⟩
 
+/-- The base length exhausts the effective entropy and accuracy allowance without rounding. -/
 @[expose] def exactLength (p : Plan) : Prop :=
   (p.t+1)*p.m+2*p.b = p.effective+2
 
+/-- Clear the least significant bit of a parsed seed. -/
 @[expose] def reset {d : ℕ} (s : Word d) : Word d :=
   ListCase.unpack d (number s - number s % 2)
 
+/-- Reduce modulo `keep` for extra length, otherwise apply the conditional exact-length reset. -/
 @[expose] def parse (p : Plan) (extra : Bool) (z : Word p.e) : Word p.d :=
   if extra then ListCase.unpack p.d (number z % p.keep)
   else
     let s := ListCase.unpack p.d (number z)
     if p.exactLength ∧ number z / 2^p.d % 2^(10*p.B) = 0 then reset s else s
 
+/-- Dimension, accuracy and seed width inequalities required for the two output lengths. -/
 structure Setup (p : Plan) : Prop where
   dim : 1 ≤ p.v.n
   cap : p.k ≤ p.v.n
@@ -956,6 +1073,7 @@ namespace PolylogExtractors.Directions
 
 variable {n d w : ℕ}
 
+/-- Binary linear maps from n input bits to w output bits. -/
 abbrev Lin (n w : ℕ) := Word n →ₗ[ZMod 2] Word w
 
 end PolylogExtractors.Directions
@@ -968,6 +1086,7 @@ open Classical Finset
 
 namespace PolylogExtractors.JointCells
 
+/-- Tolerance 2^(−20L) for the independent seed comparison at precision exponent L. -/
 abbrev δ (p : CellCase) : ℝ := 1/2^(20*p.precision)
 
 namespace Frame
@@ -995,6 +1114,8 @@ namespace PolylogExtractors.Question
 
 variable {n u v : ℕ}
 
+/-- Shallow trees defining observation levels by conjunction give probabilistic rank bounds after
+relabeling. -/
 @[expose] def Circuits : Prop :=
   ∀ d : ℕ, 1 ≤ d → ∃ K : ℕ, 1 ≤ K ∧
     ∀ n u L : ℕ, 1 ≤ L →
@@ -1028,6 +1149,7 @@ submatrices are tested against a single map. -/
     ∀ (X : Word p.k₁ ↪ Word p.n) (Y : Word p.k₂ ↪ Word p.n),
       ¬ Low (fun i j => sign (target (X i) (Y j))) p.ρ
 
+/-- Admissible prediction goals with one observation bit and error at most one quarter. -/
 abbrev PredictionCases (A C : ℕ) (mode : Mode) :=
   {p : Goal // p.standard A C mode ∧ p.u = 1 ∧ 2 ≤ p.r}
 
@@ -1047,6 +1169,7 @@ abbrev Admit (A C : ℕ) (p : Accuracy) :=
 
 end Scale
 
+/-- Parameters meeting the continuation entropy bounds without an auxiliary observation. -/
 abbrev ViewCases (A C : ℕ) := {p : Accuracy // Scale.Admit A C p}
 
 /-- The same explicit map works for both views. The program has no access to
@@ -1071,6 +1194,7 @@ open Classical Finset
 
 variable {H : ℕ}
 
+/-- For positive H, expected shortfall below H conditional on an odd count. -/
 abbrev conditionedLoss (H : ℕ) :=
   ∑ i ∈ range (2*H+1), pos ((H:ℝ)-i)*oddLaw H i
 
@@ -1086,13 +1210,19 @@ open Polynomial Finset Classical
 
 /-- The tower retains one bounded-degree test point and one nontrivial additive class. -/
 structure View where
+  /-- Field at the current stage of the binary extension tower. -/
   F : Type
   [field : Field F]
   [alg : Algebra (ZMod 2) F]
+  /-- Number of binary coordinates representing each field element. -/
   len : ℕ
+  /-- Strict degree cutoff for the nonvanishing test at θ. -/
   width : ℕ
+  /-- Binary linear equivalence between field elements and their coordinate words. -/
   coord : F ≃ₗ[ZMod 2] Word len
+  /-- Element outside the image of the map sending r to r²+r. -/
   c : F
+  /-- Evaluation point avoiding roots of all nonzero binary polynomials of degree below `width`. -/
   θ : F
   nonsplit : ∀ r : F, r^2 ≠ c + r
   free : ∀ P : (ZMod 2)[X], P ≠ 0 → P.natDegree < width → aeval θ P ≠ 0
@@ -1109,6 +1239,7 @@ open Classical Finset
 
 namespace PolylogExtractors.JointChanges
 
+/-- Parsed seed words indexing the hash family. -/
 abbrev Plan.Code (p : Plan) := Word p.d
 
 end PolylogExtractors.JointChanges
@@ -1123,17 +1254,18 @@ namespace PolylogExtractors.Expanded
 
 open JointChanges (Plan)
 
-/-- The data for the two signed moments. The two supports are indexed without
-    repetitions, and the changes can send an input outside its own support. -/
+/-- The data for the two signed moments. Under `Basic` the two lists enumerate
+    their supports without repetition. Changes may take a word outside its support. -/
 structure Experiment where
   /-- Numerical inputs. -/
   p : Plan
   /-- True for the construction omitting some answers. -/
   extra : Bool
-  /-- First support of size 2^k₀. -/
+  /-- First input, indexed by words of length `p.k`. -/
   X : Word p.k → Word p.n
   /-- The disclosed support can have a different entropy. -/
   ky : ℕ
+  /-- The disclosed support points indexed by `ky`-bit words. -/
   Y : Word ky → Word p.n
   /-- Joint observation on the two original support indices. -/
   A : Word p.k → Word ky → Word p.obs
@@ -1171,6 +1303,7 @@ abbrev Row (q : Experiment) := Word q.ky × q.Label
 /-- A uniformly selected seed cell in a uniformly selected row. -/
 abbrev Trial (q : Experiment) := q.Row × q.Cell
 
+/-- Seeded hash producing the output bits beyond the parsed seed. -/
 abbrev hash (q : Experiment) := q.H
 
 /-- Actual seed parsed from the designated map. -/
@@ -1210,6 +1343,7 @@ abbrev hash (q : Experiment) := q.H
 @[expose] def wt (q : Experiment) (a : q.Label) (x : Word q.p.k) : ℝ :=
   avg (fun y => if q.inA a x ∧ q.agrees a x y then 1 else 0)
 
+/-- Require sufficient point weight and at most twice uniform mass in the target bucket. -/
 @[expose] def trim (q : Experiment) (a : q.Label) (z : q.Cell) (x : Word q.p.k) : Prop :=
   q.p.δ / q.shapes ≤ q.wt a x ∧
     (∑ u, if q.hash z.1.val (q.X u) = z.2 then q.wt a u / q.bar a else 0) ≤ 2 / 2^(q.l-q.p.d)
@@ -1236,6 +1370,7 @@ abbrev hash (q : Experiment) := q.H
   if q.live z.1 z.2 then (q.Z z - q.prob z.2.1.val * q.W z) / Real.sqrt (q.mean z.1)
   else 0
 
+/-- Plan bounds, valid extra length, injective support lists and a strong linear hash. -/
 structure Basic (q : Experiment) : Prop where
   scale : q.p.Setup
   more : q.extra = true → q.p.second

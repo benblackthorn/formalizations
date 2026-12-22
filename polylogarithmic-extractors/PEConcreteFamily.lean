@@ -18,8 +18,11 @@ namespace PolylogExtractors.Sample
 /-- The entropy is exactly half the dimension. The additive five fixes the
 desired residue when one bit is disclosed before the list of changes. -/
 @[expose] def K (j : ℕ) := 5*j+5
+/-- Input dimension twice the entropy in the half-rate examples. -/
 @[expose] def N (j : ℕ) := 2*K j
+/-- Logarithmic scale at the sample dimension `N j`. -/
 @[expose] def L (j : ℕ) := scale (N j)
+/-- The sample entropy covers `C` times the tenth power of the logarithmic scale. -/
 @[expose] def ample (C j : ℕ) := C*L j^10 ≤ K j
 
 variable {j c d : ℕ}
@@ -125,9 +128,11 @@ namespace PolylogExtractors.Sample
 
 variable {n k u ρ : ℕ}
 
+/-- The first coordinate exists and equals one. -/
 @[expose] def flag (x : Word n) : Prop :=
   ∃ i : Fin n, i.val = 0 ∧ x i = 1
 
+/-- Repeat the exclusive-or of the two initial flags across `u` coordinates. -/
 @[expose] def bit (u : ℕ) (x y : Word n) : Word u :=
   if flag x ↔ flag y then 0 else 1
 
@@ -172,8 +177,8 @@ namespace PolylogExtractors.Sample
 
 variable {n k : ℕ}
 
-/-- The source is exactly flat at the specified entropy. Its support contains
-two words on which the first bit has different values. -/
+/-- The uniform law on a set of size `2^k` containing the all-zero and all-one words.
+When `n > 0` these words differ in their first bit. -/
 @[expose] def ExactSource (μ : Word n → ℝ) (k : ℕ) : Prop :=
   Source μ k ∧ ∃ S : Finset (Word n), S.card = 2^k ∧ μ = flat S ∧ 0 ∈ S ∧ 1 ∈ S
 
@@ -200,7 +205,9 @@ namespace PolylogExtractors.Sample
 
 variable {n t u l : ℕ}
 
+/-- Complement every bit on the first substitution and leave subsequent inputs unchanged. -/
 @[expose] def move (n t : ℕ) : Changes n t := fun i x => if i.val = 0 then x+1 else x
+/-- Keep the right input unchanged for every substitution. -/
 @[expose] def stay (n t : ℕ) : Changes n t := fun _ y => y
 
 theorem moved (p : 0 < n) (x : Word n) : x+1 ≠ x := by
@@ -225,7 +232,9 @@ theorem marked (p : 0 < n) (m : Mode) (F : Word n × Word n → Word l)
     exact moved p x (add_right_cancel (congrArg Prod.fst h))
   by_cases h : i.val = 0 <;> simp [reports,move,stay,h,a]
 
+/-- Sign equal to one exactly when the two initial flags agree. -/
 @[expose] def crossing (x y : Word n) := sign (bit 1 x y = 0)
+/-- Sign of the first-coordinate flag used as a separate weight. -/
 @[expose] def side (x : Word n) := sign (flag x)
 
 theorem product (n ρ : ℕ) {P T : ℕ} (p : 5 ≤ P) (t : 1 ≤ T) :
@@ -252,6 +261,7 @@ namespace PolylogExtractors.Concrete
 open SplitState
 variable {n m ℓ : ℕ}
 
+/-- Transcript repeating each state’s first flag in its own message of length `ℓ`. -/
 @[expose] def exchange (ℓ : ℕ) (s : WordPair n) : WordPair ℓ :=
   (Sample.bit ℓ s.1 0,Sample.bit ℓ 0 s.2)
 
@@ -310,9 +320,11 @@ namespace PolylogExtractors.Concrete
 open SplitState
 variable {p : Params} {a n m : ℕ}
 
+/-- Distribution of the two encoded states for message `z` and uniform random tape. -/
 @[expose] def encoded (E : Encoder n m a) (z : Word m) :=
   marginalLaw (fair a) (E z)
 
+/-- Each message induces a probability law supported on states decoding to that message. -/
 @[expose] def CorrectLaw (E : Encoder n m a) (D : Decoder n m) :=
   (∀ z, Source (encoded E z) 0) ∧ (∀ z s, 0 < encoded E z s → D s = some z)
 
@@ -366,6 +378,8 @@ namespace PolylogExtractors.Concrete
 open SplitState
 variable {p : Params} {A C a t : ℕ} {d : Bool}
 
+/-- Single-report correctness and privacy, including the explicit exchange followed by
+complementing the left state. -/
 @[expose] def Once (p : Params) {a : ℕ} (E : Encoder p.n p.m a) (D : Decoder p.n p.m) :=
   Works p E D ∧ CorrectLaw E D ∧ Private (encoded E) p.ℓ (1/(2:ℝ)^p.b) ∧
   ∀ z : Word p.m,
@@ -381,9 +395,12 @@ decoder and message laws. -/
     let W := fun s => (exchange p.ℓ s,history D (ask d) (exchange p.ℓ s) s t)
     tv (marginalLaw (encoded E z) W) (marginalLaw (independent p.n) W) ≤ 1/(2:ℝ)^p.b
 
+/-- Uniform single-report codes satisfying the explicit exchange experiment for all admissible
+parameters. -/
 @[expose] def Single (A C : ℕ) :=
   Family (fun i : Requests A C => i.val) (fun i => i.val.args) (fun i => Once i.val)
 
+/-- Uniform codes meeting the repeated-report experiment both with and without feedback. -/
 @[expose] def Series (A C : ℕ) :=
   ∀ d : Bool, Family (fun i : ManyCases A C d => i.val.1)
     (fun i => i.val.1.args ++ [i.val.2]) (fun i => Several i.val.1 d i.val.2)
@@ -405,6 +422,7 @@ theorem series (h : ManyExplicit A) : ∃ C, 1 ≤ C ∧ Series A C := by
   intro L l F g
   exact b L l F (g.imp (by simp) id)
 
+/-- A single-report code exists and its parameters satisfy `m + ℓ + 2b ≤ n+7`. -/
 @[expose] def Used (p : Params) :=
   (∃ (a : ℕ) (E : Encoder p.n p.m a) (D : Decoder p.n p.m), Once p E D) ∧
   p.m+p.ℓ+2*p.b ≤ p.n+7

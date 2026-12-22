@@ -3,6 +3,8 @@ module
 public import PEBookResults
 import PEDensePowerBudget
 
+/-! # Complex weights at zeros of the denominator -/
+
 public section
 noncomputable section
 
@@ -10,7 +12,8 @@ namespace PolylogExtractors.Dense.Weil
 
 open Polynomial Finset Classical
 
-/-- A common real sign at all poles attains the triangle bound for any complex assignment. -/
+/-- Keep the prescribed signs where `W` is nonzero. Among assignments of modulus at
+    most one at the zeros of `W`, a common real sign maximizes the modulus of the sum. -/
 theorem character_sum_complex {F : Type} [Field F] [Fintype F] [CharP F 2]
     {ν j : ℕ} {P W : F[X]} {x : F} (hQ : Fintype.card F = 2^ν) (hj : 1 ≤ j)
     (hP : P.natDegree ≤ j) (hW : W.natDegree ≤ j)

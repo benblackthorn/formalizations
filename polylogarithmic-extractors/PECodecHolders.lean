@@ -15,6 +15,7 @@ namespace PolylogExtractors.SplitState
 namespace Bucket
 variable {X : Type} [Fintype X] {μ : X → ℝ} {m k z : ℕ} {P : X → Word m}
 
+/-- Indicator that P takes value u and its marginal mass is at most 2^−z. -/
 @[expose] def price (μ : X → ℝ) (P : X → Word m) (z : ℕ) (u : Word m) (x : X) : ℝ :=
   if x ∈ Heavy.rest μ P z ∧ P x = u then 1 else 0
 
@@ -125,11 +126,14 @@ open Bucket Budget
 variable {z r : ℕ} (H : p.State → p.State → T) (P : T → p.State → Word m)
   (V : Word p.d → T → p.State → Finset (Word m))
 
+/-- Uniform law on compatible first states, reverting to all states for an impossible transcript. -/
 @[expose] def initial (t : T) := inside (dice p.State) (fibre H t)
 
+/-- Test whether a light first value shares a bucket with any second-side candidate. -/
 @[expose] def inspect (g : Key m z) : Probe p := fun s x y =>
   hit (initial (p := p) H (H x y)) (P (H x y)) g (V s (H x y) y) x
 
+/-- Append the first side's bucket token to the original transcript. -/
 @[expose] def extend (g : Key m z) (x y : p.State) :=
   (H x y,token (initial (p := p) H (H x y)) (P (H x y)) g x)
 
@@ -178,6 +182,7 @@ open Bucket Budget
 variable {z r : ℕ} (H : p.State → p.State → T) (P : T → p.State → Word m)
   (V : Word p.d → T → p.State → Finset (Word m))
 
+/-- Average the candidate collision test over all maps to z-bit buckets. -/
 @[expose] def test (z : ℕ) : Probe p := fun s x y =>
   avg fun g : Key m z => inspect H P V g s x y
 
@@ -233,6 +238,7 @@ variable {T : Type} [Fintype T] {c : ℕ} {H : p.State → p.State → T} {F : P
 
 variable {I : Type} [Fintype I]
 
+/-- Exchange the states supplied to the probe while keeping its seed. -/
 @[expose] def reverse (G : Probe p) : Probe p := fun s x y => G s y x
 
 omit [Fintype T] in
@@ -351,13 +357,17 @@ open Bucket Budget Regular
 variable (d : B.Regular) (H : p.State → p.State → T) (P : T → p.State → Word m)
     (k z : ℕ) (σ : p.Response → p.Response)
 
+/-- Values with mass above `2⁻ᵏ` given first states compatible with `t`. Use uniform states when
+the conditioning mass is nonpositive. -/
 @[expose] def pool (μ : p.State → ℝ) (t : T) :=
   Net.heavy (inside μ (fibre H t)) k (P t)
 
+/-- Indicator of initial mass at most `2⁻ᶻ` and conditional mass above `2⁻ᵏ` for the same value. -/
 @[expose] def fee (μ : p.State → ℝ) (x y : p.State) : ℝ :=
   if x ∈ Heavy.rest (initial (p := p) H (H x y)) (P (H x y)) z ∧
     P (H x y) x ∈ pool H P k μ (H x y) then 1 else 0
 
+/-- Union of heavy local values across all indices with responses prescribed by σ. -/
 @[expose] def catalog (s : Word p.d) (t : T) (y : p.State) :=
   univ.biUnion fun i => pool H P k
     (d.side s (i,B.indexAt s y,σ (B.H i y.1))) t
@@ -412,9 +422,11 @@ variable {T : Type} [Fintype T] {c z : ℕ} {H : p.State → p.State → T}
     Replace.Light ν u (Q t) k →
     mean μ ν (fun x y => if x ∈ s ∧ y ∈ u then A t x y else 0) ≤ δ
 
+/-- States whose local value has probability at most 2^−z under the initial fiber law. -/
 @[expose] def light (H : p.State → p.State → T) (P : T → p.State → Word m)
     (z : ℕ) (t : T) := Heavy.rest (initial (p := p) H t) (P t) z
 
+/-- Retain the error contribution only when both local values are light. -/
 @[expose] def error (H : p.State → p.State → T) (P Q : T → p.State → Word m)
     (A : T → p.State → p.State → ℝ) (z : ℕ) (x y : p.State) : ℝ :=
   if x ∈ light H P z (H x y) ∧ y ∈ light (fun j i => H i j) Q z (H x y)
@@ -509,6 +521,7 @@ open Budget Regular
 variable {T : Type} [Fintype T] {c z : ℕ} {H : p.State → p.State → T}
     {P Q : T → p.State → Word m} {A : T → p.State → p.State → ℝ} {δ : ℝ}
 
+/-- First states whose values are light under both laws at their respective thresholds. -/
 @[expose] def keep (H : p.State → p.State → T) (P : T → p.State → Word m)
     (k z : ℕ) (μ : p.State → ℝ) (t : T) :=
   (light H P z t).filter fun x => P t x ∉ pool H P k μ t
@@ -578,6 +591,7 @@ variable {T : Type} [Fintype T] {c z : ℕ} {H : p.State → p.State → T}
 
 variable (d : B.Regular)
 
+/-- Average collision test against the heavy values gathered over all local indices. -/
 @[expose] def flag (H : p.State → p.State → T) (P : T → p.State → Word m)
     (k z : ℕ) (σ : p.Response → p.Response) :=
   test H P (catalog d H P k σ) z
@@ -666,6 +680,7 @@ open Budget Regular
 variable {T : Type} [Fintype T] {c z : ℕ} {H : p.State → p.State → T}
     {P Q : T → p.State → Word m} {A : T → p.State → p.State → ℝ} {δ : ℝ}
 
+/-- For every message the ideal and independent expectations sum to at most 50·2^−v. -/
 @[expose] def modest (d : B.Regular) (v : ℕ) (f : p.State → p.State → ℝ) :=
   ∀ u, d.probe u (fun _ => f) + independent p f ≤ 50*(1/(2:ℝ)^v)
 
@@ -722,14 +737,20 @@ namespace PolylogExtractors.SplitState
 namespace Machine
 variable {p : Format} {B : Machine p} {h v m l k : ℕ} {μ ν : p.State → ℝ}
 
+/-- Shared 3e-bit word used to compute the two local key contributions. -/
 abbrev Input (p : Format) := Word (p.e+(p.e+p.e))
+/-- Shared input together with one e-bit contribution from each side. -/
 abbrev Parts (p : Format) := Input p × Word p.e × Word p.e
 
 /-- The first word is determined by the two blocks. The remaining evaluations are local. -/
 structure Split (B : Machine p) where
+  /-- Derive the shared key input from both q-bit state blocks. -/
   value : Word p.q → Word p.q → Input p
+  /-- First state's local contribution given the shared input. -/
   left : Input p → p.State → Word p.e
+  /-- Second state's local contribution given the same shared input. -/
   right : Input p → p.State → Word p.e
+  /-- Assemble the short key from the shared input and both contributions. -/
   combine : Parts p → Word p.d
   equation : ∀ x y, let v := value (block (p := p) x) (block (p := p) y)
     combine (v, left v x, right v y) = B.key x y
@@ -740,11 +761,13 @@ namespace Salt
 open Tower
 variable {j : ℕ} {p : Format}
 
+/-- Apply the draw's affine map to the sum of contributions and retain d bits. -/
 @[expose] def unpack (c : p.e = deg j) (Z : Machine.Parts p) :=
   let d := triple c Z.1
   window p.d 0 ((word c).symm
     (d.2.1 + nz d.2.2 * (word c Z.2.1 + word c Z.2.2)))
 
+/-- Express the field key as a shared draw followed by two local evaluations. -/
 @[expose] def decompose {A h v : ℕ} {a : JointCells.Kit A}
     (c : p.e = deg j) (G : Kit p) (b : Index.Valid a p h v) (Φ : Check p) :
     Machine.Split (build c G b Φ) where
@@ -776,11 +799,14 @@ variable {p : Format} {B : Machine p} {h v m l k : ℕ} {μ ν : p.State → ℝ
 namespace Split
 variable (w : B.Split) (u : Option (Word p.q) × Option (Word p.q))
 
+/-- Evaluate `w` using the disclosed left block and actual right, or actual left and disclosed
+right (default zero). -/
 @[expose] def shared (x y : p.State) :=
   match u.1 with
   | some a => w.value a (block (p := p) y)
   | none => w.value (block (p := p) x) (u.2.getD 0)
 
+/-- Exchange the shared input and the two local contributions needed to reconstruct the key. -/
 @[expose] def exchange (x y : p.State) : Parts p :=
   let t := w.shared u x y
   (t, w.left t x, w.right t y)
@@ -839,14 +865,18 @@ open Budget Regular
 variable {T : Type} [Fintype T] {c z : ℕ} {H : p.State → p.State → T}
     {P Q : T → p.State → Word m} {A : T → p.State → p.State → ℝ} {δ : ℝ}
 
+/-- Optional heavy values disclosed by the two sides. -/
 abbrev Flags (m : ℕ) := Option (Word m) × Option (Word m)
 
+/-- Neither side has disclosed a heavy value. -/
 @[expose] def empty (u : Flags m) := u.1 = none ∧ u.2 = none
 
+/-- Reveal a local value if its conditional probability exceeds 2^−z. -/
 @[expose] def speak (H : p.State → p.State → T)
     (P : T → p.State → Word m) (z : ℕ) (t : T) :=
   Heavy.label (initial (p := p) H t) (P t) z
 
+/-- Append both sides' heavy values or absence markers to the transcript. -/
 @[expose] def send (H : p.State → p.State → T)
     (P Q : T → p.State → Word m) (z : ℕ) (x y : p.State) :=
   (H x y, speak H P z (H x y) x, speak (fun j i => H i j) Q z (H x y) y)
@@ -886,38 +916,53 @@ open Trap
 variable {T : Type} [Fintype T] {c n : ℕ}
   (w : B.Split) (H : p.State → p.State → T) (f g : T → Change p) (h : ℕ)
 
+/-- Transcript and two bits indicating which local states remain unchanged. -/
 abbrev Mark (T : Type) := T × Bool × Bool
+/-- Marked transcript with any disclosed heavy q-bit blocks. -/
 abbrev Row (T : Type) (p : Format) := Mark T × Flags p.q
+/-- Row augmented by the shared key input and both local evaluations. -/
 abbrev Seeded (T : Type) (p : Format) := Row T p × Parts p
+/-- Key computation transcript with both indices for the changed states. -/
 abbrev IndexPair (T : Type) (p : Format) := Seeded T p × Word p.r × Word p.r
+/-- Transcript with any heavy crossed responses disclosed by their respective sides. -/
 abbrev Final (T : Type) (p : Format) := IndexPair T p × Flags p.M
 
+/-- Record the original transcript and whether each change fixes its state. -/
 @[expose] def mark (x y : p.State) : Mark T :=
   (H x y,decide (f (H x y) x = x),decide (g (H x y) y = y))
 
+/-- Extract the block after applying the local change selected by the transcript. -/
 @[expose] def label (f : T → Change p) (t : Mark T) :=
   block (p := p) ∘ f t.1
 
+/-- After marking fixed states, disclose transformed blocks whose conditional masses exceed
+2^(−9h). -/
 @[expose] def step (x y : p.State) : Row T p :=
   send (mark H f g) (label f) (label g) (9*h) x y
 
+/-- Append the key computation on the transformed states using the disclosed blocks. -/
 @[expose] def seeded (x y : p.State) : Seeded T p :=
   let r := step H f g h x y
   (r, w.exchange r.2 (f r.1.1 x) (g r.1.1 y))
 
+/-- Both transformed indices under the key assembled from the exchanged data. -/
 @[expose] def sent (t : Seeded T p) (x y : p.State) :=
   B.offer (some (w.combine t.2)) (f t.1.1.1 x) (g t.1.1.1 y)
 
+/-- Append the two resulting indices to the key computation transcript. -/
 @[expose] def recorded (x y : p.State) : IndexPair T p :=
   let t := seeded w H f g h x y
   (t, sent w f g t x y)
 
+/-- Read the transformed left core using the reported right index. -/
 @[expose] def left (B : Machine p) (f : T → Change p) (t : IndexPair T p) (x : p.State) :=
   B.H t.2.2 (f t.1.1.1.1 x).1
 
+/-- Read the transformed right core using the reported left index. -/
 @[expose] def right (B : Machine p) (g : T → Change p) (t : IndexPair T p) (y : p.State) :=
   B.H t.2.1 (g t.1.1.1.1 y).1
 
+/-- Disclose crossed responses whose conditional probabilities exceed 2^(−2h). -/
 @[expose] def final (x y : p.State) : Final T p :=
   send (recorded w H f g h) (left B f) (right B g) (2*h) x y
 
@@ -1068,14 +1113,19 @@ open Trap
 variable {T : Type} [Fintype T] {c n : ℕ}
   (w : B.Split) (H : p.State → p.State → T) (f g : T → Change p) (h : ℕ)
 
+/-- Both local transformations leave their original states unchanged. -/
 @[expose] def same (t : Mark T) := t.2.1 = true ∧ t.2.2 = true
+/-- Neither transformed block was disclosed before computing the key. -/
 @[expose] def blocked (t : IndexPair T p) := Trap.empty t.1.1.2
+/-- Reject changes if both blocks are hidden or both responses are hidden. -/
 @[expose] def force (t : Final T p) :=
   ¬same t.1.1.1.1 ∧ (blocked t.1 ∨ Trap.empty t.2)
 
+/-- Actual decoder report under the two transcript-dependent transformations. -/
 @[expose] def trueReport (B : Machine p) (H : p.State → p.State → T)
     (f g : T → Change p) (x y : p.State) := B.response (f (H x y)) (g (H x y)) x y
 
+/-- Replace the actual report by rejection exactly when the final transcript requires it. -/
 @[expose] def fast (x y : p.State) : Report p.m :=
   if force (final w H f g h x y) then some none else trueReport B H f g x y
 

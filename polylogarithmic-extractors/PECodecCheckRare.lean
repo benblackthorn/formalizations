@@ -85,9 +85,11 @@ variable {X Y : Type} {j d q h a : ℕ}
 
 variable {n : ℕ}
 
+/-- Salted field value for the two pieces using the draw encoded by z. -/
 @[expose] def result (e : Word d ≃ Draw j) (L R : X → Y → Piece n j)
     (x : X) (y : Y) (z : Word d) := Salt.read (L x y) (R x y) (e z)
 
+/-- Test the value given `y` and the report, reusing `z` for a missing draw. -/
 @[expose] def check (e : Word d ≃ Draw j) (L R : X → Y → Piece n j)
     (f : X → X) (g : Y → Y) (T : Y → Option (K j) → K j → ℝ)
     (x : X) (y : Y) (m : Option (Word d)) (z : Word d) :=
@@ -102,6 +104,7 @@ theorem hit (e : Word d ≃ Draw j) (L R : X → Y → Piece n j)
   simp only [observed,board,project,sent,value,Bool.and_eq_true,decide_eq_true_eq,t,check,
     result,Salt.read]
 
+/-- Field value at the changed inputs using their own draw, or the unchanged marker. -/
 @[expose] def changed (e : Word d ≃ Draw j) (L R : X → Y → Piece n j)
     (W : X → Y → Word d) (f : X → X) (g : Y → Y) (x : X) (y : Y) :=
   if f x = x ∧ g y = y then none else some (result e L R (f x) (g y) (W (f x) (g y)))
@@ -166,6 +169,7 @@ theorem fresh (e : Word d ≃ Draw j) (L R : X → Y → Piece n j)
     exact (Avg.reindex e (fun w => T y (some (Salt.read (L (f x) (g y)) (R (f x) (g y)) w))
       (Salt.read (L x y) (R x y) w))).le.trans t
 
+/-- Center and rescale the test to mean one half for each right input and report. -/
 @[expose] def centre (T : Y → Option (K j) → K j → ℝ) (y : Y) (m : Option (K j)) (z : K j) :=
   (T y m z - avg (T y m) + 1) / 2
 
@@ -260,20 +264,26 @@ namespace PolylogExtractors.SplitState
 
 variable {p : Format}
 
+/-- The q-bit component of a local state used to derive indices. -/
 @[expose] def block (x : p.State) := x.1.2
 
 theorem block_onto (p : Format) : Function.Surjective (block (p := p)) :=
   fun u => ⟨((0,u),0),rfl⟩
 
+/-- A joint map from two local states to a d-bit key. -/
 abbrev SeedMap (p : Format) := p.State → p.State → Word p.d
+/-- An arbitrary transformation of one local state. -/
 abbrev Change (p : Format) := p.State → p.State
 
+/-- Report the recomputed key unless both local states are unchanged. -/
 @[expose] def keyReport (K : SeedMap p) (f g : Change p) (X Y : p.State) :=
   if f X = X ∧ g Y = Y then none else some (K (f X) (g Y))
 
+/-- The q-bit block marginal is a source of min-entropy at least h. -/
 @[expose] def entropy (μ : p.State → ℝ) (h : ℕ) :=
   Source (marginalLaw μ (block (p := p))) h
 
+/-- Block min-entropy ≥ 3h ensures key error ≤ 4·2^−a given right state and report. -/
 @[expose] def KeyRight (K : SeedMap p) (h : ℕ) :=
   ∀ μ ν : p.State → ℝ, Source μ 0 → Source ν 0 → entropy (p := p) μ (3*h) →
     entropy (p := p) ν (3*h) →
@@ -282,6 +292,7 @@ abbrev Change (p : Format) := p.State → p.State
     mean μ ν (fun x y => T y (keyReport (p := p) K f g x y) (K x y) -
       avg (T y (keyReport (p := p) K f g x y))) ≤ 4 * (1/(2:ℝ)^p.a)
 
+/-- Key error bounds with the changed key report and either local state disclosed. -/
 structure KeyLaw (K : SeedMap p) (h : ℕ) : Prop where
   right : KeyRight (p := p) K h
   left : KeyRight (p := p) (fun y x => K x y) h
@@ -290,6 +301,7 @@ namespace Salt
 open Tower
 variable {j : ℕ} (c : p.e = deg j)
 
+/-- Extract the first d binary coordinates of a field element. -/
 @[expose] def cut (c : p.e = deg j) (x : K j) := window p.d 0 ((word c).symm x)
 
 theorem projection (T : Word p.d → ℝ) :
@@ -324,6 +336,7 @@ namespace Salt
 open Tower Forecast
 variable {p : Format} {j h : ℕ} {G : Kit p}
 
+/-- Field size and entropy bounds controlling disclosure cost and evaluation collisions. -/
 structure Room (p : Format) (j h : ℕ) : Prop where
   short : 2*deg j + 2 ≤ 15*p.a
   fits : 2*deg j + 1 + 16*p.a ≤ 2*h
@@ -367,6 +380,7 @@ namespace Salt
 open Tower Forecast
 variable {p : Format} {j h : ℕ} {G : Kit p}
 
+/-- First d bits of the full key computed from both padded states. -/
 @[expose] def shortKey (c : p.e = deg j) (G : Kit p) (x y : p.State) :=
   window p.d 0 (whole (p := p) c G x y)
 
@@ -401,6 +415,7 @@ open Classical Finset
 
 namespace PolylogExtractors.SplitState
 
+/-- Weighted key-match indicator centered at 2^−d and restricted to a fixed report. -/
 @[expose] def strike {d : ℕ} (s : Word d) (z : Option (Word d)) (k : Word d)
     (m : Option (Word d)) (t : ℝ) :=
   if m = z then (if k = s then t else 0) - (1/(2:ℝ)^d)*t else 0
@@ -462,8 +477,10 @@ open Classical Finset
 
 namespace PolylogExtractors.SplitState
 
+/-- Every value of the test lies in the unit interval. -/
 @[expose] def unitTest {X : Type} (F : X → ℝ) := ∀ x, 0 ≤ F x ∧ F x ≤ 1
 
+/-- On each transcript fiber one input determines the test value in [0,1]. -/
 @[expose] def LeafTest {X Y T : Type} (H : X → Y → T) (F : X → Y → ℝ) :=
   ∀ t, (∃ u : X → ℝ, unitTest u ∧ ∀ x y, H x y = t → F x y = u x) ∨
         ∃ v : Y → ℝ, unitTest v ∧ ∀ x y, H x y = t → F x y = v y
@@ -619,6 +636,7 @@ namespace Machine
 open Boxes
 variable {p : Format} {h : ℕ} {B : Machine p}
 
+/-- Indicator that the response tags pass the decoder check. -/
 @[expose] def pass (B : Machine p) (P Q : p.Response) : ℝ :=
   if B.test P Q = none then 0 else 1
 
@@ -637,6 +655,7 @@ theorem accepts (B : Machine p) (P Q : p.Response) :
   · simp [e]
   simp [e,Ne.symm e]
 
+/-- Independent responses of min-entropy at least h+2a pass with probability at most 4·2^−a. -/
 @[expose] def CheckLaw (B : Machine p) (h : ℕ) :=
   ∀ μ ν : p.Response → ℝ, Source μ (h+2*p.a) → Source ν (h+2*p.a) →
     mean μ ν B.pass ≤ 4 * (1/(2:ℝ)^p.a)

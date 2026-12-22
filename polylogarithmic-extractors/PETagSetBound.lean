@@ -158,7 +158,7 @@ namespace PolylogExtractors.Amplify
 
 open Classical
 
-/-- For fixed side information, sixteen distinct values have small point masses. -/
+/-- Bound joint target matches at sixteen distinct inputs given auxiliary evaluations. -/
 @[expose] def TagSmall (K : Type) [Field K] [Fintype K] : Prop :=
   ∀ (a : Fin 16 → K) (aux : Finset K) (T : (Fin 64 → K) → Fin 16 → K),
     Function.Injective a → aux.card ≤ 48 → (∀ i, a i ∉ aux) →

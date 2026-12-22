@@ -3,6 +3,8 @@ module
 public import PEBookResults
 import PECodecManyConverse
 
+/-! # A communication bound from privacy of the list of reports -/
+
 public section
 noncomputable section
 

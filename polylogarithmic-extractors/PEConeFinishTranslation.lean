@@ -90,7 +90,7 @@ end PolylogExtractors.Grid
 
 end
 
-/-! ## The cube motions on arbitrary real functions -/
+/-! ## Fourier coefficients of real functions on the cube -/
 
 section
 
@@ -99,6 +99,7 @@ open Finset Grid
 
 variable {a : ℕ} [NeZero a]
 
+/-- Unnormalized Fourier sum at `v` using the character of `dot x v`. -/
 @[expose] def coeff (f : Cube a → ℝ) (v : Cube a) : ℂ :=
   ∑ x, (f x : ℂ) * character (dot x v)
 
@@ -294,6 +295,7 @@ open Finset Grid
 
 variable {a Q : ℕ} [NeZero a] [NeZero Q]
 
+/-- Fourier coefficient at the cube coordinate, constant along the two extra coordinates. -/
 @[expose] def lift (Q : ℕ) (f : Cube a → ℝ) (x : ConePoint a Q) : ℂ :=
   coeff f x.2
 

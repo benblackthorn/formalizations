@@ -125,8 +125,8 @@ theorem match_mark (q : Experiment) (D : q.Mask) (x : Word q.p.k) (y : Word q.ky
   refine ⟨fun d => by_contra fun k => d ?_,fun g => b ⟨i,g⟩⟩
   exact (q.split_eq i x x y).mp (congrFun l ⟨i,mem_compl.mpr k⟩).symm
 
-/-- Recover the translated reported label from the first input and just the
-    seed values at the changed positions. -/
+/-- Given the change mask and observation, recover the report from the first input
+    and the seeds at changed positions. -/
 @[expose] def recover (q : Experiment) (D : q.Mask) (i₀ : Word q.p.obs) (u : Word q.p.n)
     (z : ↥D → Word q.p.e) : q.Label :=
   ⟨i₀,fun i => if b : i ∈ D then some (q.locate (q.pull (z ⟨i,b⟩)) (q.f i u)) else none⟩
@@ -194,8 +194,8 @@ section
 namespace PolylogExtractors.Expanded.Experiment
 open Classical Finset JointChanges.Plan
 
-/-- The first comparison tests a uniform point against the reports. The second
-tests the distinguished point on an arbitrary graph of one or two indices. -/
+/-- The first comparison tests a uniform point against the reports. The second tests
+    a distinguished point in singletons or ordered pairs, with `P u v` for every `v`. -/
 structure Good (q : Experiment) : Prop extends Basic q where
   test_mask (D : q.Mask) (i₀ : Word q.p.obs)
     (T : Word q.p.k → q.Label → q.Ω → ℝ)

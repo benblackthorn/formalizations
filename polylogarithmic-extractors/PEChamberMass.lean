@@ -128,12 +128,15 @@ local notation "𝔽" => ZMod 2
 variable {e f l h g μ L : ℕ} {K : Type} [Field K] [Algebra 𝔽 K]
   (enc : K ≃ₗ[𝔽] Word f) (G : Fin g ↪ Fin h) (j : Fin g → Option (Fin h))
 
+/-- Addresses at the selected sites and their optional partners, with missing entries zeroed. -/
 @[expose] def addresses (x : TagInput e f l h) : (Fin g → Word e) × (Fin g → Word e) :=
   (fun i => (x (G i)).1, fun i => (j i).elim 0 (fun t => (x t).1))
 
+/-- Data at the sites selected by `G`, decoded as pairs of field vectors. -/
 @[expose] def first (x : TagInput e f l h) : V (Fin g) K l :=
   fun i => data enc (x (G i)).2
 
+/-- Pairs of field vectors at partner sites, using zero for missing partners. -/
 @[expose] def remaining (x : TagInput e f l h) : V (Fin g) K l :=
   fun i => (j i).elim 0 (fun t => data enc (x t).2)
 
@@ -181,7 +184,9 @@ variable {X : Type} [Fintype X] {p : X → ℝ} {δ : ℝ} {Q : Finset X → Pro
 
 /-- A disjoint selection, with the remaining mass accounted for separately. -/
 structure Selection (p : X → ℝ) (δ : ℝ) (Q : Finset X → Prop) where
+  /-- Discarded points of total weight at most `δ`. -/
   rest : Finset X
+  /-- Disjoint retained pieces of positive weight satisfying `Q`. -/
   parts : Finset (Finset X)
   small : wt p rest ≤ δ
   kept : ∀ t ∈ parts, 0 < wt p t ∧ Q t
@@ -361,15 +366,22 @@ private theorem charge_floor (hT : 1 ≤ T) (hm : finrank 𝔽 V ≤ T*L) :
   linarith
 
 /-- On a retained piece both data labels factor as affine maps of a
-    common spread label. The first projection loses at most four units. -/
+    common spread label. The first projection loses at most `4L` dimensions. -/
 structure Chamber (p : X → ℝ) (a : X → U) (f f' : X → V)
     (L T : ℕ) (u : Finset X) where
+  /-- Common address of all points in the retained piece. -/
   addr : U
+  /-- Bit length of the shared label parametrizing both data vectors. -/
   j : ℕ
+  /-- Linear part recovering `f` on the piece, with `finrank 𝔽 V ≤ rk g + 4 * L`. -/
   g : Word j →ₗ[𝔽] V
+  /-- Linear part recovering `f'` from the same label as `f`. -/
   b : Word j →ₗ[𝔽] V
+  /-- Offset in the reconstruction `f x = t + g (z x)`. -/
   t : V
+  /-- Offset in the reconstruction `f' x = t' + b (z x)`. -/
   t' : V
+  /-- Shared label whose conditional distribution on the piece satisfies the spread bound. -/
   z : X → Word j
   constant : ∀ x ∈ u, a x = addr
   labels : ∀ x ∈ u, f x = t + g (z x) ∧ f' x = t' + b (z x)

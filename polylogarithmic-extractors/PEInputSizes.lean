@@ -19,6 +19,7 @@ variable {n m l u d h k ρ : ℕ}
 
 variable {I : Type} {A : Word n → Word n → Word u}
 
+/-- Product of separate bounded weights restricted to one level of a permitted observation. -/
 @[expose] def ClassTest (ρ u : ℕ) (F : Word n → Word n → ℝ) : Prop :=
   ∃ (a b : Word n → ℝ) (A : Word n → Word n → Word u) (z : Word u),
     Weight a ∧ Weight b ∧ Observed A ρ ∧
@@ -82,6 +83,7 @@ theorem glue_cancel (e : l+m=n) (v : Word l) (u w : Word m) (y : Word n) :
   conv_lhs => rhs; rw [← uncut e y]
   rw [glue_add,add_right_comm u,cancel]
 
+/-- Evaluate a fixed second-input row at the concatenated word translated by `y`. -/
 @[expose] def sumRow (e : p.d+m=n) (F : Word n → Word n → ℝ) (y : Word n)
     (z : Input p m) := F (glue e z.1 z.2+y) y
 
@@ -122,6 +124,7 @@ local notation "𝔽" => ZMod 2
 open Tower
 variable {q n m l j : ℕ}
 
+/-- Length conditions allowing equal-length prefixes followed by the two suffixes. -/
 structure Weave (a n b m : ℕ) : Prop where
   fst : b ≤ a
   snd : b ≤ n
@@ -136,14 +139,17 @@ theorem Weave.fit : b+b+((a-b)+(n-b)) = m := by
   have := h.size
   omega
 
+/-- Concatenate the two `b`-bit prefixes followed by the two suffixes in order. -/
 @[expose] def weave (x : Word a) (y : Word n) :=
   glue h.fit (glue rfl (window b 0 x) (window b 0 y))
     (glue rfl (window (a-b) b x) (window (n-b) b y))
 
+/-- Recover the first word by joining its prefix and suffix across the second prefix. -/
 @[expose] def first (c : Word m) :=
   glue (Nat.add_sub_of_le h.fst) (window b 0 (window (b+b) 0 c))
     (window (a-b) 0 (window ((a-b)+(n-b)) (b+b) c))
 
+/-- Recover the second word from its prefix and the final suffix. -/
 @[expose] def second (c : Word m) :=
   glue (Nat.add_sub_of_le h.snd) (window b b (window (b+b) 0 c))
     (window (n-b) (a-b) (window ((a-b)+(n-b)) (b+b) c))
@@ -157,6 +163,7 @@ theorem second_weave (x : Word a) (y : Word n) : second h (weave h x y) = y := b
 theorem weave_split (c : Word m) : weave h (first h c) (second h c) = c := by
   simp only [weave,first,second,head_glue,tail_glue,uncut]
 
+/-- Reversible encoding of two words that places both prefixes first. -/
 @[expose] def cloth : Word a × Word n ≃ Word m where
   toFun z := weave h z.1 z.2
   invFun c := (first h c,second h c)
@@ -191,6 +198,7 @@ open Tower
 variable {q n m l j : ℕ}
 variable {E : Type} [Field E] [Algebra 𝔽 E] (e : E ≃ₗ[𝔽] Word l)
 
+/-- Apply output parity `r` to the field pairing with fixed word `x`. -/
 @[expose] def functional (r : Word l) (x : Word (q*l)) : Module.Dual 𝔽 (Word (q*l)) where
   toFun y := Flat.linear r (e (pair e y x))
   map_add' y z := by rw [pair_add,map_add,map_add]
@@ -199,6 +207,7 @@ variable {E : Type} [Field E] [Algebra 𝔽 E] (e : E ≃ₗ[𝔽] Word l)
     · simp [pair]
     · simp
 
+/-- Binary coefficients representing the parity of the field pairing against `x`. -/
 @[expose] def dual (r : Word l) (x : Word (q*l)) :=
   Flat.coords (functional e r x)
 
@@ -280,12 +289,14 @@ local notation "𝔽" => ZMod 2
 open Tower
 variable {q n m l j : ℕ}
 
+/-- Concatenate both equal-length components into a single word. -/
 @[expose] def join (z : WordPair m) := Fin.append z.1 z.2
 
 theorem join_inj : Function.Injective (join (m := m)) := (Fin.appendEquiv m m).injective
 
 variable {E : Type} [Field E] [Algebra 𝔽 E] (e : E ≃ₗ[𝔽] Word l)
 
+/-- Concatenate the two pairing functionals’ coefficient vectors in reverse order. -/
 @[expose] def twisted (r : Word l) (z : WordPair (q*l)) :=
   Fin.append (dual e r z.2) (dual e r z.1)
 

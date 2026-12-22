@@ -103,9 +103,14 @@ variable {A C W V N L B R J k n m : ℕ}
 
 namespace Account
 
+/-- Logarithmic factor `⌈log₂(2N)⌉` for `N` evaluations including the original, zero at `N = 0`. -/
 @[expose] def depth (N : ℕ) := Vary.indexLog N
+/-- Logarithmic allowance for the product of evaluation count N and rate penalty R. -/
 @[expose] def span (N R : ℕ) := 1+Nat.clog 2 (2+N*R)
+/-- Seed cost multiplier `N⁵ · depth N · R` for `N` evaluations. -/
 @[expose] def weight (N R : ℕ) := N^5 * depth N * R
+/-- For positive `B`, the seed length factor grows logarithmically in the number of `B`-bit
+blocks covering `m`. -/
 @[expose] def steps (m B : ℕ) := 1+Nat.clog 2 (2+(m+B-1)/B)
 
 theorem pos (h : 1 ≤ N) : 1 ≤ depth N := Vary.log_pos h
@@ -159,6 +164,7 @@ variable {A C W V N L B R J k n m : ℕ}
 
 namespace Account
 
+/-- Quadratic multiplier in C allowing the variable seed length to fit within m. -/
 @[expose] def reserve (C : ℕ) := 64*(C+1)*C
 
 theorem absorb (hB : 1 ≤ B) (hC : 1 ≤ C) (hW : 1 ≤ W) (hL : 1 ≤ L)
@@ -347,6 +353,7 @@ variable {A C W V N L B R J k n m : ℕ}
 namespace Account
 variable (p : Plan)
 
+/-- Threshold multiplier covering the seed request under either entropy rate bound. -/
 @[expose] def constant (A J : ℕ) := 32000+(64+8*16^A)*J*2048*2^A
 
 theorem dimensions (h : 1200 ≤ p.C₁) : 12*p.u ≤ p.d ∧ scale p.n ≤ p.d := by

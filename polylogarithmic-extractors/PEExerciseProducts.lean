@@ -17,6 +17,7 @@ open Module PolylogExtractors.Directions
 local notation "𝔽" => ZMod 2
 variable {n k r m : ℕ}
 
+/-- The restriction to `V` is nonzero and attains at least 90% of output dimension. -/
 @[expose] def Driven (V : Submodule 𝔽 (Word n)) (L : Lin n m) : Prop :=
   9*m ≤ 10 * finrank 𝔽 (V.map L) ∧ ∃ x ∈ V, L x ≠ 0
 
@@ -31,6 +32,8 @@ theorem driven (V : Submodule 𝔽 (Word n)) (L : Lin n m) (hm : 1 ≤ m)
   rw [e,finrank_bot] at h
   omega
 
+/-- A map has high rank on periodic inputs and a map at another index has high rank on the first
+map’s kernel. -/
 @[expose] def Active (hk : 1 ≤ k) (P : Fin r → Lin n m) : Prop :=
   ∃ i j, i ≠ j ∧ Driven (periodic 𝔽 n hk) (P i) ∧ Driven (LinearMap.ker (P i)) (P j)
 
@@ -65,6 +68,8 @@ open Module PolylogExtractors.Directions
 local notation "𝔽" => ZMod 2
 variable {n k r m : ℕ}
 
+/-- The list contains distinct `A`, `B` and `A + B`, with `A` of high rank on periodic inputs and
+the others on `ker A`. -/
 @[expose] def Triple (hk : 1 ≤ k) (M : Fin r → Lin n m) : Prop :=
   ∃ a b c, M a ≠ M b ∧ M a ≠ M c ∧ M b ≠ M c ∧ M c = M a + M b ∧
     Driven (periodic 𝔽 n hk) (M a) ∧ Driven (LinearMap.ker (M a)) (M b) ∧
@@ -120,8 +125,11 @@ section
 namespace PolylogExtractors.Exercise.Directions
 open Module PolylogExtractors.Directions
 
+/-- Predicates on lists of linear maps with a specified positive period. -/
 abbrev Checks := ∀ {n k r m : ℕ}, 1 ≤ k → (Fin r → Lin n m) → Prop
 
+/-- Uniformly computed bounded lists pass the test at arbitrarily large periods and output
+widths. -/
 @[expose] def Supplied (D : Checks) : Prop :=
   ∃ A C : ℕ, 1 ≤ A ∧ 1 ≤ C ∧ ∃ m r : DirectionCase A → ℕ,
     Program (fun i : DirectionCase A => i.n) listArgs m ∧
@@ -211,7 +219,7 @@ end PolylogExtractors.Exercise.Directions
 
 end
 
-/-! ## Admissible reads with both seed lengths below one tenth of the entropy -/
+/-! ## Admissible reads with both seed lengths at most one tenth of the entropy -/
 
 section
 
@@ -262,11 +270,13 @@ section
 namespace PolylogExtractors.Exercise
 open Classical Finset
 
+/-- Law of a uniform `k`-bit word padded or truncated to length `n`. -/
 abbrev padded (n k : ℕ) : Word n → ℝ := marginalLaw (fair k) (window n 0)
 
 theorem padded_source {k n : ℕ} (b : k ≤ n) : Source (padded n k) k :=
   Ordered.image_source _ (Compression.pad b) le_rfl
 
+/-- A strong extractor using at most `cap ≤ k/10` seed bits passes the padded-source test. -/
 @[expose] def ReadTest (p : Hash) (m cap : ℕ) :=
   ∃ (s : ℕ) (E : Word s → Word p.n → Word m),
     s ≤ cap ∧ 10*cap ≤ p.k ∧ Strong E p.k p.u ∧
@@ -341,6 +351,7 @@ section
 
 variable {n : ℕ}
 
+/-- Assign sign one to zero and minus one to every other word. -/
 abbrev label (x : Word n) : ℝ := sign (x = 0)
 
 theorem single_factor (n : ℕ) : LevelTest (fun (x _ : Word n) => label x) 1 4 := by
@@ -352,7 +363,9 @@ theorem single_factor (n : ℕ) : LevelTest (fun (x _ : Word n) => label x) 1 4 
   intro x _
   simp [A,Matrix.vecMulVec]
 
+/-- Positive sign when both inputs agree on being zero, negative otherwise. -/
 abbrev signedTest (x y : Word n) := label x * label y
+/-- A single substitution sending every word to zero. -/
 abbrev rival (n : ℕ) : Changes n 1 := fun _ _ => 0
 
 theorem two_factors (n : ℕ) : ProductTest (signedTest (n:=n)) 1 4 2 := by
@@ -365,9 +378,11 @@ theorem two_factors (n : ℕ) : ProductTest (signedTest (n:=n)) 1 4 2 := by
     simpa only [g,e,↓reduceIte] using (single_factor n).flip
   simp [Fin.prod_univ_two,g,signedTest]
 
+/-- Suppress the signed test when the original sum equals the zero substitute. -/
 abbrev screened (x y : Word n) :=
   signedTest x y * Compression.ind (distinct (rival n) (rival n) x y)
 
+/-- Logarithmic rank coefficient combining the signed test and the distinctness indicator. -/
 abbrev precision := 2 * (196*(1+1) + 16)
 
 theorem combine {m : ℕ} (h : Lift.Profile (signedTest (n:=m)) 8 (196*(1+1)))

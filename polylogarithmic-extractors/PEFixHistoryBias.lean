@@ -14,6 +14,7 @@ open Classical Finset
 namespace PolylogExtractors.Comparison
 variable {M n m J : ℕ} {S : Finset (Word M)} {x y : Word M}
 
+/-- The word `x` is a sum of exactly n elements of S, allowing repetitions. -/
 @[expose] def SumOf (S : Finset (Word M)) (n : ℕ) (x : Word M) :=
   ∃ a : Fin n → Word M, (∀ i, a i ∈ S) ∧ ∑ i, a i = x
 
@@ -37,6 +38,7 @@ theorem SumOf.pad (h : SumOf S n x) (hs : 0 ∈ S) (hJ : n ≤ J) : SumOf S J x 
 private theorem finite_cost (J : ℕ) (S : Finset (Word M)) (x : Word M) :
     ∃ n : ℕ, J < n ∨ SumOf S n x := ⟨J+1,Or.inl (Nat.lt_succ_self J)⟩
 
+/-- Least summand count from S up to J, with fallback J + 1. -/
 def cost (J : ℕ) (S : Finset (Word M)) (x : Word M) := Nat.find (finite_cost J S x)
 
 theorem cheap (h : SumOf S n x) : cost J S x ≤ n :=
@@ -126,7 +128,7 @@ local notation "𝔽" => ZMod 2
 variable {n m d h : ℕ} {X Y : Type}
 variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
 
-/-- A test supported on a rectangle may vary along one edge of it. -/
+/-- Each Walsh coefficient factors into bounded weights on the two input spaces. -/
 @[expose] def Separated (f : X → Y → Word d → ℝ) :=
   ∀ a : Word d, ∃ u : X → ℝ, ∃ v : Y → ℝ,
     Weight u ∧ Weight v ∧ ∀ x y, hat (f x y) a = u x * v y
@@ -293,9 +295,11 @@ local notation "𝔽" => ZMod 2
 variable {n m d h : ℕ} {X Y : Type} [Fintype X] [Fintype Y]
 variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
 
+/-- Sum the pair weights over the event `E`. -/
 @[expose] def mass (μ : X → Y → ℝ) (E : X → Y → Prop) :=
   ∑ x, ∑ y, if E x y then μ x y else 0
 
+/-- Total weight of the table over all input pairs. -/
 @[expose] def total (μ : X → Y → ℝ) := ∑ x, ∑ y, μ x y
 
 theorem mass_mono (hp : ∀ x y, 0 ≤ μ x y) {A B : X → Y → Prop}
@@ -349,8 +353,10 @@ local notation "𝔽" => ZMod 2
 variable {n m d h : ℕ} {X Y : Type}
 variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word n)}
 
+/-- Probability that a uniform d-bit word lies in D. -/
 @[expose] def density (D : Finset (Word d)) : ℝ := D.card/(2:ℝ)^d
 
+/-- Membership indicator of D centered by its uniform density. -/
 @[expose] def bias (D : Finset (Word d)) (a : Word d) :=
   (if a ∈ D then (1:ℝ) else 0) - density D
 

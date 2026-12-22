@@ -267,7 +267,7 @@ theorem scalar_word_fiber_le (v : ι → Word e → K) (D : Finset ι)
   exact Nat.pow_le_pow_right (by decide)
     (Nat.add_le_add_left (Nat.mul_le_mul_left 5 (card_le_univ Dᶜ)) _)
 
-/-- The scalar tuple lower bound in equation `many-words`, with the loss on the right. -/
+/-- The scalar tuple bound in (6.7), with the loss on the right. -/
 theorem many_scalar_words [Fintype Y] (v : ι → Word e → K) (D : Finset ι)
     (hg : 0 < Fintype.card ι) (hμ : 10 * Fintype.card ι ≤ μ)
     (hd : D.card * e ≤ 5 * μ)

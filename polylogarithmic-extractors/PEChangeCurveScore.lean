@@ -93,7 +93,7 @@ end PolylogExtractors.ChangeCurve
 
 end
 
-/-! ## Every fixed accuracy is eventually attained by a single algorithm -/
+/-! ## The selected parameter grows and meets the ticket conditions -/
 
 section
 
@@ -252,6 +252,8 @@ namespace Expanded
 
 open Finset
 
+/-- A `k`-source, `u` bits of left leakage, `t` left changes and one fixed right replacement
+witness `rowError ≥ bound`. -/
 @[expose] def rowAttack {n l : ℕ} (mode : Mode) (F : Word n × Word n → Word l)
     (k t u : ℕ) (bound : ℝ) : Prop :=
   ∃ p, Source p k ∧ ∃ (a : Word n → Word u) (f : Changes n t) (y₀ : Word n),

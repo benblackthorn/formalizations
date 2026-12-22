@@ -135,6 +135,7 @@ namespace PolylogExtractors.Mosaic
 variable {X Y I : Type} [Fintype X] [Fintype Y] {p : X → ℝ} {q : Y → ℝ}
   {D E : X → Y → Prop} {F : I → X → Y → Prop}
 
+/-- Mass of event `D` under the independent input laws `p` and `q`. -/
 @[expose] def chance (p : X → ℝ) (q : Y → ℝ) (D : X → Y → Prop) : ℝ :=
   ∑ x, p x * ∑ y, q y * if D x y then 1 else 0
 

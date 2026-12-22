@@ -91,7 +91,7 @@ end PolylogExtractors
 
 end
 
-/-! ## A single deal witnesses the whole sum of expected deficits -/
+/-! ## A lower bound on distance from the deficits of one deal -/
 
 section
 
@@ -134,7 +134,7 @@ end PolylogExtractors
 
 end
 
-/-! ## Every competing table has a bad one-sided report -/
+/-! ## The number of hidden bits on the second side -/
 
 section
 
@@ -175,6 +175,7 @@ open Urn
 
 variable {X Y : Type} [Fintype X] [Fintype Y] {R m : ℕ}
 
+/-- Binomial shortfall for an s-by-c panel after subtracting the finite sampling correction. -/
 @[expose] def quota (mode : Mode) (R m s c : ℕ) : ℝ :=
   let z := (s:ℝ)*c/2^m
   binLoss R z - toll z (2^m)*(c + if mode = .pair then (s:ℝ) else 0)
@@ -309,6 +310,7 @@ open Urn
 variable {X Y I D E : Type} [Fintype X] [Fintype Y] [Fintype I] [Fintype D] [Fintype E]
   {R m : ℕ} {size : I → ℕ}
 
+/-- Sum corrected shortfalls over classes and outputs, normalized by the number of input pairs. -/
 @[expose] def score (mode : Mode) (R m : ℕ) (size : I → ℕ) (E : Type) [Fintype E] :=
   (2:ℝ)^m * (∑ i, quota mode R m (size i) (Fintype.card E)) /
     (Fintype.card (Steps size) * (Fintype.card E:ℝ))

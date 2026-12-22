@@ -69,8 +69,8 @@ theorem GridPlan.calm (h : GridPlan P n H k)
     let L := emptyCount H * missed (deg j)
     let t := walkLength (deg j) H
     chance p q (fun x y =>
-      ¬ (history_regular (cellChecks p (Mosaic.cells o P.labels)) L t x ∧
-         history_regular (cellChecks q (Mosaic.cells o P.labels)) L t y)) ≤
+      ¬ (historyRegular (cellChecks p (Mosaic.cells o P.labels)) L t x ∧
+         historyRegular (cellChecks q (Mosaic.cells o P.labels)) L t y)) ≤
       1/(2:ℝ)^(deg j * emptyCount H) := by
   have ha := h.range.width
   have count := Nat.mul_le_mul_right (missed (deg j)) hs
@@ -86,8 +86,8 @@ theorem GridPlan.calm (h : GridPlan P n H k)
     positivity
   intro L t
   exact joint_tail hp hq
-    (history_regular (cellChecks p (Mosaic.cells o P.labels)) L t)
-    (history_regular (cellChecks q (Mosaic.cells o P.labels)) L t)
+    (historyRegular (cellChecks p (Mosaic.cells o P.labels)) L t)
+    (historyRegular (cellChecks q (Mosaic.cells o P.labels)) L t)
     (P.cell_mass o h.ca h.cd count names pos h.cells hp)
     (P.cell_mass o h.ca h.cd count names pos h.cells hq)
 
@@ -140,6 +140,7 @@ open Tower
 
 local notation "𝔽" => ZMod 2
 
+/-- Square mixer with `a`-bit row and column indices and `3 * a`-bit outputs. -/
 abbrev GridMixer (K : Type) [Field K] [Algebra 𝔽 K] (a e f l : ℕ) :=
   Joint.Engine K a e f l
 
@@ -228,6 +229,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- Rows with no threshold hits when the mixer reads `x + y`. -/
 @[expose] def zeros (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s : ℕ) (x y : Word n) := emptySet P M s (x+y)
 
@@ -284,6 +286,7 @@ variable {I J X Y A : Type} [Fintype I] [Fintype X] [Fintype Y] [Zero A]
   {p : X → ℝ} {q : Y → ℝ} {f : X → I → A}
   {owner : J → I} {U : Finset J} {B m : ℕ}
 
+/-- Each position in `U` sees its prescribed value at the owning index. -/
 @[expose] def matchesAt (f : X → I → A) (owner : J → I) (x : X)
     (U : Finset J) (v : J → A) := ∀ j ∈ U, f x (owner j) = v j
 
@@ -348,6 +351,7 @@ open Amplify Tower
 variable {R I X Y : Type} [LinearOrder R] [Fintype R] [Fintype I] [Fintype X] [Fintype Y]
   {j e f l n Q B m : ℕ} {p : X → ℝ} {q : Y → ℝ} {P : FoldLayout j e f l}
 
+/-- Some `Q` rows have all subfamilies thin yet admit a poor sample. -/
 @[expose] def flags (P : FoldLayout j e f l) (p : X → ℝ) (F : X → I → Word n)
     (word : R → I) (row : R → Cuts.State (deg j)) (B m Q : ℕ) (x : X) :=
   ∃ S : Finset R, S.card = Q ∧
@@ -434,7 +438,9 @@ open Classical Finset
 namespace PolylogExtractors.Mosaic.Joint
 open Tower
 
+/-- Atom threshold in bits accounting for the full record of each sampled row. -/
 @[expose] def threshold (a e f l : ℕ) := atomBits a (ledgerBits a e f l)
+/-- Large batch size bounding the degree of the selection expansion. -/
 @[expose] def degreeLimit (h : ℕ) := batch (bigKeep h)
 
 variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fintype I]
@@ -656,9 +662,11 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- Pack the first `v` empty row indices, returning zero if too few exist. -/
 @[expose] def packed (P : FoldLayout j e f l) (M : Engine K (deg j) e f l)
     (s v : ℕ) (z : Word n) := packRows v (emptySet P M s z)
 
+/-- Bound on `sumCost` for at most `h` words and at most `h` selected rows in total. -/
 @[expose] def chargeSum (a h B Q k : ℕ) :=
   (a+1)*h + ((2*a+1)*Q + ((a+1)*h +
     (h + 2*(B*Q + (3*(a+1)+2)*h)) + k))
@@ -674,6 +682,7 @@ theorem bound_sum {I : Type} [Fintype I] {a v B Q k h : ℕ}
         (Nat.add_le_add_left (Nat.mul_le_mul_left _ ht) _)
         (Nat.add_le_add_left (Nat.mul_le_mul_left _ ht) _)))) _) _)
 
+/-- Logarithmic rank budget for testing prescribed packed outputs on distinct sums. -/
 @[expose] def testCost (C a e f l h : ℕ) := chargeSum a h (threshold a e f l) (degreeLimit h)
   (shortCost C a e f l h (h+degreeLimit h))
 
@@ -718,6 +727,7 @@ variable {R I X Y K : Type} [Field K] [Algebra (ZMod 2) K] [LinearOrder I] [Fint
   {p : X → ℝ} {q : Y → ℝ} {word : R → I} {row : R → Cuts.State (deg j)}
   {F : X → I → Word n} {L : Y → I → Word n} {S : Finset R}
 
+/-- Logarithmic rank budget after grouping equal sums and comparing their requested outputs. -/
 @[expose] def recombineCost (C a e f l H : ℕ) :=
   H + (H + (H+H+1) + testCost C a e f l (H+H+1))
 
@@ -809,6 +819,7 @@ open Tower
 
 variable {n j a d l e u : ℕ}
 
+/-- Folded stride rounded down after reserving a `tagSlack / 64` fraction. -/
 @[expose] def gridStride (a : ℕ) : ℕ := ⌊(1-tagSlack/64)*(a:ℝ)⌋₊
 
 theorem IndexRange.stride (h : IndexRange n a) :
@@ -944,13 +955,17 @@ theorem scale_cost (k : ℕ) (hx : x ≤ s*u) : k*x ≤ k*s*u := by
 theorem square_cost (ha : 1 ≤ a) (hx : x ≤ s*a) : x ≤ s*(a*a) :=
   hx.trans (Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_right _ ha))
 
+/-- Positive index width `a` with at most `b * a` panel sites and at most `b * a` bits per site. -/
 structure RateCard (b a e f l : ℕ) : Prop where
   pos : 1 ≤ a
   bundle : bundleCount a ≤ b*a
   data : siteBits e f l ≤ b*a
 
+/-- Coefficient of a² bounding the record size for one sampled row. -/
 @[expose] def ledgerRate (b : ℕ) := b*b + (1+b+1)*20 + (1+(b+1)+2)
+/-- Coefficient of a² bounding the truncated inclusion-exclusion test on one row. -/
 @[expose] def cutRate (b : ℕ) := b*b + 129*(1+1+b)
+/-- Coefficient of a² covering the atom threshold derived from the record size. -/
 @[expose] def thresholdRate (b : ℕ) := 2*ratio*(ledgerRate b+4+2)
 
 theorem RateCard.panel (r : RateCard b a e f l) : panelBits a e f l ≤ b*b*(a*a) :=
@@ -993,9 +1008,13 @@ theorem combine_rev (hx : x ≤ s*u) (hy : y ≤ t*v) : x*y ≤ (s*t)*(v*u) :=
 theorem raise_price (ha : 1 ≤ a) (hx : x ≤ s*h) : x ≤ s*(h*(a*a)) :=
   hx.trans (Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_right _ (Nat.mul_pos ha ha)))
 
+/-- Large batch size per bit of precision. -/
 @[expose] def degreeRate := ratio*1048576
+/-- Number of rows budgeted per precision bit including the large batch. -/
 @[expose] def lengthRate := 1+degreeRate
+/-- Multiplier bounding small batch size times index width per precision bit. -/
 @[expose] def miniRate := ratio*(1024*4)
+/-- Row slots per precision bit budgeted for repeated small batches. -/
 @[expose] def roundsRate := ratio*lengthRate + miniRate
 
 theorem length_cost (h : ℕ) : h + degreeLimit h ≤ lengthRate*h :=
@@ -1039,9 +1058,12 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {a b e f l h C D : ℕ}
 
+/-- Cost coefficient for disclosing both panels and testing the remaining group. -/
 @[expose] def bundleRate (C b : ℕ) :=
   b*b*miniRate + b*b*miniRate + C*(2+3*miniRate)*3*(3+b)
+/-- Cost coefficient for sending pivot panels and optional list indices. -/
 @[expose] def indexRate (b : ℕ) := b*b*4 + lengthRate*(b*b+1+1)
+/-- Cost coefficient for successive record exchanges and a final test of rate `D`. -/
 @[expose] def patchRate (b D : ℕ) := lengthRate + ((1+ledgerRate b+1)*roundsRate+D)
 
 theorem RateCard.groups (r : RateCard b a e f l) (hh : a ≤ h) :
@@ -1097,7 +1119,9 @@ namespace PolylogExtractors.Mosaic.Joint
 
 variable {a b e f l h C H : ℕ}
 
+/-- Combined rate for both sides' index records and corrections. -/
 @[expose] def restRate (C b : ℕ) := 2*indexRate b + 2*patchRate b (bundleRate C b)
+/-- Coefficient bounding short products of row indicators in units of h·a². -/
 @[expose] def rowRate (C b : ℕ) :=
   lengthRate + (lengthRate*(cutRate b+2) +
     (lengthRate+(bundleRate C b + lengthRate*cutRate b)) + restRate C b)
@@ -1114,6 +1138,7 @@ theorem RateCard.row (r : RateCard b a e f l) (hh : a ≤ h) :
     (combine_sum l (combine_sum pools (combine_product len r.cut))))
       (combine_sum (scale_cost 2 names) (scale_cost 2 patches)))
 
+/-- Coefficient bounding the packed output test on distinct sums in units of h·a². -/
 @[expose] def totalRate (C b : ℕ) :=
   2*1 + (3*degreeRate +
     (2*1 + (1 + 2*(thresholdRate b*degreeRate + 8*1)) + rowRate C b))
@@ -1132,6 +1157,7 @@ theorem RateCard.total (r : RateCard b a e f l) (hh : a ≤ h) :
     (combine_sum u (combine_sum (raise_price ha (unit_cost h)) (scale_cost 2
       (combine_sum (combine_rev r.limit len) (combine_rev w (unit_cost h)))))) (r.row hh)))
 
+/-- Coefficient bounding recombination for arbitrary sums in units of H·a². -/
 @[expose] def finalRate (C b : ℕ) := 1+(1+3+totalRate C b*3)
 
 theorem RateCard.final (r : RateCard b a e f l) (hh : a ≤ H) :

@@ -19,6 +19,8 @@ namespace PolylogExtractors.Lift.Solo
 
 open Two
 
+/-- Coefficient converting the repetition bound into the required entropy surplus for one
+projection. -/
 @[expose] def cost (A : ℝ) : ℝ := 2 * 4096 * 15^2 * 256 * 3 * A
 
 theorem room {p h m : ℕ} {A D L α : ℝ}

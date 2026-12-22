@@ -6,7 +6,7 @@ public import PELargest
 public section
 noncomputable section
 
-/-! # The two output layouts attain the cell bound -/
+/-! # Padded reads, cell fibers and normalization of trials -/
 
 section
 
@@ -117,6 +117,7 @@ namespace PolylogExtractors.JointCells
 namespace LongRead
 variable {C : ℕ} (l : LongRead C)
 
+/-- Apply the long extractor to the required seed prefix, padding missing bits with zeros. -/
 @[expose] def padded (i : LongRequest) (d : ℕ) (s : Word d) :
     Word i.val.n → Word (i.val.k - 8*i.val.u) :=
   l.out i (window (l.size i) 0 s)
@@ -145,6 +146,7 @@ variable {μ : X → Y → ℝ} {U : X → Y → Word n} {S : X → Finset (Word
 namespace Supply
 variable (a : Supply)
 
+/-- Linear short read using the required seed prefix with zero padding. -/
 @[expose] def padded (i : Request) (s : ℕ) (z : Word s) :
     Word i.val.1.n →ₗ[𝔽] Word i.val.2 where
   toFun := a.out i (window (a.size i) 0 z)
@@ -210,19 +212,23 @@ theorem vrange : 1 ≤ V p ∧ scale p.n ≤ V p := by
   unfold V
   omega
 
+/-- Request a g-bit label at one quarter of the smaller entropy. -/
 @[expose] def short : Comparison.Request :=
   ⟨(⟨p.n,p.small/4,V p,h.space.hn,(Nat.div_le_self _ _).trans
      ((min_le_left _ _).trans h.space.x),h.vrange.1⟩,
    g p a.C),h.vrange.2,h.space.early_key⟩
 
+/-- Long read request at entropy `K` after reserving the label and precision margin. -/
 @[expose] def long (k : ℕ) (x : p.small ≤ k) (y : k ≤ p.n) : LongRequest :=
   ⟨⟨p.n,K p a.C k,V p,h.space.hn,
      (Nat.sub_le _ _).trans ((Nat.sub_le _ _).trans y),h.vrange.1⟩,
     h.vrange.2,(h.space.read_room x).2.1⟩
 
+/-- Use the early seed to generate the label selecting the long read. -/
 @[expose] def label (σ : Word (early p)) (x : Word p.n) : Word (g p a.C) :=
   a.early.padded h.short (early p) σ x
 
+/-- Label-seeded long answer of length `N` before the final shear. -/
 @[expose] def middle (k : ℕ) (x : p.small ≤ k) (y : k ≤ p.n) :
     Word (g p a.C) → Word p.n → Word (N p a.C k) :=
   a.late.padded (h.long k x y) (g p a.C)
@@ -252,9 +258,12 @@ namespace PolylogExtractors.JointCells
 namespace Frame
 variable {p : CellCase} {m : Mode} (q : Frame p m)
 
+/-- Keys indexing the frame's outputs and their support fibers. -/
 abbrev Key := Word q.key.d
 
+/-- Evaluate the frame output using the key derived from the point itself. -/
 @[expose] def run (w : Point p) := q.out (q.β w) w
+/-- Trial pairing the point's tag and prescribed observation with its output under key `s`. -/
 @[expose] def owner (s : q.Key) (i : Word p.u) (w : Point p) : p.Trial m :=
   ((p.tag m w.2,i),q.out s w)
 
