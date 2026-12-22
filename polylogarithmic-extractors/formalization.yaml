@@ -3,7 +3,8 @@ project:
   name: Optimal-Length Two-Source and Strong Sumset Extractors at Polylogarithmic Entropy
   description: >-
     Let X and Y be independent n-bit words of min-entropy at least
-    k₁ and k₂ respectively. The observer sees a u-bit label A(X,Y).
+    k₁ and k₂ respectively, where k₁ and k₂ are integers from 0 to n.
+    The observer sees a u-bit label A(X,Y).
     Write z = u+4. For each label value i we require a random complex
     matrix of rank at most 2^((ρ+1)z). At each fixed (x,y) its entry
     must equal 1 if A(x,y) = i and −1 otherwise, with probability at
@@ -31,10 +32,10 @@ project:
     extraction while retaining the continuation of a bounded-space
     process or of a strongly read-once linear branching program.
 
-    For equal thresholds k₀, an input may be disclosed along with
-    t evaluations after separate changes. Mark arguments that did
-    not change. We obtain ⌊(k₀−u−2b+2)/(t+1)⌋ bits under the list
-    threshold. We give a converse within one bit, cases of equality
+    For equal thresholds k₀ and integer b ≥ 1, disclose either input
+    and the results of t evaluations after separate changes. Mark
+    arguments that did not change. Under the list threshold we obtain
+    ⌊(k₀−u−2b+2)/(t+1)⌋ bits. We give a converse within one bit, cases of equality
     and the limiting error for fixed t. We also give split-state codes
     with exact sampling, communication and multiple reports.
     For fixed t and communication fraction tending to α < 1 each way,
@@ -296,7 +297,7 @@ review:
     No human proof verification is claimed.
 alignment:
   statements:
-    - source: "Theorem 1.1. At either threshold in the README, both modes have explicit maps of length h−u−r and of the largest possible length, for integral r = 2b−2 ≥ 0. For q ≥ 4 these lengths agree. The README lists the gains for q < 4. A two-bit gain requires q = 1, u = 0, b = 2 and either pairs or k₂ = n. The converse needs only k₁,k₂ ≤ n and u+r+24 ≤ k. The declaration includes the finite error construction."
+    - source: "Theorem 1.1. At either threshold in the README, both modes have explicit maps of length h−u−r and of the largest possible length, for integral r = 2b−2 ≥ 0. For q ≥ 4 these lengths agree. For b > 1 and q = 0 the optimum is D. For q > 0 the gain is two bits exactly when q = 1, u = 0, b = 2 and either the input is a pair or k₂ = n. The README gives the full rule. The converse needs only k₁,k₂ ≤ n and u+r+24 ≤ k. The declaration includes the finite error construction."
       declaration: PolylogExtractors.Verified.length
       module: PEProofs
       comparator_config: comparator-length.json
@@ -351,12 +352,12 @@ alignment:
       module: PEProofs
       comparator_config: comparator-length.json
       status: unconditional
-    - source: "Theorem 1.3. Under the list threshold in the README, a single explicit map per mode attains ⌊(k₀−u−2b+2)/(t+1)⌋ bits at error 2⁻ᵇ, retaining either input, the observation and all marked reports. The seed, cell and list constructions share a rate exponent. The same statement includes the matching upper bound when t = 1 or when b ≥ 2 and t ≤ 2^b."
+    - source: "Theorem 1.3. For integer b ≥ 1 under the list threshold in the README, a single explicit map per mode attains ⌊(k₀−u−2b+2)/(t+1)⌋ bits at error 2⁻ᵇ, retaining either input, the observation and all marked reports. The seed, cell and list constructions share a rate exponent. The same statement includes the matching upper bound when t = 1 or when b ≥ 2 and t ≤ 2^b."
       declaration: PolylogExtractors.Verified.changes
       module: PEProofs
       comparator_config: comparator-changes.json
       status: unconditional
-    - source: "Corollary 1.4. For u = 1 and b ≥ 2 under the entropy bound of Theorem 1.1, one explicit map gives h+1−2b bits. For every balanced output predicate, predictors of probabilistic rank at most 2^ρ have absolute advantage at most 2⁻ᵇ, and the target sign has probabilistic rank above 2^ρ on every 2^k₁ × 2^k₂ submatrix."
+    - source: "Corollary 1.4. For u = 1 and b ≥ 2 under the entropy bound of Theorem 1.1, one explicit map gives h+1−2b bits. For every balanced output predicate, predictors of probabilistic rank at most 2^ρ have absolute advantage at most 2⁻ᵇ, and the target sign has probabilistic rank above 2^ρ on every 2^k₁ × 2^k₂ submatrix. Both ranks use complex matrices at pointwise error 1/3."
       declaration: PolylogExtractors.Verified.prediction
       module: PEProofs
       comparator_config: comparator-applications.json

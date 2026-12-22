@@ -8,7 +8,7 @@ Begin with [the mathematical statements](PEBookResults.lean). Each selected prop
 
 ### Two independent inputs
 
-A word is a vector over the field of two elements. We draw two n-bit words X and Y independently. Their point probabilities are bounded by 2^(−k₁) and 2^(−k₂). The thresholds need not be equal. Let k be the smaller threshold. All logarithms here have base two.
+A word is a vector over the field of two elements. We draw two n-bit words X and Y independently. Their point probabilities are bounded by 2^(−k₁) and 2^(−k₂). The thresholds k₁ and k₂ are integers between 0 and n. Write k for their minimum. The observation width u and rank parameter ρ are nonnegative integers. All logarithms here have base two.
 
 The observer learns a u-bit label A(X,Y). Put z = u+4. For **each** value i of the label, take the matrix with entry 1 where A(x,y) = i and −1 elsewhere. Some random complex matrix of rank at most 2^((ρ+1)z) must equal that entry with probability at least 1−2^(−z) for each fixed pair (x,y). Every draw must obey the rank bound. A label of either word alone qualifies with ρ = 0. The theorem `observed` converts the more familiar error 1/3 convention into this one.
 
@@ -21,7 +21,7 @@ At equal thresholds the **same** sum map also works with (X,A) retained. Write q
 
 ### Length and error
 
-Write Λ = 20 + ⌈log(2n)⌉ and R(k,ρ) = min{(ρ+Λ²)²,(ρ+1)²(n/k)^A₀} for an absolute positive integer A₀. Set r = 2b−2, an integer at least zero, and ε = 2^(−b). The sufficient condition in `Maximum.Goal.standard` is
+Take n ≥ 1 and write Λ = 20 + ⌈log(2n)⌉. For k > 0 set R(k,ρ) = min{(ρ+Λ²)²,(ρ+1)²(n/k)^A₀} for an absolute positive integer A₀. Set r = 2b−2, an integer at least zero, and ε = 2^(−b). The sufficient condition in `Maximum.Goal.standard` is
 
 ```text
 k ≥ C min{(Λ+u+r)R(k,ρ), (ρ+1)²(Λ+q+r)}.
@@ -29,11 +29,11 @@ k ≥ C min{(Λ+u+r)R(k,ρ), (ρ+1)²(Λ+q+r)}.
 
 The constants in these conditions are independent of the two distributions. The ordinary length h−u−r is always attainable in this range. It is optimal when q ≥ 4. The theorem `length` supplies both a map of ordinary length and one attaining the full optimum. Use the following rules for q < 4.
 
-* At b = 1 add one bit if q ≤ 1.
+* At b = 1 add one bit if q ≤ 1 and none if q ≥ 2.
 * At b > 1 and q = 0 take D bits.
-* Otherwise add one bit for q = 1, for q = 2 with u = 0 or b ≥ 5/2, and for q = 3 with u = 0 and b = 3/2. Add a second bit only for q = 1, u = 0, b = 2 and either the pair problem or a sum with k₂ = n.
+* At b > 1 and 1 ≤ q ≤ 3 add one bit when q = 1, when q = 2 and either u = 0 or b ≥ 5/2, or when q = 3, u = 0 and b = 3/2. Add a second bit exactly when q = 1, u = 0, b = 2 and the problem concerns either pairs or a sum with k₂ = n.
 
-For the error at ordinary length, let λ = 2^r and J = 2^u. In `profile` distribute total mean Jλ among J counts, each binomial with 2^q λ trials. The expected positive part of the difference between each mean and its count, summed and divided by Jλ, is the deficit. Maximize it over all allocations. The upper and lower comparisons are finite, with the moment order H and sampling losses displayed in Theorem 1.2. The theorem `population` bounds the increase on replacing the binomials by Poisson laws. For J = 2 and λ = 1 the worst split is unequal. Theorem `twoClasses` locates the smaller share and the value. Existence of an optimum is also proved in [PELargest.lean](PELargest.lean).
+For the error at ordinary length, let λ = 2^r and J = 2^u. In `profile` distribute total mean Jλ among J counts, each binomial with 2^q λ trials. The expected positive part of the difference between each mean and its count, summed and divided by Jλ, is the deficit. Maximize it over all allocations. The upper and lower comparisons are finite, with the moment order H and sampling losses displayed in Theorem 1.2. The theorem `population` bounds the increase on replacing the binomials by Poisson laws. For J = 2 and λ = 1 the Poisson optimum has unequal means. Theorem `twoClasses` places the smaller share between 0.30530 and 0.30532 and the optimum between 0.40634 and 0.40635. Existence of an optimum is also proved in [PELargest.lean](PELargest.lean).
 
 The finite comparison in `JointCells.Screen` uses a positive multiple H of four. Write V = 2^(q+r), d = 1+max{0,q+r−⌊log H⌋} and a = ⌈log max{2,min{H,V}}⌉. Its threshold is
 
@@ -53,12 +53,12 @@ The two tests that exclude an extra bit in `ListCase` use the slack s = N(m+1)�
 
 ### Highly unequal entropies and applications
 
-* Theorem `density` deals with a disclosed input of entropy at least (1/2+γ)n, 0 < γ < 1/2, and k₁ ≤ n/2. The optimal ordinary sum length already holds for k₁ ≥ Cγ(Λ+b+u+w). Here each label indicator is a sum of products of bounded functions of the two inputs, with coefficient mass at most 2^w. The decomposition can vary over a partition of the Y space. Lean uses labels of ⌈γn/4⌉ bits, enough for the 2^(γn/4) parts in the paper. The symbol ρ in the dense statements denotes w.
-* For `rational` take k₀ = k₁ ≤ n/2, k₂ ≥ (1/2+γ)n, N = t+1 and the list length m above. It suffices that k₁ ≥ C(γ,D)[N²⌈log(2N)⌉(Λ+b+u)+Nw]. The second changes use the trinomial power basis followed by a bounded number of quadratic extensions. `Coordinates.leastTower` takes the smallest available degree at least n. It is at most 2n on the promised range. In `column` the second input is uniform and all its changes take one common constant value.
+* Theorem `density` deals with a disclosed input of entropy at least (1/2+γ)n, 0 < γ < 1/2, and k₁ ≤ n/2. The optimal ordinary sum length already holds for k₁ ≥ Cγ(Λ+u+r+w). Here each label indicator is a sum of products of bounded functions of the two inputs, with coefficient mass at most 2^w. The decomposition can vary over a partition of the Y space. Lean uses labels of ⌈γn/4⌉ bits, enough for the 2^(γn/4) parts in the paper. The symbol ρ in the dense statements denotes w.
+* For `rational` fix 0 < γ < 1/2 and a degree bound D ≥ 1. Take k₀ = k₁ ≤ n/2, k₂ ≥ (1/2+γ)n, N = t+1 and the list length m above. It suffices that k₁ ≥ C(γ,D)[N²⌈log(2N)⌉(Λ+b+u)+Nw]. The first changes are arbitrary. On each part, the second changes are rational functions of degree at most D in common field coordinates. These coordinates use the trinomial power basis followed by a bounded number of quadratic extensions. `Coordinates.leastTower` takes the smallest available degree at least n. It is at most 2n on the promised range. In `column` the second input is uniform and all its changes take one common constant value.
 * For `shifts` take 0 < γ < 1/4, k₁ ≤ n/2 and B = Λ+u+r. Require k₂ ≥ (3/4+γ)n. Alternatively, for a fixed integer Δ ≥ 4 take k₂ ≥ (1/2+γ)n + Δ and restrict the support of Y to a set S with |S+S+S| ≤ 2^(k₂+Δ). The read budget is k₁ ≥ Cγ[B(1+⌈log max{1,⌈n/B⌉}⌉)+w]. The pair length is k₁+k₂−u−r. For sums we disclose X and require n−k₂+u ≥ 4 for the optimal length k₂−u−r. The partwise weight bound still refers to a partition of the Y space.
-* The families in `hierarchy` fix depth and a size exponent before selecting constants. The prediction theorem applies on every sufficiently large product of two sets. It excludes even pointwise probabilistic rank approximations of the target sign there.
+* The families in `hierarchy` fix depth and a size exponent before selecting constants. In Corollary 1.4 take u = 1 and b ≥ 2 under the entropy bound of Theorem 1.1, with C sufficiently large. The explicit map gives h+1−2b bits. For every balanced Boolean predicate of this output, its sign on any 2^k₁ by 2^k₂ submatrix has complex probabilistic rank greater than 2^ρ at pointwise error 1/3 (`prediction`).
 * The continuation theorem `cut` applies to a random path through a small-space generator or a strongly read-once linear branching program on a uniform input. It keeps information beyond the output of the computation. Each of `space`, `programs` and `rate` pairs `cut` with a parameter estimate.
-* For codes the target distribution of the transcript and reports is the one obtained from two uniform n-bit states. The guarantee holds on **each** input message. The protocol can send ℓ bits each way. With one report the construction needs positive slack g = n−m−ℓ ≥ C(b+Λ)R(g,0). Privacy of the transcript alone forces m+ℓ+2b ≤ n+7 for 1 ≤ ℓ ≤ n.
+* Consider perfectly correct codes with m ≥ 1 message bits at error 2^(−b), b ≥ 1. The target distribution of the transcript and reports is the one obtained from two uniform n-bit states. The guarantee holds on **each** input message. The protocol can send ℓ bits each way. With one report the construction needs positive slack g = n−m−ℓ ≥ C(b+Λ)R(g,0). Privacy of the transcript alone forces m+ℓ+2b ≤ n+7 for 1 ≤ ℓ ≤ n.
 * For t reports a batch fixes all maps after the transcript. With feedback a later map can use earlier reports, including markers and rejections. Each request acts on the original states. For b ≥ 2, even a single marker forces m ≤ n. The finite estimates in `capacity` give the limits in `capacityUpper` and `achievableRates`. If ℓ/n tends to α < 1, the limiting rates for fixed t at vanishing error are (1−α)/(t+1) in a batch and (1−α)/(2t) with feedback. The explicit batch construction for even t approaches (1−α)/(t+2). The optimum for even t uses the existence result `batch`, which has no running-time guarantee. The theorem `oneToMany` covers a separate simulation convention allowing copies of the message.
 
 ## Where to compare
