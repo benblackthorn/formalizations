@@ -417,7 +417,9 @@ abbrev Move (s : ℕ) := State s × F
 /-- A time-dependent random transition emits one bit. The step with index
 t has t further steps after it. Only indices below n are read. -/
 structure Machine (n s : ℕ) where
+  /-- Initial machine state before any bits are emitted. -/
   root : State s
+  /-- Transition probabilities indexed by subsequent step count, current state and move. -/
   prob : ℕ → State s → Move s → ℝ
   nn : ∀ t v a, 0 ≤ prob t v a
   norm : ∀ t v, (∑ a, prob t v a) = 1
@@ -513,6 +515,7 @@ open Classical Finset
 
 /-- r=2b−2. -/
 structure Goal extends Context where
+  /-- Output loss parameter equal to twice the error exponent minus two. -/
   r : ℕ
 
 /-- The evaluator receives the context followed by the loss parameter. -/
@@ -665,8 +668,11 @@ open Classical Finset Maximum
 
 /-- Input dimensions and entropy bounds in the circuit specialization. -/
 structure Instance (d a K C : ℕ) where
+  /-- Common bit length of the two source words. -/
   n : ℕ
+  /-- Min-entropy required of the first source. -/
   x : ℕ
+  /-- Min-entropy required of the second source. -/
   y : ℕ
   hn : 2 ≤ n
   hx : x ≤ n

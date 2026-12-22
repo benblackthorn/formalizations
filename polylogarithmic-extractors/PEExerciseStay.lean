@@ -325,15 +325,15 @@ open Finset Classical
 
 variable {e f l : ℕ}
 
-/-- Embed the single retained tag at position zero of the pair. -/
+/-- Select site zero as the controlled site of the pair. -/
 @[expose] def first : Fin 1 ↪ Fin 2 := ⟨fun _ => 0, fun _ _ _ => Subsingleton.elim _ _⟩
 
-/-- Duplicate the data, keeping the original tag first and setting the second to zero. -/
+/-- Duplicate the data, keep the first address and set the second address to zero. -/
 @[expose] def repeatData (z : (Fin 1 → Word e) × (Fin 1 → TagData f l)) :
     TagInput e f l 2 :=
   fun j => (if j = 0 then z.1 0 else 0, z.2 0)
 
-/-- Distribution obtained by duplicating uniform data and retaining one uniform tag. -/
+/-- Duplicate uniform data and retain an independent uniform address at site zero. -/
 @[expose] def copies (e f l : ℕ) : TagInput e f l 2 → ℝ := marginalLaw (flat univ) repeatData
 
 theorem slack (N : ℕ) :
@@ -375,7 +375,7 @@ open Finset Classical
 
 variable {e f l : ℕ}
 
-/-- Complex indicator that the two coordinatewise tag sums differ. -/
+/-- Complex indicator that the two summed addresses differ. -/
 @[expose] def mask (a b : Fin 2 → Word e) : ℂ := if (a+b) 0 = (a+b) 1 then 0 else 1
 
 theorem keeps (i : Fin 2 → Word (e/2)) (a b : Fin 2 → Word e) (h : mask a b ≠ 0) :

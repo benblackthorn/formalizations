@@ -339,8 +339,11 @@ open Classical Finset
 
 /-- A report problem, its input convention and a seed length factor. -/
 structure Plan where
+  /-- Source, observation, accuracy and list parameters shared by both modes. -/
   v : ListCase
+  /-- Whether the extractor sees the two inputs separately or only their sum. -/
   mode : Mode
+  /-- Multiplier setting the parsed seed length from B and J. -/
   C₁ : ℕ
 
 namespace Plan
@@ -483,7 +486,9 @@ open Polynomial Finset Classical
 
 /-- Keep all candidate poles, including removable singularities. -/
 structure Term (F : Type) [Field F] where
+  /-- Numerator polynomial before cancellation of common factors. -/
   num : F[X]
+  /-- Denominator retaining every candidate pole, including removable ones. -/
   den : F[X]
   nz : den ≠ 0
 
@@ -508,6 +513,7 @@ open Classical Finset
 
 /-- r=2b−2. -/
 structure Goal extends Context where
+  /-- Output loss parameter equal to twice the error exponent minus two. -/
   r : ℕ
 
 /-- The evaluator receives the context followed by the loss parameter. -/
@@ -520,13 +526,19 @@ open Polynomial Finset Classical
 
 /-- The tower retains one bounded-degree test point and one nontrivial additive class. -/
 structure View where
+  /-- Field at the current stage of the binary extension tower. -/
   F : Type
   [field : Field F]
   [alg : Algebra (ZMod 2) F]
+  /-- Number of binary coordinates representing each field element. -/
   len : ℕ
+  /-- Strict degree cutoff for the nonvanishing test at θ. -/
   width : ℕ
+  /-- Binary linear equivalence between field elements and their coordinate words. -/
   coord : F ≃ₗ[ZMod 2] Word len
+  /-- Element outside the image of the map sending r to r²+r. -/
   c : F
+  /-- Evaluation point avoiding roots of all nonzero binary polynomials of degree below `width`. -/
   θ : F
   nonsplit : ∀ r : F, r^2 ≠ c + r
   free : ∀ P : (ZMod 2)[X], P ≠ 0 → P.natDegree < width → aeval θ P ≠ 0
@@ -786,6 +798,7 @@ open Classical Finset JointCells
 
 /-- Entropies are in input order. The short support is first. -/
 structure HashJob extends Context where
+  /-- Extra output loss beyond observation width, twice the error exponent minus two. -/
   r : ℕ
 
 namespace HashJob

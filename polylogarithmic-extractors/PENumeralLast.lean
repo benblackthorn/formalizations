@@ -46,7 +46,7 @@ variable {e f : ℕ}
 theorem seen (hf : 0 < f) : bit hf ≠ 0 := fun e => one_ne_zero
   (show (1:ZMod 2) = 0 from DFunLike.congr_fun e 1)
 
-/-- Give zero first tags phase one and other first tags phase `i`. -/
+/-- Use phase one if the first address is zero and phase `i` otherwise. -/
 @[expose] def spin {l : ℕ} (x : TagInput e f l 2) : ℂ :=
   if (x 0).1 = 0 then 1 else Complex.I
 

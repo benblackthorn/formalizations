@@ -538,11 +538,17 @@ open Classical Finset
 
 /-- Input size, entropy, report count, observation width, rank cost and output length. -/
 structure Case where
+  /-- Bit length of each of the two inputs. -/
   n : ℕ
+  /-- Common min-entropy threshold before the joint observation. -/
   k : ℕ
+  /-- Number of changed evaluations reported alongside the original output. -/
   t : ℕ
+  /-- Bit length of the joint observation on the original pair. -/
   obs : ℕ
+  /-- Rank parameter for probabilistic tests of individual observation levels. -/
   ρ : ℕ
+  /-- Bits returned by each original or changed evaluation. -/
   l : ℕ
 
 namespace Case
@@ -611,8 +617,11 @@ abbrev Domain (A C : ℕ) := {v : ListCase // Valid A C v}
 
 /-- A report problem, its input convention and a seed length factor. -/
 structure Plan where
+  /-- Source, observation, accuracy and list parameters shared by both modes. -/
   v : ListCase
+  /-- Whether the extractor sees the two inputs separately or only their sum. -/
   mode : Mode
+  /-- Multiplier setting the parsed seed length from B and J. -/
   C₁ : ℕ
 
 namespace Plan

@@ -431,6 +431,7 @@ open Classical Finset
 
 /-- r=2b−2. -/
 structure Goal extends Context where
+  /-- Output loss parameter equal to twice the error exponent minus two. -/
   r : ℕ
 
 /-- The evaluator receives the context followed by the loss parameter. -/

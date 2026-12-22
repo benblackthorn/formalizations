@@ -402,8 +402,11 @@ open Classical Finset
 
 /-- A report problem, its input convention and a seed length factor. -/
 structure Plan where
+  /-- Source, observation, accuracy and list parameters shared by both modes. -/
   v : ListCase
+  /-- Whether the extractor sees the two inputs separately or only their sum. -/
   mode : Mode
+  /-- Multiplier setting the parsed seed length from B and J. -/
   C₁ : ℕ
 
 namespace Plan
@@ -483,17 +486,28 @@ abbrev Answer (p : CellCase) (m : Mode) := Word (p.length m p.r)
 
 /-- Embedded supports, seed, output and conditional fibers for the cell experiment. -/
 structure Frame (p : CellCase) (m : Mode) where
+  /-- Parameters of the seed map applied to sums of embedded support points. -/
   key : Seed
+  /-- Embedding of the first support indices into the seed input space. -/
   X : Word p.k₁ ↪ Word key.n
+  /-- Embedding of the second support indices into the seed input space. -/
   Y : Word p.k₂ ↪ Word key.n
+  /-- Map producing the seed from the sum of the embedded inputs. -/
   G : Word key.n → Word key.d
+  /-- Output at a prescribed seed and pair of support indices. -/
   out : Word key.d → Point p → Answer p m
+  /-- Recovers the seed recorded in an output word. -/
   index : Answer p m → Word key.d
   index_out : ∀ s w, index (out s w) = s
+  /-- Bits in each auxiliary label used to describe a rectangular fiber. -/
   g : ℕ
+  /-- Label of the first index that selects the fiber's second factor. -/
   left : Word key.d → Word p.k₁ → Word g
+  /-- Label of the second index that selects the fiber's first factor. -/
   right : Word key.d → Word p.k₂ → Word g
+  /-- First indices in the fiber specified by the seed, right label and first index. -/
   fst : Word key.d → Word g → Word p.k₁ → Finset (Word p.k₁)
+  /-- Second indices in the fiber specified by the seed, left label and second index. -/
   snd : Word key.d → Word g → Word p.k₂ → Finset (Word p.k₂)
   fibers : ∀ s x y x' y',
     (p.tag m y' = p.tag m y ∧ out s (x',y') = out s (x,y)) ↔
@@ -636,6 +650,7 @@ structure Experiment where
   X : Word p.k → Word p.n
   /-- The disclosed support can have a different entropy. -/
   ky : ℕ
+  /-- The disclosed support points indexed by `ky`-bit words. -/
   Y : Word ky → Word p.n
   /-- Joint observation on the two original support indices. -/
   A : Word p.k → Word ky → Word p.obs
