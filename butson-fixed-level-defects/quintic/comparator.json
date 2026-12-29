@@ -1,0 +1,23 @@
+{
+  "challenge_module": "ButsonQuinticProfilesChallenge",
+  "solution_module": "ButsonQuinticProfilesSolution",
+  "theorem_names": [
+    "ButsonQuinticProfiles.normalization",
+    "ButsonQuinticProfiles.distribution",
+    "ButsonQuinticProfiles.cyclic_profile",
+    "ButsonQuinticProfiles.power_moments",
+    "ButsonQuinticProfiles.forty_modes",
+    "ButsonQuinticProfiles.order_cases",
+    "ButsonQuinticProfiles.double_orbit",
+    "ButsonQuinticProfiles.inversion_change",
+    "ButsonQuinticProfiles.physical_classes",
+    "ButsonQuinticProfiles.remaining_density",
+    "ButsonQuinticProfiles.fourier_partner"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,0 +1,77 @@
+version: "v0.4"
+project:
+  name: "Permutation blocks and the growth of Butson defect gaps"
+  description: "For an odd prime p, changing one permutation in a matrix of order p² gives equal real and rational defects exactly for affine permutations. The largest gap in this family and the gap for one transposition are each asymptotic to p³. For every exact level q outside 1, 2, 3, 4 and 6, a single swap seed has a positive limiting gap divided by the square of the order along its tensor powers."
+  authors: [Benedek Blackthorn]
+  responsible_maintainers: [Benedek Blackthorn]
+  license: Apache-2.0
+classification:
+  arxiv: ["math.CO", "math.RA"]
+  msc2020: ["15B34", "05B20", "11T06"]
+sources:
+  - title: "Rational and real defects of Butson Hadamard matrices at a fixed level"
+    authors: [Benedek Blackthorn]
+    type: paper
+    relationship: formalizes
+    id: "doi:10.5281/zenodo.25658080"
+    location: "Version 1.0.0, Sections 6.1 to 6.3, including the inversion example, amplification, the swap seed and the prime Fourier product"
+    year: 2026
+    author_endorsement: participated
+related_formalizations:
+  - id: "https://github.com/benblackthorn/formalizations/tree/bb0124ff5e0adeb57d6c40351e7ce656df8e6d88/butson-fixed-level-defects/formal"
+    relationship: builds-on
+    note: "This selection uses the proofs in the version 1.0.0 supplement. The comparison files were prepared after publication. They complement the three selections shipped with the paper."
+status:
+  scope: "The odd-prime comparison treats one exceptional permutation. The Fourier product allows arbitrary block permutations at every prime. The fixed swap construction works at every positive integer level outside 1, 2, 3, 4 and 6."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      prompting_notes: >-
+        AI agents developed the mathematics and Lean proofs under the author's
+        direction. Codex assembled these comparison statements and connected
+        them to the published proofs using Lean diagnostics.
+fidelity:
+  notes: "An affine permutation of the prime field has the form x ↦ ax + b with a nonzero. The gap is unchanged when the common row and column phase directions are removed. The limits over primes and the limit over tensor powers use different parameters. For the latter the seed, the alphabet and the primitive root stay fixed."
+alignment:
+  statements:
+    - source: "For a permutation of a prime field in block zero the displayed matrix satisfies the Gram and alphabet conditions. The two permutation counts give its full dimensions, and subtracting row and column phases gives the dephased dimensions."
+      declaration: ButsonPermutations.physical_ranks
+      module: ButsonPermutationsSolution
+      status: unconditional
+    - source: "For odd p, a common quadratic character on the secant slopes forces an affine permutation. The two total counts agree exactly for affine permutations."
+      declaration: ButsonPermutations.rigidity_verified
+      module: ButsonPermutationsSolution
+      status: unconditional
+    - source: "The calculated local and total counts specialize to inversion fixing zero and to a transposition, with the dephasing conventions in the examples."
+      declaration: ButsonPermutations.examples_verified
+      module: ButsonPermutationsSolution
+      status: unconditional
+    - source: "For odd primes the largest gap is at most p(p−1)(p−2). Both it and the transposition gap are asymptotic to p³. At seven the displayed three-cycle has gap 108, versus 90 for the swap."
+      declaration: ButsonPermutations.estimates_verified
+      module: ButsonPermutationsSolution
+      status: unconditional
+    - source: "The order-ten inversion example and its products with Walsh matrices of order 2^r have exact level ten. The product gap is at least 5 times 2^r."
+      declaration: ButsonPermutations.borders_verified
+      module: ButsonPermutationsSolution
+      status: unconditional
+    - source: "For a prime p, arbitrary block permutations and r at least zero, write M = p^r. Tensoring the seed with the elementary abelian Fourier matrix replaces each full defect d by M²d − p(p−1)(M²−M)."
+      declaration: ButsonPermutations.prime_product
+      module: ButsonPermutationsSolution
+      status: unconditional
+    - source: "For two complex Hadamard matrices the product gap dominates the sum of each gap weighted by the other rational defect. Iteration gives the stated lower bound on every tensor power."
+      declaration: ButsonPermutations.amplification_verified
+      module: ButsonPermutationsSolution
+      status: unconditional
+    - source: "At positive q outside 1, 2, 3, 4 and 6, the block-zero swap has exact level q and gap at least φ(q)(φ(q)−3). Along its ordinary powers the gap divided by the square of the order tends to 1/|C| − 1/|G|, with C proper in the finite group G."
+      declaration: ButsonPermutations.swap_density
+      module: ButsonPermutationsSolution
+      status: unconditional
+review:
+  status: agent-reviewed
+  notes: >-
+    Separate AI readers compared the article and the Lean declarations for
+    the original release. Codex checked this selection against those sources.
+    No human has checked the contribution. No external peer review.

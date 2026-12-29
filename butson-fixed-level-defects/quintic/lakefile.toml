@@ -1,0 +1,17 @@
+name = "ButsonQuinticProfiles"
+defaultTargets = ["ButsonQuinticProfilesSolution"]
+fixedToolchain = true
+
+[[require]]
+name = "ButsonDefects"
+path = "../formal"
+
+[[lean_lib]]
+name = "ButsonQuinticProfilesChallenge"
+srcDir = "."
+roots = ["ButsonQuinticProfilesChallenge"]
+
+[[lean_lib]]
+name = "ButsonQuinticProfilesSolution"
+srcDir = "."
+roots = ["ButsonQuinticProfilesSolution"]

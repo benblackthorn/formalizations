@@ -1,0 +1,17 @@
+name = "ButsonPermutations"
+defaultTargets = ["ButsonPermutationsSolution"]
+fixedToolchain = true
+
+[[require]]
+name = "ButsonDefects"
+path = "../formal"
+
+[[lean_lib]]
+name = "ButsonPermutationsChallenge"
+srcDir = "."
+roots = ["ButsonPermutationsChallenge"]
+
+[[lean_lib]]
+name = "ButsonPermutationsSolution"
+srcDir = "."
+roots = ["ButsonPermutationsSolution"]

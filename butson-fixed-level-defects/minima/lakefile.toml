@@ -1,0 +1,17 @@
+name = "ButsonMinima"
+defaultTargets = ["ButsonMinimaSolution"]
+fixedToolchain = true
+
+[[require]]
+name = "ButsonDefects"
+path = "../formal"
+
+[[lean_lib]]
+name = "ButsonMinimaChallenge"
+srcDir = "."
+roots = ["ButsonMinimaChallenge"]
+
+[[lean_lib]]
+name = "ButsonMinimaSolution"
+srcDir = "."
+roots = ["ButsonMinimaSolution"]

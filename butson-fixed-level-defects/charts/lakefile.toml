@@ -1,0 +1,17 @@
+name = "ButsonCharts"
+defaultTargets = ["ButsonChartsSolution"]
+fixedToolchain = true
+
+[[require]]
+name = "ButsonDefects"
+path = "../formal"
+
+[[lean_lib]]
+name = "ButsonChartsChallenge"
+srcDir = "."
+roots = ["ButsonChartsChallenge"]
+
+[[lean_lib]]
+name = "ButsonChartsSolution"
+srcDir = "."
+roots = ["ButsonChartsSolution"]

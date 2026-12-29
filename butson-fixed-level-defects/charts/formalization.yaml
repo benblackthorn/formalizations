@@ -1,0 +1,73 @@
+version: "v0.4"
+project:
+  name: "Local deformations of an order-six complex Hadamard matrix"
+  description: "An eighth-root matrix of order six has four real dephased tangent dimensions and one rational dimension. Straight phase motions span a line. Two analytic three-parameter families together span the real tangent. A separate conclusion about all nearby labelled solutions assumes a regular reconstruction theorem."
+  authors: [Benedek Blackthorn]
+  responsible_maintainers: [Benedek Blackthorn]
+  license: Apache-2.0
+classification:
+  arxiv: ["math.RA", "math.CO"]
+  msc2020: ["15B34", "05B20"]
+sources:
+  - title: "Rational and real defects of Butson Hadamard matrices at a fixed level"
+    authors: [Benedek Blackthorn]
+    type: paper
+    relationship: formalizes
+    id: "doi:10.5281/zenodo.25658080"
+    location: "Version 1.0.0, Section 1 and Sections 5.4 and 5.5, straight and curved motions and the local solution set"
+    year: 2026
+    author_endorsement: participated
+  - title: "Three-parameter complex Hadamard matrices of order 6"
+    authors: ["B. R. Karlsson"]
+    type: paper
+    relationship: adapts
+    id: "doi:10.1016/j.laa.2010.08.020"
+    note: "Equation (2.4), Proposition 4 and Corollary 6 supply the block form used in two different row and column orders. The chart claims are proved in Lean."
+  - title: "A complete classification of complex Hadamard matrices of order six"
+    authors: ["M. Cárdenes Wuttig", "J. Tindall"]
+    type: paper
+    relationship: other
+    id: "arxiv:2608.18053v2"
+    note: "Definition 20, Theorem 21, equations (64)–(66) and (69), and Lemma S.7 motivate BHRamification.Reconstruction. That implication is an explicit premise of the last statement. The local tests are proved here."
+related_formalizations:
+  - id: "https://github.com/benblackthorn/formalizations/tree/bb0124ff5e0adeb57d6c40351e7ce656df8e6d88/butson-fixed-level-defects/formal"
+    relationship: builds-on
+    note: "This selection uses the proofs in the version 1.0.0 supplement. The comparison files were prepared after publication. They complement the three selections shipped with the paper."
+status:
+  scope: "The tangent, chart, tensor extension and nondegeneracy calculations are unconditional. Only the local description of the entire dephased solution set takes the regular reconstruction implication as an input."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      prompting_notes: >-
+        AI agents developed the mathematics and Lean proofs under the author's
+        direction. Codex assembled these comparison statements and connected
+        them to the published proofs using Lean diagnostics.
+fidelity:
+  notes: "The first row and column stay fixed at one. A straight motion multiplies each entry by exp(i t v) for a fixed velocity v at that entry. The chart for the full local solution set keeps the row and column labels fixed. Lean states the required reconstruction implication explicitly in BHRamification.Reconstruction."
+alignment:
+  statements:
+    - source: "The real and rational dephased dimensions are four and one. Four coordinates determine a real tangent vector, and a straight dephased phase motion is exactly a real multiple of the displayed binary direction."
+      declaration: ButsonCharts.tangent_verified
+      module: ButsonChartsSolution
+      status: unconditional
+    - source: "Two three-parameter analytic charts have distinct tangent hyperplanes spanning the real tangent. For any outer complex Hadamard matrix of positive order m, the first chart yields an immersed family with 3m parameters."
+      declaration: ButsonCharts.families_verified
+      module: ButsonChartsSolution
+      status: unconditional
+    - source: "At the same seed the nonvanishing and companion tests hold. The discriminant along the specified transverse curve has derivative 34 + 24√2 at zero."
+      declaration: ButsonCharts.tests_verified
+      module: ButsonChartsSolution
+      status: unconditional
+    - source: "Assuming the stated regular reconstruction implication, four analytic parameters describe every sufficiently close labelled dephased solution, with an analytic inverse on the image."
+      declaration: ButsonCharts.local_model_verified
+      module: ButsonChartsSolution
+      status: conditional on BHRamification.Reconstruction
+review:
+  status: agent-reviewed
+  notes: >-
+    Separate AI readers compared the article and the Lean declarations for
+    the original release. Codex checked this selection against those sources.
+    No human has checked the contribution. No external peer review.

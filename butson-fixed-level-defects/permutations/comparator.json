@@ -1,0 +1,20 @@
+{
+  "challenge_module": "ButsonPermutationsChallenge",
+  "solution_module": "ButsonPermutationsSolution",
+  "theorem_names": [
+    "ButsonPermutations.physical_ranks",
+    "ButsonPermutations.rigidity_verified",
+    "ButsonPermutations.examples_verified",
+    "ButsonPermutations.estimates_verified",
+    "ButsonPermutations.borders_verified",
+    "ButsonPermutations.prime_product",
+    "ButsonPermutations.amplification_verified",
+    "ButsonPermutations.swap_density"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

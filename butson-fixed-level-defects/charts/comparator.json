@@ -1,0 +1,16 @@
+{
+  "challenge_module": "ButsonChartsChallenge",
+  "solution_module": "ButsonChartsSolution",
+  "theorem_names": [
+    "ButsonCharts.tangent_verified",
+    "ButsonCharts.families_verified",
+    "ButsonCharts.tests_verified",
+    "ButsonCharts.local_model_verified"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

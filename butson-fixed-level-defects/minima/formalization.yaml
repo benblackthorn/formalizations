@@ -1,0 +1,80 @@
+version: "v0.4"
+project:
+  name: "The first defect gap in complex Hadamard matrices and a count at order eight"
+  description: "At order six, eight is the least exact level at which real and rational defects can differ. The exhibited matrix has gap three. Assuming the known classifications through order five, six is the first possible order. Among 143 supplied order-eight tables, 42 have a positive gap. The comparison gives the gap histogram and the counts at each exact level."
+  authors: [Benedek Blackthorn]
+  responsible_maintainers: [Benedek Blackthorn]
+  license: Apache-2.0
+classification:
+  arxiv: ["math.CO", "math.RA"]
+  msc2020: ["15B34", "05B20", "15A18"]
+sources:
+  - title: "Rational and real defects of Butson Hadamard matrices at a fixed level"
+    authors: [Benedek Blackthorn]
+    type: paper
+    relationship: formalizes
+    id: "doi:10.5281/zenodo.25658080"
+    location: "Version 1.0.0, Section 5.1, after the proof of Proposition 6, and the matrix in Section 1"
+    year: 2026
+    author_endorsement: participated
+  - title: "Equivalence classes of inverse orthogonal and unit Hadamard matrices"
+    authors: ["Robert Craigen"]
+    type: paper
+    relationship: other
+    id: "doi:10.1017/S0004972700029506"
+    note: "Theorem 1 provides the assumption BHMinimality.craigen about orders two through four."
+  - title: "Orthogonal maximal abelian *-subalgebras of the n × n matrices and cyclic n-roots"
+    authors: ["Uffe Haagerup"]
+    type: paper
+    relationship: other
+    note: "Operator Algebras and Quantum Field Theory, 1997, pp. 296–322. The order-five classification is the assumption BHMinimality.haagerup."
+  - title: "Orderly generation of Butson Hadamard matrices"
+    authors: ["P. H. J. Lampio", "P. R. J. Östergård", "Ferenc Szöllősi"]
+    type: paper
+    relationship: background
+    id: "doi:10.1090/mcom/3453"
+    note: "Table 2 gives the classification behind the class count. The Lean calculation ranges over the supplied list."
+  - title: "Dataset for Orderly Generation of Butson Hadamard Matrices"
+    authors: ["P. H. J. Lampio", "P. R. J. Östergård", "Ferenc Szöllősi"]
+    type: other
+    relationship: other
+    id: "doi:10.5281/zenodo.2585766"
+    note: "BH-8-8.txt supplies the representatives under CC BY 4.0. The Lean transcription removes the headers, encodes each table in octal, and adds computed levels and dimensions. The data retain their licence."
+related_formalizations:
+  - id: "https://github.com/benblackthorn/formalizations/tree/bb0124ff5e0adeb57d6c40351e7ce656df8e6d88/butson-fixed-level-defects/formal"
+    relationship: builds-on
+    note: "This selection uses the proofs in the version 1.0.0 supplement. The comparison files were prepared after publication. They complement the three selections shipped with the paper."
+status:
+  scope: "The least-level result and the 143 table checks are unconditional. The least-order result takes the two low-order classifications as hypotheses. Completeness and inequivalence of the catalogue are external to the count."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      prompting_notes: >-
+        AI agents developed the mathematics and Lean proofs under the author's
+        direction. Codex assembled these comparison statements and connected
+        them to the published proofs using Lean diagnostics.
+fidelity:
+  notes: "The exact level is the least positive integer q for which multiplying the rows and columns by phases makes every entry a qth root of unity. The comparison includes full defects and dephased defects with independent choices of the distinguished row and column. The table calculation reads the 64 entries of each exponent table in row order as octal digits, including leading zeros."
+alignment:
+  statements:
+    - source: "At every unit parameter the order-four family has equal defects. Prime Fourier matrices have zero dephased defects. A vanishing sum of pth roots has length divisible by p for prime p. At order six, neither five nor seven is attainable, smaller levels than eight cannot give a gap, and the displayed seed has gap three at exact level eight."
+      declaration: ButsonMinima.level_verified
+      module: ButsonMinimaSolution
+      status: unconditional
+    - source: "If the stated classifications in orders two through four and order five hold, both dimensions agree below order six. The explicit example then makes six the least positive order with a strict gap."
+      declaration: ButsonMinima.order_verified
+      module: ButsonMinimaSolution
+      status: conditional on BHMinimality.craigen, BHMinimality.haagerup
+    - source: "All 143 supplied tables pass the entry, orthogonality, exact level and defect tests. Gaps from zero through five have frequencies 101, 19, 4, 6, 10 and 3. Exactly 1, 14 and 128 tables have levels two, four and eight, respectively."
+      declaration: ButsonMinima.catalogue_answer
+      module: ButsonMinimaSolution
+      status: unconditional
+review:
+  status: agent-reviewed
+  notes: >-
+    Separate AI readers compared the article and the Lean declarations for
+    the original release. Codex checked this selection against those sources.
+    No human has checked the contribution. No external peer review.
