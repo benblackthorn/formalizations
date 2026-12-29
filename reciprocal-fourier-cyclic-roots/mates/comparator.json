@@ -1,0 +1,14 @@
+{
+  "challenge_module": "ShoreChallenge",
+  "solution_module": "ShoreSolution",
+  "theorem_names": [
+    "FixedShore.allTernaryAndNinth",
+    "FixedShore.namedPairsAndOrbits"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

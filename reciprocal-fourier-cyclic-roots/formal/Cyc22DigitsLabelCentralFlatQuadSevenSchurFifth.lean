@@ -1,0 +1,79 @@
+module
+
+public import Cyc22DigitsLabelCentralFlatQuadSevenSchurMixed
+
+public section
+
+set_option autoImplicit false
+
+namespace Legendre.Kary.Signed.Cyclic22Shore.PhysicalArrangement
+
+open scoped BigOperators
+open Legendre.Kary.Signed.Laurent.FourierNewton
+
+noncomputable section
+
+namespace C22Incidence.CentralFold
+
+namespace QuadJets
+
+open TripleJets
+open Legendre.Kary.Signed.C22PrimeNewton (F primeFact)
+attribute [local instance] primeFact
+
+namespace Seven
+
+namespace Exterior
+
+open Sixth
+
+set_option maxHeartbeats 650000 in
+private theorem support5 (A B : Triple) :
+    small A B 5 =
+      ((entry A B 0 0 5 +
+      entry A B 1 1 5 +
+      entry A B 2 2 5 +
+      entry A B 3 3 5) +
+      (term A B 1 3 3 2 +
+      term A B 2 3 2 3)) := by
+  simp (disch := decide) only [small,sumTerms,Finset.sum_range_succ,
+    Finset.sum_range_zero,stationary,ite_eq_right,zero_add,add_zero]
+
+set_option maxHeartbeats 550000 in
+theorem coefficient5 (A B : Triple) : small A B 5 = schur A B 5 := by
+  let a := alpha A
+  let b := beta A
+  let c := A.e
+  let d := alpha B
+  let e := beta B
+  let f := B.e
+  let err : F := -32*a*b*d*e
+  have he : small A B 5 = schur (pack a b c) (pack d e f) 5 + 11 * err := by
+    rw [support5]
+    simp (disch := decide) only [term,entry_read]
+    change (((-1)*(0)*(0) +
+      (-2)*(a*b)*(d*e) +
+      (1)*(2*a*b)*(2*d*e) +
+      (-1)*(2*a*b)*(2*d*e)) +
+      (((-5)*(b)*(e) * ((5)*(a)*(d)) -
+        (-5)*(b)*(0) * ((5)*(a)*((-f)))) +
+      ((1)*(a)*(d) * ((-1)*(b)*(e)) -
+        (1)*(a)*(0) * ((-1)*(b)*(d^2+(-f)))))) = _
+    rw [schur]
+    dsimp only [pack,err]
+    ring
+  have ha : pack a b c = A := pack_eq A
+  have hb : pack d e f = B := pack_eq B
+  rw [he,ha,hb,show (11:F) = 0 by decide,zero_mul,add_zero]
+
+end Exterior
+
+end Seven
+
+end QuadJets
+
+end C22Incidence.CentralFold
+
+end
+
+end Legendre.Kary.Signed.Cyclic22Shore.PhysicalArrangement

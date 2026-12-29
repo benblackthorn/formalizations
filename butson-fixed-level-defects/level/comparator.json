@@ -1,0 +1,16 @@
+{
+  "challenge_module": "ButsonLevelChallenge",
+  "solution_module": "ButsonLevelSolution",
+  "theorem_names": [
+    "ButsonDefectLevel.fixedLevelInfima",
+    "ButsonDefectLevel.tensorIndexLaw",
+    "ButsonDefectLevel.alternatingGroupConstruction",
+    "ButsonDefectLevel.leastAlphabet"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

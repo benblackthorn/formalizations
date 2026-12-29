@@ -1,0 +1,22 @@
+name = "ButsonLevel"
+defaultTargets = ["ButsonLevelSolution", "ButsonLevelExamples"]
+fixedToolchain = true
+
+[[require]]
+name = "ButsonDefects"
+path = "../formal"
+
+[[lean_lib]]
+name = "ButsonLevelChallenge"
+srcDir = "."
+roots = ["ButsonLevelChallenge"]
+
+[[lean_lib]]
+name = "ButsonLevelSolution"
+srcDir = "."
+roots = ["ButsonLevelSolution"]
+
+[[lean_lib]]
+name = "ButsonLevelExamples"
+srcDir = "."
+roots = ["ButsonLevelExamples"]

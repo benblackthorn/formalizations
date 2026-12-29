@@ -1,0 +1,48 @@
+version: "v0.4"
+project:
+  name: "Scheme lengths for cyclic 14-roots and cyclic 22-roots"
+  description: "The complex schemes of labelled product-one cyclic 14-roots and 22-roots have lengths 8,464,344 and 495,304,294,056. At 22 the generic degree exceeds the length by 3,968,800, one for each nonempty proper balanced connected flat."
+  authors: [Benedek Blackthorn]
+  responsible_maintainers: [Benedek Blackthorn]
+  license: Apache-2.0
+classification:
+  arxiv: [math.CO, math.AG]
+  msc2020: [05B20, 52C35, 14M25]
+sources:
+  - title: "Finite reciprocal Fourier fibres and the cyclic 14- and 22-root schemes"
+    authors: [Benedek Blackthorn]
+    type: paper
+    relationship: formalizes
+    id: "doi:10.5281/zenodo.25665597"
+    location: "Version 1.0.0, Theorem 5.1 and the divisibility argument following the theorem"
+    year: 2026
+    author_endorsement: participated
+status:
+  scope: "Theorem 5.1 and the divisibility argument following the theorem. The other results in the article have separate comparison projects."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      prompting_notes: >-
+        AI agents wrote the Lean statements and proofs under the author's
+        direction. They used Lean diagnostics to repair the proofs.
+fidelity:
+  notes: "The scheme lengths count multiplicity. At 22 the generic degree on the space of balanced weights is 495,308,262,856. The specified pencil adds −43t to the weight at coordinate zero and t to each other weight. For each counted flat there is a limiting point. For sufficiently small nonzero t there is a unique nearby critical point of local length one in the chosen chart, tending to that limit. At 14 the divisibility statement counts distinct solutions, with no assumption of reducedness."
+alignment:
+  statements:
+    - source: "Theorem 5.1. The two scheme lengths, the generic degree at 22 and the contribution of each labelled flat along the specified pencil."
+      declaration: CyclicLengths.T51.schemeLengths
+      module: LengthSolution
+      status: unconditional
+    - source: "Section 5. A complete finite list of distinct cyclic 14-roots has size divisible by 14. It cannot have size 8,464,307."
+      declaration: CyclicLengths.T51.distinctCount
+      module: LengthSolution
+      status: unconditional
+review:
+  status: agent-reviewed
+  notes: >-
+    AI readers compared the article with the Lean statements from separate
+    starting points. No person has checked the contribution for this
+    edition. No external peer review.

@@ -1,0 +1,56 @@
+version: "v0.4"
+project:
+  name: "Defect gaps and limiting shares for tensor powers of Butson matrices"
+  description: "Explicit matrices with eighth and twelfth roots illustrate different growth rates of rational and real defect. At order twenty-five a fifth-root example has a positive limiting rational share. These claims distinguish the share from the difference divided by the square of the order."
+  authors: [Benedek Blackthorn]
+  responsible_maintainers: [Benedek Blackthorn]
+  license: Apache-2.0
+classification:
+  arxiv: [math.CO, math.RA]
+  msc2020: [15B34, 05B20, 15A18]
+sources:
+  - title: "Rational and real defects of Butson Hadamard matrices at a fixed level"
+    authors: [Benedek Blackthorn]
+    type: paper
+    relationship: formalizes
+    id: "doi:10.5281/zenodo.25658080"
+    location: "Version 1.0.0, Propositions 7, 8, 9 and 12"
+    year: 2026
+    author_endorsement: participated
+status:
+  scope: "This entry covers Propositions 7, 8, 9 and 12. The other numbered results belong to separate selections from the same article."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      prompting_notes: >-
+        AI agents wrote the Lean statements and proofs under the author's
+        direction. They used Lean diagnostics to repair the proofs.
+fidelity:
+  notes: "An ordinary tensor word uses copies of a single seed. For fixed q, Proposition 8 attaches the Fourier matrix of order q once to the whole power. Proposition 9 attaches a copy at each site. Least-level assertions have the height restrictions in the corresponding statements. The results refer to phase tangents and require no assumption about a local analytic parametrization."
+alignment:
+  statements:
+    - source: "Proposition 7. Tensoring a real Hadamard matrix of positive order m with the order-six seed gives level eight and quadratic dephased gap. The choices of m include every power of two."
+      declaration: ButsonDefectPowers.quadraticDirection
+      module: ButsonPowersSolution
+      status: unconditional
+    - source: "Proposition 8. Full defect equivalents for the bare eighth-root powers. Both share equivalents also hold with one attached Fourier factor at every fixed positive multiple q of eight. The attached matrix has least level q, including height zero."
+      declaration: ButsonDefectPowers.eighthTensorPowers
+      module: ButsonPowersSolution
+      status: unconditional
+    - source: "Proposition 9. Twelfth-root full real equivalent, rational upper order and the relative upper orders after dephasing and ordinary Fourier-inflated powers. For every fixed positive multiple q of twelve the inflated ordinary powers have exact level q at every positive height."
+      declaration: ButsonDefectPowers.twelfthRootPair
+      module: ButsonPowersSolution
+      status: unconditional
+    - source: "Proposition 12. The order-25 seed with the transposition (0 1) in outer row 1, both normalized defect limits, both relative shares and the maximum limiting absolute gap."
+      declaration: ButsonDefectPowers.quinticProfile
+      module: ButsonPowersSolution
+      status: unconditional
+review:
+  status: agent-reviewed
+  notes: >-
+    AI readers compared the statements in the article and the formal
+    project from separate starting points. No human has checked the
+    contribution for this edition. No external peer review.

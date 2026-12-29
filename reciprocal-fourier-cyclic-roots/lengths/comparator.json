@@ -1,0 +1,14 @@
+{
+  "challenge_module": "LengthChallenge",
+  "solution_module": "LengthSolution",
+  "theorem_names": [
+    "CyclicLengths.T51.schemeLengths",
+    "CyclicLengths.T51.distinctCount"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,0 +1,30 @@
+name = "FourierShore"
+defaultTargets = ["ShoreSolution", "ShoreExamples"]
+fixedToolchain = true
+
+[[require]]
+name = "ReciprocalFourier"
+path = "../formal"
+
+[[lean_lib]]
+name = "ShoreDefinitions"
+srcDir = "."
+roots = ["ShoreDefinitions"]
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "ShoreChallenge"
+srcDir = "."
+roots = ["ShoreChallenge"]
+
+[[lean_lib]]
+name = "ShoreSolution"
+srcDir = "."
+roots = ["ShoreSolution"]
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "ShoreExamples"
+srcDir = "."
+roots = ["ShoreExamples"]
+leanOptions = { warningAsError = true }

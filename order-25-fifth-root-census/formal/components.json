@@ -1,0 +1,254 @@
+{
+  "components": [
+    {
+      "id": "order25-unit-gains",
+      "claim": "unit-gain-fifth-root-normalization",
+      "scope_limit": "For the same two BH(25,5) matrices and the same row and column permutations, arbitrary unit row and column gains can be replaced by fifth-root gains; the converse is immediate.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.printedUnitGainNormalizationClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.original_gain_common_scalar",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.printedUnitGainNormalization",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-census",
+      "claim": "th-census",
+      "scope_limit": "Ordinary and transpose-adjoined catalogues on row or column translation only, including the 3178 both-arm quotient and a symmetric representative of each stationary ordinary class.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.printedCensus",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.Intersection.census_with_converse",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.Intersection.answer",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-chart",
+      "claim": "lem-normal",
+      "scope_limit": "A BH(25,5) matrix has a nonzero row translation exactly when it is ordinarily equivalent to a panel of the printed form. It admits translations on both sides exactly when it is ordinarily equivalent to such a panel with every direction the identity.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.ProfileData.normalClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.ProfileData.normal_with_decoder",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.ProfileData.normal_form",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-row-fourier",
+      "claim": "row-kernel-fourier-case",
+      "scope_limit": "On original projective rows, translation acts freely. Kernel orders are 1, 5, or 25. Order 25 gives an anchored two-plane, its regular coset and distinct dual columns, ordinary Fourier equivalence, and alignment of nonzero generators. A non-Fourier nontrivial kernel has order five.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.ProjectiveRows.originalRowKernelFourierClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.ProjectiveRows.originalRowKernelFourierNative",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.ProjectiveRows.originalRowKernelFourier",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-profile",
+      "claim": "lem-equiv",
+      "scope_limit": "Profiles are compared for each offset separately. At a fixed profile, strip equality, the stabilizer permutation and the orbit criterion use the same labelled row and key axes.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.ProfileData.profileClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.ProfileData.profiles_with_membership",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.ProfileData.profiles",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-fixed-average",
+      "claim": "fixed-fibre-cokernel",
+      "scope_limit": "On each normalized profile, the fixed dimension of a profile stabilizer element on the phase quotient equals the displayed cokernel rank formula, and Burnside uses that fibre’s own stabilizer denominator.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.ProfileData.printedFixedFibreClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.ProfileData.printed_fixed_fibre_native",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.ProfileData.printedFixedFibre",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-profile-orbits",
+      "claim": "profile-orbit-sizes",
+      "scope_limit": "The ten original normalized profile representatives have orbit sizes 6, 150, 300, 1200, 1200, 600, 1200, 2400, 600, 120, a partition of all 7776 profiles.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.GapPair.Projected.FourierRigidity.Roster.printedProfileOrbitClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.GapPair.Projected.FourierRigidity.Roster.printed_profile_orbit_native",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.GapPair.Projected.FourierRigidity.Roster.printedProfileOrbit",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-phase-ranks",
+      "claim": "profile-phase-dimensions",
+      "scope_limit": "The original ten fixed-profile phase quotients have dimensions 9, 8, and then eight 7s, before dividing by the stabilizer.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.ProfileData.printedPhaseClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.ProfileData.printed_phase_dimension_physical",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.ProfileData.printedPhaseDimensions",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-profile-counts",
+      "claim": "profile-ordinary-classes",
+      "scope_limit": "For the original profile representatives, the all-offset ordinary class counts are 5536, 25850, 12250, 39375, 39375, 20375, 39375, 78125, 19700, and 4080.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.ProfileData.printedOrdinaryClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.GapPair.Projected.FourierRigidity.Roster.printed_ordinary_count_at",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.ProfileData.printedOrdinaryClasses",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-real-ceilings",
+      "claim": "profile-real-defect-maxima",
+      "scope_limit": "For the ten original profiles the maximum dephased real defects over all offsets are 96, 64, 40, 36, 32, 32, 32, 28, 32, 32, attained at their respective zero offsets.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.ProfileData.printedRealMaxClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.ProfileData.printed_real_max_with_ordinary",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.ProfileData.printedRealMaxima",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-one-arm",
+      "claim": "one-sided-translation-example",
+      "scope_limit": "At zero offset, swap input values 0 and 1 in the key-zero direction only; the resulting order-25 panel has projective kernel orders (5,1), and its transpose has (1,5).",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.ProfileData.OneSided.printedOneSidedTranslationClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.ProfileData.OneSided.printed_one_sided_native",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.ProfileData.OneSided.printedOneSidedTranslation",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-crossed-physical",
+      "claim": "crossed-affine-fixed-dimensions",
+      "scope_limit": "Each plain phase page is represented exactly once by the nine mixed coefficients in s and k. The original twenty crossed affine labels act on the actual four-strip quotient with fixed dimensions 6, 2, 3, 1, 1 and multiplicities 1, 4, 5, 5, 5. This is before affine or transpose orbit reduction.",
+      "proof_free_statement": "LegendrePairs.QuinticTranslation.LabelGuard.Stabilizer.Normalized.CrossScale.Affine.printedCrossedPhysicalClaim",
+      "lean_declaration": "LegendrePairs.QuinticTranslation.LabelGuard.Stabilizer.Normalized.CrossScale.Affine.crossed_physical_native",
+      "conformance_declaration": "LegendrePairs.QuinticTranslation.LabelGuard.Stabilizer.Normalized.CrossScale.Affine.printedCrossedPhysical",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-spectrum",
+      "claim": "th-spectral",
+      "scope_limit": "On either translation arm: Fourier spectrum criterion at the primary embedding; the six labels 000, 100, 200, 010, 001 and 011 and their real and rational defects; maximum 80 and ordinary/extended spectral and attaining quotients. No additional orbit-size or kernel-size column.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.Spectra.claim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.Spectra.classes_with_crossed_transpose",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.Spectra.answer",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-berezin",
+      "claim": "berezin-fixed-space-transport",
+      "scope_limit": "For the stated fifth-root Hadamard matrices, both ordered block maps are five times unitary. Before dephasing the real velocity dimension is the complex fixed dimension at one clock, and the rational velocity dimension is the simultaneous complex fixed dimension over the four matched embeddings.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.GapData.printedBerezinTransportClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.GapData.printed_berezin_transport_native",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.GapData.printedBerezinTransport",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-weighted-passage",
+      "claim": "weighted-berezin-transport",
+      "scope_limit": "Weighted Fourier transport at the inverse clock on all velocities; primary cycle charge and dimension; maximum at zero offset and the ten profile counts; bounds outside the plain profile; real and rational transpose invariance and unitary row/column equations; the Fourier-polynomial implication. No joint equivalence of distinct clocks.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.GapData.printedWeightedPassageClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.GapData.printed_weighted_passage_native",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.GapData.printedWeightedPassage",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-plain-spectrum",
+      "claim": "plain-sparse-spectrum",
+      "scope_limit": "For the plain original profile, the primary Fourier spectrum holds exactly for the phase classes modulo (2.1) with representative s²k²(A+Bs+Ck), with unique coefficients in the nine-coordinate gauge representative.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.Spectra.PlainSpectrum.printedPlainSpectrumClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.Spectra.PlainSpectrum.printed_plain_spectrum_native",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.Spectra.PlainSpectrum.printedPlainSpectrum",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-plain-orbits",
+      "claim": "tab-abc-orbit-sizes",
+      "scope_limit": "The six original ordered representative coefficient orbits on the plain-profile phase classes modulo (2.1) with Fourier spectrum have sizes 1, 2, 2, 20, 20, 80 in the printed order.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.Spectra.TableABC.printedOrbitSizeClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.GapPair.Projected.FourierRigidity.table_abc_indexed_row",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.Spectra.TableABC.printedOrbitSizes",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-projective-kernels",
+      "claim": "tab-abc-kernel-sizes",
+      "scope_limit": "On the six original ordered representatives the two projective translation-kernel orders are (25,25) at the zero phase and (5,5) for each of the five nonzero sparse cases, after quotienting constant words only.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.Spectra.TableABC.printedProjectiveKernelClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.GapPair.Projected.FourierRigidity.TableProjective.table_abc_projective_kernel_cards",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.Spectra.TableABC.printedProjectiveKernels",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-plain-real",
+      "claim": "tab-abc-real-defects",
+      "scope_limit": "Each of the six original spectral representatives has dephased real defect 96.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.Spectra.TableABC.printedRealDefectClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.Spectra.TableABC.printed_real_defects_native",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.Spectra.TableABC.printedRealDefects",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-plain-rational",
+      "claim": "tab-abc-rational-defects",
+      "scope_limit": "In the order of the six representatives in Table 2, the dephased rational defects are (96,16,16,16,16,20).",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.Spectra.TableABC.printedRationalDefectClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.Spectra.TableABC.printed_rational_defects_native",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.Spectra.TableABC.printedRationalDefects",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-plain-pages",
+      "claim": "tab-abc-spectral-pages",
+      "scope_limit": "There are exactly 125 plain-profile phase classes modulo (2.1) with the primary Fourier characteristic polynomial, before taking ordinary or transpose equivalence.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.GapData.printedPlainSpectralPageClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.GapData.printed_plain_spectral_page_count_native",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.GapData.printedPlainSpectralPageCount",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-off-fourier",
+      "claim": "th-off-fourier-gap",
+      "scope_limit": "Outside the Fourier spectrum at the primary embedding: original ordered physical witness and mate, same single unit at each of four units, maximum 48, complete shifted nonzero locus, ordinary 26 / extended 13 on the actual attaining subtype. No mixed-word assertion.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.GapData.offFourierGap",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.GapPair.Projected.Counts.gap_and_counts",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.GapSolution.offFourierGap",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-rational-floor",
+      "claim": "row-profile-rational-defect-floor",
+      "scope_limit": "For every original row profile and phase the dephased rational defect is at least 16.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.GapData.printedRowProfileRationalFloorClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.GapData.printed_row_profile_rational_floor_native",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.GapData.printedRowProfileRationalFloor",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-plain-bounds",
+      "claim": "plain-off-fourier-defect-bounds",
+      "scope_limit": "For every phase in the original constant-profile chart whose primary angular characteristic polynomial is not the Fourier polynomial, the dephased real defect is at most 56 and the real-minus-rational defect gap is at most 40.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.GapData.printedPlainOffFourierBoundClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.GapData.printed_plain_off_fourier_bound_native",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.GapData.printedPlainOffFourierBound",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "order25-matched-spectrum",
+      "claim": "exceptional-mate-factored-spectrum",
+      "scope_limit": "For the original exceptional profile 00001 witness and its zero-offset mate, at each of the four matched nonzero fifth-root embeddings the full characteristic polynomial on the original 625 ordered coordinates is (z−1)^25(z^5−1)^56(z^10−1)^32 for each matrix.",
+      "proof_free_statement": "LegendrePairs.Order25.FifthCensus.GapData.printedExceptionalSpectrumClaim",
+      "lean_declaration": "LegendrePairs.Order25.FifthCensus.GapData.printed_exceptional_spectrum_native",
+      "conformance_declaration": "LegendrePairs.Order25.FifthCensus.GapData.printedExceptionalSpectrum",
+      "states_claim": true,
+      "hypotheses": []
+    }
+  ]
+}

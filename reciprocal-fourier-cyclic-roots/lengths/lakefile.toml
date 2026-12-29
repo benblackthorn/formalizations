@@ -1,0 +1,30 @@
+name = "FourierLength"
+defaultTargets = ["LengthSolution", "LengthExamples"]
+fixedToolchain = true
+
+[[require]]
+name = "ReciprocalFourier"
+path = "../formal"
+
+[[lean_lib]]
+name = "LengthDefinitions"
+srcDir = "."
+roots = ["LengthDefinitions"]
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "LengthChallenge"
+srcDir = "."
+roots = ["LengthChallenge"]
+
+[[lean_lib]]
+name = "LengthSolution"
+srcDir = "."
+roots = ["LengthSolution"]
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "LengthExamples"
+srcDir = "."
+roots = ["LengthExamples"]
+leanOptions = { warningAsError = true }

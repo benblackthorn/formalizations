@@ -1,0 +1,48 @@
+version: "v0.4"
+project:
+  name: "Finiteness of Legendre mates with one shore fixed"
+  description: "Fix either row of a ternary Legendre pair of length 1 to 44. There are only finitely many dephased torsion mates, even when all conductors are allowed. The results also treat 49 specified ninth-root classes and 18 circle orbits at length 26."
+  authors: [Benedek Blackthorn]
+  responsible_maintainers: [Benedek Blackthorn]
+  license: Apache-2.0
+classification:
+  arxiv: [math.CO, math.AG]
+  msc2020: [05B20, 52C35, 14M25]
+sources:
+  - title: "Finite reciprocal Fourier fibres and the cyclic 14- and 22-root schemes"
+    authors: [Benedek Blackthorn]
+    type: paper
+    relationship: formalizes
+    id: "doi:10.5281/zenodo.25665597"
+    location: "Version 1.0.0, Theorem 3.1"
+    year: 2026
+    author_endorsement: participated
+status:
+  scope: "Theorem 3.1. The other results in the article have separate comparison projects."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      prompting_notes: >-
+        AI agents wrote the Lean statements and proofs under the author's
+        direction. They used Lean diagnostics to repair the proofs.
+fidelity:
+  notes: "Ternary entries are cube roots of unity. The two rows have combined correlation −2 at every nonzero lag. At n > 1 each torsion mate has a common exponent rD for its entries, where 1 ≤ r ≤ 2^(n−1) and D is the product of primes up to 2n. The integer r can depend on the mate. Both shores of each of the 49 named classes have finite full reciprocal fibres. This uses the first declaration even for key 9, omitted by one test in the second."
+alignment:
+  statements:
+    - source: "Theorem 3.1. Finiteness of dephased torsion mates and the exponent bound for ternary input pairs in the stated range. The same finiteness and the full reciprocal fibre conclusion hold for all 49 named ninth-root classes at length 26."
+      declaration: FixedShore.allTernaryAndNinth
+      module: ShoreSolution
+      status: unconditional
+    - source: "Theorem 3.1. The tables include 155 ternary pairs. At length 26, 29 ternary-start presentations and six more give 18 circle orbits. At every torsion point on those orbits both shores admit only finitely many torsion mates. The full reciprocal fibres are finite outside a finite set of unit parameters on each circle, at every torsion parameter t with t^12 ≠ 1 in all 35 presentations, and at every torsion parameter on the four orbits containing data rows 17, 18, 26 and 27 (numbered from one)."
+      declaration: FixedShore.namedPairsAndOrbits
+      module: ShoreSolution
+      status: unconditional
+review:
+  status: agent-reviewed
+  notes: >-
+    AI readers compared the article with the Lean statements from separate
+    starting points. No person has checked the contribution for this
+    edition. No external peer review.

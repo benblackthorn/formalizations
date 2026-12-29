@@ -1,0 +1,22 @@
+name = "ButsonSeeds"
+defaultTargets = ["ButsonSeedsSolution", "ButsonSeedsExamples"]
+fixedToolchain = true
+
+[[require]]
+name = "ButsonDefects"
+path = "../formal"
+
+[[lean_lib]]
+name = "ButsonSeedsChallenge"
+srcDir = "."
+roots = ["ButsonSeedsChallenge"]
+
+[[lean_lib]]
+name = "ButsonSeedsSolution"
+srcDir = "."
+roots = ["ButsonSeedsSolution"]
+
+[[lean_lib]]
+name = "ButsonSeedsExamples"
+srcDir = "."
+roots = ["ButsonSeedsExamples"]

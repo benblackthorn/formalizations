@@ -1,0 +1,28 @@
+name = "Order25Comparison"
+defaultTargets = ["Order25ArticleExamples"]
+fixedToolchain = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
+
+[[require]]
+name = "Order25Proofs"
+path = "../formal"
+
+[[lean_lib]]
+name = "Order25ArticleChallenge"
+srcDir = "."
+roots = ["Order25ArticleChallenge"]
+
+[[lean_lib]]
+name = "Order25ArticleAnswer"
+srcDir = "."
+roots = ["Order25ArticleAnswer"]
+
+[[lean_lib]]
+name = "Order25ArticleExamples"
+srcDir = "."
+roots = ["Order25ArticleExamples"]

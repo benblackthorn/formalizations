@@ -1,0 +1,16 @@
+{
+  "challenge_module": "ButsonPowersChallenge",
+  "solution_module": "ButsonPowersSolution",
+  "theorem_names": [
+    "ButsonDefectPowers.quadraticDirection",
+    "ButsonDefectPowers.eighthTensorPowers",
+    "ButsonDefectPowers.twelfthRootPair",
+    "ButsonDefectPowers.quinticProfile"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

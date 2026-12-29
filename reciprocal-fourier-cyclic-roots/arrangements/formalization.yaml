@@ -1,0 +1,48 @@
+version: "v0.4"
+project:
+  name: "Finite Fourier fibres and a circuit correction to the length"
+  description: "For a finite abelian group, the ideal Fourier profile has only finitely many reciprocal solutions up to scaling. A second theorem for complex hyperplane arrangements counts how much the critical scheme shortens when certain circuits have zero total weight."
+  authors: [Benedek Blackthorn]
+  responsible_maintainers: [Benedek Blackthorn]
+  license: Apache-2.0
+classification:
+  arxiv: [math.CO, math.AG]
+  msc2020: [05B20, 52C35, 14M25]
+sources:
+  - title: "Finite reciprocal Fourier fibres and the cyclic 14- and 22-root schemes"
+    authors: [Benedek Blackthorn]
+    type: paper
+    relationship: formalizes
+    id: "doi:10.5281/zenodo.25665597"
+    location: "Version 1.0.0, Theorems 2.1 and 4.1"
+    year: 2026
+    author_endorsement: participated
+status:
+  scope: "Theorems 2.1 and 4.1. The other results in the article have separate comparison projects."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      prompting_notes: >-
+        AI agents wrote the Lean statements and proofs under the author's
+        direction. They used Lean diagnostics to repair the proofs.
+fidelity:
+  notes: "Ideal rows have off-peak correlation −1. Unit rows are counted up to phase and complex solutions up to scalar. For a constant off-peak value −r the hypotheses are r > 0 and (n−1)r ≤ n. At equality the principal Fourier power vanishes. The arrangement theorem applies to finite spanning families of nonzero complex linear forms with distinct kernels and nonzero weights of total zero."
+alignment:
+  statements:
+    - source: "Theorem 2.1. The ideal and constant negative profiles in this range have finite reciprocal fibres. For group order n > 1 the ideal length equals the beta invariant and is at most binom(2n−2,n−1). Cyclic groups of prime order attain equality."
+      declaration: ReciprocalArrangements.finiteFourierProfiles
+      module: ArrangementSolution
+      status: unconditional
+    - source: "Theorem 4.1. Suppose each nonempty proper balanced connected flat of the weighted arrangement above is a corank-one circuit with nonzero normal term. The critical scheme is finite. Its length equals the signed ordinary Euler characteristic of the projective complement minus the number of these labelled flats."
+      declaration: ReciprocalArrangements.circuitLength
+      module: ArrangementSolution
+      status: unconditional
+review:
+  status: agent-reviewed
+  notes: >-
+    AI readers compared the article with the Lean statements from separate
+    starting points. No person has checked the contribution for this
+    edition. No external peer review.

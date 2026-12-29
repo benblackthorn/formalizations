@@ -1,0 +1,37 @@
+{
+  "challenge_module": "Order25ArticleChallenge",
+  "solution_module": "Order25ArticleAnswer",
+  "theorem_names": [
+    "Order25Comparator.unitGainNormalization",
+    "Order25Comparator.translationCensus",
+    "Order25Comparator.normalForms",
+    "Order25Comparator.largeRowKernel",
+    "Order25Comparator.profileOrbits",
+    "Order25Comparator.fixedFibre",
+    "Order25Comparator.profileOrbitSizes",
+    "Order25Comparator.phaseDimensions",
+    "Order25Comparator.ordinaryClassCounts",
+    "Order25Comparator.profileMaxima",
+    "Order25Comparator.oneSided",
+    "Order25Comparator.physicalCrossed",
+    "Order25Comparator.fourierClasses",
+    "Order25Comparator.berezinTransport",
+    "Order25Comparator.weightedPassage",
+    "Order25Comparator.plainSpectrum",
+    "Order25Comparator.tableOrbitSizes",
+    "Order25Comparator.tableKernelSizes",
+    "Order25Comparator.tableRealDefects",
+    "Order25Comparator.tableRationalDefects",
+    "Order25Comparator.plainPageCount",
+    "Order25Comparator.offFourierMaximum",
+    "Order25Comparator.rationalFloor",
+    "Order25Comparator.plainOffFourierBounds",
+    "Order25Comparator.exceptionalSpectrum"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

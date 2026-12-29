@@ -1,0 +1,60 @@
+version: "v0.4"
+project:
+  name: "Defect computations for fifth-root seeds and the Diţă family"
+  description: "The fifth-root matrix of order ten has zero dephased real and rational defects, while its square has defects 419 and 259. The rational share tends to zero along its tensor powers. This selection also treats Fourier inflation, the Diţă family of order six and the prime inversion family."
+  authors: [Benedek Blackthorn]
+  responsible_maintainers: [Benedek Blackthorn]
+  license: Apache-2.0
+classification:
+  arxiv: [math.CO, math.RA]
+  msc2020: [15B34, 05B20, 15A18]
+sources:
+  - title: "Rational and real defects of Butson Hadamard matrices at a fixed level"
+    authors: [Benedek Blackthorn]
+    type: paper
+    relationship: formalizes
+    id: "doi:10.5281/zenodo.25658080"
+    location: "Version 1.0.0, Proposition 3, Theorem 4, Corollary 5, Proposition 6 and Theorem 10"
+    year: 2026
+    author_endorsement: participated
+status:
+  scope: "This entry covers Proposition 3, Theorem 4, Corollary 5, Proposition 6 and Theorem 10. The other numbered results belong to separate selections from the same article."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      prompting_notes: >-
+        AI agents wrote the Lean statements and proofs under the author's
+        direction. They used Lean diagnostics to repair the proofs.
+fidelity:
+  notes: "The square is the Kronecker square. The fifth-root tower uses ordinary powers of the fixed seed. For fixed q the rth inflated power uses r copies of the Fourier factor. Statements about the Diţă family concern tangent dimensions. They make no assertion about analytic reconstruction."
+alignment:
+  statements:
+    - source: "Proposition 3. Physical seed and its tensor square: ordered dephased pairs, Gram-inclusive least levels five, and order 100 of the square."
+      declaration: ButsonDefectSeeds.isolatedSeedSquare
+      module: ButsonSeedsSolution
+      status: unconditional
+    - source: "Theorem 4. Both dephased seed tower asymptotic equivalents, dimension bounds, rational share and gap estimates, and exact level five at positive heights."
+      declaration: ButsonDefectSeeds.fifthTensorTower
+      module: ButsonSeedsSolution
+      status: unconditional
+    - source: "Corollary 5. Fourier inflation at a positive multiple of five, physical least level and fixed-q share with the common coefficient divided by a positive divisor of q."
+      declaration: ButsonDefectSeeds.fourierInflation
+      module: ButsonSeedsSolution
+      status: unconditional
+    - source: "Proposition 6. Physical Diţă family: real dephased defect four on the unit circle, with the two specified torsion cases for the rational defect."
+      declaration: ButsonDefectSeeds.ditaDefects
+      module: ButsonSeedsSolution
+      status: unconditional
+    - source: "Theorem 10. Prime-inversion family for p at least five: physical Butson data, dimensions, lower gap and both distinctions at p=5."
+      declaration: ButsonDefectSeeds.defectInversion
+      module: ButsonSeedsSolution
+      status: unconditional
+review:
+  status: agent-reviewed
+  notes: >-
+    AI readers compared the statements in the article and the formal
+    project from separate starting points. No human has checked the
+    contribution for this edition. No external peer review.

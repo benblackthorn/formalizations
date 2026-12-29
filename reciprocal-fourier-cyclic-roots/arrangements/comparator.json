@@ -1,0 +1,14 @@
+{
+  "challenge_module": "ArrangementChallenge",
+  "solution_module": "ArrangementSolution",
+  "theorem_names": [
+    "ReciprocalArrangements.finiteFourierProfiles",
+    "ReciprocalArrangements.circuitLength"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

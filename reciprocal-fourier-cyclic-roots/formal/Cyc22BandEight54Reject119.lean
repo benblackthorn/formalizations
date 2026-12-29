@@ -1,0 +1,145 @@
+module
+
+public import Cyc22BandEight54Plan
+
+public section
+
+namespace Legendre.Kary.Signed.Cyclic22Shore.PhysicalArrangement.C22Incidence.BandEight.FiveFour
+
+open scoped BigOperators
+
+noncomputable section
+
+local notation "R₉" => ZMod 99991
+
+namespace Project119
+
+private def p : Plan where
+  transform := Matrix.of
+    ![![13766,413,774,85220,26678,62845,91346,72651],
+      ![63289,33029,55811,19416,39660,59912,85308,65985],
+      ![47210,8600,60605,31236,76416,65145,44261,14670],
+      ![96041,3204,14838,39954,19693,33103,90605,50022],
+      ![84821,72777,73408,87490,36145,58038,3651,92969],
+      ![5245,80417,21899,66116,32585,12572,35992,57707],
+      ![97226,80009,25068,41608,67028,73945,44992,92011],
+      ![92358,21524,47570,28924,1768,34404,3809,53940]]
+  projected := fun x =>
+    (![![1,0,0,0,0],
+       ![0,1,0,0,0],
+       ![0,0,1,0,0],
+       ![0,0,0,1,0],
+       ![0,0,0,0,1],
+       ![34479,4995,30567,90930,89058],
+       ![52985,74660,94384,7730,39815],
+       ![97643,76477,37662,41698,36439],
+       ![19578,99058,19594,52189,3744],
+       ![32905,78620,76325,51265,60692],
+       ![95494,66772,49000,18640,67855]] : Fin 11 → Fin 5 → R₉) ⟨x.val,x.val_lt⟩
+  lookup := fun _ => 0
+
+private theorem full (x : Fin 11) : p.longOK 59 x := by
+  unfold Plan.longOK
+  fin_cases x <;> decide
+
+private theorem tail (i : Fin 3) : p.shortOK 59 1 i := by
+  unfold Plan.shortOK
+  fin_cases i <;> decide
+
+private theorem b00 : p.blockOK 59 1 0 := by unfold Plan.blockOK; decide
+private theorem b01 : p.blockOK 59 1 1 := by unfold Plan.blockOK; decide
+private theorem b02 : p.blockOK 59 1 2 := by unfold Plan.blockOK; decide
+private theorem b03 : p.blockOK 59 1 3 := by unfold Plan.blockOK; decide
+private theorem b04 : p.blockOK 59 1 4 := by unfold Plan.blockOK; decide
+private theorem b05 : p.blockOK 59 1 5 := by unfold Plan.blockOK; decide
+private theorem b06 : p.blockOK 59 1 6 := by unfold Plan.blockOK; decide
+private theorem b07 : p.blockOK 59 1 7 := by unfold Plan.blockOK; decide
+private theorem b08 : p.blockOK 59 1 8 := by unfold Plan.blockOK; decide
+private theorem b09 : p.blockOK 59 1 9 := by unfold Plan.blockOK; decide
+private theorem b10 : p.blockOK 59 1 10 := by unfold Plan.blockOK; decide
+private theorem b11 : p.blockOK 59 1 11 := by unfold Plan.blockOK; decide
+private theorem b12 : p.blockOK 59 1 12 := by unfold Plan.blockOK; decide
+private theorem b13 : p.blockOK 59 1 13 := by unfold Plan.blockOK; decide
+private theorem b14 : p.blockOK 59 1 14 := by unfold Plan.blockOK; decide
+private theorem b15 : p.blockOK 59 1 15 := by unfold Plan.blockOK; decide
+private theorem b16 : p.blockOK 59 1 16 := by unfold Plan.blockOK; decide
+private theorem b17 : p.blockOK 59 1 17 := by unfold Plan.blockOK; decide
+private theorem b18 : p.blockOK 59 1 18 := by unfold Plan.blockOK; decide
+private theorem b19 : p.blockOK 59 1 19 := by unfold Plan.blockOK; decide
+private theorem b20 : p.blockOK 59 1 20 := by unfold Plan.blockOK; decide
+private theorem b21 : p.blockOK 59 1 21 := by unfold Plan.blockOK; decide
+private theorem b22 : p.blockOK 59 1 22 := by unfold Plan.blockOK; decide
+private theorem b23 : p.blockOK 59 1 23 := by unfold Plan.blockOK; decide
+private theorem b24 : p.blockOK 59 1 24 := by unfold Plan.blockOK; decide
+private theorem b25 : p.blockOK 59 1 25 := by unfold Plan.blockOK; decide
+private theorem b26 : p.blockOK 59 1 26 := by unfold Plan.blockOK; decide
+private theorem b27 : p.blockOK 59 1 27 := by unfold Plan.blockOK; decide
+private theorem b28 : p.blockOK 59 1 28 := by unfold Plan.blockOK; decide
+private theorem b29 : p.blockOK 59 1 29 := by unfold Plan.blockOK; decide
+private theorem b30 : p.blockOK 59 1 30 := by unfold Plan.blockOK; decide
+private theorem b31 : p.blockOK 59 1 31 := by unfold Plan.blockOK; decide
+private theorem b32 : p.blockOK 59 1 32 := by unfold Plan.blockOK; decide
+private theorem b33 : p.blockOK 59 1 33 := by unfold Plan.blockOK; decide
+private theorem b34 : p.blockOK 59 1 34 := by unfold Plan.blockOK; decide
+private theorem b35 : p.blockOK 59 1 35 := by unfold Plan.blockOK; decide
+private theorem b36 : p.blockOK 59 1 36 := by unfold Plan.blockOK; decide
+private theorem b37 : p.blockOK 59 1 37 := by unfold Plan.blockOK; decide
+private theorem b38 : p.blockOK 59 1 38 := by unfold Plan.blockOK; decide
+private theorem b39 : p.blockOK 59 1 39 := by unfold Plan.blockOK; decide
+private theorem b40 : p.blockOK 59 1 40 := by unfold Plan.blockOK; decide
+private theorem b41 : p.blockOK 59 1 41 := by unfold Plan.blockOK; decide
+
+theorem closed (r : Fin 462)
+    (zero : (bank (88737 : R₉) (rows 1 r) (columns 59)).det = 0) :
+    Has 59 1 r := by
+  refine p.certifies 59 1 full tail ?_ r zero
+  intro b
+  fin_cases b
+  · exact b00
+  · exact b01
+  · exact b02
+  · exact b03
+  · exact b04
+  · exact b05
+  · exact b06
+  · exact b07
+  · exact b08
+  · exact b09
+  · exact b10
+  · exact b11
+  · exact b12
+  · exact b13
+  · exact b14
+  · exact b15
+  · exact b16
+  · exact b17
+  · exact b18
+  · exact b19
+  · exact b20
+  · exact b21
+  · exact b22
+  · exact b23
+  · exact b24
+  · exact b25
+  · exact b26
+  · exact b27
+  · exact b28
+  · exact b29
+  · exact b30
+  · exact b31
+  · exact b32
+  · exact b33
+  · exact b34
+  · exact b35
+  · exact b36
+  · exact b37
+  · exact b38
+  · exact b39
+  · exact b40
+  · exact b41
+
+end Project119
+
+end
+
+end Legendre.Kary.Signed.Cyclic22Shore.PhysicalArrangement.C22Incidence.BandEight.FiveFour

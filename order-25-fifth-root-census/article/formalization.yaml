@@ -1,0 +1,164 @@
+version: "v0.4"
+project:
+  name: Enumeration and defect gaps for fifth-root Hadamard matrices of order 25 with a nonzero projective translation
+  description: >-
+    A fifth-root Hadamard matrix of order 25 has a projective translation
+    if addition of a nonconstant word permutes its rows or columns modulo
+    constant shifts. There are 562,546 ordinary equivalence classes with
+    this property. Of these, 5,536 admit both kinds of translation.
+    Each of the 820 ordinary classes fixed by transposition has a
+    symmetric representative. Among matrices with a row or column
+    translation, the maximum gap between real and rational defect is 80.
+    The maximum is 48 if the primary Berezin operator has a different
+    characteristic polynomial from the Berezin operator of the
+    elementary abelian Fourier matrix.
+  authors: [Benedek Blackthorn]
+  responsible_maintainers: [Benedek Blackthorn]
+  license: Apache-2.0
+classification:
+  arxiv: [math.CO, math.RA]
+  msc2020: [05B20, 15B34]
+sources:
+  - title: Enumeration and defect gaps for fifth-root Hadamard matrices of order 25 with a nonzero projective translation
+    authors: [Benedek Blackthorn]
+    type: paper
+    relationship: formalizes
+    id: "doi:10.5281/zenodo.25657873"
+    location: Version 1.0.0, Sections 1 to 3 and Tables 1 and 2
+    year: 2026
+    author_endorsement: participated
+status:
+  scope: >-
+    The twenty-five statements concern the translation census, the
+    reductions to finite orbit counts and the spectral and defect
+    comparisons. The census and the defect extrema cover matrices
+    with a nontrivial translation kernel on at least one side.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      prompting_notes: >-
+        AI agents developed the formal statements, proofs and checks
+        under the author's direction. They used Lean diagnostics to
+        repair the proofs.
+fidelity:
+  notes: >-
+    Exponents in the field of five elements represent the five phases.
+    Ordinary equivalence permits separate permutations and phase factors
+    on the two axes. Unit gain normalization assumes two fifth-root
+    Hadamard matrices and preserves both permutations. Transposition
+    is a separate operation. The defect comparison removes the same
+    49 phase dimensions over both fields. The primary polynomial uses
+    the stated embedding. Rational velocities must satisfy the four
+    systems in the same coordinates.
+alignment:
+  statements:
+    - source: "Section 1. For the same two BH(25,5) matrices and the same row and column permutations, arbitrary unit row and column gains can be replaced by fifth-root gains; the converse is immediate."
+      declaration: Order25Comparator.unitGainNormalization
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Theorem 1.1. In BH(25,5), nonzero row and column translation each give 284,041 ordinary classes, with intersection 5,536 and union 562,546. Allowing transpose gives union 281,683 and intersection 3,178; every one of the 820 transpose-fixed ordinary classes contains a symmetric board."
+      declaration: Order25Comparator.translationCensus
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Lemma 1.2. A BH(25,5) matrix has a nonzero row translation exactly when it is ordinarily equivalent to a panel of the printed form. It admits translations on both sides exactly when it is ordinarily equivalent to such a panel with every direction the identity."
+      declaration: Order25Comparator.normalForms
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Section 2, full row kernel. A row translation subgroup acts freely. If the full row kernel has order 25, the matrix is ordinarily equivalent to the character table of the elementary abelian group. Otherwise a nontrivial row kernel has order five. In the Fourier case generators can be aligned before comparing charts."
+      declaration: Order25Comparator.largeRowKernel
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Lemma 2.1. In the row panel family, quotient normalized direction profiles by the common input permutation and affine key map; at a fixed profile take stabilizer orbits of offsets modulo exactly the four strips."
+      declaration: Order25Comparator.profileOrbits
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Section 2. On each normalized profile, the fixed dimension of an actual stable actor on the phase quotient equals the displayed cokernel rank formula, and Burnside uses that fibre’s own stabilizer denominator."
+      declaration: Order25Comparator.fixedFibre
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Section 2. The ten original normalized profile representatives have orbit sizes 6, 150, 300, 1200, 1200, 600, 1200, 2400, 600, 120, a partition of all 7776 profiles."
+      declaration: Order25Comparator.profileOrbitSizes
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Section 2. The original ten fixed-profile phase quotients have dimensions 9, 8, and then eight 7s, before dividing by the stabilizer."
+      declaration: Order25Comparator.phaseDimensions
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Section 2. For the original profile representatives, the all-offset ordinary class counts are 5536, 25850, 12250, 39375, 39375, 20375, 39375, 78125, 19700, and 4080."
+      declaration: Order25Comparator.ordinaryClassCounts
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Section 2. For the ten original profiles the maximum dephased real defects over all offsets are 96, 64, 40, 36, 32, 32, 32, 28, 32, 32, attained at their respective zero offsets."
+      declaration: Order25Comparator.profileMaxima
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Section 2. With D = 0, interchange 0 and 1 in the permutation for the fibre k = 0 alone. The resulting matrix has projective kernel orders (5,1), and its transpose has (1,5)."
+      declaration: Order25Comparator.oneSided
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Section 2. On the plain-phase quotient the five displayed affine types have crossed fixed dimensions 6, 2, 3, 1, 1, respectively, with multiplicities 1, 4, 5, 5, 5 among affine substitutions."
+      declaration: Order25Comparator.physicalCrossed
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Theorem 3.1. The primary Fourier characteristic polynomial occurs in exactly six ordinary classes in the row-or-column translation subclass, with real defect 96 and ordered rational defects 96, 16, 16, 16, 16, 20. The maximal gap 80 has four ordinary maximizers; allowing transpose leaves five spectral classes and three maximizers."
+      declaration: Order25Comparator.fourierClasses
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Section 3. For the stated fifth-root Hadamard matrices, both ordered block maps are five times unitary. Before dephasing the real velocity dimension is the complex fixed dimension at the primary embedding, and the rational velocity dimension is the simultaneous complex fixed dimension over the four matched embeddings."
+      declaration: Order25Comparator.berezinTransport
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Section 3. In each original normalized row chart, the stated Fourier transformation at the matched embedding 1/w gives the displayed weighted permutation on all velocities."
+      declaration: Order25Comparator.weightedPassage
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Section 3. For the plain original profile, the primary Fourier spectrum holds exactly for the gauge pages with phase s²k²(A+Bs+Ck), with unique coefficients in the nine-coordinate gauge representative."
+      declaration: Order25Comparator.plainSpectrum
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Table 2. The six original ordered representative coefficient orbits on plain spectral gauge pages have sizes 1, 2, 2, 20, 20, 80 in the printed order."
+      declaration: Order25Comparator.tableOrbitSizes
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Table 2. On the six original ordered representatives the two projective translation-kernel orders are (25,25) at the zero phase and (5,5) for each of the five nonzero sparse cases, after quotienting constant words only."
+      declaration: Order25Comparator.tableKernelSizes
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Table 2. Each of the six original spectral representatives has dephased real defect 96."
+      declaration: Order25Comparator.tableRealDefects
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Table 2. In original coefficient order the dephased rational defects are (96,16,16,16,16,20)."
+      declaration: Order25Comparator.tableRationalDefects
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Table 2. There are exactly 125 plain-profile gauge pages with the primary Fourier characteristic polynomial, before taking ordinary or transpose equivalence."
+      declaration: Order25Comparator.plainPageCount
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Theorem 3.2. In the order-25 translation subclass with non-Fourier primary polynomial the sharp gap is 48. The ordered exhibited matrices share each matched-unit spectrum and have real defects 64/64 and rational defects 16/40. Exactly the displayed nonzero centered three-coefficient locus and its transposes attain equality, giving 26 ordinary and 13 transpose-adjoined classes."
+      declaration: Order25Comparator.offFourierMaximum
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Section 3. For every original row profile and phase the dephased rational defect is at least 16."
+      declaration: Order25Comparator.rationalFloor
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Section 3. For every phase in the original constant-profile chart whose primary angular characteristic polynomial is not the Fourier polynomial, the dephased real defect is at most 56 and the real-minus-rational defect gap is at most 40."
+      declaration: Order25Comparator.plainOffFourierBounds
+      module: Order25ArticleAnswer
+      status: unconditional
+    - source: "Section 3. For the original exceptional profile 00001 witness and its zero-offset mate, at each of the four matched nonzero fifth-root embeddings the full characteristic polynomial on the original 625 ordered coordinates is (z−1)^25(z^5−1)^56(z^10−1)^32 for each matrix."
+      declaration: Order25Comparator.exceptionalSpectrum
+      module: Order25ArticleAnswer
+      status: unconditional
+review:
+  status: agent-reviewed
+  notes: >-
+    AI readers compared the printed results with the formal statements,
+    starting separately from the printed text and the Lean declarations.
+    No human has checked the contribution for this edition. No external
+    peer review.

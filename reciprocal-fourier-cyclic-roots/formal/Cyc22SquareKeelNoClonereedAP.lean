@@ -1,0 +1,55 @@
+module
+
+public import Cyc22SquareKeelNoClonereedAP0
+
+public section
+
+open scoped BigOperators
+
+namespace Cyc22.Rect
+
+open Shared93 Shared93.Dual Shared93.Orbit Shared93.Jet GapThree GapTwo
+
+open GapTwo.LocalRoute
+
+open scoped Classical
+
+namespace Grading
+
+namespace Regular
+
+open Cyc22.LengthInterface
+
+namespace Keel
+
+open Cyc22.Eleven.Fixture.Transport
+
+attribute [local instance] Legendre.Kary.Signed.C22PrimeNewton.primeFact
+
+namespace Basin
+
+open _root_.Cyc22.Rect.Grading.Regular.Singleton Singleton.Panel Singleton.Panel.Parade
+open Lag.Five Beacon
+open Pair
+open Hub.InColors.Gallery
+
+theorem unique_reedAP (i : Fin 8) : ∀ j, frameData (reedAP i)=frameData (reedAP j) → i=j := by
+  rcases span8 i with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+  · exact unique_reedAP_0
+  · exact unique_reedAP_1
+  · exact unique_reedAP_2
+  · exact unique_reedAP_3
+  · exact unique_reedAP_4
+  · exact unique_reedAP_5
+  · exact unique_reedAP_6
+  · exact unique_reedAP_7
+
+end Basin
+
+end Keel
+
+end Regular
+
+end Grading
+
+end Cyc22.Rect

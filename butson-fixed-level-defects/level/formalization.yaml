@@ -1,0 +1,56 @@
+version: "v0.4"
+project:
+  name: "Fixed-level infima for rational and real Butson defects"
+  description: "At exact levels 1, 2, 3, 4 and 6 all phase tangent directions are spanned by rational ones. At every other exact level the rational share has infimum zero as the order varies. The tensor index law relates paired powers to compact groups. The other two results give constructions at prescribed levels."
+  authors: [Benedek Blackthorn]
+  responsible_maintainers: [Benedek Blackthorn]
+  license: Apache-2.0
+classification:
+  arxiv: [math.CO, math.RA]
+  msc2020: [15B34, 05B20, 15A18]
+sources:
+  - title: "Rational and real defects of Butson Hadamard matrices at a fixed level"
+    authors: [Benedek Blackthorn]
+    type: paper
+    relationship: formalizes
+    id: "doi:10.5281/zenodo.25658080"
+    location: "Version 1.0.0, Theorem A, Theorem 1, Proposition 2 and Theorem 11"
+    year: 2026
+    author_endorsement: participated
+status:
+  scope: "This entry covers Theorem A, Theorem 1, Proposition 2 and Theorem 11. The other numbered results belong to separate selections from the same article."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      prompting_notes: >-
+        AI agents wrote the Lean statements and proofs under the author's
+        direction. They used Lean diagnostics to repair the proofs.
+fidelity:
+  notes: "At level one the full and dephased formulations have different domains. The full real dimension is positive on nonempty matrices. Only the dephased ratio requires an explicit positivity condition. In Theorem A the row and column marks can differ. In Theorem 1 the same word marks the row and the column at each height. Exact level means least alphabet after phase rescaling. The tensor limits compare full dimensions or dimensions after removing the row and column changes as specified. The order-25 seed claim is existential. The printed example has a separate calculation."
+alignment:
+  statements:
+    - source: "Theorem A. Infimum of full and dephased rational/real defect ratios by exact level, with the level-one exception and arbitrarily small straight-span share at every nonexceptional level."
+      declaration: ButsonDefectLevel.fixedLevelInfima
+      module: ButsonLevelSolution
+      status: unconditional
+    - source: "Theorem 1. Paired tensor index law, asymptotics and equality, plus the finite-determinant ordinary tensor law; compare constants within their appropriate towers."
+      declaration: ButsonDefectLevel.tensorIndexLaw
+      module: ButsonLevelSolution
+      status: unconditional
+    - source: "Proposition 2. At each specified level and its positive multiples, the unit criterion, prime at least five branch, and level-nine branch realize a vanishing ratio with both phase groups finite."
+      declaration: ButsonDefectLevel.alternatingGroupConstruction
+      module: ButsonLevelSolution
+      status: unconditional
+    - source: "Theorem 11. Equality over the exceptional alphabets, prescribed prime tower orders, the seed lower bound and existence of an order-25 fifth-root matrix with the stated dephased defects and product gap."
+      declaration: ButsonDefectLevel.leastAlphabet
+      module: ButsonLevelSolution
+      status: unconditional
+review:
+  status: agent-reviewed
+  notes: >-
+    AI readers compared the statements in the article and the formal
+    project from separate starting points. No human has checked the
+    contribution for this edition. No external peer review.

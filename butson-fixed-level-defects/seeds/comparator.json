@@ -1,0 +1,17 @@
+{
+  "challenge_module": "ButsonSeedsChallenge",
+  "solution_module": "ButsonSeedsSolution",
+  "theorem_names": [
+    "ButsonDefectSeeds.isolatedSeedSquare",
+    "ButsonDefectSeeds.fifthTensorTower",
+    "ButsonDefectSeeds.fourierInflation",
+    "ButsonDefectSeeds.ditaDefects",
+    "ButsonDefectSeeds.defectInversion"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,0 +1,30 @@
+name = "FourierArrangement"
+defaultTargets = ["ArrangementSolution", "ArrangementExamples"]
+fixedToolchain = true
+
+[[require]]
+name = "ReciprocalFourier"
+path = "../formal"
+
+[[lean_lib]]
+name = "ArrangementDefinitions"
+srcDir = "."
+roots = ["ArrangementDefinitions"]
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "ArrangementChallenge"
+srcDir = "."
+roots = ["ArrangementChallenge"]
+
+[[lean_lib]]
+name = "ArrangementSolution"
+srcDir = "."
+roots = ["ArrangementSolution"]
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "ArrangementExamples"
+srcDir = "."
+roots = ["ArrangementExamples"]
+leanOptions = { warningAsError = true }

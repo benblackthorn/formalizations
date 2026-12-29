@@ -1,0 +1,64 @@
+{
+  "components": [
+    {
+      "id": "rf-t2-1",
+      "claim": "thm-global-ideal-profile",
+      "scope_limit": "Exactly the printed ideal and negative constant profiles on any finite abelian group, including n=1, n>1 degree bound and prime cyclic equality. No arbitrary-profile assertion.",
+      "proof_free_statement": "Legendre.Kary.Signed.Laurent.FourierNewton.LabelledCircuit.Physical.Displayed.claim",
+      "lean_declaration": "Legendre.Kary.Signed.Laurent.FourierNewton.LabelledCircuit.Physical.Displayed.Endpoint.full_face",
+      "conformance_declaration": "Legendre.Kary.Signed.Laurent.FourierNewton.LabelledCircuit.Physical.Displayed.Native.full_face_conforms",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "rf-t3-1",
+      "claim": "thm-global-fixed-legendre-mates",
+      "scope_limit": "The literal lists, common actions, marked presentations and domains of the circle assertions. The original full-fibre subset excludes key 9. The range component proves that case and extends the ternary conclusion to all pairs through length 44.",
+      "proof_free_statement": "Legendre.Kary.Signed.Laurent.FourierNewton.Roster.Fifth.Displayed.Numbered.PrintedCompactFullClauses",
+      "lean_declaration": "Legendre.Kary.Signed.Laurent.FourierNewton.Roster.Fifth.Displayed.Numbered.printed_compact_full_conforms",
+      "conformance_declaration": "Legendre.Kary.Signed.Laurent.FourierNewton.Roster.Fifth.Displayed.Numbered.printed_compact_full_exact_conformance",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "rf-t3-1-range",
+      "claim": "thm-global-fixed-legendre-mates",
+      "scope_limit": "Every cyclic ternary pair of positive length through 44, a coordinate exponent valid for each dephased torsion mate at lengths 2 through 44, and both reciprocal fibres in all 49 named ninth-root classes including the two words at key nine.",
+      "proof_free_statement": "Legendre.Kary.Signed.Laurent.FourierNewton.MateRange.conclusion",
+      "lean_declaration": "Legendre.Kary.Signed.Laurent.FourierNewton.MateRange.full_range",
+      "conformance_declaration": "Legendre.Kary.Signed.Laurent.FourierNewton.MateRange.fixed_row_range",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "rf-t4-1",
+      "claim": "thm-boundary-circuit-loss",
+      "scope_limit": "Ordinary Euler characteristic, labelled flats and nonempty proper balanced connected circuits of rank n−1 with nonzero normal coefficients; the source existential dependence/vector form matches the printed any-dependence form by rank-one relation and gauge/scaling invariance.",
+      "proof_free_statement": "Legendre.Kary.Signed.Laurent.FourierNewton.LabelledCircuit.Display41.Ordinary.ordinaryClaim",
+      "lean_declaration": "Legendre.Kary.Signed.Laurent.FourierNewton.LabelledCircuit.Display41.Ordinary.singular_circuit_loss",
+      "conformance_declaration": "Legendre.Kary.Signed.Laurent.FourierNewton.LabelledCircuit.Display41.Ordinary.ordinary_conformance",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "rf-t5-1",
+      "claim": "thm-cyclic-14-22-lengths",
+      "scope_limit": "Exactly the labelled product-one classical schemes at 14 and 22, algebraic lengths and order-22 generic degree and simple boundary-loss count, not distinct-root numbers or other orders.",
+      "proof_free_statement": "RF.CyclicRootRoles.T51.PrintedFull",
+      "lean_declaration": "RF.CyclicRootRoles.T51.NativeSignedReceiver.printed_full_of_same_q_payments",
+      "conformance_declaration": "RF.CyclicRootRoles.T51.native_full_cyclic_conformance",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "rf-t5-1-scaling",
+      "claim": "distinct-cyclic-14-count",
+      "scope_limit": "The numerical comparison after the two lengths. A finite list of distinct labelled cyclic 14-roots that contains exactly the solutions has cardinality divisible by 14, excluding 8464307. There is no assertion of an exact distinct count.",
+      "proof_free_statement": "RF.CyclicRootRoles.T51.DistinctAt14",
+      "lean_declaration": "RF.CyclicRootRoles.T51.scaling_orbits",
+      "conformance_declaration": "RF.CyclicRootRoles.T51.distinct_at_14",
+      "states_claim": true,
+      "hypotheses": []
+    }
+  ]
+}

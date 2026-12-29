@@ -1,0 +1,408 @@
+{
+  "components": [
+    {
+      "id": "butson-main",
+      "claim": "thm-fixed-level-relative-defect",
+      "scope_limit": "Infimum of full and dephased rational/real defect ratios by exact level, with the level-one exception and arbitrarily small straight-span share at every nonexceptional level.",
+      "proof_free_statement": "BHMainRelative.claim",
+      "lean_declaration": "BHMainRelative.Solution.printed_claim",
+      "conformance_declaration": "BHMainRelative.Solution.answer",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-t1",
+      "claim": "thm-butson-index",
+      "scope_limit": "Paired tensor index law, asymptotics and equality, plus the finite-determinant ordinary tensor law; compare constants within their appropriate towers.",
+      "proof_free_statement": "BHT1TensorStatement.claim",
+      "lean_declaration": "BHT1TensorStatement.Solution.printed_claim",
+      "conformance_declaration": "BHT1TensorStatement.Solution.answer",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-p2",
+      "claim": "prop-alternating-berezin",
+      "scope_limit": "At each specified level and its positive multiples, the unit criterion, prime at least five branch, and level-nine branch realize a vanishing ratio with both phase groups finite.",
+      "proof_free_statement": "BHP2Finite.Printed.claim",
+      "lean_declaration": "BHP2Finite.Printed.Solution.printed_claim",
+      "conformance_declaration": "BHP2Finite.Printed.Solution.answer",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-p3",
+      "claim": "prop-fifth-isolated-square",
+      "scope_limit": "Physical seed and its tensor square: ordered dephased pairs, Gram-inclusive least levels five, and order 100 of the square.",
+      "proof_free_statement": "BHP3Printed.statement",
+      "lean_declaration": "BHP3Printed.physical",
+      "conformance_declaration": "BHP3Printed.solution",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-t4",
+      "claim": "thm-fifth-tensor-ratio",
+      "scope_limit": "Both dephased seed tower asymptotic equivalents, dimension bounds, rational share and gap estimates, and exact level five at positive heights.",
+      "proof_free_statement": "BHT4Printed.statement",
+      "lean_declaration": "BHT4Printed.all_marks",
+      "conformance_declaration": "BHT4Printed.solution",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-c5",
+      "claim": "cor-fifth-fourier-inflation",
+      "scope_limit": "Fourier inflation at a positive multiple of five, physical least level and fixed-q share with the common coefficient divided by a positive divisor of q.",
+      "proof_free_statement": "BHC5Printed.statement",
+      "lean_declaration": "BHC5Printed.all_marks",
+      "conformance_declaration": "BHC5Printed.answer",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-p6",
+      "claim": "prop-dita",
+      "scope_limit": "Physical Diţă family: real dephased defect four on the unit circle, with the two specified torsion cases for the rational defect.",
+      "proof_free_statement": "BHP6.Dita.statement",
+      "lean_declaration": "BHP6.Dita.physical_defects",
+      "conformance_declaration": "BHP6.Dita.solution",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-p7",
+      "claim": "prop-eight-quadratic",
+      "scope_limit": "Tensoring a real Hadamard matrix of positive order m with the order-six seed gives level eight and quadratic dephased gap. The choices of m include every power of two.",
+      "proof_free_statement": "BHP7Printed.statement",
+      "lean_declaration": "BHP7Printed.physical_levels",
+      "conformance_declaration": "BHP7Printed.solution",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-p8",
+      "claim": "prop-eight-self-tensor",
+      "scope_limit": "Full defect equivalents for the bare eighth-root powers. Both share equivalents also hold with one attached Fourier factor at every fixed positive multiple q of eight. The attached matrix has least level q, including height zero.",
+      "proof_free_statement": "BHPrintedPair.P8.ExactClock.claim",
+      "lean_declaration": "BHPrintedPair.P8.ExactClock.full_claim",
+      "conformance_declaration": "BHPrintedPair.P8.ExactClock.answer",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-p9",
+      "claim": "prop-twelve-berezin",
+      "scope_limit": "Twelfth-root full real equivalent, rational upper order and the relative upper orders after dephasing and ordinary Fourier-inflated powers. For every fixed positive multiple q of twelve the inflated ordinary powers have exact level q at every positive height.",
+      "proof_free_statement": "BHP9.Printed.ExactEdition.claim",
+      "lean_declaration": "BHP9.Printed.physical",
+      "conformance_declaration": "BHP9.Printed.ExactEdition.answer",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-t10",
+      "claim": "thm-butson-defects",
+      "scope_limit": "Prime-inversion family for p at least five: physical Butson data, dimensions, lower gap and both distinctions at p=5.",
+      "proof_free_statement": "BHT10Inversion.Examples.claim",
+      "lean_declaration": "BHT10Inversion.Examples.numbered",
+      "conformance_declaration": "BHT10Inversion.Examples.Solution.answer",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-t11",
+      "claim": "cor-least-butson-alphabet",
+      "scope_limit": "Equality over the exceptional alphabets, prescribed prime tower orders, the seed lower bound and existence of an order-25 fifth-root matrix with the stated dephased defects and product gap.",
+      "proof_free_statement": "BHT11Prescribed.claim",
+      "lean_declaration": "BHT11Prescribed.Direct.realization",
+      "conformance_declaration": "BHT11Prescribed.Direct.answer",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-p12-printed",
+      "claim": "prop-quintic-self-tensor",
+      "scope_limit": "Same order-25 quintic seed, both normalized defect limits, both relative shares and the maximum limiting absolute gap.",
+      "proof_free_statement": "Butson.Quintic.quinticProposition",
+      "lean_declaration": "BHPrintedPair.Transfer.Quintic.quintic_positive_share",
+      "conformance_declaration": "BHPrintedPair.Transfer.Quintic.Solution.answer",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-geometry-level",
+      "claim": "geometry-level",
+      "scope_limit": "The smaller families, the excluded levels and the minimum exact level at order six.",
+      "proof_free_statement": "BHGeometry.level",
+      "lean_declaration": "BHGeometry.level_verified",
+      "conformance_declaration": "BHAdditional.level_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-geometry-order",
+      "claim": "geometry-order",
+      "scope_limit": "Order six is minimal under the cited classifications in orders two through five.",
+      "proof_free_statement": "BHGeometry.order",
+      "lean_declaration": "BHGeometry.order_verified",
+      "conformance_declaration": "BHAdditional.order_verified",
+      "states_claim": true,
+      "hypotheses": [
+        {
+          "name": "BHMinimality.craigen",
+          "detail": "The classification in orders two, three and four up to monomial equivalence."
+        },
+        {
+          "name": "BHMinimality.haagerup",
+          "detail": "Every complex Hadamard matrix of order five is monomially equivalent to the prime Fourier matrix."
+        }
+      ]
+    },
+    {
+      "id": "butson-geometry-tangent",
+      "claim": "geometry-tangent",
+      "scope_limit": "Both ranks, the coordinate projection and the exact span of straight velocities.",
+      "proof_free_statement": "BHGeometry.tangent",
+      "lean_declaration": "BHGeometry.tangent_verified",
+      "conformance_declaration": "BHAdditional.tangent_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-geometry-families",
+      "claim": "geometry-families",
+      "scope_limit": "The two charts span the tangent and a single chart works along all outer rows.",
+      "proof_free_statement": "BHGeometry.families",
+      "lean_declaration": "BHGeometry.families_verified",
+      "conformance_declaration": "BHAdditional.families_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-geometry-tests",
+      "claim": "geometry-tests",
+      "scope_limit": "Nondegeneracy and the transverse derivative at the order-six seed.",
+      "proof_free_statement": "BHGeometry.tests",
+      "lean_declaration": "BHGeometry.tests_verified",
+      "conformance_declaration": "BHAdditional.tests_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-geometry-local-model",
+      "claim": "geometry-local-model",
+      "scope_limit": "The entire local solution set, assuming the cited reconstruction implication.",
+      "proof_free_statement": "BHGeometry.localModel",
+      "lean_declaration": "BHGeometry.local_model_verified",
+      "conformance_declaration": "BHAdditional.local_model_verified",
+      "states_claim": true,
+      "hypotheses": [
+        {
+          "name": "BHRamification.Reconstruction",
+          "detail": "For a unit corner with nonzero determinant, a horizontal quadratic root and two regular companion triples, a real nonpositive discriminant gives a solution by the stated assembly."
+        }
+      ]
+    },
+    {
+      "id": "butson-prime-amplification",
+      "claim": "prime-amplification",
+      "scope_limit": "Bounds for the defect gap of two factors and of an arbitrary tensor power.",
+      "proof_free_statement": "BHPrime.amplification",
+      "lean_declaration": "BHPrime.amplification_verified",
+      "conformance_declaration": "BHAdditional.amplification_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-prime-borders",
+      "claim": "prime-borders",
+      "scope_limit": "The dephased inversion border and the Walsh products at five.",
+      "proof_free_statement": "BHPrime.borders",
+      "lean_declaration": "BHPrime.borders_verified",
+      "conformance_declaration": "BHAdditional.borders_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-prime-rigidity",
+      "claim": "prime-rigidity",
+      "scope_limit": "Prime interpolation and comparison of the two permutation counts.",
+      "proof_free_statement": "BHPrime.rigidity",
+      "lean_declaration": "BHPrime.rigidity_verified",
+      "conformance_declaration": "BHAdditional.rigidity_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-prime-examples",
+      "claim": "prime-examples",
+      "scope_limit": "Local and total counts for inversion and transposition, including marked matrices.",
+      "proof_free_statement": "BHPrime.examples",
+      "lean_declaration": "BHPrime.examples_verified",
+      "conformance_declaration": "BHAdditional.examples_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-prime-estimates",
+      "claim": "prime-estimates",
+      "scope_limit": "The slope bounds, gap estimates, prime limits and comparison at seven.",
+      "proof_free_statement": "BHPrime.estimates",
+      "lean_declaration": "BHPrime.estimates_verified",
+      "conformance_declaration": "BHAdditional.estimates_verified",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-secant-physical-ranks",
+      "claim": "secant-physical-ranks",
+      "scope_limit": "Prime permutation matrices, their actual tangent dimensions and the two dephased defects.",
+      "proof_free_statement": "Butson.Secant.PhysicalRanks",
+      "lean_declaration": "Butson.Secant.physical_ranks",
+      "conformance_declaration": "BHAdditional.physical_ranks",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-catalogue-gap-counts",
+      "claim": "catalogue-gap-counts",
+      "scope_limit": "The 143 supplied exponent tables, their levels, dimensions and histogram.",
+      "proof_free_statement": "BHCatalogue.catalogueClaim",
+      "lean_declaration": "BHCatalogue.catalogue_answer",
+      "conformance_declaration": "BHAdditional.catalogue_answer",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-quintic-cyclic-profile",
+      "claim": "quintic-cyclic-profile",
+      "scope_limit": "Cycle decomposition of the single twist and fixed counts of its powers.",
+      "proof_free_statement": "Butson.Fifth.Public.CyclicProfile",
+      "lean_declaration": "Butson.Fifth.Public.cyclic_profile",
+      "conformance_declaration": "BHAdditional.cyclic_profile",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-quintic-power-moments",
+      "claim": "quintic-power-moments",
+      "scope_limit": "Single and joint power moments for the transposition, with arbitrary marks.",
+      "proof_free_statement": "Butson.Fifth.Public.PowerMoments",
+      "lean_declaration": "Butson.Fifth.Public.power_moments",
+      "conformance_declaration": "BHAdditional.power_moments",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-quintic-distribution",
+      "claim": "quintic-distribution",
+      "scope_limit": "The full distribution of the two counts on normalized quintic profiles.",
+      "proof_free_statement": "Butson.Fifth.Public.Distribution",
+      "lean_declaration": "Butson.Fifth.Public.distribution",
+      "conformance_declaration": "BHAdditional.distribution",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-quintic-order-cases",
+      "claim": "quintic-order-cases",
+      "scope_limit": "Orders five and ten on normalized profiles and the permutations realizing them.",
+      "proof_free_statement": "Butson.Fifth.Public.OrderCases",
+      "lean_declaration": "Butson.Fifth.Public.order_cases",
+      "conformance_declaration": "BHAdditional.order_cases",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-quintic-double-orbit",
+      "claim": "quintic-double-orbit",
+      "scope_limit": "The double affine orbit of one transposition.",
+      "proof_free_statement": "Butson.Fifth.Public.DoubleOrbit",
+      "lean_declaration": "Butson.Fifth.Public.double_orbit",
+      "conformance_declaration": "BHAdditional.double_orbit",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-quintic-inversion-change",
+      "claim": "quintic-inversion-change",
+      "scope_limit": "The row phases and column translation carrying the transposition to inversion.",
+      "proof_free_statement": "Butson.Fifth.Public.InversionChange",
+      "lean_declaration": "Butson.Fifth.Public.inversion_change",
+      "conformance_declaration": "BHAdditional.inversion_change",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-quintic-fourier-partner",
+      "claim": "quintic-fourier-partner",
+      "scope_limit": "Product ranks with a Fourier factor and the sharp finite gap bound.",
+      "proof_free_statement": "Butson.Fifth.Public.FourierPartner",
+      "lean_declaration": "Butson.Fifth.Public.fourier_partner",
+      "conformance_declaration": "BHAdditional.fourier_partner",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-quintic-normalization",
+      "claim": "quintic-normalization",
+      "scope_limit": "Reduction to normalized profiles preserving the two counts and the twist order.",
+      "proof_free_statement": "Butson.Fifth.Public.Normalization",
+      "lean_declaration": "Butson.Fifth.Public.normalization",
+      "conformance_declaration": "BHAdditional.normalization",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-quintic-physical-classes",
+      "claim": "quintic-physical-classes",
+      "scope_limit": "Equivalence classes of the least two twist orders on arbitrary profiles.",
+      "proof_free_statement": "Butson.Fifth.Public.PhysicalClasses",
+      "lean_declaration": "Butson.Fifth.Public.physical_classes",
+      "conformance_declaration": "BHAdditional.physical_classes",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-quintic-remaining-density",
+      "claim": "quintic-remaining-density",
+      "scope_limit": "Limit at the transposition and the upper bound for the remaining profiles.",
+      "proof_free_statement": "Butson.Fifth.Public.RemainingDensity",
+      "lean_declaration": "Butson.Fifth.Public.remaining_density",
+      "conformance_declaration": "BHAdditional.remaining_density",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-quintic-forty-modes",
+      "claim": "quintic-forty-modes",
+      "scope_limit": "Faithfulness on forty specified modes and the joint group order.",
+      "proof_free_statement": "Butson.Fifth.Public.FortyModes",
+      "lean_declaration": "Butson.Fifth.Public.forty_modes",
+      "conformance_declaration": "BHAdditional.forty_modes",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-prime-fourier-product",
+      "claim": "prime-fourier-product",
+      "scope_limit": "Both full defect formulas for any prime, any block permutations and any number of prime Fourier factors.",
+      "proof_free_statement": "Butson.PrimeProduct.Exact",
+      "lean_declaration": "Butson.PrimeProduct.exact_product",
+      "conformance_declaration": "BHAdditional.prime_product",
+      "states_claim": true,
+      "hypotheses": []
+    },
+    {
+      "id": "butson-swap-seed-limit",
+      "claim": "swap-seed-limit",
+      "scope_limit": "For each nonexceptional level and every primitive root, take the zero-block transposition. The same seed satisfies the initial bound of Theorem 11, has exact level and gives the positive limiting gap density under ordinary powers.",
+      "proof_free_statement": "BHT11SwapDensity.claim",
+      "lean_declaration": "bht11SwapDensity_verified",
+      "conformance_declaration": "BHAdditional.swap_density",
+      "states_claim": true,
+      "hypotheses": []
+    }
+  ]
+}
