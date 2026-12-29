@@ -1,5 +1,6 @@
 module
 
+public import ButsonPermutationsDefinitions
 public import BHPrimeResults
 public import BHPrimeProductStatement
 public import BHT11SwapDensityStatement

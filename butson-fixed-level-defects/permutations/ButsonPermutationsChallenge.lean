@@ -37,6 +37,8 @@ alphabet. The gap in the limit uses ordinary powers of that same seed. -/
 
 public section
 
+namespace ButsonPermutations
+
 section
 
 noncomputable section
@@ -919,8 +921,6 @@ variable [NeZero q]
 end BHT11SwapDensity
 end
 end
-
-namespace ButsonPermutations
 
 /-- Prime permutation matrices, their actual tangent dimensions and the two dephased defects. -/
 theorem physical_ranks : Butson.Secant.PhysicalRanks :=

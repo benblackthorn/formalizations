@@ -28,7 +28,7 @@ sources:
     type: paper
     relationship: other
     id: "arxiv:2608.18053v2"
-    note: "Definition 20, Theorem 21, equations (64)–(66) and (69), and Lemma S.7 motivate BHRamification.Reconstruction. That implication is an explicit premise of the last statement. The local tests are proved here."
+    note: "Definition 20, Theorem 21, equations (64)–(66) and (69), and Lemma S.7 motivate ButsonCharts.BHRamification.Reconstruction. That implication is an explicit premise of the last statement. The local tests are proved here."
 related_formalizations:
   - id: "https://github.com/benblackthorn/formalizations/tree/bb0124ff5e0adeb57d6c40351e7ce656df8e6d88/butson-fixed-level-defects/formal"
     relationship: builds-on
@@ -46,7 +46,7 @@ automation:
         direction. Codex assembled these comparison statements and connected
         them to the published proofs using Lean diagnostics.
 fidelity:
-  notes: "The first row and column stay fixed at one. A straight motion multiplies each entry by exp(i t v) for a fixed velocity v at that entry. The chart for the full local solution set keeps the row and column labels fixed. Lean states the required reconstruction implication explicitly in BHRamification.Reconstruction."
+  notes: "The first row and column stay fixed at one. A straight motion multiplies each entry by exp(i t v) for a fixed velocity v at that entry. The chart for the full local solution set keeps the row and column labels fixed. Lean states the required reconstruction implication explicitly in ButsonCharts.BHRamification.Reconstruction."
 alignment:
   statements:
     - source: "The real and rational dephased dimensions are four and one. Four coordinates determine a real tangent vector, and a straight dephased phase motion is exactly a real multiple of the displayed binary direction."
@@ -64,7 +64,7 @@ alignment:
     - source: "Assuming the stated regular reconstruction implication, four analytic parameters describe every sufficiently close labelled dephased solution, with an analytic inverse on the image."
       declaration: ButsonCharts.local_model_verified
       module: ButsonChartsSolution
-      status: conditional on BHRamification.Reconstruction
+      status: conditional on ButsonCharts.BHRamification.Reconstruction
 review:
   status: agent-reviewed
   notes: >-

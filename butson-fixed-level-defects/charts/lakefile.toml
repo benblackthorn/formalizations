@@ -7,6 +7,12 @@ name = "ButsonDefects"
 path = "../formal"
 
 [[lean_lib]]
+name = "ButsonChartsDefinitions"
+srcDir = "."
+roots = ["ButsonChartsDefinitions"]
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
 name = "ButsonChartsChallenge"
 srcDir = "."
 roots = ["ButsonChartsChallenge"]

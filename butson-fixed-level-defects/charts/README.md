@@ -8,7 +8,7 @@ At this matrix a count of freely varying linear phase parameters misses three ta
 
 A complex Hadamard matrix is a square matrix with entries of modulus one and pairwise orthogonal rows. Give each entry its own phase velocity and linearize the row orthogonality equations. The real defect is the dimension of their real solution space. The rational defect is the dimension over the rationals of the solutions with rational coordinates. Fixing one row and one column gives the dephased versions. The gap is the real defect minus the rational defect.
 
-The first row and column stay fixed at one. A straight motion multiplies each entry by exp(i t v) for a fixed velocity v at that entry. The chart for the full local solution set keeps the row and column labels fixed. Lean states the required reconstruction implication explicitly in BHRamification.Reconstruction.
+The first row and column stay fixed at one. A straight motion multiplies each entry by exp(i t v) for a fixed velocity v at that entry. The chart for the full local solution set keeps the row and column labels fixed. Lean states the required reconstruction implication explicitly in ButsonCharts.BHRamification.Reconstruction.
 
 ## What the comparison checks
 
@@ -28,7 +28,7 @@ The tangent, chart, tensor extension and nondegeneracy calculations are uncondit
 
 - B. R. Karlsson, [Three-parameter complex Hadamard matrices of order 6](https://doi.org/10.1016/j.laa.2010.08.020). Equation (2.4), Proposition 4 and Corollary 6 supply the block form used in two different row and column orders. The chart claims are proved in Lean.
 
-- M. Cárdenes Wuttig, J. Tindall, [A complete classification of complex Hadamard matrices of order six](https://arxiv.org/abs/2608.18053v2). Definition 20, Theorem 21, equations (64)–(66) and (69), and Lemma S.7 motivate BHRamification.Reconstruction. That implication is an explicit premise of the last statement. The local tests are proved here.
+- M. Cárdenes Wuttig, J. Tindall, [A complete classification of complex Hadamard matrices of order six](https://arxiv.org/abs/2608.18053v2). Definition 20, Theorem 21, equations (64)–(66) and (69), and Lemma S.7 motivate ButsonCharts.BHRamification.Reconstruction. That implication is an explicit premise of the last statement. The local tests are proved here.
 
 ## Reproduce the comparison
 
@@ -36,6 +36,6 @@ This selection uses the proofs in the version 1.0.0 supplement. The comparison f
 
 Keep the [proof library](../formal/README.md) beside this directory. Use the pinned Lean 4.37.1 toolchain. From this directory run `lake build` for the solution and `lake build ButsonChartsChallenge` for the statements.
 
-The [Challenge](ButsonChartsChallenge.lean) defines the mathematical objects and leaves the selected propositions to be proved. The [Solution](ButsonChartsSolution.lean) imports the existing proofs separately. [Comparator](comparator.json) checks their agreement. The [metadata](formalization.yaml) identifies the scope, sources and review.
+The [Challenge](ButsonChartsChallenge.lean) defines the mathematical objects and leaves the selected propositions to be proved. The [Solution](ButsonChartsSolution.lean) imports the published proofs and a [separate copy of the definitions](ButsonChartsDefinitions.lean) in the same order as the Challenge. This keeps Lean’s auxiliary proof names consistent. Lean checks that the published proofs apply to those definitions. [Comparator](comparator.json) checks their agreement. The [metadata](formalization.yaml) identifies the scope, sources and review.
 
 Benedek Blackthorn offers the original Lean code under [Apache-2.0](../LICENSE) or [MIT](../LICENSE-MIT).

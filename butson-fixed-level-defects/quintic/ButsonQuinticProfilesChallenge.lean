@@ -21,6 +21,8 @@ The class statements concern matrices given by profiles. -/
 
 public section
 
+namespace ButsonQuinticProfiles
+
 section
 
 /- Names keep the arithmetic side conditions of numerals stable when the
@@ -488,8 +490,6 @@ end
 
 end Butson.Fifth.Public
 end
-
-namespace ButsonQuinticProfiles
 
 /-- Reduction to normalized profiles preserving the two counts and the twist order. -/
 theorem normalization : Butson.Fifth.Public.Normalization :=

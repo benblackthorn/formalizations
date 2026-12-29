@@ -38,6 +38,6 @@ This selection uses the proofs in the version 1.0.0 supplement. The comparison f
 
 Keep the [proof library](../formal/README.md) beside this directory. Use the pinned Lean 4.37.1 toolchain. From this directory run `lake build` for the solution and `lake build ButsonPermutationsChallenge` for the statements.
 
-The [Challenge](ButsonPermutationsChallenge.lean) defines the mathematical objects and leaves the selected propositions to be proved. The [Solution](ButsonPermutationsSolution.lean) imports the existing proofs separately. [Comparator](comparator.json) checks their agreement. The [metadata](formalization.yaml) identifies the scope, sources and review.
+The [Challenge](ButsonPermutationsChallenge.lean) defines the mathematical objects and leaves the selected propositions to be proved. The [Solution](ButsonPermutationsSolution.lean) imports the published proofs and a [separate copy of the definitions](ButsonPermutationsDefinitions.lean) in the same order as the Challenge. This keeps Lean’s auxiliary proof names consistent. Lean checks that the published proofs apply to those definitions. [Comparator](comparator.json) checks their agreement. The [metadata](formalization.yaml) identifies the scope, sources and review.
 
 Benedek Blackthorn offers the original Lean code under [Apache-2.0](../LICENSE) or [MIT](../LICENSE-MIT).

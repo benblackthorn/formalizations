@@ -24,6 +24,8 @@ Only the description of all nearby solutions assumes the reconstruction implicat
 
 public section
 
+namespace ButsonCharts
+
 section
 
 /- Names keep the arithmetic side conditions of numerals stable when the
@@ -928,8 +930,6 @@ open BHWholeGerm (Whole)
 
 end BHGeometry
 end
-
-namespace ButsonCharts
 
 /-- Both ranks, the coordinate projection and the exact span of straight velocities. -/
 theorem tangent_verified : BHGeometry.tangent :=

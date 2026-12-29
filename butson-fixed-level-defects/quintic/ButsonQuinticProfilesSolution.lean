@@ -1,5 +1,6 @@
 module
 
+public import ButsonQuinticProfilesDefinitions
 public import BHFifthPublicStatement
 import BHFifthPublicSolution
 

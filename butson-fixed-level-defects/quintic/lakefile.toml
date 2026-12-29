@@ -7,6 +7,12 @@ name = "ButsonDefects"
 path = "../formal"
 
 [[lean_lib]]
+name = "ButsonQuinticProfilesDefinitions"
+srcDir = "."
+roots = ["ButsonQuinticProfilesDefinitions"]
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
 name = "ButsonQuinticProfilesChallenge"
 srcDir = "."
 roots = ["ButsonQuinticProfilesChallenge"]
