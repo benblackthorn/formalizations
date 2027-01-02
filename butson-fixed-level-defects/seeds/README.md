@@ -32,4 +32,8 @@ For prime p≥5 the displayed inversion Fourier block lies in BH(2p,2p), has ful
 
 Keep this directory next to the complete `formal` directory. Run `lake build` here with the pinned Lean toolchain. The Challenge states the questions and leaves placeholders for the comparisons. The Solution imports the project proofs. The Comparator configuration lists each theorem in the selection. The Examples file applies each selected result to concrete data.
 
-The author offers the Lean project under the Apache License, Version 2.0 and under the MIT licence.
+## Licence
+
+This Palomar snapshot uses [Apache-2.0](../LICENSE), as declared in [formalization.yaml](formalization.yaml). Benedek Blackthorn also offers his original Lean sources, project configuration, Comparator statements and metadata in [seeds/](.) and [formal/](../formal/) under the [MIT licence](../LICENSE-MIT).
+
+The [catalogue data](https://doi.org/10.5281/zenodo.2585766) in [BHCatalogueListStatement.lean](../formal/BHCatalogueListStatement.lean) remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Dependencies retain their own licences.
