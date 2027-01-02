@@ -28,4 +28,8 @@ Over the alphabet μ_q, all Butson matrices have equal rational and real defects
 
 Keep this directory next to the complete `formal` directory. Run `lake build` here with the pinned Lean toolchain. The Challenge states the questions and leaves placeholders for the comparisons. The Solution imports the project proofs. The Comparator configuration lists each theorem in the selection. The Examples file applies each selected result to concrete data.
 
-The author offers the Lean project under the Apache License, Version 2.0 and under the MIT licence.
+## Licence
+
+This Palomar snapshot uses [Apache-2.0](../LICENSE), as declared in [formalization.yaml](formalization.yaml). Benedek Blackthorn also offers his original Lean sources, project configuration, Comparator statements and metadata in [level/](.) and [formal/](../formal/) under the [MIT licence](../LICENSE-MIT). The separate MIT grant is documented in `LICENSES.md` in the [version 1.0.0 supplement](https://doi.org/10.5281/zenodo.25658080).
+
+The [catalogue data](https://doi.org/10.5281/zenodo.2585766) in [BHCatalogueListStatement.lean](../formal/BHCatalogueListStatement.lean) remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Dependencies retain their own licences.
